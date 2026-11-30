@@ -142,7 +142,7 @@ it('keeps an unacknowledged handoff recoverable after navigation', async () => {
   );
   expect(await screen.findByText('retained.md')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: terms.labels.home_resume_transfer }));
-  expect(screen.getByTestId('location')).toHaveTextContent('/materials?upload=1&intake=');
+  expect(screen.getByTestId('location')).toHaveTextContent('/build/sources?upload=1&intake=');
   fireEvent.click(screen.getByRole('button', { name: terms.labels.home_intake_cancel }));
   expect(screen.queryByText('retained.md')).not.toBeInTheDocument();
   expect(readWorkspaceGuards().dirtyCount).toBe(0);
@@ -206,7 +206,7 @@ it('preserves the staged file batch when an editor rejects navigation and can re
     expect(readWorkspaceGuards().dirtyCount).toBeGreaterThan(0);
     refuse = false;
     fireEvent.click(screen.getByRole('button', { name: terms.labels.home_resume_transfer }));
-    expect(screen.getByTestId('location')).toHaveTextContent('/materials?upload=1&intake=');
+    expect(screen.getByTestId('location')).toHaveTextContent('/build/sources?upload=1&intake=');
     expect(screen.getByText('guarded.md')).toBeInTheDocument();
   } finally {
     window.removeEventListener('ontology:request-route-navigation', guard);
