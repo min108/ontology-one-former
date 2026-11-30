@@ -80,14 +80,13 @@ test("R4-A.2 AC3: packaged skills reject editing, reclassification and discard i
             .locator(".ant-select-item-option-content")
             .getByText("规则", { exact: true })
             .click();
-          await dialog
-            .getByLabel(c.r4a1_legacy_subject, { exact: true })
-            .click();
-          await page
-            .locator(".ant-select-item-option-content")
-            .getByText(proposal.applicability_options[0].title, { exact: true })
-            .first()
-            .click();
+          const subject = dialog.getByRole("combobox", { name: c.r4a1_legacy_subject, exact: true });
+          const target = proposal.applicability_options[0].title;
+          await subject.fill(target);
+          await expect(page.locator(".ant-select-dropdown:visible").getByText(target, { exact: true }).first()).toBeVisible();
+          await subject.press("Enter");
+          await expect(subject).toHaveValue("");
+          await expect(dialog.locator("label").filter({ has: page.getByRole("combobox", { name: c.r4a1_legacy_subject, exact: true }) })).toContainText(target);
         }
       }
       const deciding = postResponse(page, "/changeset.decide_items:invoke");
