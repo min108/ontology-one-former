@@ -71,17 +71,16 @@ function TaskSummary({
         )}
       </dl>
       {p.task_brief && (
-        <>
-          <h3>{c.background}</h3>
+        <details>
+          <summary>{c.background}</summary>
           <p>{p.task_brief}</p>
-        </>
+        </details>
       )}
       {checks.length > 0 && (
-        <>
-          <h3>{c.checklist}</h3>
-          <p>
-            {c.checkCount} {checks.filter((v) => v.done).length} / {checks.length}
-          </p>
+        <details>
+          <summary>
+            {c.checklist} · {checks.filter((v) => v.done).length} / {checks.length}
+          </summary>
           <ul>
             {checks.map((v, i) => (
               <li key={i}>
@@ -90,13 +89,13 @@ function TaskSummary({
               </li>
             ))}
           </ul>
-        </>
+        </details>
       )}
       {p.delivery_requirements && (
-        <>
-          <h3>{c.requirements}</h3>
+        <details>
+          <summary>{c.requirements}</summary>
           <p>{p.delivery_requirements}</p>
-        </>
+        </details>
       )}
       {p.reference_knowledge_id && (
         <Link to={'/assets/' + encodeURIComponent(p.reference_knowledge_id)}>{c.reference}</Link>
@@ -206,12 +205,7 @@ export default function WorkDesk() {
                   >
                     <strong>{taskDisplayTitle(row, parent(row))}</strong>
                     <span>
-                      {row.payload.business_theme || category(row)} · {priority(row)} ·{' '}
-                      {statusLabel(row.status)}
-                    </span>
-                    <span>{row.summary}</span>
-                    <span>
-                      {row.payload.owner || c.unassigned} · {row.payload.due_date || c.noDate}
+                      {statusLabel(row.status)} · {row.payload.owner || c.unassigned}
                     </span>
                   </button>
                 ))}

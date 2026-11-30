@@ -14446,6 +14446,20 @@
         "title": "TaskAction",
         "type": "object"
       },
+      "TaskCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "done"
+        ],
+        "title": "TaskCheck",
+        "type": "object"
+      },
       "TaskLink": {
         "additionalProperties": false,
         "properties": {
@@ -15801,6 +15815,588 @@
           "reason"
         ],
         "title": "Withdrawal",
+        "type": "object"
+      },
+      "WorkObjectEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "done": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done"
+          },
+          "entity_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "relation_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Relation Id",
+            "type": "string"
+          },
+          "remove": {
+            "default": false,
+            "title": "Remove",
+            "type": "boolean"
+          },
+          "required": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entity_id",
+          "version",
+          "relation_id"
+        ],
+        "title": "WorkObjectEdit",
+        "type": "object"
+      },
+      "WorkObjectLink": {
+        "additionalProperties": false,
+        "properties": {
+          "entity_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Note",
+            "type": "string"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "role": {
+            "enum": [
+              "work_object",
+              "source_material",
+              "dataset",
+              "produced_asset"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "target_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Target Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entity_id",
+          "version",
+          "target_id",
+          "role"
+        ],
+        "title": "WorkObjectLink",
+        "type": "object"
+      },
+      "WorkProjectAct": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "archive",
+              "revise"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "entity_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 12000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entity_id",
+          "version",
+          "action",
+          "reason"
+        ],
+        "title": "WorkProjectAct",
+        "type": "object"
+      },
+      "WorkProjectEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "domain": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "entity_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "expected_outputs": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 12000,
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Outputs"
+          },
+          "objective": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entity_id",
+          "version"
+        ],
+        "title": "WorkProjectEdit",
+        "type": "object"
+      },
+      "WorkTaskAct": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "claim",
+              "submit",
+              "complete",
+              "revise"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "delivery_note": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Note"
+          },
+          "entity_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "reason": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entity_id",
+          "version",
+          "action"
+        ],
+        "title": "WorkTaskAct",
+        "type": "object"
+      },
+      "WorkTaskCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "due_date": {
+            "default": "",
+            "maxLength": 10,
+            "title": "Due Date",
+            "type": "string"
+          },
+          "entity_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "instruction": {
+            "maxLength": 12000,
+            "minLength": 1,
+            "title": "Instruction",
+            "type": "string"
+          },
+          "owner": {
+            "default": "",
+            "maxLength": 191,
+            "title": "Owner",
+            "type": "string"
+          },
+          "priority": {
+            "default": "normal",
+            "enum": [
+              "normal",
+              "high",
+              "low",
+              "urgent"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "task_type": {
+            "enum": [
+              "material",
+              "rule",
+              "dictionary",
+              "skill",
+              "experience",
+              "relation",
+              "impact_review"
+            ],
+            "title": "Task Type",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entity_id",
+          "version",
+          "task_type",
+          "title",
+          "instruction"
+        ],
+        "title": "WorkTaskCreate",
+        "type": "object"
+      },
+      "WorkTaskDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "return",
+              "approve"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "entity_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 12000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entity_id",
+          "version",
+          "action",
+          "reason"
+        ],
+        "title": "WorkTaskDecision",
+        "type": "object"
+      },
+      "WorkTaskEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "checklist": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TaskCheck"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checklist"
+          },
+          "delivery_note": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Note"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "entity_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "instruction": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "task_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "material",
+                  "rule",
+                  "dictionary",
+                  "skill",
+                  "experience",
+                  "relation",
+                  "impact_review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Type"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entity_id",
+          "version"
+        ],
+        "title": "WorkTaskEdit",
         "type": "object"
       },
       "WorkforceHandoff": {
@@ -17950,6 +18546,30 @@
                   },
                   {
                     "$ref": "#/components/schemas/UserManageInput"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WorkObjectLink"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WorkObjectEdit"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WorkProjectAct"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WorkProjectEdit"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WorkTaskAct"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WorkTaskCreate"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WorkTaskDecision"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WorkTaskEdit"
                   }
                 ],
                 "title": "Body"

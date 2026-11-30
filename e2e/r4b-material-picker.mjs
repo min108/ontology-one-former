@@ -124,7 +124,7 @@ export async function verifyMaterialPickers(page, materialId) {
     (await read(page, "/api/projects/" + project.id + "/workspace")).objects,
   ).toHaveLength(0);
   const candidates = objects
-    .locator("button.pw-search-result")
+    .getByRole("group", { name: terms.workProjects.chooseObject, exact: true }).getByRole("button")
     .filter({ hasText: materialId });
   await expect(candidates).toHaveCount(1);
   await candidates.click();
@@ -132,10 +132,11 @@ export async function verifyMaterialPickers(page, materialId) {
     animations: "disabled",
     path: resolve(evidence, "r4b-work-material-picker-1366x768.png"),
   });
-  const linking = postResponse(page, "/api/work/" + project.id + "/objects");
+  const linking = postResponse(page, "/api/v2/capabilities/work.object_link:invoke");
   await button(objects, "确认关联").click();
   const linked = await linking;
   expect(linked.request().postDataJSON()).toMatchObject({
+    entity_id: project.id, version: project.version,
     target_id: materialId,
     role: "source_material",
   });

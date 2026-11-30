@@ -83,6 +83,12 @@ def _filters(
     )
     if asset_only:
         clauses.append("i.pillar='asset'")
+    elif not scope.external_tool and not scope.shared_only and filters.get("pillar", "") in {"", "all", "event"}:
+        from backend.projects import work_catalog_predicate
+
+        allowed, protected = work_catalog_predicate(scope.connection, filters.get("kind", ""))
+        clauses.append(allowed)
+        params.extend(protected)
     if exclude_root:
         clauses.append("NOT (e.kind='organization' AND e.id=?)")
         params.append(exclude_root)

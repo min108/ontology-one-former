@@ -72,14 +72,14 @@ const IntegrationApplicationsPage = lazy(
 const GroupPage = lazy(() => import('../features/federation/GroupPage'));
 const GovernFederation = lazy(() => import('../features/federation/GovernPage'));
 const ReportsPage = lazy(() => import('../features/artifacts/ReportsPage'));
+const ProjectDossier = lazy(() => import('../features/build/projects/ProjectDossier'));
+const TaskDossier = lazy(() => import('../features/build/projects/TaskDossier'));
 const MaterialDetail = lazy(() => import('@legacy/pages/MaterialDetail'));
 const retained = [
   { path: '/group/links', component: lazy(() => import('@legacy/pages/Group')) },
   { path: '/experience', component: lazy(() => import('@legacy/pages/Experience')) },
   { path: '/impact', component: lazy(() => import('@legacy/pages/Impact')) },
   { path: '/materials', component: lazy(() => import('@legacy/pages/Materials')) },
-  { path: '/projects/:id', component: lazy(() => import('@legacy/pages/ProjectDetail')) },
-  { path: '/tasks/:id', component: lazy(() => import('@legacy/pages/TaskDetail')) },
   { path: '/authority', component: lazy(() => import('@legacy/pages/Authority')) },
   {
     path: '/authority/:id',
@@ -184,6 +184,9 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
         <Route path="/build/specials" element={<Specials />} />
         <Route path="/projects" element={<Projects key={scope} />} />
         <Route path="/work" element={<Work key={scope} />} />
+        <Route path="/projects/:id" element={<ProjectDossier key={scope + pathname} />} />
+        <Route path="/build/tasks/:id" element={<TaskDossier key={scope + pathname} />} />
+        <Route path="/tasks/:id" element={<TaskDossier key={scope + pathname} />} />
         <Route path="/build/specials/:id" element={<Special key={scope + pathname} />} />
         <Route path="/build/scenarios" element={<Scenes />} />
         <Route path="/build/scenarios/:id/tasks/:taskId" element={<TaskPage />} />

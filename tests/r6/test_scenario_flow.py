@@ -170,6 +170,13 @@ class ScenarioFlow(unittest.TestCase):
         self.assertIn("HIST-R6-T", [t["id"] for t in catalog["tasks"]])
         self.assertNotIn("HIST-R6", [p["id"] for p in catalog["projects"]])
         self.assertIsNone(reviewer.get("/api/tasks/HIST-R6-T/workspace").json()["project"])
+        dossier = reviewer.get("/api/entities/HIST-R6-T").json()
+        self.assertNotIn("project_id", dossier["payload"])
+        self.assertNotIn("HIST-R6", [edge["source"] for edge in dossier["relations"]["incoming"]])
+        self.assertFalse(reviewer.get("/api/entities/HIST-R6-T/route").json()["project_id"])
+        self.assertFalse(reviewer.get("/api/activity", params={"entity_id": "HIST-R6"}).json()["items"])
+        private = reviewer.get("/api/entities/HIST-R6")
+        self.assertEqual(private.status_code, 404)
         self.assertEqual(
             self.business(reviewer, "scenario.task_get", {"task_id": "HIST-R6-T", "scenario_id": scenario})["data"][
                 "title"

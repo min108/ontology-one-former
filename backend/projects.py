@@ -6,6 +6,8 @@ import json
 import uuid
 from fastapi import APIRouter, HTTPException, Request
 from .db import connect, entity_json, now, log
+from .domains import reviews
+from .domains.work.task_review import participated, record_work_editor
 from .security.context import require_context
 
 router = APIRouter()
@@ -167,11 +169,13 @@ def _objects(c, e):
     return results
 
 
-def _sync(c, pid):
+def _sync(c, pid, *, task_added=False):
     if not pid:
         return
-    p = _get(c, pid, "project")
+    p = _get(c, pid, "project", lock=True)
     if p["payload"].get("project_mode") == "special_review":
+        if task_added:
+            _save(c, p, "更新专项任务清单")
         return
     tasks = [
         entity_json(r)
@@ -188,17 +192,17 @@ def _sync(c, pid):
         p["status"] = "active"
     elif p["status"] not in DONE and any(t["status"] not in ("draft", "pending") for t in tasks):
         p["status"] = "active"
-    if old != percentage or p["status"] != old_status:
+    if task_added or old != percentage or p["status"] != old_status:
         _save(c, p, "更新专题推进情况", detail=f"已办结 {done} / {len(tasks)} 项任务，专题进度 {percentage}%。")
     else:
         c.execute("UPDATE entities SET payload=? WHERE id=?", (json.dumps(p["payload"], ensure_ascii=False), pid))
 
 
-def _missing(c, e):
+def _missing(c, e, objects=None):
     missing = []
     p = e["payload"]
     kind = p.get("task_type")
-    objects = _objects(c, e)
+    objects = _objects(c, e) if objects is None else objects
     if not str(p.get("owner", "")).strip():
         missing.append("尚未明确责任人")
     for x in _checks(e):
@@ -216,6 +220,34 @@ def _missing(c, e):
     return missing
 
 
+def _recorded_targets(entity):
+    payload = entity["payload"]
+    history = payload.get("work_source_history")
+    targets = {value for value in history if isinstance(value, str) and value} if isinstance(history, list) else set()
+    delivery = payload.get("delivery_snapshot")
+    records = list(delivery) if isinstance(delivery, list) else []
+    records += [payload.get("source_snapshot"), payload.get("target_snapshot")]
+    for item in records:
+        if isinstance(item, dict) and isinstance(ident := item.get("id"), str) and ident:
+            targets.add(ident)
+    reference = payload.get("reference_knowledge_id")
+    if isinstance(reference, str) and reference:
+        targets.add(reference)
+    source = payload.get("case_source_ref")
+    if isinstance(source, dict) and isinstance(ident := source.get("material_id"), str) and ident:
+        targets.add(ident)
+    return targets
+
+
+def _authorize_objects(conn, entity, objects):
+    from backend.core.errors import ApiError
+    from backend.security.visibility import restricted_ids, restricted_pointers
+
+    ids = _recorded_targets(entity) | {obj["target"] for obj in objects}
+    if restricted_ids(conn, ids) or restricted_pointers(conn, [entity["payload"], *objects]):
+        raise ApiError("NOT_FOUND")
+
+
 def _guard_work_change(c, entity, mode="edit"):
     from backend.domains.scenarios import guard_asset
     from backend.domains.work.special_delivery import authorize_project_context
@@ -223,6 +255,7 @@ def _guard_work_change(c, entity, mode="edit"):
 
     require_local_element(c, entity["id"])
     guard_asset(c, entity, mode)
+    _authorize_objects(c, entity, _objects(c, entity))
     parent = entity
     if entity["kind"] == "task" and (parent_id := entity["payload"].get("project_id")):
         parent = _get(c, parent_id, "project")
@@ -243,11 +276,22 @@ def workspace_in(c, eid, kind=None):
     from backend.security.visibility import require_local_element
 
     require_local_element(c, eid)
-    guard_asset(c, e, "read")
+    scenario_id = guard_asset(c, e, "read")
+    principal = require_context()
+    from backend.security.permissions import can_edit_build, permissions_for
+
+    can_edit = can_edit_build(principal)
+    if scenario_id and can_edit:
+        from backend.domains.scenarios import scoped
+
+        _, scope = scoped(c, principal, scenario_id)
+        can_edit = bool(scope.membership and "scenario.build" in permissions_for(principal, scope))
     objects = _objects(c, e)
+    _authorize_objects(c, e, objects)
     p = e["payload"]
     data = {
         "entity": e,
+        "can_edit": can_edit,
         "objects": objects,
         "types": TASK_TYPES + [IMPACT_TYPE],
         "activities": [
@@ -256,7 +300,12 @@ def workspace_in(c, eid, kind=None):
     }
     if e["kind"] == "task":
         e["payload"]["checklist"] = _checks(e)
-        data["missing"] = _missing(c, e)
+        data["missing"] = _missing(c, e, objects)
+        data["can_review"] = bool(
+            require_context().role in {"admin", "reviewer"}
+            and not require_context().readonly
+            and not participated(c, e, require_context())
+        )
         data["project"] = entity_json(
             c.execute("SELECT * FROM entities WHERE id=? AND kind='project'", (p.get("project_id", ""),)).fetchone()
         )
@@ -275,7 +324,11 @@ def workspace_in(c, eid, kind=None):
         taskids = [t["id"] for t in tasks]
         inherited = []
         for t in tasks:
-            for obj in _objects(c, t):
+            require_local_element(c, t["id"])
+            guard_asset(c, t, "read")
+            task_objects = _objects(c, t)
+            _authorize_objects(c, t, task_objects)
+            for obj in task_objects:
                 inherited.append(dict(obj, task_id=t["id"], task_title=t["title"]))
         data["task_objects"] = inherited
     parent = e if e["kind"] == "project" else data.get("project")
@@ -287,18 +340,97 @@ def workspace_in(c, eid, kind=None):
             if error.code != "NOT_FOUND":
                 raise
             data["project"] = None
+            e["payload"].pop("project_id", None)
     if parent and parent["payload"].get("project_mode") == "special_review":
         from .domains.work.special_delivery import authorize_project_context
 
         authorize_project_context(c, parent, data)
+    if scenario_id and (e["kind"] == "project" or data.get("project")):
+        data["scenario_id"] = scenario_id
     return data
+
+
+def authorize_work_record(conn, record):
+    """Project the old detail bookmark using the same work record as the signed dossier."""
+    if record["kind"] in {"project", "task"}:
+        dossier = workspace_in(conn, record["id"], record["kind"])
+        if record["kind"] == "task" and not dossier.get("project"):
+            record["payload"].pop("project_id", None)
+
+
+def authorize_work_version(conn, snapshot):
+    if snapshot.get("kind") in {"project", "task"}:
+        _authorize_objects(conn, snapshot, [])
+
+
+def _restricted_work(c, rows):
+    from backend.security.visibility import local_sensitivity, restricted_ids, restricted_pointers
+
+    allowed, params = local_sensitivity("t")
+    if allowed == "1=1":
+        return set()
+    hidden = {
+        item[0]
+        for item in c.execute(
+            "SELECT DISTINCT r.source FROM relations r JOIN entities w ON w.id=r.source "
+            "JOIN entities t ON t.id=r.target WHERE w.kind IN ('project','task') AND r.status!='rejected' AND NOT ("
+            + allowed
+            + ")",
+            params,
+        )
+    }
+    targets = {row["id"]: _recorded_targets(row) for row in rows}
+    restricted = restricted_ids(c, set().union(*targets.values()))
+    hidden.update(ident for ident, ids in targets.items() if ids & restricted)
+    if restricted_pointers(c, [row["payload"] for row in rows]):
+        hidden.update(row["id"] for row in rows if restricted_pointers(c, [row["payload"]]))
+    hidden.update(
+        parent
+        for row in rows
+        if row["kind"] == "task" and row["id"] in hidden and (parent := row["payload"].get("project_id"))
+    )
+    return hidden
+
+
+def hidden_work_records(conn, rows):
+    from backend.core.errors import ApiError
+    from backend.domains.scenarios import hidden_catalog_work
+    from backend.domains.work.special_delivery import authorize_project_context
+
+    if not rows:
+        return set()
+    protected = _restricted_work(conn, rows)
+    for row in rows:
+        if row["kind"] == "project" and row["payload"].get("project_mode") == "special_review":
+            try:
+                authorize_project_context(conn, row)
+            except ApiError as error:
+                if error.code != "NOT_FOUND":
+                    raise
+                protected.add(row["id"])
+    protected.update(row["id"] for row in rows if row["payload"].get("project_id") in protected)
+    return protected | hidden_catalog_work(conn, require_context(), rows)
+
+
+def work_catalog_predicate(conn, kind="", *, relation=False):
+    """Exclude unreadable work before counting, paginating, or ranking ordinary catalog results."""
+    if kind and not {"project", "task"}.intersection(kind.split(",")):
+        return "1=1", ()
+    rows = [
+        entity_json(row)
+        for row in conn.execute("SELECT id,kind,status,payload FROM entities WHERE kind IN ('project','task')")
+    ]
+    restricted = sorted(hidden_work_records(conn, rows))
+    if not restricted:
+        return "1=1", ()
+    marks = ",".join("?" for _ in restricted)
+    if relation:
+        return f"s.id NOT IN ({marks}) AND t.id NOT IN ({marks})", (*restricted, *restricted)
+    return f"e.id NOT IN ({marks})", tuple(restricted)
 
 
 @router.get("/work/catalog")
 def catalog():
-    from .core.errors import ApiError
-    from .domains.scenarios import hidden_catalog_work
-    from .domains.work.special_delivery import authorize_project_context
     from .security.visibility import redact_local_payloads, scope_for
     from .special_projects import audit
 
@@ -314,31 +446,23 @@ def catalog():
             )
         ]
         projects, tasks = [], []
+        restricted = hidden_work_records(c, rows)
         for row in rows:
+            if row["id"] in restricted:
+                continue
             if row["kind"] == "task":
                 tasks.append(row)
                 continue
             if row["payload"].get("project_mode") == "special_review":
-                try:
-                    authorize_project_context(c, row)
-                except ApiError as error:
-                    if error.code != "NOT_FOUND":
-                        raise
-                    continue
                 row["payload"]["organizing_summary"] = audit(c, row)
                 row["payload"] = {
                     k: v for k, v in row["payload"].items() if k not in ("material_register", "asset_candidates")
                 }
             projects.append(row)
         visible_projects = {project["id"] for project in projects}
-        hidden = hidden_catalog_work(c, require_context(), rows)
-        projects = [row for row in projects if row["id"] not in hidden]
-        tasks = [
-            task
-            for task in tasks
-            if task["id"] not in hidden
-            and (not (parent := task["payload"].get("project_id")) or parent in visible_projects)
-        ]
+        for task in tasks:
+            if task["payload"].get("project_id") not in visible_projects:
+                task["payload"].pop("project_id", None)
         redact_local_payloads(c, [*tasks, *projects])
         return {"tasks": tasks, "projects": projects, "types": TASK_TYPES + [IMPACT_TYPE]}
 
@@ -357,58 +481,65 @@ def task_workspace(tid: str):
 async def create_task(pid: str, request: Request):
     b = await request.json()
     with closing(connect()) as c, c:
-        p = _get(c, pid, "project")
-        _guard_work_change(c, p)
-        tp = TYPE_MAP.get(b.get("task_type"))
-        if not tp:
-            raise HTTPException(400, "请选择明确的任务类型。")
-        title = str(b.get("title", "")).strip()
-        instruction = str(b.get("instruction", "")).strip()
-        if not title or not instruction:
-            raise HTTPException(400, "请填写任务名称和具体办理要求。")
-        if len(title) > 150:
-            raise HTTPException(400, "任务名称请控制在150字以内。")
-        if p["status"] in DONE:
-            raise HTTPException(400, "请先重新打开专题，再分解新任务。")
-        tid = "TASK-USER-" + uuid.uuid4().hex[:10]
-        t = now()
-        payload = {
-            "task_type": tp["value"],
-            "project_id": pid,
-            "owner": str(b.get("owner", "")).strip(),
-            "due_date": str(b.get("due_date", "")),
-            "instruction": instruction,
-            "priority": b.get("priority", "normal"),
-            "checklist": [{"item": x, "done": False, "required": True} for x in tp["checks"]],
-            "delivery_note": "",
-            "created_by": require_context().user_id,
-            "created_by_name": require_context().username,
-        }
-        c.execute(
-            "INSERT INTO entities VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-            (
-                tid,
-                "task",
-                title,
-                instruction,
-                p["domain"],
-                p["org_id"],
-                "draft",
-                "user",
-                json.dumps(payload, ensure_ascii=False),
-                t,
-                t,
-                1,
-            ),
-        )
-        c.execute(
-            "INSERT INTO relations VALUES(?,?,?,?,?,?,?)",
-            ("rel-" + uuid.uuid4().hex, pid, tid, "contains", "分解任务", "confirmed", "{}"),
-        )
-        log(c, tid, "建立" + tp["label"] + "任务", instruction)
-        log(c, pid, "分解任务", title)
-        _sync(c, pid)
+        tid = create_task_in(c, pid, b)
     return workspace(tid, "task")
+
+
+def create_task_in(c, pid, b):
+    p = _get(c, pid, "project", lock=True)
+    _expect(p, b)
+    _guard_work_change(c, p)
+    tp = TYPE_MAP.get(b.get("task_type"))
+    if not tp:
+        raise HTTPException(400, "请选择明确的任务类型。")
+    title = str(b.get("title", "")).strip()
+    instruction = str(b.get("instruction", "")).strip()
+    if not title or not instruction:
+        raise HTTPException(400, "请填写任务名称和具体办理要求。")
+    if len(title) > 150:
+        raise HTTPException(400, "任务名称请控制在150字以内。")
+    if p["status"] in DONE:
+        raise HTTPException(400, "请先重新打开专题，再分解新任务。")
+    tid = "TASK-USER-" + uuid.uuid4().hex[:10]
+    t = now()
+    payload = {
+        "task_type": tp["value"],
+        "project_id": pid,
+        "owner": str(b.get("owner", "")).strip(),
+        "due_date": str(b.get("due_date", "")),
+        "instruction": instruction,
+        "priority": b.get("priority", "normal"),
+        "checklist": [{"item": x, "done": False, "required": True} for x in tp["checks"]],
+        "delivery_note": "",
+        "created_by": require_context().user_id,
+        "created_by_name": require_context().username,
+    }
+    c.execute(
+        "INSERT INTO entities(id,kind,title,summary,domain,org_id,status,source_kind,payload,created_at,updated_at,version) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            tid,
+            "task",
+            title,
+            instruction,
+            p["domain"],
+            p["org_id"],
+            "draft",
+            "user",
+            json.dumps(payload, ensure_ascii=False),
+            t,
+            t,
+            1,
+        ),
+    )
+    c.execute(
+        "INSERT INTO relations(id,source,target,type,label,status,payload) VALUES(?,?,?,?,?,?,?)",
+        ("rel-" + uuid.uuid4().hex, pid, tid, "contains", "分解任务", "confirmed", "{}"),
+    )
+    log(c, tid, "建立" + tp["label"] + "任务", instruction)
+    log(c, pid, "分解任务", title)
+    _sync(c, pid, task_added=True)
+    return tid
 
 
 @router.patch("/tasks/{tid}/workspace")
@@ -450,6 +581,7 @@ def edit_task_in(c, tid, b):
         if not isinstance(incoming, list) or len(incoming) != len(old):
             raise HTTPException(400, "核对项结构已变化，请刷新。")
         p["checklist"] = [dict(x, done=bool(incoming[i].get("done"))) for i, x in enumerate(old)]
+    record_work_editor(e)
     _save(c, e, "保存任务办理记录")
 
 
@@ -457,25 +589,29 @@ def edit_task_in(c, tid, b):
 async def edit_project(pid: str, request: Request):
     b = await request.json()
     with closing(connect()) as c, c:
-        e = _get(c, pid, "project")
-        _guard_work_change(c, e)
-        _expect(e, b)
-        if "status" in b and b["status"] != e["status"]:
-            raise HTTPException(400, "请通过专题归档或重新打开操作调整状态。")
-        if "payload" in b:
-            raise HTTPException(400, "请在专题工作档案中编辑具体工作安排。")
-        if e["status"] in DONE:
-            raise HTTPException(400, "请先重新打开专题再修订。")
-        for key in ("title", "summary", "domain"):
-            if key in b:
-                e[key] = str(b[key]).strip()
-        for key in ("owner", "due_date", "objective", "scope", "expected_outputs"):
-            if key in b:
-                e["payload"][key] = b[key]
-        if not e["title"]:
-            raise HTTPException(400, "请填写专题名称。")
-        _save(c, e, "修订专题工作安排")
+        edit_project_in(c, pid, b)
     return workspace(pid, "project")
+
+
+def edit_project_in(c, pid, b):
+    e = _get(c, pid, "project", lock=True)
+    _guard_work_change(c, e)
+    _expect(e, b)
+    if "status" in b and b["status"] != e["status"]:
+        raise HTTPException(400, "请通过专题归档或重新打开操作调整状态。")
+    if "payload" in b:
+        raise HTTPException(400, "请在专题工作档案中编辑具体工作安排。")
+    if e["status"] in DONE:
+        raise HTTPException(400, "请先重新打开专题再修订。")
+    for key in ("title", "summary", "domain"):
+        if key in b:
+            e[key] = str(b[key]).strip()
+    for key in ("owner", "due_date", "objective", "scope", "expected_outputs"):
+        if key in b:
+            e["payload"][key] = b[key]
+    if not e["title"]:
+        raise HTTPException(400, "请填写专题名称。")
+    _save(c, e, "修订专题工作安排")
 
 
 @router.post("/work/{eid}/objects")
@@ -525,7 +661,7 @@ def link_object_in(c, eid, b):
             "managed_by": "workspace",
         }
         c.execute(
-            "INSERT INTO relations VALUES(?,?,?,?,?,?,?)",
+            "INSERT INTO relations(id,source,target,type,label,status,payload) VALUES(?,?,?,?,?,?,?)",
             (
                 "rel-" + uuid.uuid4().hex,
                 eid,
@@ -537,6 +673,7 @@ def link_object_in(c, eid, b):
             ),
         )
         log(c, eid, "关联" + ROLE_LABELS[role], t["title"])
+        record_work_editor(e)
         _save(c, e, "调整工作对象清单")
 
 
@@ -544,34 +681,48 @@ def link_object_in(c, eid, b):
 async def edit_object(eid: str, rid: str, request: Request):
     b = await request.json()
     with closing(connect()) as c, c:
-        e = _get(c, eid)
-        _guard_work_change(c, e)
-        if (
-            e["kind"] not in ("project", "task")
-            or e["status"] in DONE
-            or (e["kind"] == "task" and e["status"] not in EDITABLE)
-        ):
-            raise HTTPException(400, "当前状态不能调整办理清单。")
-        row = c.execute("SELECT * FROM relations WHERE id=? AND source=?", (rid, eid)).fetchone()
-        if not row:
-            raise HTTPException(404, "该清单条目不存在。")
-        p = json.loads(row["payload"] or "{}")
-        if b.get("remove"):
-            if p.get("managed_by") != "workspace":
-                raise HTTPException(400, "该关联来自原始材料归集，请保留出处关系。")
-            c.execute("DELETE FROM relations WHERE id=?", (rid,))
-            reason = "移出工作对象清单"
-        else:
-            for key in ("required", "done"):
-                if key in b:
-                    p[key] = bool(b[key])
-            if "note" in b:
-                p["note"] = str(b["note"]).strip()
-            p["checked_at"] = now()
-            c.execute("UPDATE relations SET payload=? WHERE id=?", (json.dumps(p, ensure_ascii=False), rid))
-            reason = "核对工作对象"
-        _save(c, e, reason)
+        edit_object_in(c, eid, rid, b)
     return workspace(eid)
+
+
+def edit_object_in(c, eid, rid, b):
+    e = _get(c, eid, lock=True)
+    _expect(e, b)
+    _guard_work_change(c, e)
+    if (
+        e["kind"] not in ("project", "task")
+        or e["status"] in DONE
+        or (e["kind"] == "task" and e["status"] not in EDITABLE)
+    ):
+        raise HTTPException(400, "当前状态不能调整办理清单。")
+    row = c.execute("SELECT * FROM relations WHERE id=? AND source=?", (rid, eid)).fetchone()
+    if not row:
+        raise HTTPException(404, "该清单条目不存在。")
+    from backend.security.visibility import require_local_element
+
+    require_local_element(c, row["target"])
+    if not any(obj["id"] == rid for obj in _objects(c, e)):
+        raise HTTPException(404, "该办理对象不在工作清单中。")
+    p = json.loads(row["payload"] or "{}")
+    if b.get("remove"):
+        if p.get("managed_by") != "workspace":
+            raise HTTPException(400, "该关联来自原始材料归集，请保留出处关系。")
+        history = e["payload"].setdefault("work_source_history", [])
+        if row["target"] not in history:
+            history.append(row["target"])
+        c.execute("DELETE FROM relations WHERE id=?", (rid,))
+        reason = "移出工作对象清单"
+    else:
+        for key in ("required", "done"):
+            if key in b:
+                p[key] = bool(b[key])
+        if "note" in b:
+            p["note"] = str(b["note"]).strip()
+        p["checked_at"] = now()
+        c.execute("UPDATE relations SET payload=? WHERE id=?", (json.dumps(p, ensure_ascii=False), rid))
+        reason = "核对工作对象"
+    record_work_editor(e)
+    _save(c, e, reason)
 
 
 def task_action(tid, b):
@@ -593,6 +744,8 @@ def task_action_in(c, tid, b):
     _expect(e, b)
     p = e["payload"]
     status = e["status"]
+    if act in {"approve", "return"}:
+        reviews.require_independent_reviewer(participated(c, e, principal))
     if act == "claim":
         if status not in EDITABLE:
             raise HTTPException(400, "此任务暂不能认领。")
@@ -607,13 +760,17 @@ def task_action_in(c, tid, b):
         if act == "complete" and status != "approved":
             raise HTTPException(400, "成果须经审核通过后才能办结。")
         if b.get("delivery_note") is not None:
-            p["delivery_note"] = str(b["delivery_note"]).strip()
+            note = str(b["delivery_note"]).strip()
+            if act == "complete" and note != p.get("delivery_note"):
+                raise HTTPException(409, "办结时须保留已审核的交付说明，请重新办理后提交修改。")
+            p["delivery_note"] = note
         missing = _missing(c, e)
         if missing:
             raise HTTPException(400, "尚不能提交或办结：" + "；".join(missing[:5]))
         if act in ("approve", "complete") and not reason:
             raise HTTPException(400, "请填写审核或办结意见。")
         if act == "submit":
+            reviews.record_submission(c, e, principal)
             p["delivery_snapshot"] = [
                 {
                     "id": x["target"],
@@ -642,6 +799,7 @@ def task_action_in(c, tid, b):
             p["reviewed_at"] = now()
         if act == "complete":
             p["completed_at"] = now()
+            p.setdefault("r2_review", {})["cycle_closed"] = True
     elif act == "return":
         if status not in ("review", "approved"):
             raise HTTPException(400, "仅待审核或已审核任务可退回。")
@@ -656,8 +814,12 @@ def task_action_in(c, tid, b):
             raise HTTPException(400, "请说明重新办理原因。")
         e["status"] = "draft"
         p["delivery_snapshot"] = []
+        if status in DONE:
+            p.pop("submitted_by", None)
     else:
         raise HTTPException(400, "工作任务请使用认领、提交复核、审核、退回或办结操作。")
+    if act in {"claim", "revise"}:
+        record_work_editor(e)
     p["last_note"] = reason or "责任人已认领，按清单继续办理。"
     _save(
         c,

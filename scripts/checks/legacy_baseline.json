@@ -107,6 +107,10 @@
     "pages/SpecialProjectDetail.tsx",
     "pages/special-projects.css",
     "pages/Work.tsx",
-    "pages/Projects.tsx"
+    "pages/Projects.tsx",
+    "pages/ProjectDetail.tsx",
+    "pages/TaskDetail.tsx",
+    "pages/project-workspace.tsx",
+    "pages/project-workspace.css"
   ]
 }

@@ -915,5 +915,15 @@
     "catalog": "8c3e4bf07563331ddd817ac7c8b044ee04ff00481c974625b087ca20d754bb2e",
     "detail": "63c3ed27207c0533a1d2cccf076afc317f18bb2bb1fb96ad10cf252534deff18",
     "relations": "8e6f6112a34485dc653e79a6f5cbc5580b12223afe472808b657aa3b13ee00eb"
+  },
+  "r12_work_functions": {
+    "entities": "43689b13a04119f68dfde5ad585c73157b6682330d453383bce8343606c2d0e4",
+    "entity_facets": "9f9c529d974e6c0efeaad821f079fdc5378a6029948e15f9e8bc76d629193a94",
+    "versions": "85086fbc16d54ab7ac9611b61c0e4716fca70420d50a0b724e0d9e5156d3667c",
+    "entity_route": "cbabd41de032c2e69c03acdc7c33973e0980f8b0c7f5f66c63d9e251d737c2ce",
+    "detail": "3a018cc97ee372a14bec6ca75d14c17fa0e0def487c8e9805b08cdf73dfdd5d9",
+    "edit": "35f527fa6d5d90c0455039ff0b34df09acc816d8cbd8ec8d8b1219d4de867ca6",
+    "activity": "6cb43afae8f0c8a9bd565da129c29c3d0542732efd05dbcfd04cae6ba1b5c59e",
+    "relations": "18d05e40bddfc68381f0712fa88de1c798c694661e8e5daa273ced8c2daf0ed4"
   }
 }

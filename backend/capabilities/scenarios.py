@@ -656,10 +656,7 @@ def get_task(ctx: CapabilityContext, body: m.TaskRef) -> InstanceResult:
                 "can_edit": bool(
                     scope.membership and "scenario.build" in service.permissions_for(ctx.principal, scope)
                 ),
-                "can_review": bool(
-                    "review.decide" in ctx.permissions
-                    and ctx.principal.user_id not in {dossier.get("owner_user_id"), dossier.get("submitted_by")}
-                ),
+                "can_review": "review.decide" in ctx.permissions and info["can_review"],
             }
         )
 

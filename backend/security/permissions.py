@@ -53,6 +53,10 @@ class PermissionScope:
     restricted_read: bool = False
 
 
+def can_edit_build(principal: Principal) -> bool:
+    return principal.identity_kind == "session" and not principal.readonly and principal.role in {"admin", "modeler"}
+
+
 def can_read_drafts(principal: Principal) -> bool:
     """Draft reading is determined by the current local role, independent of group query grants."""
     return (
@@ -68,7 +72,7 @@ def permissions_for(principal: Principal, scope: PermissionScope | None = None) 
     result = set(COMMON)
     if principal.role != "viewer":
         result.update({"source.submit", "scenario.propose"})
-    if principal.role in {"admin", "modeler"}:
+    if can_edit_build(principal):
         result.update(BUILD)
     if principal.role in {"admin", "reviewer"}:
         result.add("review.decide")

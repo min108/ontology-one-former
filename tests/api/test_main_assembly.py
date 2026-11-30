@@ -67,6 +67,21 @@ class AssemblyTests(unittest.TestCase):
         )
         # R12 applies sensitivity before catalog counts, relationship counts and per-page evidence.
         self.assertEqual(set(CONTRACT["r12_functions"]), {"catalog", "detail", "relations"})
+        # Work reads, including aggregate counts, recheck the dossier and its original sources.
+        # The original edit uses the row-locked work service within the caller's transaction.
+        self.assertEqual(
+            set(CONTRACT["r12_work_functions"]),
+            {
+                "entities",
+                "entity_facets",
+                "versions",
+                "entity_route",
+                "detail",
+                "edit",
+                "activity",
+                "relations",
+            },
+        )
         self.assertEqual(
             actual,
             {
@@ -78,6 +93,7 @@ class AssemblyTests(unittest.TestCase):
                 **CONTRACT["r4b2_functions"],
                 **CONTRACT["r4bl_functions"],
                 **CONTRACT["r12_functions"],
+                **CONTRACT["r12_work_functions"],
             },
         )
 

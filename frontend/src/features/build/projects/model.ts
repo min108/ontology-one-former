@@ -14,6 +14,21 @@ export type WorkRecord = {
   version: number;
   payload: {
     project_id?: string;
+    objective?: string;
+    scope?: string;
+    expected_outputs?: string | string[];
+    archive_note?: string;
+    review_note?: string;
+    reviewer?: string;
+    reviewed_at?: string;
+    submitted_at?: string;
+    delivery_snapshot?: WorkSnapshot[];
+    source_snapshot?: WorkSnapshot;
+    target_snapshot?: WorkSnapshot;
+    case_source_ref?: { material_id: string; title: string; quote?: string; chunk_id?: string };
+    change_reason?: string;
+    scope_note?: string;
+    review_boundary?: string;
     project_mode?: string;
     topic_label?: string;
     owner?: string;
@@ -37,7 +52,7 @@ export type WorkRecord = {
     brief_revision?: number;
     task_brief?: string;
     instruction?: string;
-    checklist?: (string | { item: string; done?: boolean })[];
+    checklist?: (string | { item: string; done?: boolean; required?: boolean })[];
     delivery_requirements?: string;
     reference_knowledge_id?: string;
     return_note?: string;
@@ -83,3 +98,72 @@ export function useCatalogFilters() {
   }
   return { params, change };
 }
+
+export type WorkSnapshot = {
+  id: string;
+  title: string;
+  kind: string;
+  version: number;
+  role?: string;
+  summary?: string;
+  status?: string;
+};
+export type WorkRole = keyof typeof c.objectRoles;
+export type WorkObject = {
+  id: string;
+  target: string;
+  title: string;
+  kind: string;
+  summary: string;
+  role: WorkRole;
+  entity_version: number;
+  entity_status: string;
+  done: boolean;
+  required: boolean;
+  meta: { managed_by?: string; note?: string; locator?: string; historical_reference?: boolean };
+  task_id?: string;
+  task_title?: string;
+};
+export type TaskType = {
+  value: string;
+  label: string;
+  description: string;
+  output_kinds: string[];
+  checks: string[];
+};
+export type WorkDossier = {
+  scenario_id?: string;
+  entity: WorkRecord;
+  project?: WorkRecord | null;
+  tasks?: WorkRecord[];
+  types: TaskType[];
+  type?: TaskType | null;
+  objects: WorkObject[];
+  task_objects?: WorkObject[];
+  activities: { id: number; action: string; detail: string; actor: string; created_at: string }[];
+  can_edit: boolean;
+  can_review?: boolean;
+  missing?: string[];
+  legacy?: boolean;
+  progress?: number;
+};
+export type Suggestion = { task_type: string; title: string; instruction: string; rationale?: string };
+export function workHref(kind: string, id: string) {
+  const path =
+    (
+      { material: '/materials/', dataset: '/datasets/', project: '/projects/', task: '/tasks/' } as Record<
+        string,
+        string
+      >
+    )[kind] ?? '/assets/';
+  return path + encodeURIComponent(id);
+}
+export const revision = (row: WorkRecord) => ({ entity_id: row.id, version: row.version });
+export const kindLabel = (kind: string) => terms.kinds[kind as keyof typeof terms.kinds] ?? kind;
+export const outputLines = (value?: string | string[]) =>
+  Array.isArray(value)
+    ? value
+    : (value
+        ?.split(/[；;\n]/)
+        .map((v) => v.trim())
+        .filter(Boolean) ?? []);

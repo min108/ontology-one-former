@@ -67,6 +67,11 @@ for (const role of roles) {
             } else {
               await expect(page.getByRole("heading",{name:"阅读目录",exact:true})).toBeVisible();
             }
+          } else if (key === "project" || key === "task") {
+            await expect(content.locator('[data-page-template="archive"]')).toBeVisible();
+            await expect(content.locator("[data-page-title]")).toHaveText(/\S/);
+            await expect(content.getByRole("heading",{name:key==="project"?"任务分解与办理":"办理指引与核对项",exact:true})).toBeVisible();
+            await expect(content.getByRole("heading",{name:key==="project"?"推进记录":"办理记录",exact:true})).toBeVisible();
           } else if (key === "projects" || key === "work") {
             await expect(page.locator("[data-page-title]")).toHaveText(key === "projects" ? "专题工作室" : "我的工作台");
             await expect(content.getByRole("combobox", { name: key === "projects" ? "工作方式" : "办理状态", exact: true })).toBeVisible();

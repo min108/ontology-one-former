@@ -10,6 +10,7 @@ from backend.kernel import gate_fields, gates
 from backend.kernel.kinds import KINDS
 from backend.kernel.metadata import get_meta
 from backend.kernel.semantic_evidence import saved_anchor
+from backend.projects import authorize_work_record, authorize_work_version, work_catalog_predicate
 from backend.provenance import business_locator
 from backend.security import visibility
 
@@ -78,6 +79,7 @@ def detail_entity(scope: visibility.Scope, ident: str) -> tuple[dict, dict]:
     if not row or row["kind"] not in KINDS:
         raise ApiError("NOT_FOUND")
     raw = db.entity_json(row)
+    authorize_work_record(scope.connection, raw)
     if scope.drafts and not scope.metadata_only:
         (payload,) = visibility.project_payloads(scope, [card_payload(raw)], legacy_notes=True)
     else:
@@ -126,6 +128,10 @@ def relations(scope: visibility.Scope, ident: str) -> tuple[dict, dict]:
         " FROM relations r JOIN entities s ON s.id=r.source JOIN entities t ON t.id=r.target "
         f"WHERE {source} AND {target}"
     )
+    if not scope.shared_only and not scope.external_tool:
+        allowed, ids = work_catalog_predicate(scope.connection, relation=True)
+        where += f" AND ({allowed})"
+        args.extend(ids)
     if not scope.drafts:
         where += " AND r.status IN (" + ",".join("?" for _ in PUBLIC_RELATIONS) + ")"
         args.extend(PUBLIC_RELATIONS)
@@ -271,6 +277,9 @@ def details(scope: visibility.Scope, ident: str) -> tuple[dict, dict, list]:
                 # An unreadable legacy snapshot remains a version entry without emitting uninspected text.
                 row.pop("snapshot", None)
                 continue
+            authorize_work_version(conn, snapshot)
+            if raw["kind"] == "task" and not raw["payload"].get("project_id"):
+                snapshot["payload"].pop("project_id", None)
             row["snapshot"] = snapshot
             snapshots.append(snapshot)
         visible = visibility.project_payloads(

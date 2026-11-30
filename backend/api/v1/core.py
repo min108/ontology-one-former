@@ -5,6 +5,7 @@ from pathlib import Path
 import json, uuid, os, hashlib, asyncio
 from ...db import initialize, entity_json, log, now, ROOT, current_org_id
 from ...asset_kinds import canonical_entity, canonical_kind
+from ...projects import authorize_work_record, authorize_work_version, work_catalog_predicate
 from ...version import APP_VERSION
 from .compat import connect
 from ...security.visibility import local_sensitivity, redact_local_payloads, require_local_element
@@ -119,8 +120,12 @@ def entities(
             vals = v.split(",")
             where.append(f"{k} IN ({','.join('?' for _ in vals)})")
             args += vals
-    filt = " WHERE " + " AND ".join(where) if where else ""
     with closing(connect()) as c, c:
+        if not asset_only:
+            permitted, ids = work_catalog_predicate(c, kind)
+            where.append(permitted)
+            args.extend(ids)
+        filt = " WHERE " + " AND ".join(where)
         total = c.execute("SELECT COUNT(*) FROM entities e" + filt, args).fetchone()[0]
         rows = c.execute(
             "SELECT e.* FROM entities e" + filt + " ORDER BY updated_at DESC,id LIMIT ? OFFSET ?",
@@ -165,8 +170,10 @@ def entity_facets(
     filters = {"kind": kind, "domain": domain, "org_id": org_id, "status": status, "source_kind": source_kind}
 
     def clause(omit=""):
-        terms = [] if history == "all" else ["COALESCE(json_extract(payload,'$.active_asset'),1)!=0"]
-        args = []
+        terms = [sensitivity, work]
+        if history != "all":
+            terms.append("COALESCE(json_extract(payload,'$.active_asset'),1)!=0")
+        args = [*allowed, *work_ids]
         for field, value in filters.items():
             if value and field != omit:
                 values = value.split(",")
@@ -175,13 +182,15 @@ def entity_facets(
         return (" WHERE " + " AND ".join(terms) if terms else ""), args
 
     with closing(connect()) as c:
+        sensitivity, allowed = local_sensitivity()
+        work, work_ids = work_catalog_predicate(c)
         where, args = clause()
-        result = {"total": c.execute("SELECT count(*) FROM entities" + where, args).fetchone()[0]}
+        result = {"total": c.execute("SELECT count(*) FROM entities e" + where, args).fetchone()[0]}
         for field in ("kind", "status", "source_kind", "domain"):
             where, args = clause(field)
             result[field] = {
                 row[0]: row[1]
-                for row in c.execute(f"SELECT {field},count(*) FROM entities" + where + f" GROUP BY {field}", args)
+                for row in c.execute(f"SELECT {field},count(*) FROM entities e" + where + f" GROUP BY {field}", args)
                 if row[0]
             }
         return result
@@ -247,6 +256,11 @@ def _create_entity(b):
 def versions(eid: str):
     with closing(connect()) as c, c:
         visible, bound = local_sensitivity()
+        current = entity_json(
+            c.execute("SELECT kind,id,payload FROM entities e WHERE id=? AND " + visible, (eid, *bound)).fetchone()
+        )
+        if current:
+            authorize_work_record(c, current)
         rows = [
             dict(r)
             for r in c.execute(
@@ -261,6 +275,9 @@ def versions(eid: str):
             except (TypeError, ValueError):
                 r["snapshot"] = None
             else:
+                authorize_work_version(c, r["snapshot"])
+                if current and current["kind"] == "task" and not current["payload"].get("project_id"):
+                    r["snapshot"]["payload"].pop("project_id", None)
                 redact_local_payloads(c, [r["snapshot"]])
         return {"items": rows}
 
@@ -272,8 +289,10 @@ def entity_route(eid: str):
         row = c.execute("SELECT id,kind,title,status,payload FROM entities WHERE id=?", (eid,)).fetchone()
         if not row:
             raise HTTPException(404, "未找到这项内容。")
-        result = dict(row)
-        payload = json.loads(result.pop("payload") or "{}")
+        result = entity_json(row)
+        authorize_work_record(c, result)
+        payload = result.pop("payload")
+        result = {key: result[key] for key in ("id", "kind", "title", "status")}
         result["project_id"] = payload.get("project_id", "")
         result["matter_id"] = payload.get("matter_id", "")
         return result
@@ -283,10 +302,11 @@ _RELATION_FIELDS = "r.*,s.title source_title,t.title target_title,s.kind source_
 _RELATION_ENDPOINTS = " FROM relations r LEFT JOIN entities s ON s.id=r.source LEFT JOIN entities t ON t.id=r.target "
 
 
-def _visible_relation_endpoints():
+def _visible_relation_endpoints(conn):
     source, source_args = local_sensitivity("s")
     target, target_args = local_sensitivity("t")
-    return f"({source}) AND ({target})", (*source_args, *target_args)
+    work, ids = work_catalog_predicate(conn, relation=True)
+    return f"({source}) AND ({target}) AND ({work})", (*source_args, *target_args, *ids)
 
 
 @router.get("/api/entities/{eid}")
@@ -296,6 +316,8 @@ def detail(eid: str, version: int = 0):
         d = entity_json(c.execute("SELECT * FROM entities WHERE id=?", (eid,)).fetchone())
         if not d:
             raise HTTPException(404, "未找到这项内容。")
+        authorize_work_record(c, d)
+        hidden_parent = d["kind"] == "task" and not d["payload"].get("project_id")
         if version and version != d["version"]:
             previous = c.execute(
                 "SELECT snapshot FROM versions WHERE entity_id=? AND version=? ORDER BY id DESC LIMIT 1", (eid, version)
@@ -304,8 +326,11 @@ def detail(eid: str, version: int = 0):
                 raise HTTPException(404, "所指定的历史版本不存在。")
             current_version = d["version"]
             d = canonical_entity(json.loads(previous["snapshot"]))
+            authorize_work_version(c, d)
+            if hidden_parent:
+                d["payload"].pop("project_id", None)
             d["payload"] = {**d.get("payload", {}), "snapshot_readonly": True, "current_version": current_version}
-        allowed, args = _visible_relation_endpoints()
+        allowed, args = _visible_relation_endpoints(c)
         visible = _RELATION_ENDPOINTS + "WHERE " + allowed + " AND "
         base = "SELECT " + _RELATION_FIELDS + visible
         bound = (*args, eid)
@@ -359,14 +384,15 @@ async def edit(eid: str, request: Request):
         if not old:
             raise HTTPException(404, "未找到内容。")
         _guard_edit(c, old, b)
-        if old["kind"] == "task":
-            from ...projects import edit_task
+        if old["kind"] in {"task", "project"}:
+            from ... import projects
 
-            return await edit_task(eid, request)
-        if old["kind"] == "project":
-            from ...projects import edit_project
-
-            return await edit_project(eid, request)
+            if old["kind"] == "task":
+                projects.edit_task_in(c, eid, b)
+            else:
+                projects.edit_project_in(c, eid, b)
+    if old["kind"] in {"task", "project"}:
+        return await asyncio.to_thread(projects.workspace, eid, old["kind"])
     return await asyncio.to_thread(_edit_entity, eid, b)
 
 
@@ -596,8 +622,13 @@ def _restore_entity(eid, body):
 @router.get("/api/activity")
 def activity(entity_id: str = "", limit: int = 50):
     with closing(connect()) as c, c:
-        w = " WHERE entity_id=?" if entity_id else ""
-        a = [entity_id] if entity_id else []
+        permitted, grants = local_sensitivity()
+        work, ids = work_catalog_predicate(c)
+        w = f" WHERE ({permitted}) AND ({work})"
+        a = [*grants, *ids]
+        if entity_id:
+            w += " AND a.entity_id=?"
+            a.append(entity_id)
         return {
             "items": [
                 dict(r)
@@ -613,9 +644,8 @@ def activity(entity_id: str = "", limit: int = 50):
 
 @router.get("/api/relations")
 def relations(node: str = "", status: str = "", q: str = "", page: int = 1, page_size: int = 30):
-    visible, bound = _visible_relation_endpoints()
-    w = [visible]
-    args = list(bound)
+    w = []
+    args = []
     if node:
         w.append("(r.source=? OR r.target=?)")
         args += [node, node]
@@ -627,8 +657,10 @@ def relations(node: str = "", status: str = "", q: str = "", page: int = 1, page
             "(r.label LIKE ? OR r.source LIKE ? OR r.target LIKE ? OR EXISTS (SELECT 1 FROM entities e WHERE e.id IN (r.source,r.target) AND e.title LIKE ?))"
         )
         args += ["%" + q + "%"] * 4
-    filt = _RELATION_ENDPOINTS + "WHERE " + " AND ".join(w)
     with closing(connect()) as c, c:
+        visible, bound = _visible_relation_endpoints(c)
+        filt = _RELATION_ENDPOINTS + "WHERE " + " AND ".join([visible, *w])
+        args = [*bound, *args]
         total = c.execute("SELECT count(*)" + filt, args).fetchone()[0]
         items = c.execute(
             "SELECT " + _RELATION_FIELDS + filt + " ORDER BY r.id LIMIT ? OFFSET ?",

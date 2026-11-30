@@ -346,3 +346,17 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.object-row {
+  padding-block: var(--zy-space-3);
+  border-top: var(--zy-border-width) solid var(--zy-color-border);
+}
+
+.work-controls {
+  display: grid;
+  gap: var(--zy-space-3);
+  min-width: var(--zy-none);
+  margin: var(--zy-none);
+  padding: var(--zy-none);
+  border: var(--zy-none);
+}

@@ -154,11 +154,11 @@ for (const role of roles) {
       }
       await page.getByText("可以直接试问的问题", { exact: true }).click();
       await expect(
-        page.getByRole("button", { name: "复制", exact: true }),
+        page.getByRole("button", { name: "复制问题", exact: true }),
       ).toHaveCount(3);
       for (let index = 0; index < 3; index++) {
         await page
-          .getByRole("button", { name: "复制", exact: true })
+          .getByRole("button", { name: "复制问题", exact: true })
           .nth(index)
           .click();
         expect(
@@ -279,7 +279,7 @@ test.describe("administrator operations", () => {
     {
       await button.click();
       await expect(
-        page.getByText("台账查询草稿已准备，请完成正常审核。"),
+        page.getByRole("status").filter({hasText:"查询草稿已准备，请继续审核。"}),
       ).toBeVisible();
       expect(
         (await invoke(page, "/demo/status")).body.mappings.length,

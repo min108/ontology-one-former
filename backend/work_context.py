@@ -9,6 +9,8 @@ import uuid
 from fastapi import HTTPException
 from .db import entity_json, now, log
 from .security.context import require_context
+from .security.visibility import require_local_element
+from .domains.work.task_review import record_work_editor
 
 EDITABLE_TASK_STATES = {"draft", "active", "pending", "returned"}
 CLOSED_PROJECT_STATES = {"completed", "published", "archived"}
@@ -21,7 +23,7 @@ ROLES = {
 
 
 def _entity(conn, eid, kind):
-    e = entity_json(conn.execute("SELECT * FROM entities WHERE id=? AND kind=?", (eid, kind)).fetchone())
+    e = entity_json(conn.execute("SELECT * FROM entities WHERE id=? AND kind=? FOR UPDATE", (eid, kind)).fetchone())
     if not e:
         raise HTTPException(
             422,
@@ -29,14 +31,18 @@ def _entity(conn, eid, kind):
             + {"project": "专题", "task": "任务", "matter": "业务事项"}.get(kind, "工作对象")
             + "不存在，请重新选择。",
         )
+    require_local_element(conn, eid)
     return e
 
 
 def validate_context(conn, project_id="", task_id=""):
+    from .projects import _guard_work_change
+
     project_id = str(project_id or "").strip()
     task_id = str(task_id or "").strip()
     if task_id:
         task = _entity(conn, task_id, "task")
+        _guard_work_change(conn, task)
         linked_project = str(task["payload"].get("project_id") or "")
         if project_id and project_id != linked_project:
             raise HTTPException(422, "所选任务不属于当前专题，请核对工作归属。")
@@ -47,6 +53,7 @@ def validate_context(conn, project_id="", task_id=""):
             )
     if project_id:
         project = _entity(conn, project_id, "project")
+        _guard_work_change(conn, project)
         if project["status"] in CLOSED_PROJECT_STATES:
             raise HTTPException(409, "本专题已归档，请先在专题档案重新打开，再归集材料或成果。")
     return project_id, task_id
@@ -61,6 +68,7 @@ def attach_context(conn, target_id, project_id="", task_id="", role="source_mate
     target = entity_json(conn.execute("SELECT * FROM entities WHERE id=?", (target_id,)).fetchone())
     if not target:
         raise HTTPException(422, "待关联的材料或成果不存在。")
+    require_local_element(conn, target_id)
     relation_type, default_label = ROLES[role]
     label = label or default_label
     stamp = now()
@@ -94,7 +102,11 @@ def attach_context(conn, target_id, project_id="", task_id="", role="source_mate
                 label + "：" + target["title"],
             ),
         )
-        conn.execute("UPDATE entities SET version=version+1,updated_at=? WHERE id=?", (stamp, parent_id))
+        record_work_editor(parent)
+        conn.execute(
+            "UPDATE entities SET payload=?,version=version+1,updated_at=? WHERE id=?",
+            (json.dumps(parent["payload"], ensure_ascii=False), stamp, parent_id),
+        )
         conn.execute(
             "INSERT INTO relations VALUES(?,?,?,?,?,?,?)",
             (

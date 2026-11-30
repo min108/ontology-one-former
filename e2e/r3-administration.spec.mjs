@@ -344,7 +344,7 @@ test("R3 A17: expanded rail and all 25 retained routes with legacy bridge", asyn
       }
       await expect(page.locator("main")).toBeVisible();
       await page.waitForLoadState("networkidle");
-      if (["briefing", "integration-applications", "applications", "group", "assets", "asset", "collection", "work", "projects"].includes(name)) {
+      if (["briefing", "integration-applications", "applications", "group", "assets", "asset", "collection", "work", "projects", "project", "task"].includes(name)) {
         await expect(page.locator("[data-page-title]")).toBeVisible();
         if (name === "integration-applications") await expect(page.locator('[data-page-template="list"]')).toBeVisible();
         await checkStructure(page, `legacy-${name}`);

@@ -62,6 +62,11 @@ function Studio({ id }: { id: string }) {
       header={
         <PageHeader
           title={scene?.title || c.r6_scenes}
+          note={
+            scene?.membership && scene.project_id ? (
+              <Link to={'/projects/' + encodeURIComponent(scene.project_id)}>{c.r6_historical_projects}</Link>
+            ) : undefined
+          }
           lead={scene?.proposition}
           extra={
             scene?.membership && (

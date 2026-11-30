@@ -104,3 +104,21 @@ INTRANET["integration.manage"] = (
         }
     },
 )
+
+_WORK = {"entity_id": "project-task", "version": 1}
+INTRANET.update(
+    {
+        "work.project_update": ("L1", "build.edit", {**_WORK, "scope": "本期签收材料"}),
+        "work.task_create": (
+            "L1",
+            "build.edit",
+            {**_WORK, "task_type": "material", "title": "查收", "instruction": "核对原件"},
+        ),
+        "work.task_update": ("L1", "build.edit", {**_WORK, "checklist": [{"done": True}]}),
+        "work.object_link": ("L1", "build.edit", {**_WORK, "target_id": "original", "role": "source_material"}),
+        "work.object_update": ("L1", "build.edit", {**_WORK, "relation_id": "reference", "done": True}),
+        "work.task_act": ("L2", "build.edit", {**_WORK, "action": "claim"}),
+        "work.task_decide": ("L3", "review.decide", {**_WORK, "action": "approve", "reason": "独立核对完成"}),
+        "work.project_act": ("L2", "build.edit", {**_WORK, "action": "archive", "reason": "已交付"}),
+    }
+)

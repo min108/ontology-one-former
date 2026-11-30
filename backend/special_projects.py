@@ -80,7 +80,6 @@ def project(c, pid, write=False):
         raise HTTPException(422, "当前专题不是专项成果整理工作区。")
     if write:
         validate_context(c, pid)
-        authorize_project_context(c, p)
     return p
 
 
