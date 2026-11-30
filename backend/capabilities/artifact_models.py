@@ -20,10 +20,26 @@ class ArtifactSource(ReadModel):
 
 
 class ArtifactBlock(ReadModel):
-    type: Literal["paragraph", "table"]
+    id: str = ""
+    title: str = ""
+    type: Literal[
+        "paragraph",
+        "table",
+        "heading",
+        "key_findings",
+        "metric_cards",
+        "chart",
+        "callout",
+        "checklist",
+        "limitations",
+        "evidence_list",
+        "appendix_table",
+        "ledger",
+        "rich_text",
+    ]
     text: str = ""
     columns: list[str] = Field(default_factory=list)
-    rows: list[list[str]] = Field(default_factory=list)
+    rows: list[list[str | int | float | bool | None]] = Field(default_factory=list)
     citations: list[str]
 
 
@@ -56,6 +72,11 @@ class ArtifactSummary(ReadModel):
 
 
 class ArtifactDetail(ArtifactSummary):
+    status: str = "draft"
+    template: str = "official"
+    visibility: str = "private"
+    can_edit: bool = False
+    files: list[dict] = Field(default_factory=list)
     spec: ArtifactSpec
     versions: list[ArtifactVersion]
 

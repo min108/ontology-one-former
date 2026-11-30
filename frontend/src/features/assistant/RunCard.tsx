@@ -47,7 +47,11 @@ export function RunCard({
         ))}
       {run.receipts.map((r) => {
         const data = r.summary || {},
-          items = Array.isArray(data.items) ? data.items : [],
+          items = Array.isArray(data.items)
+            ? data.items.filter(
+                (row) => row && typeof row === 'object' && !Array.isArray(row) && Object.keys(row).length > 0,
+              )
+            : [],
           counts =
             typeof data.counts === 'object' && data.counts !== null && !Array.isArray(data.counts)
               ? data.counts
@@ -101,8 +105,12 @@ export function RunCard({
                   <ul>
                     {r.sources?.map((s) => (
                       <li key={s.kind + s.id}>
-                        {s.kind === 'entity' ? <Link to={routeFor('element', s.id)}>{s.id}</Link> : s.id} · v
-                        {s.version}
+                        {s.kind === 'entity' ? (
+                          <Link to={routeFor('element', s.id)}>{s.title || c.r9_basis_query}</Link>
+                        ) : (
+                          s.id
+                        )}{' '}
+                        · v{s.version}
                       </li>
                     ))}
                   </ul>

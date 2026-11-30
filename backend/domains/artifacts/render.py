@@ -336,7 +336,13 @@ def xml_text(text: str) -> str:
 
 
 def docx(spec: dict) -> bytes:
-    verify(spec)
+    from backend.domains.artifacts import editions
+
+    current = spec.get("schema") == "report-1"
+    if current:
+        editions.check(spec)
+    else:
+        verify(spec)
     document = Document()
     section = document.sections[0]
     for name, key in (
@@ -363,15 +369,25 @@ def docx(spec: dict) -> bytes:
     paragraph(spec["title"], title=True)
     paragraph(spec["source_label"])
     for block in spec["blocks"]:
-        if block["type"] == "paragraph":
-            paragraph(block["text"])
+        if current and block.get("title"):
+            heading = paragraph(block["title"])
+            heading.style = document.styles["Heading 1"]
+            for run in heading.runs:
+                _font(run, {"font": "黑体", "size_pt": 16})
+        if current and block["type"] == "chart":
+            document.add_picture(io.BytesIO(editions.png_chart(block["rows"])), width=Cm(14))
+        if block["type"] == "paragraph" or (current and block["type"] not in editions.TABLES):
+            if block.get("text"):
+                paragraph(block["text"])
         else:
             table = document.add_table(rows=0, cols=len(block["columns"]))
             table.style = "Table Grid"
-            for row in [block["columns"], *block["rows"]]:
+            for row in [block["columns"], *(block["rows"][:50] if current else block["rows"])]:
                 cells = table.add_row().cells
                 for cell, text in zip(cells, row, strict=True):
-                    cell.text = xml_text(text)  # Literal text: never a Word field or formula.
+                    cell.text = (
+                        editions.text(text) if current else xml_text(text)
+                    )  # Literal text: never a Word field or formula.
                     p = cell.paragraphs[0]
                     p.paragraph_format.line_spacing = 1
                     for run in p.runs:

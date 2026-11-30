@@ -57,6 +57,11 @@ for (const role of roles) {
             await expect(page.locator("[data-page-title]")).toHaveText(
               "集成应用",
             );
+          } else if (key === "applications") {
+            await expect(page).toHaveURL((url) => url.pathname === "/apply/assistant");
+            await expect(page.getByRole("heading",{name:"应用助手",exact:true})).toBeVisible();
+            await page.locator('a[href="/apply/assistant?workflow=source_report"]').click();
+            await expect(page.locator("[data-legacy-page]")).toBeVisible();
           } else {
             await expect(page.locator("[data-legacy-page]")).toBeVisible();
           }

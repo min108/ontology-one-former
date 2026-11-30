@@ -8,6 +8,7 @@ from backend.security.permissions import PermissionScope, permissions_for
 from tests.r6.contracts import CONSTRUCTION
 from tests.r7.contracts import PLATFORM
 from tests.r8.contracts import GUIDED
+from tests.r9.contracts import ANALYSIS
 from tests.security.test_permissions import principal
 
 BINDING = {"object_type": "contract", "source_kind": "dataset", "source_id": "ledger", "sheet_name": "records"}
@@ -44,6 +45,7 @@ class ContractTests(unittest.TestCase):
                 *CONSTRUCTION,
                 *PLATFORM,
                 *GUIDED,
+                *ANALYSIS,
                 "session.whoami",
                 "meta.kinds",
                 "org.tree",
@@ -107,8 +109,8 @@ class ContractTests(unittest.TestCase):
         for item in registry.entries.values():
             for model in (item.input, item.output):
                 self.assertEqual(model.model_json_schema()["additionalProperties"], False)
-            if item.id in CONSTRUCTION or item.id in PLATFORM or item.id in GUIDED:
-                level, permission, _ = (CONSTRUCTION | PLATFORM | GUIDED)[item.id]
+            if item.id in CONSTRUCTION or item.id in PLATFORM or item.id in GUIDED or item.id in ANALYSIS:
+                level, permission, _ = (CONSTRUCTION | PLATFORM | GUIDED | ANALYSIS)[item.id]
                 self.assertEqual(
                     item.effect, {"L0": "read", "L1": "write_draft", "L2": "state_change", "L3": "state_change"}[level]
                 )
@@ -264,7 +266,7 @@ class ContractTests(unittest.TestCase):
                             ctx,
                             {
                                 **INSTANCE_INPUTS,
-                                **{k: v[2] for k, v in (CONSTRUCTION | PLATFORM | GUIDED).items()},
+                                **{k: v[2] for k, v in (CONSTRUCTION | PLATFORM | GUIDED | ANALYSIS).items()},
                                 "recipe.start": {"material_id": "material"},
                                 "recipe.status": {"run_id": "run"},
                                 "changeset.confirm_facts": {"changeset_id": "proposal", "valid_from": "2026-01-01"},

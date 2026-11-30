@@ -21,6 +21,7 @@ import { OriginTag } from '../../ui/OriginTag';
 import { StateBlock } from '../../ui/StateBlock';
 import { TechnicalDetails } from '../../ui/TechnicalDetails';
 import { formatDateTime } from '../../ui/formatDateTime';
+import ReportWorkbench from './ReportWorkbench';
 import { ResourceState } from '../admin/shared';
 import { useBuildIdentity, useLifetime } from '../build/shared';
 import styles from './Reports.module.css';
@@ -62,7 +63,7 @@ function Reports({ id, identity }: { id?: string; identity: string }) {
     navigate = useNavigate();
   const report = id ? (query.data as ArtifactResult | undefined)?.data : undefined;
   const items = id ? [] : ((query.data as ArtifactListResult | undefined)?.data.items ?? []);
-  async function download(format: 'html' | 'docx', version = report?.current_version) {
+  async function download(format: 'html' | 'docx' | 'xlsx' | 'md', version = report?.current_version) {
     if (!report || !version || busy) return;
     setBusy(format);
     setError('');
@@ -122,7 +123,8 @@ function Reports({ id, identity }: { id?: string; identity: string }) {
     ));
   const block = (item: ArtifactBlock, index: number) => (
     <section key={index}>
-      {item.type === 'paragraph' ? (
+      {item.title && <h3>{item.title}</h3>}
+      {!item.columns?.length ? (
         <p className={styles.paragraph}>
           {businessText(item.text ?? '', report!.spec.citations)} {cite(item.citations)}
         </p>
@@ -140,7 +142,7 @@ function Reports({ id, identity }: { id?: string; identity: string }) {
             dataSource={item.rows?.map((row, i) => ({
               key: i,
               ...Object.fromEntries(
-                row.map((cell, j) => [String(j), businessText(cell, report!.spec.citations)]),
+                row.map((cell, j) => [String(j), businessText(String(cell ?? ''), report!.spec.citations)]),
               ),
             }))}
           />
@@ -154,7 +156,15 @@ function Reports({ id, identity }: { id?: string; identity: string }) {
       title={report?.title ?? copy.r2_reports_title}
       back={id ? { label: actions.r2_report_back, href: '/apply/artifacts' } : undefined}
       lead={report ? copy.r3_report_complete : copy.r2_report_private}
-      status={report && <OriginTag origin={report.source_kind === 'mock' ? 'mock' : 'ai'} />}
+      status={
+        report && (
+          <OriginTag
+            origin={
+              report.source_kind === 'mock' ? 'mock' : report.source_kind === 'analysis' ? 'local' : 'ai'
+            }
+          />
+        )
+      }
       primaryAction={
         report
           ? {
@@ -164,7 +174,7 @@ function Reports({ id, identity }: { id?: string; identity: string }) {
               loading: busy === 'docx',
             }
           : !id
-            ? { label: actions.r2_ask, onClick: () => navigate('/apply/assistant?workflow=source_report') }
+            ? { label: terms.labels.r9_make, onClick: () => navigate('/apply/analysis') }
             : undefined
       }
       secondaryAction={
@@ -188,6 +198,9 @@ function Reports({ id, identity }: { id?: string; identity: string }) {
         <ResourceState error={query.error?.message} reload={() => void query.refetch()} />
       ) : report ? (
         <>
+          {report.template && ['check_report', 'free_form', 'ledger_export'].includes(report.template) && (
+            <ReportWorkbench report={report} refresh={() => void query.refetch()} download={download} />
+          )}
           <article className={styles.card}>
             <p className={styles.caption}>
               {copy.r2_report_created} · {formatDateTime(report.created_at)}

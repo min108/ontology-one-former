@@ -15,6 +15,8 @@ from backend.capabilities.registry import registry
 from backend.core.errors import ApiError
 from tests.r6.contracts import CONSTRUCTION
 from tests.r7.contracts import PLATFORM
+from tests.r8.contracts import GUIDED
+from tests.r9.contracts import ANALYSIS
 from tests.security.test_permissions import principal
 
 
@@ -47,6 +49,8 @@ class ManagementTests(unittest.TestCase):
             {
                 *CONSTRUCTION,
                 *PLATFORM,
+                *GUIDED,
+                *ANALYSIS,
                 "session.whoami",
                 "meta.kinds",
                 "org.tree",

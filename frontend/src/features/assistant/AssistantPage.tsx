@@ -19,6 +19,8 @@ import {
   type Directory,
 } from './model';
 import { argumentsFor, ToolForm } from './ToolForm';
+import { Answer } from '../analysis/Answer';
+import { analysisHref } from '../analysis/AnalysisPage';
 import { RunCard } from './RunCard';
 import { watchRun } from './sse';
 import styles from './Workspace.module.css';
@@ -313,6 +315,9 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
             {current?.attachments.map((a) => (
               <li key={a.id}>
                 {a.filename} · {Math.ceil(a.size_bytes / 1024)} KB{' '}
+                {assistant === 'analyst' && /\.(csv|xlsx)$/i.test(a.filename) && (
+                  <Link to={analysisHref(chosen, 'attachment', a.id)}>{c.r9_open_table}</Link>
+                )}
                 {a.material_id ? (
                   <Link to={'/ontology/elements/' + encodeURIComponent(a.material_id)}>
                     {c.r7_open_result}
@@ -343,7 +348,12 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
             {m.role === 'user' &&
               current.runs
                 .filter((r) => r.id === m.run_id)
-                .map((run) => <RunCard key={run.id} run={run} busy={busy} tools={tools} decide={decide} />)}
+                .map((run) => (
+                  <div key={run.id}>
+                    <RunCard run={run} busy={busy} tools={tools} decide={decide} />
+                    {assistant === 'analyst' && <Answer run={run} cid={chosen} />}
+                  </div>
+                ))}
           </div>
         ))}
         {current?.status !== 'archived' && (

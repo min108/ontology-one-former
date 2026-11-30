@@ -6,7 +6,7 @@ from backend.api.v2.build import call
 from backend.capabilities.artifact_models import ArtifactListResult, ArtifactResult
 from backend.capabilities.artifacts import ArtifactRender
 from backend.capabilities.build import BuildResult
-from backend.domains.artifacts import service
+from backend.domains.artifacts import editions, service
 
 router = APIRouter()
 
@@ -33,11 +33,7 @@ def render(id: str, body: ArtifactRender) -> BuildResult:
 @router.get("/artifacts/{id}/versions/{version}/files/{format}")
 def download(id: str, version: int, format: str) -> Response:
     content = service.download(id, version, format)
-    media = (
-        "text/html; charset=utf-8"
-        if format == "html"
-        else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    )
+    media = editions.FORMATS[format]
     return Response(
         content,
         media_type=media,

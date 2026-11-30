@@ -129,7 +129,30 @@ def catalog(person: Principal, assistant: str, scenario_id: str | None = None) -
     perms = workspace_permissions(person, assistant, scenario_id)
     if not scenario_id and "agent." + assistant + ".use" not in perms:
         return []
-    allowed = READS if assistant == "analyst" else READS | BUILD_READS | WRITES
+    analysis_tools = {
+        "analysis.open",
+        "analysis.compute",
+        "analysis.inspect",
+        "artifact.compose",
+        "artifact.confirm_large_detail",
+        "artifact.add_blocks",
+        "artifact.update_block",
+        "artifact.remove_block",
+        "artifact.finalize",
+        "artifact.share",
+        "artifact.archive",
+        "artifact.list",
+        "artifact.get",
+        "feedback.report_gap",
+        "feedback.list",
+        "event.list",
+        "cq.create_from_answer",
+    }
+    allowed = (
+        READS | analysis_tools
+        if assistant == "analyst"
+        else READS | BUILD_READS | WRITES | {"feedback.convert", "feedback.close", "feedback.list", "event.list"}
+    )
     if assistant == "builder":
         allowed = allowed | SCENE_TOOLS
     if scenario_id:
@@ -221,6 +244,9 @@ def describe_result(name: str, result: dict) -> dict:
             "outcome",
             "passed",
             "next_capability",
+            "handle",
+            "row_count",
+            "result_hash",
             "scenario_id",
             "version",
         )
@@ -250,4 +276,6 @@ def describe_result(name: str, result: dict) -> dict:
             summary[k] = {
                 label: number for label, number in list(v.items())[:30] if isinstance(number, (int, float, bool))
             }
+    if name in {"analysis.open", "analysis.compute", "analysis.inspect"}:
+        summary["columns"] = result.get("columns", [])[:100]
     return summary

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "可复算成果规格",
+  "type": "object",
+  "required": ["spec", "title", "template", "meta", "blocks", "citations"],
+  "properties": {
+    "spec": {"const": "report/1"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 240},
+    "template": {"enum": ["check_report", "ledger_export", "free_form"]},
+    "meta": {
+      "type": "object",
+      "required": ["org", "scope_note", "as_of", "classification", "toc", "formats"],
+      "properties": {
+        "org": {"type": "string", "minLength": 1},
+        "scope_note": {"type": "string", "minLength": 1},
+        "as_of": {"type": "string", "minLength": 10},
+        "classification": {"enum": ["内部", "个人"]},
+        "toc": {"type": "boolean"},
+        "formats": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["html", "docx", "xlsx", "md"]}}
+      },
+      "additionalProperties": false
+    },
+    "citations": {
+      "type": "object", "minProperties": 1, "maxProperties": 50,
+      "propertyNames": {"pattern": "^c[1-9][0-9]*$"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["kind", "title", "version", "locator", "quote", "path", "source_ref"],
+        "properties": {
+          "kind": {"enum": ["query", "attachment", "element"]}, "version": {"type": "integer", "minimum": 1},
+          "title": {"type": "string", "minLength": 1}, "quote": {"type": "string"},
+          "path": {"type": "string", "pattern": "^/"}, "source_ref": {"type": "string", "minLength": 1},
+          "locator": {"type": "string"}
+        }
+      }
+    },
+    "blocks": {
+      "type": "array", "minItems": 1, "maxItems": 80,
+      "items": {
+        "type": "object", "required": ["id", "type", "title", "text", "citations"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1}, "title": {"type": "string", "maxLength": 180},
+          "text": {"type": "string", "maxLength": 16000},
+          "type": {"enum": ["heading", "paragraph", "key_findings", "metric_cards", "table", "chart", "callout", "checklist", "limitations", "evidence_list", "appendix_table", "ledger", "rich_text"]},
+          "citations": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+          "columns": {"type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "rows": {"type": "array", "maxItems": 10000}
+        },
+        "if": {"properties": {"type": {"enum": ["metric_cards", "table", "chart", "checklist", "appendix_table", "ledger"]}}},
+        "then": {"required": ["columns", "rows"]},
+        "additionalProperties": false
+      }
+    }
+  }
+}

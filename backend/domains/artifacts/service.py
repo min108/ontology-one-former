@@ -10,7 +10,7 @@ from fastapi import HTTPException
 
 from backend import db, provenance
 from backend.core.errors import ApiError
-from backend.domains.artifacts import render
+from backend.domains.artifacts import editions, render
 from backend.security.context import require_context
 from backend.security.store import assert_principal_current
 
@@ -19,10 +19,13 @@ def _json(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
-def _owned(conn: db.Connection, ident: str, *, lock: bool = False) -> dict:
+def _owned(conn: db.Connection, ident: str, *, lock: bool = False, shared: bool = False) -> dict:
     person = assert_principal_current(require_context())
     row = conn.execute(
-        "SELECT * FROM artifacts WHERE id=? AND owner_user_id=?" + (" FOR UPDATE" if lock else ""),
+        "SELECT * FROM artifacts WHERE id=? AND (owner_user_id=?"
+        + (" OR (visibility='org' AND status='final' AND final_version=current_version)" if shared else "")
+        + ")"
+        + (" FOR UPDATE" if lock else ""),
         (ident, person.user_id),
     ).fetchone()
     if row is None:
@@ -90,22 +93,22 @@ def _files(spec: dict) -> list[dict]:
             "size": len(content),
             "sha256": hashlib.sha256(content).hexdigest(),
         }
-        for format, content in (("html", render.html(spec)), ("docx", render.docx(spec)))
+        for format, content in ((f, editions.produce(spec, f)) for f in spec.get("formats", ("html", "docx")))
     ]
 
 
 def _save_version(conn: db.Connection, ident: str, version: int, spec: dict, run_id: str, note: str) -> None:
-    files = _files(spec)  # Both formats must validate before anything is saved.
+    files = _files(spec)  # Record one reproducible manifest for every requested format.
     manifest = [
         {
             "block": index,
             "columns": block["columns"],
             "rows": len(block["rows"]),
             "citations": block["citations"],
-            "truncated": False,
+            "truncated": bool(spec.get("truncated")),
         }
         for index, block in enumerate(spec["blocks"])
-        if block["type"] == "table"
+        if block["type"] in editions.TABLES
     ]
     conn.execute(
         "INSERT INTO artifact_versions (artifact_id,version,spec,files,data_manifest,citations,"
@@ -205,28 +208,61 @@ def create(session_id: str, run_id: str, title: str = "") -> dict:
 def list_reports() -> dict:
     with closing(db.connect()) as conn:
         rows = conn.execute(
-            "SELECT id,title,current_version,source_kind,status,created_at "
-            "FROM artifacts WHERE owner_user_id=? ORDER BY updated_at DESC LIMIT 100",
+            "SELECT id,title,current_version,source_kind,status,visibility,owner_user_id,created_at "
+            "FROM artifacts WHERE owner_user_id=? OR (visibility='org' AND status='final' "
+            "AND final_version=current_version) "
+            "ORDER BY updated_at DESC LIMIT 100",
             (require_context().user_id,),
         ).fetchall()
-        return {"items": [dict(row) for row in rows]}
+        from backend.domains.artifacts import workshop
+
+        visible = []
+        for row in rows:
+            asset = dict(row)
+            if asset["owner_user_id"] != require_context().user_id:
+                version = conn.execute(
+                    "SELECT spec FROM artifact_versions WHERE artifact_id=? AND version=?",
+                    (asset["id"], asset["current_version"]),
+                ).fetchone()
+                if not version:
+                    continue
+                try:
+                    workshop.authorize(conn, require_context(), asset, json.loads(version["spec"]), recompute=False)
+                except (ApiError, HTTPException):
+                    continue
+            visible.append(asset)
+        return {"items": visible}
 
 
 def get(ident: str) -> dict:
     with closing(db.connect()) as conn:
-        result = _owned(conn, ident)
+        result = _owned(conn, ident, shared=True)
         version = conn.execute(
             "SELECT * FROM artifact_versions WHERE artifact_id=? AND version=?", (ident, result["current_version"])
         ).fetchone()
         if version is None:
             raise HTTPException(409, "报告版本不完整，请联系管理员。")
         result.update({key: json.loads(version[key]) for key in ("spec", "files", "data_manifest", "citations")})
+        from backend.domains.artifacts import workshop
+
+        workshop.authorize(conn, require_context(), result, result["spec"])
+        result["spec"] = {k: v for k, v in result["spec"].items() if not k.startswith("_")}
+        result["can_edit"] = result["owner_user_id"] == require_context().user_id
+        shared = not result["can_edit"]
+        if shared:
+            result.pop("conversation_id", None)
+            for ref in result["spec"]["citations"].values():
+                ref.pop("source_ref", None)
+                entity = ref.get("entity_id")
+                ref["path"] = "/ontology/elements/" + entity if entity else "/apply/artifacts/" + ident
+            result["citations"] = result["spec"]["citations"]
         result["versions"] = [
             dict(row)
             for row in conn.execute(
                 "SELECT version,created_at,change_note FROM artifact_versions WHERE artifact_id=? "
-                "ORDER BY version DESC",
-                (ident,),
+                + ("AND version=? " if shared else "")
+                + "ORDER BY version DESC",
+                (ident, result["final_version"]) if shared else (ident,),
             ).fetchall()
         ]
     _access(ident, result["current_version"], "view")
@@ -242,23 +278,37 @@ def regenerate(ident: str, expected_version: int) -> dict:
         old = conn.execute(
             "SELECT spec,run_id FROM artifact_versions WHERE artifact_id=? AND version=?", (ident, expected_version)
         ).fetchone()
-        _save_version(conn, ident, expected_version + 1, json.loads(old["spec"]), old["run_id"], "按已保存依据再次生成")
+        from backend.domains.artifacts import workshop
+
+        spec = json.loads(old["spec"])
+        workshop.authorize(conn, require_context(), result, spec)
+        if spec.get("schema") == "report-1" and result["status"] != "draft":
+            raise ApiError("PRECONDITION_FAILED", "已定稿成果可按原版本下载。")
+        _save_version(conn, ident, expected_version + 1, spec, old["run_id"], "按已保存依据再次生成")
         conn.commit()
     return get(ident)
 
 
 def download(ident: str, version: int, format: str) -> bytes:
-    if format not in {"html", "docx"}:
-        raise HTTPException(422, "仅支持网页与 Word 报告。")
+    if format not in editions.FORMATS:
+        raise HTTPException(422, "该成果格式尚未提供。")
     with closing(db.connect()) as conn:
-        _owned(conn, ident)
+        asset = _owned(conn, ident, shared=True)
+        if asset["owner_user_id"] != require_context().user_id and version != asset["final_version"]:
+            raise ApiError("NOT_FOUND")
         row = conn.execute(
             "SELECT spec,files FROM artifact_versions WHERE artifact_id=? AND version=?", (ident, version)
         ).fetchone()
         if row is None:
             raise HTTPException(404, "报告版本不存在。")
-        content = getattr(render, format)(json.loads(row["spec"]))
-        stored = next(file for file in json.loads(row["files"]) if file["format"] == format)
+        from backend.domains.artifacts import workshop
+
+        spec = json.loads(row["spec"])
+        workshop.authorize(conn, require_context(), asset, spec)
+        stored = next((file for file in json.loads(row["files"]) if file["format"] == format), None)
+        if not stored:
+            raise ApiError("NOT_FOUND", "该版本没有保存此格式。")
+        content = editions.produce(spec, format)
         if hashlib.sha256(content).hexdigest() != stored["sha256"]:
             raise HTTPException(409, "报告渲染器已升级，请再次生成后下载。")
     _access(ident, version, "download", format)

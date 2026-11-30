@@ -281,6 +281,10 @@ def complete(
     conn.execute(
         "UPDATE ag_pending_actions SET status='closed' WHERE run_id=? AND status IN ('pending','confirmed')", (rid,)
     )
+    if status == "completed":
+        from backend.assistant import answers
+
+        answers.record(conn, person, run)
     append_message(conn, person, run["conversation_id"], rid, "assistant", {"text": text})
     event(conn, rid, "state", {"status": status, "stage": status, **({"code": code} if code else {})})
 
@@ -414,6 +418,10 @@ def detail(person: Principal, cid: str) -> dict:
             from backend.assistant.receipts import manifest
 
             view["receipts"] = manifest(conn, person, conv["assistant"], run["id"], conv["scenario_id"])
+            if conv["assistant"] == "analyst" and run["status"] == "completed":
+                from backend.assistant import answers
+
+                view["answer"] = answers.for_run(view["receipts"])
             runs.append(view)
         attachments = [
             selected(r, ("id", "filename", "size_bytes", "status", "material_id"))
@@ -450,7 +458,7 @@ def erase(person: Principal, cid: str) -> dict:
             conn.execute(
                 f"DELETE FROM {table} WHERE run_id IN (SELECT id FROM ag_runs WHERE conversation_id=?)", (cid,)
             )
-        for table in ("ag_messages", "ag_attachments", "ag_runs"):
+        for table in ("ag_analysis_handles", "ag_messages", "ag_attachments", "ag_runs"):
             conn.execute(f"DELETE FROM {table} WHERE conversation_id=?", (cid,))
         conn.execute("DELETE FROM ag_conversations WHERE id=?", (cid,))
     for file in attachments:

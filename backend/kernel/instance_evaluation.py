@@ -113,7 +113,9 @@ def evaluate(ctx: CapabilityContext, body: RunEvaluation, kind: str) -> dict:
     result = objects.scan(
         ctx, ObjectScope(object_type=ident, binding_id=body.binding_id, where=body.where), deadline=deadline
     )
-    limit = min(body.limit, 20) if ctx.binding == "tool" else body.limit
+    from backend.assistant.analysis import result_limit
+
+    limit = result_limit(body.limit, ctx.binding)
     try:
         formulas = (
             [judgement.get("condition") or {}, judgement.get("requirement") or {}, *(judgement.get("exceptions") or [])]

@@ -39,9 +39,21 @@ export interface Receipt {
   as_of?: string;
   status?: string;
   summary?: Record<string, Value>;
-  sources?: { kind: string; id: string; version: number }[];
+  sources?: { kind: string; id: string; title?: string; version: number }[];
 }
 export interface Run {
+  answer?: {
+    conclusion: string;
+    facts: { label: string; value: string | number | boolean }[];
+    sources: {
+      receipt_id: string;
+      capability: string;
+      as_of: string;
+      sources: { kind: string; id: string; title?: string; version: number }[];
+    }[];
+    limitations: string[];
+    next: string[];
+  };
   id: string;
   stage_message: string;
   status: string;

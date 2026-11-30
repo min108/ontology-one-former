@@ -22,6 +22,13 @@ const SkillDesk = lazy(() =>
 );
 const AuthorityDesk = lazy(() => import('../features/build/workbenches/Authority'));
 const IntakePage = lazy(() => import('../features/build/IntakePage'));
+const AnalysisPage = lazy(() => import('../features/analysis/AnalysisPage'));
+const FeedbackPage = lazy(() =>
+  import('../features/analysis/Feedback').then((m) => ({ default: m.FeedbackPage })),
+);
+const EventsPage = lazy(() =>
+  import('../features/analysis/Feedback').then((m) => ({ default: m.EventsPage })),
+);
 const DemoSpace = lazy(() => import('../features/admin/demo/DemoSpace'));
 const GraphPage = lazy(() => import('../features/ontology/graph/GraphPage'));
 const ObjectWorkspace = lazy(() => import('../features/ontology/objects/ObjectWorkspace'));
@@ -186,6 +193,9 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
         <Route path="/build/intake" element={<IntakePage />} />
         <Route path="/build/changesets/:id" element={<ChangesetPage />} />
         <Route path="/govern/reviews" element={<ReviewsPage />} />
+        <Route path="/apply/analysis" element={<AnalysisPage />} />
+        <Route path="/apply/events" element={<EventsPage />} />
+        <Route path="/govern/feedback" element={<FeedbackPage />} />
         <Route path="/apply/artifacts" element={<ReportsPage />} />
         <Route path="/apply/artifacts/:id" element={<ReportsPage />} />
         {primaryNavigation(principal.role)

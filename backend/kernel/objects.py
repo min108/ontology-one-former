@@ -271,7 +271,9 @@ def query(ctx: CapabilityContext, body: ObjectQuery) -> dict:
         raise ApiError("VALIDATION_FAILED", "查询字段须为已绑定的对象属性。")
     entries = [{**row["input"], "_ref": row["object_ref"]} for row in result.rows]
     sort_rows(entries, body.order_by, lambda item: item.property)
-    limit = min(body.limit, 20) if ctx.binding == "tool" else body.limit
+    from backend.assistant.analysis import result_limit
+
+    limit = result_limit(body.limit, ctx.binding)
     return {
         "items": [
             {"values": {k: values.json_scalar(row.get(k)) for k in select}, "object_ref": row["_ref"]}
@@ -296,8 +298,12 @@ def aggregate(ctx: CapabilityContext, body: ObjectAggregate) -> dict:
         raise ApiError("VALIDATION_FAILED", "请核对分组、汇总属性及其名称。")
     rows = values.aggregate((r["input"] for r in result.rows), body.group_by, body.measures)
     sort_rows(rows, body.order_by, lambda item: item.field)
+    from backend.assistant.analysis import FULL_TABLE
+    from backend.domains.analysis_tables import MAX_ROWS
+
+    limit = MAX_ROWS + 1 if FULL_TABLE.get() is not None else body.limit
     return {
-        "items": [{k: values.json_scalar(v) for k, v in row.items()} for row in rows[: body.limit]],
+        "items": [{k: values.json_scalar(v) for k, v in row.items()} for row in rows[:limit]],
         "total": len(rows),
         "receipt": receipt(ctx, result, "aggregate"),
     }

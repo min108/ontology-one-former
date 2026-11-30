@@ -35,6 +35,7 @@ class BackupError(RuntimeError):
 # MySQL returns MEDIUMBLOB as bytes. Only these installation-owned encrypted
 # columns use the reversible transport encoding; JSON and business strings remain ordinary values.
 ENCRYPTED_COLUMNS = {
+    "ag_analysis_handles": {"recipe_enc"},
     "ag_conversations": {"summary_enc"},
     "ag_messages": {"content_enc"},
     "ag_steps": {"result_enc"},

@@ -63,14 +63,18 @@ def schema(ctx: CapabilityContext, body: ObjectType) -> InstanceResult:
     "object.query", "查询业务对象", ObjectQuery, InstanceResult, assistants=["builder", "analyst"], mcp=True
 )
 def query(ctx: CapabilityContext, body: ObjectQuery) -> InstanceResult:
-    return InstanceResult(data=objects.query(ctx, body))
+    from backend.assistant.analysis import capture_result
+
+    return InstanceResult(data=capture_result(objects.query(ctx, body)))
 
 
 @read_capability(
     "object.aggregate", "按业务属性汇总", ObjectAggregate, InstanceResult, assistants=["builder", "analyst"], mcp=True
 )
 def aggregate(ctx: CapabilityContext, body: ObjectAggregate) -> InstanceResult:
-    return InstanceResult(data=objects.aggregate(ctx, body))
+    from backend.assistant.analysis import capture_result
+
+    return InstanceResult(data=capture_result(objects.aggregate(ctx, body)))
 
 
 @read_capability(
@@ -84,14 +88,18 @@ def traverse(ctx: CapabilityContext, body: Traverse) -> InstanceResult:
     "rule.evaluate", "核对台账中的业务规则", RunEvaluation, InstanceResult, assistants=["builder", "analyst"], mcp=True
 )
 def evaluate_rule(ctx: CapabilityContext, body: RunEvaluation) -> InstanceResult:
-    return InstanceResult(data=instance_evaluation.evaluate(ctx, body, "rule"))
+    from backend.assistant.analysis import capture_result
+
+    return InstanceResult(data=capture_result(instance_evaluation.evaluate(ctx, body, "rule")))
 
 
 @read_capability(
     "metric.evaluate", "试算台账指标", RunEvaluation, InstanceResult, assistants=["builder", "analyst"], mcp=True
 )
 def evaluate_metric(ctx: CapabilityContext, body: RunEvaluation) -> InstanceResult:
-    return InstanceResult(data=instance_evaluation.evaluate(ctx, body, "metric"))
+    from backend.assistant.analysis import capture_result
+
+    return InstanceResult(data=capture_result(instance_evaluation.evaluate(ctx, body, "metric")))
 
 
 @read_capability("binding.derive", "从已确认字段推导绑定", BindingSpec, InstanceResult, permissions=["draft.read"])

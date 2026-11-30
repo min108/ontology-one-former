@@ -94,6 +94,10 @@ def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict, s
         _, membership = scoped(conn, person, scene_id)
         if not membership.membership:
             raise ApiError("NOT_FOUND")
+    if spec["capability"].startswith("analysis.") and spec["summary"].get("handle"):
+        from backend.assistant import analysis
+
+        analysis.read_handle(conn, person, spec["arguments"]["conversation_id"], spec["summary"]["handle"])
     refs = store.unpack(row["sources"])
     with visibility.assistant_publication(assistant == "analyst"):
         scope = visibility.scope_for(conn)
@@ -113,6 +117,7 @@ def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict, s
                 item = visibility.visible_entity(conn, ref["id"], scope=scope)
                 if item["version"] != ref["version"]:
                     raise ApiError("DATA_CHANGED")
+                ref["title"] = item["title"]
     return store.selected(row, ("id", "row_count", "scanned_rows", "as_of", "result_hash")) | {
         "capability": spec["capability"],
         "summary": spec["summary"],

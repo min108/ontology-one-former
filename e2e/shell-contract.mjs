@@ -41,7 +41,6 @@ export function secondaryPaths(workspace, role, permissions) {
     "/": [],
     "/build": [
       ...(permissions.includes("agent.builder.use") ? ["/build/assistant"] : []),
-      ...(permissions.includes("agent.builder.use") ? ["/build/assistant"] : []),
       "/build/intake",
       "/build/sources",
       "/build/ledgers",
@@ -60,8 +59,8 @@ export function secondaryPaths(workspace, role, permissions) {
       "/ontology/graph",
       ...(permissions.includes("federation.read") ? ["/group"] : []),
     ],
-    "/apply": ["/apply/skills", "/apply/assistant", "/apply/artifacts"],
-    "/govern": ["/govern/reviews", "/maintenance", "/impact"],
+    "/apply": ["/apply/skills", "/apply/assistant", "/apply/analysis", "/apply/events", "/apply/artifacts"],
+    "/govern": ["/govern/reviews", "/govern/feedback", "/maintenance", "/impact"],
     "/admin": [
       ...(role === "admin" ? ["/admin/users"] : []),
       "/admin/model",

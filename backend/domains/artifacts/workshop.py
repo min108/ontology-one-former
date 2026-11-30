@@ -1,0 +1,275 @@
+"""Authenticated composition of replayable reports and versioned, explicitly permitted sharing."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+from uuid import uuid4
+
+from backend import db
+from backend.assistant import analysis, store
+from backend.capabilities.context import CapabilityContext
+from backend.core.errors import ApiError
+from backend.domains.artifacts import editions, service
+from backend.security import store as identity_store
+from backend.security import visibility
+from backend.security.context import Principal
+
+if TYPE_CHECKING:
+    from backend.capabilities.analysis import BlockContent, Remove, Update, Version
+
+
+def references(conn: db.Connection, person: Principal, recipe: dict) -> None:
+    from backend.kernel import bindings
+
+    with visibility.assistant_publication(True):
+        scope = visibility.scope_for(conn, published_only=True)
+        for root in analysis.leaves(recipe):
+            for ref in root.get("sources", []):
+                if ref["kind"] == "binding":
+                    current = bindings.binding_row(conn, ref["id"])
+                    bindings.verify(conn, scope, current)
+                    if current["version"] != ref["version"] or current["source_version"] != ref["source_version"]:
+                        raise ApiError("DATA_CHANGED")
+                elif ref["kind"] == "entity":
+                    current = visibility.visible_entity(conn, ref["id"], scope=scope)
+                    if current["version"] != ref["version"]:
+                        raise ApiError("DATA_CHANGED")
+
+
+def authorize(conn: db.Connection, person: Principal, asset: dict, spec: dict, *, recompute: bool = True) -> None:
+    if spec.get("schema") != "report-1":
+        # Historical reports retain their exact file bytes; source visibility is checked on each access.
+        scope = visibility.scope_for(conn, published_only=True)
+        for source in spec.get("citations", {}).values():
+            if source.get("entity_id"):
+                entity = visibility.visible_entity(conn, source["entity_id"], scope=scope)
+                if entity["version"] != source["version"]:
+                    raise ApiError("DATA_CHANGED")
+        return
+    recipe = spec["_recipe"]
+    references(conn, person, recipe)
+    if recompute:
+        value = analysis.materialize(conn, person, asset["conversation_id"], recipe)
+        if analysis.digest(value) != spec["_digest"]:
+            raise ApiError("DATA_CHANGED")
+
+
+def block(kind: str, title: str, keys: list[str], **fields: object) -> dict:
+    return {"id": "B-" + uuid4().hex[:12], "type": kind, "title": title, "text": "", "citations": keys, **fields}
+
+
+def build(
+    conn: db.Connection,
+    person: Principal,
+    cid: str,
+    handle: str,
+    title: str,
+    template: str,
+    columns: list[str],
+    large: bool,
+) -> dict:
+    recipe, table = analysis.read_handle(conn, person, cid, handle)
+    if not table["columns"]:
+        raise ApiError("PRECONDITION_FAILED", "本次查询没有可展示的字段，请核对来源。")
+    selected = columns or table["columns"][:12]
+    if len(set(selected)) != len(selected) or set(selected) - set(table["columns"]):
+        raise ApiError("VALIDATION_FAILED", "请选择本次结果中已有的字段。")
+    refs = {}
+    now = db.now()
+    all_sources = analysis.provenance(recipe)
+    for i, src in enumerate(all_sources, 1):
+        key = "c" + str(i)
+        name = ("来自用户附件《" + src["label"] + "》") if src["kind"] == "attachment" else src["label"]
+        subject = src["sources"]
+        entity = next((v for v in subject if v["kind"] == "entity"), None)
+        version = entity["version"] if entity else 1
+        refs[key] = {
+            "title": name,
+            "source_title": name,
+            "quote": f"本次可复算结果共 {len(table['rows'])} 条。",
+            "version": version,
+            "locator": src["as_of"] + " · " + name,
+            "path": "/apply/assistant?conversation=" + cid,
+            "kind": src["kind"],
+            "source_ref": src["id"],
+            **({"entity_id": entity["id"]} if entity else {}),
+        }
+    keys = list(refs)
+    limit = 10000 if template == "ledger_export" else 2000
+    if len(table["rows"]) > 2000 and limit > 2000 and not large:
+        raise ApiError("CONFIRMATION_REQUIRED", "清单超过两千行，请先确认允许写入的明细范围。")
+    rows = [[r[c] for c in selected] for r in table["rows"][:limit]]
+    clipped = table["truncated"] or len(rows) < len(table["rows"])
+    limitations = "仅覆盖当前身份可读取的来源，统计范围固定在本次查询时点。"
+    if clipped:
+        limitations += " 本成果已截断，统计和清单不能代表来源的全部记录。"
+    if any(s["kind"] == "attachment" for s in all_sources):
+        limitations += " 含本人提交的附件，需对照原件复核。"
+    counts = {}
+    if "核对结论" in selected:
+        for row in table["rows"]:
+            outcome = row["核对结论"]
+            counts[outcome] = counts.get(outcome, 0) + 1
+    conclusion = (
+        "；".join(f"{k} {v} 条" for k, v in counts.items()) + "。"
+        if counts
+        else f"本次结果包括 {len(table['rows'])} 条记录。"
+    )
+    for ref in refs.values():
+        ref["quote"] += " " + conclusion
+    blocks = [block("key_findings", "核对结论" if counts else "主要发现", keys, text=conclusion)]
+    if counts:
+        blocks.append(
+            block("chart", "核对结论分布", keys, columns=["核对结论", "数量"], rows=[[k, v] for k, v in counts.items()])
+        )
+    blocks.append(
+        block(
+            "ledger" if template == "ledger_export" else "table",
+            "核对结果清单" if counts else "查询明细",
+            keys,
+            columns=selected,
+            rows=rows,
+        )
+    )
+    blocks.extend(
+        [block("limitations", "口径与局限", keys, text=limitations), block("evidence_list", "依据清单", keys)]
+    )
+    ident = "ART-" + uuid4().hex[:16]
+    spec = {
+        "schema": "report-1",
+        "spec": "report/1",
+        "meta": {
+            "org": identity_store.get_tenant(person.tenant_id)["name"],
+            "scope_note": limitations,
+            "as_of": min(s["as_of"] for s in all_sources),
+            "classification": "个人" if any(s["kind"] == "attachment" for s in all_sources) else "内部",
+            "toc": True,
+            "formats": list(editions.FORMATS),
+        },
+        "_handle": handle,
+        "_facts": {
+            "rows": len(table["rows"]),
+            "total": len(table["rows"]),
+            **{k: counts.get(v, 0) for k, v in analysis.OUTCOMES.items() if counts},
+        },
+        "title": title.strip(),
+        "template": template,
+        "created_at": now,
+        "source_label": "已核对的业务执行结果",
+        "blocks": blocks,
+        "citations": refs,
+        "formats": list(editions.FORMATS),
+        "_recipe": recipe,
+        "_digest": analysis.digest(table),
+        "truncated": clipped,
+        "large_detail_confirmed": large and len(rows) > 2000,
+    }
+    spec["_templates"] = {}
+    if "{{v:" in spec["title"]:
+        spec["_templates"]["title"] = {"title": spec["title"]}
+        spec["title"] = editions.resolve_values(spec, spec["title"], "title")
+    editions.check(spec)
+    conn.execute(
+        "INSERT INTO artifacts(id,title,template,owner_user_id,conversation_id,source_kind,created_at,updated_at) "
+        "VALUES(?,?,?,?,?,'analysis',?,?)",
+        (ident, spec["title"], template, person.user_id, cid, now, now),
+    )
+    service._save_version(conn, ident, 1, spec, all_sources[0]["id"], "从已核对的计算结果形成草稿")
+    from backend.domains import feedback
+
+    feedback.event(conn, person, "artifact", spec["title"], {"artifact_id": ident, "version": 1})
+    return {"id": ident, "version": 1, "title": title, "status": "draft", "href": "/apply/artifacts/" + ident}
+
+
+def current(ctx: CapabilityContext, ident: str, version: int) -> tuple:
+    conn = ctx.require_transaction()
+    asset = service._owned(conn, ident, lock=True)
+    if asset["current_version"] != version:
+        raise ApiError("VERSION_CONFLICT")
+    row = conn.execute(
+        "SELECT spec,run_id FROM artifact_versions WHERE artifact_id=? AND version=?", (ident, version)
+    ).fetchone()
+    spec = store.unpack(row["spec"])
+    if spec.get("schema") != "report-1":
+        raise ApiError("PRECONDITION_FAILED", "请从应用助手的已核对结果创建可编辑成果。")
+    authorize(conn, ctx.principal, asset, spec)
+    return conn, asset, spec, row["run_id"]
+
+
+def edit(ctx: CapabilityContext, body: BlockContent | Update | Remove, mode: str) -> dict:
+    conn, asset, spec, rid = current(ctx, body.artifact_id, body.expected_version)
+    if asset["status"] != "draft":
+        raise ApiError("PRECONDITION_FAILED", "请在草稿版本中修改内容。")
+    blocks = spec["blocks"]
+    if mode != "add":
+        original = next((b for b in blocks if b["id"] == body.block_id), None)
+        if not original:
+            raise ApiError("NOT_FOUND")
+    if mode == "remove":
+        blocks.remove(original)
+        spec["_templates"].pop(body.block_id, None)
+    else:
+        if set(body.citations) - spec["citations"].keys():
+            raise ApiError("EVIDENCE_NOT_FOUND")
+        if mode == "add":
+            original = block(body.kind, body.title, body.citations, text=body.text)
+            blocks.insert(max(0, len(blocks) - 1), original)
+        else:
+            original.update({"text": body.text, "title": body.title, "citations": body.citations})
+        spec["_templates"][original["id"]] = {k: original[k] for k in ("title", "text") if "{{v:" in original[k]}
+        for key, template in spec["_templates"][original["id"]].items():
+            original[key] = editions.resolve_values(spec, template, original["id"])
+    editions.check(spec)
+    return new_version(conn, asset, spec, rid, "按现有依据修改成果区块")
+
+
+def new_version(conn: db.Connection, asset: dict, spec: dict, rid: str, note: str) -> dict:
+    version = asset["current_version"] + 1
+    service._save_version(conn, asset["id"], version, spec, rid, note)
+    return {"id": asset["id"], "version": version, "status": asset["status"], "title": asset["title"]}
+
+
+def decision(ctx: CapabilityContext, body: Version, action: str) -> dict:
+    conn, asset, spec, _ = current(ctx, body.artifact_id, body.expected_version)
+    if action == "share":
+        if asset["status"] != "final" or asset["final_version"] != body.expected_version:
+            raise ApiError("PRECONDITION_FAILED", "请先定稿再共享。")
+        if any(s["type"] == "attachment" for s in analysis.leaves(spec["_recipe"])):
+            raise ApiError("PERMISSION_DENIED", "该成果引用了私有附件，仅本人可查看。")
+        conn.execute("UPDATE artifacts SET visibility='org',updated_at=? WHERE id=?", (db.now(), asset["id"]))
+        status = "final"
+    elif action == "finalize":
+        if asset["status"] != "draft":
+            raise ApiError("PRECONDITION_FAILED")
+        editions.check(spec, final=True)
+        conn.execute(
+            "UPDATE artifacts SET status='final',final_version=current_version,updated_at=? WHERE id=?",
+            (db.now(), asset["id"]),
+        )
+        status = "final"
+    else:
+        conn.execute(
+            "UPDATE artifacts SET status='archived',visibility='private',updated_at=? WHERE id=?",
+            (db.now(), asset["id"]),
+        )
+        status = "archived"
+    conn.execute(
+        "INSERT INTO artifact_access_log(artifact_id,version,user_id,action,at) VALUES(?,?,?,?,?)",
+        (asset["id"], body.expected_version, ctx.principal.user_id, action, db.now()),
+    )
+    from backend.domains import feedback
+
+    feedback.event(
+        conn,
+        ctx.principal,
+        "artifact",
+        asset["title"],
+        {"artifact_id": asset["id"], "version": body.expected_version},
+        public=action == "share",
+    )
+    return {
+        "id": asset["id"],
+        "status": status,
+        "version": body.expected_version,
+        "visibility": "org" if action == "share" else "private",
+    }

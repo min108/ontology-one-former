@@ -45,10 +45,13 @@ const entries: Record<Workspace, RouteEntry[]> = {
   apply: [
     { key: 'skill-shelf', label: terms.labels.r8_shelf, href: '/apply/skills' },
     { key: 'applications', label: terms.labels.r7_analyst, href: '/apply/assistant' },
+    { key: 'analysis', label: terms.labels.r9_analysis, href: '/apply/analysis' },
+    { key: 'work-events', label: terms.labels.r9_events, href: '/apply/events' },
     { key: 'reports', label: terms.labels.r2_reports_title, href: '/apply/artifacts' },
   ],
   govern: [
     { key: 'reviews', label: terms.labels.r2_reviews_title, href: '/govern/reviews' },
+    { key: 'feedback', label: terms.labels.r9_feedback_list, href: '/govern/feedback' },
     { key: 'maintenance', label: terms.labels.shell_maintenance, href: '/maintenance' },
     { key: 'impact', label: terms.labels.shell_impact, href: '/impact' },
   ],
@@ -77,8 +80,11 @@ export function readerPathAllowed(pathname: string): boolean {
     pathname === '/apply' ||
     pathname === '/apply/assistant' ||
     pathname === '/apply/skills' ||
+    pathname === '/apply/analysis' ||
+    pathname === '/apply/events' ||
+    pathname === '/govern/feedback' ||
     pathname === '/applications' ||
-    pathname === '/apply/artifacts' ||
+    /^\/apply\/artifacts(?:\/ART-[a-f0-9]{16})?$/.test(pathname) ||
     pathname === '/ontology' ||
     /^\/ontology\/(?:catalog|graph|objects(?:\/[^/]+)?|institution(?:\/common)?|collections(?:\/[^/]+)?|elements\/[^/]+)$/.test(
       pathname,

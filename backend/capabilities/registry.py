@@ -124,7 +124,13 @@ class Registry:
             raise ValueError("Scoped authorization requires a module or scenario permission")
         if set(preconditions) - CHECKS.keys():
             raise ValueError("Unknown precondition")
-        if "analyst" in assistants and effect not in READ_EFFECTS and domain not in {"artifact", "feedback"}:
+        private_question = id == "cq.create_from_answer" and permissions == ["feedback.create"] and confirm == "L1"
+        if (
+            "analyst" in assistants
+            and effect not in READ_EFFECTS
+            and domain not in {"artifact", "feedback"}
+            and not private_question
+        ):
             raise ValueError("Application assistant cannot bind this mutation")
         if mcp and effect not in READ_EFFECTS:
             raise ValueError("External tools must be read-only")

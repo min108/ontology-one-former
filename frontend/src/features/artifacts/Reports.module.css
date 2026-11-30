@@ -26,3 +26,9 @@
   font-size: var(--zy-font-caption);
   cursor: pointer;
 }
+
+.preview-frame {
+  width: var(--zy-full);
+  height: 65vh;
+  border: var(--zy-border-width) solid var(--zy-color-border);
+}

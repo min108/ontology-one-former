@@ -77,6 +77,10 @@ TABLE_CLASSIFICATION = dict.fromkeys(
         "org_settings",
         "competency_questions",
         "cq_runs",
+        "feedback_items",
+        "feedback_topics",
+        "feedback_reporters",
+        "work_events",
         "scn_requirements",
         "scn_asks",
         "scn_ask_items",
@@ -118,6 +122,7 @@ TABLE_CLASSIFICATION.update(
         (
             "ag_conversations",
             "ag_messages",
+            "ag_analysis_handles",
             "ag_runs",
             "ag_steps",
             "ag_events",

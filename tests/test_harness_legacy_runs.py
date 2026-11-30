@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, patch
 
 from fastapi import HTTPException
 
-from backend import legacy_harness_runs as legacy
+from backend.assistant import page_actions as legacy
 from backend.security.context import Principal, use_context
 
 

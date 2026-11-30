@@ -94,7 +94,19 @@ class AssistantRuns(unittest.TestCase):
         person = self.identity(client)
         listing = self.receipt(client.get("/api/v2/agent/workspaces/analyst"))["data"]
         self.assertTrue(listing["tools"])
-        self.assertTrue(all(t["level"] == "L0" for t in listing["tools"]))
+        private_actions = {
+            "artifact.compose",
+            "artifact.confirm_large_detail",
+            "artifact.add_blocks",
+            "artifact.update_block",
+            "artifact.remove_block",
+            "artifact.finalize",
+            "artifact.share",
+            "artifact.archive",
+            "feedback.report_gap",
+            "cq.create_from_answer",
+        }
+        self.assertEqual({t["id"] for t in listing["tools"] if t["level"] != "L0"}, private_actions)
         self.rejected(client.get("/api/v2/agent/workspaces/builder"), 403)
         cid = self.post(client, "conversations", {"assistant": "analyst"})["id"]
         base = {"conversation_id": cid, "text": "核对合同", "client_token": "read-only-check-001"}
