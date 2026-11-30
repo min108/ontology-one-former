@@ -7,7 +7,6 @@ from backend.core.errors import ApiError
 from backend.security.permissions import permissions_for
 from tests.security.test_permissions import principal
 
-
 BINDING = {"object_type": "contract", "source_kind": "dataset", "source_id": "ledger", "sheet_name": "records"}
 BINDING_VERSION = {"binding_id": "binding", "version": 1}
 INSTANCE_INPUTS = {

@@ -34,8 +34,11 @@ importlib.import_module("backend.capabilities.questions")
 router = APIRouter(prefix="/api/v2")
 
 router.include_router(system_router)
-CapabilityInput = reduce(or_, (item.input for item in registry.entries.values()))
-CapabilityOutput = reduce(or_, (item.output for item in registry.entries.values()))
+# The MCP server can register read tools before the HTTP app starts.
+# A stable order keeps the OpenAPI contract identical in both processes.
+contracts = sorted(registry.entries.values(), key=lambda item: item.id)
+CapabilityInput = reduce(or_, (item.input for item in contracts))
+CapabilityOutput = reduce(or_, (item.output for item in contracts))
 ERROR_RESPONSES = {code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 422, 500, 503)}
 
 
