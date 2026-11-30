@@ -31,6 +31,9 @@ importlib.import_module("backend.capabilities.objects")
 importlib.import_module("backend.capabilities.graph_view")
 importlib.import_module("backend.capabilities.demo")
 importlib.import_module("backend.capabilities.questions")
+importlib.import_module("backend.capabilities.scenarios")
+importlib.import_module("backend.capabilities.construction")
+importlib.import_module("backend.capabilities.review_work")
 router = APIRouter(prefix="/api/v2")
 
 router.include_router(system_router)
@@ -65,5 +68,6 @@ for module in (
     "releases",
     "collections",
     "demo",
+    "sources",
 ):
     router.include_router(importlib.import_module("backend.api.v2." + module).router)

@@ -1,6 +1,7 @@
+import { ReviewWork } from './sources/ReviewWork';
 import { Alert, Button, Input, Modal, Select } from 'antd';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../../api/client';
 import type { ReviewBody, ReviewListResult, ReviewResult } from '../../api/generated/types';
 import {
@@ -33,8 +34,9 @@ export default function ReviewsPage() {
   return identity.canRead ? <Inbox key={identity.key} /> : <BuildForbidden title={copy.r2_reviews_title} />;
 }
 function Inbox() {
+  const [searchParams] = useSearchParams();
   const [kind, setKind] = useState(''),
-    [selected, setSelected] = useState('');
+    [selected, setSelected] = useState(searchParams.get('entity') || '');
   const list = useResource<ReviewListResult>('/v2/reviews?kind=' + kind);
   const professional = useUiStore((state) => state.viewMode === 'professional');
   const [busy, setBusy] = useState(false),
@@ -200,6 +202,7 @@ function Inbox() {
         />
       }
     >
+      <ReviewWork onSelect={setSelected} />
       {(error || list.error) && !confirmation && (
         <Alert
           type="error"

@@ -25,6 +25,16 @@ const ElementPage = lazy(() => import('../features/ontology/ElementPage'));
 const InstitutionPage = lazy(() => import('../features/ontology/InstitutionPage'));
 const CollectionsPage = lazy(() => import('../features/ontology/CollectionsPage'));
 const MaterialReaderPage = lazy(() => import('../features/ontology/MaterialReaderPage'));
+const Sources = lazy(() =>
+  import('../features/build/sources/SourceDesk').then((m) => ({ default: m.SourceDirectory })),
+);
+const Source = lazy(() =>
+  import('../features/build/sources/SourceDesk').then((m) => ({ default: m.SourceDetail })),
+);
+const Ledger = lazy(() => import('../features/build/sources/LedgerPage'));
+const Scenes = lazy(() => import('../features/build/scenarios/SceneDirectory'));
+const TaskPage = lazy(() => import('../features/build/scenarios/TaskPage'));
+const ScenePage = lazy(() => import('../features/build/scenarios/ScenePage'));
 const ChangesetPage = lazy(() => import('../features/build/ChangesetPage'));
 const ReviewsPage = lazy(() => import('../features/build/ReviewsPage'));
 const Home = lazy(() => import('../features/home/Home'));
@@ -125,6 +135,13 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
             )
           }
         />
+        <Route path="/build/sources" element={<Sources />} />
+        <Route path="/build/sources/:id" element={<Source />} />
+        <Route path="/build/ledgers" element={<Sources ledger />} />
+        <Route path="/build/ledgers/:id" element={<Ledger />} />
+        <Route path="/build/scenarios" element={<Scenes />} />
+        <Route path="/build/scenarios/:id/tasks/:taskId" element={<TaskPage />} />
+        <Route path="/build/scenarios/:id" element={<ScenePage />} />
         <Route path="/build/intake" element={<IntakePage />} />
         <Route path="/build/changesets/:id" element={<ChangesetPage />} />
         <Route path="/govern/reviews" element={<ReviewsPage />} />

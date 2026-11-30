@@ -6,6 +6,7 @@ from unittest.mock import patch
 from pydantic import ValidationError
 
 from backend.security.context import Principal
+from tests.r6.contracts import CONSTRUCTION
 
 
 class IdentityContracts(unittest.TestCase):
@@ -17,6 +18,7 @@ class IdentityContracts(unittest.TestCase):
         self.assertEqual(
             set(registry.entries),
             {
+                *CONSTRUCTION,
                 "meta.kinds",
                 "session.whoami",
                 "org.tree",

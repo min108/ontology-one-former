@@ -97,7 +97,7 @@ it('moves the selected mixed-file group and keeps the other files available', as
   });
   expect(await screen.findByText('two.xlsx')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: terms.labels.home_intake_materials }));
-  expect(screen.getByTestId('location')).toHaveTextContent('/materials?upload=1&intake=');
+  expect(screen.getByTestId('location')).toHaveTextContent('/build/sources?upload=1&intake=');
   fireEvent.click(await screen.findByRole('button', { name: terms.labels.home_continue }));
   expect(await screen.findByText('two.xlsx')).toBeInTheDocument();
   expect(within(screen.getByRole('dialog')).queryByText('one.md')).not.toBeInTheDocument();

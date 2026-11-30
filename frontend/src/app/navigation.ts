@@ -24,12 +24,12 @@ const entries: Record<Workspace, RouteEntry[]> = {
   home: [],
   build: [
     { key: 'intake', label: terms.labels.r2_intake_nav, href: '/build/intake' },
-    { key: 'materials', label: terms.labels.shell_materials, href: '/materials' },
-    { key: 'datasets', label: terms.labels.shell_datasets, href: '/datasets' },
+    { key: 'materials', label: terms.labels.r6_source_center, href: '/build/sources' },
+    { key: 'datasets', label: terms.labels.r6_ledger_hub, href: '/build/ledgers' },
     { key: 'sources', label: terms.labels.shell_sources, href: '/data-sources' },
     { key: 'experience', label: terms.labels.shell_experience, href: '/experience' },
     { key: 'skills', label: terms.labels.shell_skills, href: '/skill-development' },
-    { key: 'projects', label: terms.labels.shell_projects, href: '/projects' },
+    { key: 'projects', label: terms.labels.r6_scenes, href: '/build/scenarios' },
     { key: 'work', label: terms.labels.shell_work, href: '/work' },
   ],
   ontology: [
@@ -71,6 +71,7 @@ export function readerPathAllowed(pathname: string): boolean {
     pathname === '/' ||
     pathname === '/account/security' ||
     pathname === '/demo-space' ||
+    /^\/build\/scenarios(?:\/[^/]+(?:\/tasks\/[^/]+)?)?$/.test(pathname) ||
     pathname === '/apply' ||
     pathname === '/apply/artifacts' ||
     pathname === '/ontology' ||
@@ -123,6 +124,15 @@ export function workspaceFor(pathname: string): Workspace {
 }
 
 export function routeEntry(pathname: string): RouteEntry | undefined {
+  const retainedDetails = [
+    { key: 'materials', label: terms.labels.shell_materials, href: '/materials' },
+    { key: 'datasets', label: terms.labels.shell_datasets, href: '/datasets' },
+    { key: 'projects', label: terms.labels.shell_projects, href: '/projects' },
+  ];
+  const retained = retainedDetails.find(
+    (entry) => pathname === entry.href || pathname.startsWith(entry.href + '/'),
+  );
+  if (retained) return retained;
   if (pathname.startsWith('/tasks/')) return entries.build.find((entry) => entry.key === 'work');
   if (pathname.startsWith('/knowledge/collections/'))
     return entries.ontology.find((entry) => entry.key === 'assets');

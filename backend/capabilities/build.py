@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from typing import Literal
 
-from pydantic import Field, JsonValue
+from pydantic import Field, JsonValue, model_validator
 
 from backend.capabilities.context import CapabilityContext
 from backend.capabilities.gate_models import GateWaivers
@@ -17,8 +17,19 @@ class BuildResult(StrictModel):
 
 
 class RecipeStart(StrictModel):
-    material_id: str = Field(min_length=1, max_length=191)
-    recipe: Literal["A"] = "A"
+    material_id: str | None = Field(default=None, min_length=1, max_length=191)
+    recipe: Literal["A", "B"] = "A"
+    dataset_id: str | None = Field(default=None, min_length=1, max_length=191)
+    version: int | None = Field(default=None, ge=1)
+    sheet: str = Field(default="", max_length=255)
+
+    @model_validator(mode="after")
+    def source_for_recipe(self) -> "RecipeStart":
+        if self.recipe == "A" and (not self.material_id or self.dataset_id or self.sheet or self.version):
+            raise ValueError("请选择原始素材")
+        if self.recipe == "B" and (not self.dataset_id or not self.version or self.material_id):
+            raise ValueError("请选择台账和当前版本")
+        return self
 
 
 class RecipeStatus(StrictModel):
@@ -93,6 +104,13 @@ def declaration(ident: str, title: str, model: type[StrictModel], permission: st
 
 @declaration("recipe.start", "开始整理", RecipeStart, "build.edit")
 def recipe_start(ctx: CapabilityContext, body: RecipeStart) -> BuildResult:
+    if body.recipe == "B":
+        from backend.capabilities.registry import registry
+
+        result = registry.invoke(
+            "dataset.match_columns", ctx, {"entity_id": body.dataset_id, "version": body.version, "sheet": body.sheet}
+        )
+        return BuildResult(data=result.data)
     return BuildResult(data=build.start(body.material_id))
 
 

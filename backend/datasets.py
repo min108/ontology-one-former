@@ -80,8 +80,10 @@ def db():
         conn.close()
 
 
-def get_entity(conn, dataset_id):
-    row = conn.execute("SELECT * FROM entities WHERE id=? AND kind='dataset'", (dataset_id,)).fetchone()
+def get_entity(conn, dataset_id, *, lock=False):
+    row = conn.execute(
+        "SELECT * FROM entities WHERE id=? AND kind='dataset'" + (" FOR UPDATE" if lock else ""), (dataset_id,)
+    ).fetchone()
     if not row:
         raise HTTPException(404, "未找到这份单位数据台账")
     return entity_json(row)
@@ -794,26 +796,30 @@ class GrainBody(BaseModel):
 @router.put("/datasets/{dataset_id}/sheets/{sheet_name}/grain")
 def set_grain(dataset_id: str, sheet_name: str, body: GrainBody):
     with db() as conn:
-        entity = get_entity(conn, dataset_id)
-        row = conn.execute(
-            "SELECT payload FROM dataset_sheets WHERE dataset_id=? AND sheet_name=?", (dataset_id, sheet_name)
-        ).fetchone()
-        if not row:
-            raise HTTPException(404, "工作表不存在")
-        payload = json.loads(row["payload"])
-        payload.update(grain=body.grain.strip(), grain_confirmed=body.confirmed)
-        conn.execute(
-            "UPDATE dataset_sheets SET payload=? WHERE dataset_id=? AND sheet_name=?",
-            (jd(payload), dataset_id, sheet_name),
-        )
-        ep = entity["payload"]
-        ep["grain"] = body.grain.strip()
-        ep["published_for_analysis"] = False
-        ep["analysis_readiness"] = "not_ready"
-        update_payload(conn, entity, ep, f"确认{sheet_name}的一行含义")
-        conn.execute("UPDATE entities SET status='draft' WHERE id=?", (dataset_id,))
-        log(conn, dataset_id, "确认记录含义", f"{sheet_name}：{body.grain.strip()}")
-        return {"ok": True, "readiness": readiness(conn, dataset_id)}
+        return set_grain_in(conn, dataset_id, sheet_name, body)
+
+
+def set_grain_in(conn, dataset_id, sheet_name, body):
+    entity = get_entity(conn, dataset_id, lock=True)
+    row = conn.execute(
+        "SELECT payload FROM dataset_sheets WHERE dataset_id=? AND sheet_name=?", (dataset_id, sheet_name)
+    ).fetchone()
+    if not row:
+        raise HTTPException(404, "工作表不存在")
+    payload = json.loads(row["payload"])
+    payload.update(grain=body.grain.strip(), grain_confirmed=body.confirmed)
+    conn.execute(
+        "UPDATE dataset_sheets SET payload=? WHERE dataset_id=? AND sheet_name=?",
+        (jd(payload), dataset_id, sheet_name),
+    )
+    ep = entity["payload"]
+    ep["grain"] = body.grain.strip()
+    ep["published_for_analysis"] = False
+    ep["analysis_readiness"] = "not_ready"
+    update_payload(conn, entity, ep, f"确认{sheet_name}的一行含义")
+    conn.execute("UPDATE entities SET status='draft' WHERE id=?", (dataset_id,))
+    log(conn, dataset_id, "确认记录含义", f"{sheet_name}：{body.grain.strip()}")
+    return {"ok": True, "readiness": readiness(conn, dataset_id)}
 
 
 class MappingItem(BaseModel):
@@ -847,128 +853,128 @@ def transform_value(value, transform):
 @router.put("/datasets/{dataset_id}/mappings")
 def save_mappings(dataset_id: str, body: MappingsBody):
     with db() as conn:
-        entity = get_entity(conn, dataset_id)
-        if body.expected_version is not None and entity["version"] != body.expected_version:
-            raise HTTPException(409, "台账在识别后已发生变更，请刷新并重新核对，避免覆盖新的对应方案")
+        return save_mappings_in(conn, dataset_id, body)
+
+
+def save_mappings_in(conn, dataset_id, body):
+    entity = get_entity(conn, dataset_id, lock=True)
+    if body.expected_version is not None and entity["version"] != body.expected_version:
+        raise HTTPException(409, "台账在识别后已发生变更，请刷新并重新核对，避免覆盖新的对应方案")
+    if (
+        not body.mappings
+        or len(body.mappings) > 500
+        or len({m.column_name for m in body.mappings}) != len(body.mappings)
+    ):
+        raise HTTPException(422, "请选择1至500个不重复的原字段")
+    known = {m["column_name"] for m in mappings_for(conn, dataset_id)}
+    for item in body.mappings:
+        if item.column_name not in known:
+            raise HTTPException(422, f"原表不存在字段：{item.column_name}")
+        if item.transform not in ("identity", "scale10000", "scale0.0001", "trim"):
+            raise HTTPException(422, "当前支持直接对应、万元转元、元转万元和清理首尾空格")
+        if item.status not in ("confirmed", "suggested", "unmapped"):
+            raise HTTPException(422, "字段状态无效")
         if (
-            not body.mappings
-            or len(body.mappings) > 500
-            or len({m.column_name for m in body.mappings}) != len(body.mappings)
+            item.standard_id
+            and not conn.execute("SELECT 1 FROM entities WHERE id=? AND kind='data'", (item.standard_id,)).fetchone()
         ):
-            raise HTTPException(422, "请选择1至500个不重复的原字段")
-        known = {m["column_name"] for m in mappings_for(conn, dataset_id)}
-        for item in body.mappings:
-            if item.column_name not in known:
-                raise HTTPException(422, f"原表不存在字段：{item.column_name}")
-            if item.transform not in ("identity", "scale10000", "scale0.0001", "trim"):
-                raise HTTPException(422, "当前支持直接对应、万元转元、元转万元和清理首尾空格")
-            if item.status not in ("confirmed", "suggested", "unmapped"):
-                raise HTTPException(422, "字段状态无效")
-            if (
-                item.standard_id
-                and not conn.execute(
-                    "SELECT 1 FROM entities WHERE id=? AND kind='data'", (item.standard_id,)
-                ).fetchone()
-            ):
-                raise HTTPException(422, f"标准数据项不存在：{item.standard_id}")
-            if item.status == "confirmed" and not item.standard_id:
-                raise HTTPException(422, "确认对应前请选择标准数据项；无适合项时保留原字段")
-            review_id = item.payload.get("ai_review_id")
-            if review_id:
-                review_row = conn.execute(
-                    "SELECT * FROM dataset_ai_reviews WHERE id=? AND dataset_id=?", (review_id, dataset_id)
-                ).fetchone()
-                if not review_row or review_row["dataset_version"] != entity["version"]:
-                    raise HTTPException(409, "该AI建议已过期或不属于当前台账，请重新识别或人工核对")
-                result = next(
-                    (r for r in json.loads(review_row["payload"])["items"] if r["column_name"] == item.column_name),
-                    None,
-                )
-                if (
-                    not result
-                    or not result["can_apply"]
-                    or result["standard_id"] != item.standard_id
-                    or result["transform"] != item.transform
-                ):
-                    raise HTTPException(422, "所选AI建议不完整或已被校验拦截，请改用人工核对")
-                standard_now = conn.execute("SELECT version FROM entities WHERE id=?", (item.standard_id,)).fetchone()
-                if not standard_now or standard_now["version"] != result["standard_version"]:
-                    raise HTTPException(409, "建议依据的标准项已经修订，请重新识别或人工核对")
-            if item.standard_id:
-                standard = entity_json(
-                    conn.execute("SELECT * FROM entities WHERE id=?", (item.standard_id,)).fetchone()
-                )
-                old_mapping = next(m for m in mappings_for(conn, dataset_id) if m["column_name"] == item.column_name)
-                checks = mapping_checks(
-                    old_mapping,
-                    standard,
-                    item.transform,
-                    [_sheet_context(conn, dataset_id, s) for s in sheets_for(conn, dataset_id)],
-                    entity,
-                )
-                if checks["errors"]:
-                    raise HTTPException(422, "；".join(checks["errors"]))
-                if item.status == "confirmed" and any("费用类别混合" in warning for warning in checks["warnings"]):
-                    raise HTTPException(
-                        422,
-                        "本工作表包含多类费用，不能把整列报销单号确认为单一费用类别。请按业务类别拆分接入范围，或起草通用报销单标准并经审核发布后对应。",
-                    )
-                sheet_scope = old_mapping.get("payload", {}).get("sheet_names", [])
-                if item.status == "confirmed" and any(
-                    not s.get("grain_confirmed")
-                    for s in sheets_for(conn, dataset_id)
-                    if not sheet_scope or s["name"] in sheet_scope
-                ):
-                    raise HTTPException(422, "请先在原表与明细中确认工作表的一行含义，再确认字段对应")
-                if item.status == "confirmed" and (
-                    standard["status"] != "published" or standard["payload"].get("active_asset") is False
-                ):
-                    raise HTTPException(422, "该标准项尚未发布，只能暂存为候选；请先完成数据字典审核与发布，再确认对应")
-                if item.status == "confirmed" and not str(item.payload.get("reason", "")).strip():
-                    raise HTTPException(422, "请填写已核对业务含义、主体角色、单位及粒度的口径说明")
-            old = conn.execute(
-                "SELECT payload FROM mappings WHERE dataset_id=? AND column_name=?", (dataset_id, item.column_name)
+            raise HTTPException(422, f"标准数据项不存在：{item.standard_id}")
+        if item.status == "confirmed" and not item.standard_id:
+            raise HTTPException(422, "确认对应前请选择标准数据项；无适合项时保留原字段")
+        review_id = item.payload.get("ai_review_id")
+        if review_id:
+            review_row = conn.execute(
+                "SELECT * FROM dataset_ai_reviews WHERE id=? AND dataset_id=?", (review_id, dataset_id)
             ).fetchone()
-            payload = json.loads(old["payload"] or "{}")
-            if item.payload.get("source_column") not in (None, payload.get("source_column")) or item.payload.get(
-                "sheet_names"
-            ) not in (None, payload.get("sheet_names")):
-                raise HTTPException(422, "字段来源与工作表归属不可在对应时改写")
-            payload.update({k: v for k, v in item.payload.items() if k not in ("source_column", "sheet_names")})
-            payload.update(
-                confirmed_at=now() if item.status == "confirmed" else None,
-                confirmed_by=require_context().user_id if item.status == "confirmed" else None,
-                confirmed_standard_version=standard["version"] if item.status == "confirmed" else None,
+            if not review_row or review_row["dataset_version"] != entity["version"]:
+                raise HTTPException(409, "该AI建议已过期或不属于当前台账，请重新识别或人工核对")
+            result = next(
+                (r for r in json.loads(review_row["payload"])["items"] if r["column_name"] == item.column_name),
+                None,
             )
-            conn.execute(
-                "UPDATE mappings SET standard_id=?,transform=?,status=?,payload=? WHERE dataset_id=? AND column_name=?",
-                (item.standard_id, item.transform, item.status, jd(payload), dataset_id, item.column_name),
+            if (
+                not result
+                or not result["can_apply"]
+                or result["standard_id"] != item.standard_id
+                or result["transform"] != item.transform
+            ):
+                raise HTTPException(422, "所选AI建议不完整或已被校验拦截，请改用人工核对")
+            standard_now = conn.execute("SELECT version FROM entities WHERE id=?", (item.standard_id,)).fetchone()
+            if not standard_now or standard_now["version"] != result["standard_version"]:
+                raise HTTPException(409, "建议依据的标准项已经修订，请重新识别或人工核对")
+        if item.standard_id:
+            standard = entity_json(conn.execute("SELECT * FROM entities WHERE id=?", (item.standard_id,)).fetchone())
+            old_mapping = next(m for m in mappings_for(conn, dataset_id) if m["column_name"] == item.column_name)
+            checks = mapping_checks(
+                old_mapping,
+                standard,
+                item.transform,
+                [_sheet_context(conn, dataset_id, s) for s in sheets_for(conn, dataset_id)],
+                entity,
             )
-        for review_id in {m.payload.get("ai_review_id") for m in body.mappings if m.payload.get("ai_review_id")}:
-            review_row = conn.execute("SELECT payload FROM dataset_ai_reviews WHERE id=?", (review_id,)).fetchone()
-            rp = json.loads(review_row["payload"])
-            rp["applied_columns"] = list(
-                dict.fromkeys(
-                    rp.get("applied_columns", [])
-                    + [m.column_name for m in body.mappings if m.payload.get("ai_review_id") == review_id]
+            if checks["errors"]:
+                raise HTTPException(422, "；".join(checks["errors"]))
+            if item.status == "confirmed" and any("费用类别混合" in warning for warning in checks["warnings"]):
+                raise HTTPException(
+                    422,
+                    "本工作表包含多类费用，不能把整列报销单号确认为单一费用类别。请按业务类别拆分接入范围，或起草通用报销单标准并经审核发布后对应。",
                 )
-            )
-            rp["applied_at"] = now()
-            conn.execute("UPDATE dataset_ai_reviews SET payload=? WHERE id=?", (jd(rp), review_id))
-        version = conn.execute(
-            "SELECT COALESCE(MAX(version),0)+1 v FROM dataset_mapping_versions WHERE dataset_id=?", (dataset_id,)
-        ).fetchone()["v"]
-        conn.execute(
-            "INSERT INTO dataset_mapping_versions(dataset_id,version,snapshot,reason,created_at) VALUES(?,?,?,?,?)",
-            (dataset_id, version, jd(mappings_for(conn, dataset_id)), body.reason, now()),
+            sheet_scope = old_mapping.get("payload", {}).get("sheet_names", [])
+            if item.status == "confirmed" and any(
+                not s.get("grain_confirmed")
+                for s in sheets_for(conn, dataset_id)
+                if not sheet_scope or s["name"] in sheet_scope
+            ):
+                raise HTTPException(422, "请先在原表与明细中确认工作表的一行含义，再确认字段对应")
+            if item.status == "confirmed" and (
+                standard["status"] != "published" or standard["payload"].get("active_asset") is False
+            ):
+                raise HTTPException(422, "该标准项尚未发布，只能暂存为候选；请先完成数据字典审核与发布，再确认对应")
+            if item.status == "confirmed" and not str(item.payload.get("reason", "")).strip():
+                raise HTTPException(422, "请填写已核对业务含义、主体角色、单位及粒度的口径说明")
+        old = conn.execute(
+            "SELECT payload FROM mappings WHERE dataset_id=? AND column_name=?", (dataset_id, item.column_name)
+        ).fetchone()
+        payload = json.loads(old["payload"] or "{}")
+        if item.payload.get("source_column") not in (None, payload.get("source_column")) or item.payload.get(
+            "sheet_names"
+        ) not in (None, payload.get("sheet_names")):
+            raise HTTPException(422, "字段来源与工作表归属不可在对应时改写")
+        payload.update({k: v for k, v in item.payload.items() if k not in ("source_column", "sheet_names")})
+        payload.update(
+            confirmed_at=now() if item.status == "confirmed" else None,
+            confirmed_by=require_context().user_id if item.status == "confirmed" else None,
+            confirmed_standard_version=standard["version"] if item.status == "confirmed" else None,
         )
-        sync_mapping_relations(conn, dataset_id)
-        payload = entity["payload"]
-        payload.update(mapping_version=version, published_for_analysis=False, analysis_readiness="not_ready")
-        update_payload(conn, entity, payload, body.reason)
-        conn.execute("UPDATE entities SET status='draft' WHERE id=?", (dataset_id,))
-        log(conn, dataset_id, "字段对应修订", f"修订{len(body.mappings)}个字段，形成对应方案第{version}版；需重新发布")
-        return {"ok": True, "mapping_version": version, "readiness": readiness(conn, dataset_id)}
+        conn.execute(
+            "UPDATE mappings SET standard_id=?,transform=?,status=?,payload=? WHERE dataset_id=? AND column_name=?",
+            (item.standard_id, item.transform, item.status, jd(payload), dataset_id, item.column_name),
+        )
+    for review_id in {m.payload.get("ai_review_id") for m in body.mappings if m.payload.get("ai_review_id")}:
+        review_row = conn.execute("SELECT payload FROM dataset_ai_reviews WHERE id=?", (review_id,)).fetchone()
+        rp = json.loads(review_row["payload"])
+        rp["applied_columns"] = list(
+            dict.fromkeys(
+                rp.get("applied_columns", [])
+                + [m.column_name for m in body.mappings if m.payload.get("ai_review_id") == review_id]
+            )
+        )
+        rp["applied_at"] = now()
+        conn.execute("UPDATE dataset_ai_reviews SET payload=? WHERE id=?", (jd(rp), review_id))
+    version = conn.execute(
+        "SELECT COALESCE(MAX(version),0)+1 v FROM dataset_mapping_versions WHERE dataset_id=?", (dataset_id,)
+    ).fetchone()["v"]
+    conn.execute(
+        "INSERT INTO dataset_mapping_versions(dataset_id,version,snapshot,reason,created_at) VALUES(?,?,?,?,?)",
+        (dataset_id, version, jd(mappings_for(conn, dataset_id)), body.reason, now()),
+    )
+    sync_mapping_relations(conn, dataset_id)
+    payload = entity["payload"]
+    payload.update(mapping_version=version, published_for_analysis=False, analysis_readiness="not_ready")
+    update_payload(conn, entity, payload, body.reason)
+    conn.execute("UPDATE entities SET status='draft' WHERE id=?", (dataset_id,))
+    log(conn, dataset_id, "字段对应修订", f"修订{len(body.mappings)}个字段，形成对应方案第{version}版；需重新发布")
+    return {"ok": True, "mapping_version": version, "readiness": readiness(conn, dataset_id)}
 
 
 @router.post("/datasets/{dataset_id}/mapping-preview")
@@ -1276,18 +1282,16 @@ async def recognize_mappings(dataset_id: str, body: RecognitionBody):
     }
 
     async def ask(fields, stage):
-        answer = await ai.complete(
+        from backend.domains.task_json import FieldBatch, complete_json
+
+        parsed = await complete_json(
             [
                 {"role": "system", "content": system},
                 {"role": "user", "content": jd(dict(base_context, stage=stage, fields=fields))},
             ],
-            json_mode=True,
+            FieldBatch,
         )
-        parsed = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", answer.strip()))
-        items = parsed.get("items") if isinstance(parsed, dict) else None
-        if not isinstance(items, list):
-            raise ValueError("缺少逐字段结果")
-        return items
+        return parsed["items"]
 
     raw, failures, stages = {}, {}, {}
     for offset in range(0, len(inputs), 6):
@@ -1662,31 +1666,35 @@ class PublishBody(BaseModel):
 @router.post("/datasets/{dataset_id}/publish")
 def publish_dataset(dataset_id: str, body: PublishBody):
     with db() as conn:
-        entity = get_entity(conn, dataset_id)
-        state = readiness(conn, dataset_id)
-        if state["grain_missing"]:
-            raise HTTPException(422, "请先确认各工作表的一行含义：" + "、".join(state["grain_missing"]))
-        if state["unconfirmed"] and not body.acknowledge_unconfirmed:
-            raise HTTPException(
-                409, f"仍有{len(state['unconfirmed'])}个字段未确认。请确认这些字段仅保留原貌，不进入标准化计算。"
-            )
-        payload = entity["payload"]
-        payload.update(
-            published_for_analysis=state["confirmed"] > 0,
-            analysis_readiness=state["state"],
-            published_at=now(),
-            published_mapping_version=payload.get("mapping_version", 1),
-            excluded_columns=state["unconfirmed"],
+        return publish_dataset_in(conn, dataset_id, body)
+
+
+def publish_dataset_in(conn, dataset_id, body):
+    entity = get_entity(conn, dataset_id, lock=True)
+    state = readiness(conn, dataset_id)
+    if state["grain_missing"]:
+        raise HTTPException(422, "请先确认各工作表的一行含义：" + "、".join(state["grain_missing"]))
+    if state["unconfirmed"] and not body.acknowledge_unconfirmed:
+        raise HTTPException(
+            409, f"仍有{len(state['unconfirmed'])}个字段未确认。请确认这些字段仅保留原貌，不进入标准化计算。"
         )
-        update_payload(conn, entity, payload, "发布台账与已确认字段对应")
-        conn.execute("UPDATE entities SET status='published' WHERE id=?", (dataset_id,))
-        log(
-            conn,
-            dataset_id,
-            "台账发布",
-            f"{state['confirmed']}个已确认标准字段可供场景选用，{len(state['unconfirmed'])}个原字段暂不进入标准化计算",
-        )
-        return {"ok": True, "readiness": state, "message": "台账已发布；运行业务场景时仍需逐项检查必需字段。"}
+    payload = entity["payload"]
+    payload.update(
+        published_for_analysis=state["confirmed"] > 0,
+        analysis_readiness=state["state"],
+        published_at=now(),
+        published_mapping_version=payload.get("mapping_version", 1),
+        excluded_columns=state["unconfirmed"],
+    )
+    update_payload(conn, entity, payload, "发布台账与已确认字段对应")
+    conn.execute("UPDATE entities SET status='published' WHERE id=?", (dataset_id,))
+    log(
+        conn,
+        dataset_id,
+        "台账发布",
+        f"{state['confirmed']}个已确认标准字段可供场景选用，{len(state['unconfirmed'])}个原字段暂不进入标准化计算",
+    )
+    return {"ok": True, "readiness": state, "message": "台账已发布；运行业务场景时仍需逐项检查必需字段。"}
 
 
 @router.get("/datasets/{dataset_id}/quality")

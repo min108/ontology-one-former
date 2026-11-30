@@ -71,8 +71,9 @@ ROLE_LABELS = {
 }
 
 
-def _get(c, eid, kind=None):
-    e = entity_json(c.execute("SELECT * FROM entities WHERE id=?", (eid,)).fetchone())
+def _get(c, eid, kind=None, *, lock=False):
+    query = "SELECT * FROM entities WHERE id=?" + (" FOR UPDATE" if lock else "")
+    e = entity_json(c.execute(query, (eid,)).fetchone())
     if not e or (kind and e["kind"] != kind):
         raise HTTPException(404, "未找到对应的专题或工作对象。")
     return e
@@ -217,43 +218,49 @@ def _missing(c, e):
 
 def workspace(eid, kind=None):
     with closing(connect()) as c:
-        e = _get(c, eid, kind)
-        objects = _objects(c, e)
-        p = e["payload"]
-        data = {
-            "entity": e,
-            "objects": objects,
-            "types": TASK_TYPES + [IMPACT_TYPE],
-            "activities": [
-                dict(r)
-                for r in c.execute("SELECT * FROM activities WHERE entity_id=? ORDER BY id DESC LIMIT 40", (eid,))
-            ],
-        }
-        if e["kind"] == "task":
-            e["payload"]["checklist"] = _checks(e)
-            data["missing"] = _missing(c, e)
-            data["project"] = entity_json(
-                c.execute("SELECT * FROM entities WHERE id=? AND kind='project'", (p.get("project_id", ""),)).fetchone()
+        return workspace_in(c, eid, kind)
+
+
+def workspace_in(c, eid, kind=None):
+    e = _get(c, eid, kind)
+    from backend.domains.scenarios import guard_asset
+
+    guard_asset(c, e, "read")
+    objects = _objects(c, e)
+    p = e["payload"]
+    data = {
+        "entity": e,
+        "objects": objects,
+        "types": TASK_TYPES + [IMPACT_TYPE],
+        "activities": [
+            dict(r) for r in c.execute("SELECT * FROM activities WHERE entity_id=? ORDER BY id DESC LIMIT 40", (eid,))
+        ],
+    }
+    if e["kind"] == "task":
+        e["payload"]["checklist"] = _checks(e)
+        data["missing"] = _missing(c, e)
+        data["project"] = entity_json(
+            c.execute("SELECT * FROM entities WHERE id=? AND kind='project'", (p.get("project_id", ""),)).fetchone()
+        )
+        data["type"] = TYPE_MAP.get(p.get("task_type"))
+        data["legacy"] = not bool(data["type"])
+    else:
+        tasks = [
+            entity_json(r)
+            for r in c.execute(
+                "SELECT * FROM entities WHERE kind='task' AND json_extract(payload,'$.project_id')=? ORDER BY updated_at DESC,id",
+                (eid,),
             )
-            data["type"] = TYPE_MAP.get(p.get("task_type"))
-            data["legacy"] = not bool(data["type"])
-        else:
-            tasks = [
-                entity_json(r)
-                for r in c.execute(
-                    "SELECT * FROM entities WHERE kind='task' AND json_extract(payload,'$.project_id')=? ORDER BY updated_at DESC,id",
-                    (eid,),
-                )
-            ]
-            data["tasks"] = tasks
-            data["progress"] = round(100 * sum(t["status"] in DONE for t in tasks) / len(tasks)) if tasks else 0
-            taskids = [t["id"] for t in tasks]
-            inherited = []
-            for t in tasks:
-                for obj in _objects(c, t):
-                    inherited.append(dict(obj, task_id=t["id"], task_title=t["title"]))
-            data["task_objects"] = inherited
-        return data
+        ]
+        data["tasks"] = tasks
+        data["progress"] = round(100 * sum(t["status"] in DONE for t in tasks) / len(tasks)) if tasks else 0
+        taskids = [t["id"] for t in tasks]
+        inherited = []
+        for t in tasks:
+            for obj in _objects(c, t):
+                inherited.append(dict(obj, task_id=t["id"], task_title=t["title"]))
+        data["task_objects"] = inherited
+    return data
 
 
 @router.get("/work/catalog")
@@ -295,6 +302,9 @@ async def create_task(pid: str, request: Request):
     b = await request.json()
     with closing(connect()) as c, c:
         p = _get(c, pid, "project")
+        from backend.domains.scenarios import guard_asset
+
+        guard_asset(c, p, "edit")
         tp = TYPE_MAP.get(b.get("task_type"))
         if not tp:
             raise HTTPException(400, "请选择明确的任务类型。")
@@ -351,39 +361,44 @@ async def create_task(pid: str, request: Request):
 async def edit_task(tid: str, request: Request):
     b = await request.json()
     with closing(connect()) as c, c:
-        e = _get(c, tid, "task")
-        _expect(e, b)
-        if "status" in b and b["status"] != e["status"]:
-            raise HTTPException(400, "请通过任务办理操作调整状态。")
-        if "payload" in b:
-            raise HTTPException(400, "请在任务办理页逐项编辑，不可直接替换全部办理记录。")
-        if e["status"] not in EDITABLE:
-            raise HTTPException(400, "当前任务已提交或办结，请先退回补充或重新办理。")
-        for key in ("title", "summary"):
-            if key in b:
-                if not str(b[key]).strip():
-                    raise HTTPException(400, "任务名称和说明不能为空。")
-                e[key] = str(b[key]).strip()
-        p = e["payload"]
-        for key in ("owner", "due_date", "instruction", "delivery_note"):
-            if key in b:
-                p[key] = str(b[key]).strip()
-        if "task_type" in b:
-            if b["task_type"] not in TYPE_MAP:
-                raise HTTPException(400, "任务类型无效。")
-            if p.get("task_type") != b["task_type"]:
-                p["task_type"] = b["task_type"]
-                p["checklist"] = [
-                    {"item": x, "done": False, "required": True} for x in TYPE_MAP[b["task_type"]]["checks"]
-                ]
-        if "checklist" in b:
-            incoming = b["checklist"]
-            old = _checks(e)
-            if not isinstance(incoming, list) or len(incoming) != len(old):
-                raise HTTPException(400, "核对项结构已变化，请刷新。")
-            p["checklist"] = [dict(x, done=bool(incoming[i].get("done"))) for i, x in enumerate(old)]
-        _save(c, e, "保存任务办理记录")
+        edit_task_in(c, tid, b)
     return workspace(tid, "task")
+
+
+def edit_task_in(c, tid, b):
+    e = _get(c, tid, "task", lock=True)
+    from backend.domains.scenarios import guard_asset
+
+    guard_asset(c, e, "edit")
+    _expect(e, b)
+    if "status" in b and b["status"] != e["status"]:
+        raise HTTPException(400, "请通过任务办理操作调整状态。")
+    if "payload" in b:
+        raise HTTPException(400, "请在任务办理页逐项编辑，不可直接替换全部办理记录。")
+    if e["status"] not in EDITABLE:
+        raise HTTPException(400, "当前任务已提交或办结，请先退回补充或重新办理。")
+    for key in ("title", "summary"):
+        if key in b:
+            if not str(b[key]).strip():
+                raise HTTPException(400, "任务名称和说明不能为空。")
+            e[key] = str(b[key]).strip()
+    p = e["payload"]
+    for key in ("owner", "due_date", "instruction", "delivery_note"):
+        if key in b:
+            p[key] = str(b[key]).strip()
+    if "task_type" in b:
+        if b["task_type"] not in TYPE_MAP:
+            raise HTTPException(400, "任务类型无效。")
+        if p.get("task_type") != b["task_type"]:
+            p["task_type"] = b["task_type"]
+            p["checklist"] = [{"item": x, "done": False, "required": True} for x in TYPE_MAP[b["task_type"]]["checks"]]
+    if "checklist" in b:
+        incoming = b["checklist"]
+        old = _checks(e)
+        if not isinstance(incoming, list) or len(incoming) != len(old):
+            raise HTTPException(400, "核对项结构已变化，请刷新。")
+        p["checklist"] = [dict(x, done=bool(incoming[i].get("done"))) for i, x in enumerate(old)]
+    _save(c, e, "保存任务办理记录")
 
 
 @router.patch("/projects/{pid}/workspace")
@@ -391,6 +406,9 @@ async def edit_project(pid: str, request: Request):
     b = await request.json()
     with closing(connect()) as c, c:
         e = _get(c, pid, "project")
+        from backend.domains.scenarios import guard_asset
+
+        guard_asset(c, e, "edit")
         _expect(e, b)
         if "status" in b and b["status"] != e["status"]:
             raise HTTPException(400, "请通过专题归档或重新打开操作调整状态。")
@@ -413,54 +431,62 @@ async def edit_project(pid: str, request: Request):
 @router.post("/work/{eid}/objects")
 async def link_object(eid: str, request: Request):
     b = await request.json()
+    with closing(connect()) as c, c:
+        link_object_in(c, eid, b)
+    return workspace(eid)
+
+
+def link_object_in(c, eid, b):
     target = str(b.get("target_id", ""))
     role = b.get("role", "work_object")
-    with closing(connect()) as c, c:
-        e = _get(c, eid)
-        if e["kind"] not in ("project", "task"):
-            raise HTTPException(400, "仅能为专题或任务配置办理对象。")
-        if e["status"] in DONE or (e["kind"] == "task" and e["status"] not in EDITABLE):
-            raise HTTPException(400, "请先重新办理，再调整工作清单。")
-        t = _get(c, target)
-        if t["kind"] not in ("material", "dataset", "data", "rule", "skill", "knowledge", "case", "issue"):
-            raise HTTPException(400, "请选择材料、数据台账或业务资产。")
-        if role not in ROLE_LABELS:
-            raise HTTPException(400, "关联用途无效。")
-        if role == "source_material" and t["kind"] != "material":
-            raise HTTPException(400, "依据材料应选择原始资料。")
-        if role == "dataset" and t["kind"] != "dataset":
-            raise HTTPException(400, "业务台账应选择数据台账。")
-        if role == "produced_asset" and t["kind"] not in ("data", "rule", "skill", "knowledge", "dataset"):
-            raise HTTPException(400, "成果应选择四类资产或经核对的数据台账。")
-        existing = c.execute(
-            "SELECT * FROM relations WHERE source=? AND target=? AND json_extract(payload,'$.role')=? AND status!='rejected'",
-            (eid, target, role),
-        ).fetchone()
-        if not existing:
-            meta = {
-                "role": role,
-                "required": bool(b.get("required", False)),
-                "done": False,
-                "note": str(b.get("note", "")),
-                "linked_version": t["version"],
-                "linked_at": now(),
-                "managed_by": "workspace",
-            }
-            c.execute(
-                "INSERT INTO relations VALUES(?,?,?,?,?,?,?)",
-                (
-                    "rel-" + uuid.uuid4().hex,
-                    eid,
-                    target,
-                    "produces" if role == "produced_asset" else "contains",
-                    ROLE_LABELS[role],
-                    "confirmed",
-                    json.dumps(meta, ensure_ascii=False),
-                ),
-            )
-            log(c, eid, "关联" + ROLE_LABELS[role], t["title"])
-            _save(c, e, "调整工作对象清单")
-    return workspace(eid)
+    e = _get(c, eid, lock=True)
+    from backend.domains.scenarios import guard_asset
+
+    guard_asset(c, e, "edit")
+    _expect(e, b)
+    if e["kind"] not in ("project", "task"):
+        raise HTTPException(400, "仅能为专题或任务配置办理对象。")
+    if e["status"] in DONE or (e["kind"] == "task" and e["status"] not in EDITABLE):
+        raise HTTPException(400, "请先重新办理，再调整工作清单。")
+    t = _get(c, target)
+    if t["kind"] not in ("material", "dataset", "data", "rule", "skill", "knowledge", "case", "issue"):
+        raise HTTPException(400, "请选择材料、数据台账或业务资产。")
+    if role not in ROLE_LABELS:
+        raise HTTPException(400, "关联用途无效。")
+    if role == "source_material" and t["kind"] != "material":
+        raise HTTPException(400, "依据材料应选择原始资料。")
+    if role == "dataset" and t["kind"] != "dataset":
+        raise HTTPException(400, "业务台账应选择数据台账。")
+    if role == "produced_asset" and t["kind"] not in ("data", "rule", "skill", "knowledge", "dataset"):
+        raise HTTPException(400, "成果应选择四类资产或经核对的数据台账。")
+    existing = c.execute(
+        "SELECT * FROM relations WHERE source=? AND target=? AND json_extract(payload,'$.role')=? AND status!='rejected'",
+        (eid, target, role),
+    ).fetchone()
+    if not existing:
+        meta = {
+            "role": role,
+            "required": bool(b.get("required", False)),
+            "done": False,
+            "note": str(b.get("note", "")),
+            "linked_version": t["version"],
+            "linked_at": now(),
+            "managed_by": "workspace",
+        }
+        c.execute(
+            "INSERT INTO relations VALUES(?,?,?,?,?,?,?)",
+            (
+                "rel-" + uuid.uuid4().hex,
+                eid,
+                target,
+                "produces" if role == "produced_asset" else "contains",
+                ROLE_LABELS[role],
+                "confirmed",
+                json.dumps(meta, ensure_ascii=False),
+            ),
+        )
+        log(c, eid, "关联" + ROLE_LABELS[role], t["title"])
+        _save(c, e, "调整工作对象清单")
 
 
 @router.patch("/work/{eid}/objects/{rid}")
@@ -468,6 +494,9 @@ async def edit_object(eid: str, rid: str, request: Request):
     b = await request.json()
     with closing(connect()) as c, c:
         e = _get(c, eid)
+        from backend.domains.scenarios import guard_asset
+
+        guard_asset(c, e, "edit")
         if (
             e["kind"] not in ("project", "task")
             or e["status"] in DONE
@@ -498,98 +527,106 @@ async def edit_object(eid: str, rid: str, request: Request):
 
 def task_action(tid, b):
     """Also used by the legacy entities action endpoint to prevent bypass."""
+    with closing(connect()) as c, c:
+        task_action_in(c, tid, b)
+    return workspace(tid, "task")
+
+
+def task_action_in(c, tid, b):
     principal = require_context()
     act = b.get("action")
     reason = str(b.get("reason", "")).strip()
     actor = principal.username
     if act == "approve" and "delivery_note" in b:
         raise HTTPException(403, "审核不能修改已提交的交付说明；请退回后由办理人员修订。")
-    with closing(connect()) as c, c:
-        e = _get(c, tid, "task")
-        _expect(e, b)
-        p = e["payload"]
-        status = e["status"]
-        if act == "claim":
-            if status not in EDITABLE:
-                raise HTTPException(400, "此任务暂不能认领。")
-            p["owner"] = actor
-            p["owner_user_id"] = principal.user_id
-            e["status"] = "active"
-        elif act in ("submit", "approve", "complete"):
-            if act == "submit" and status not in EDITABLE:
-                raise HTTPException(400, "任务已提交，请等待复核。")
-            if act == "approve" and status != "review":
-                raise HTTPException(400, "请先提交成果复核。")
-            if act == "complete" and status != "approved":
-                raise HTTPException(400, "成果须经审核通过后才能办结。")
-            if b.get("delivery_note") is not None:
-                p["delivery_note"] = str(b["delivery_note"]).strip()
-            missing = _missing(c, e)
-            if missing:
-                raise HTTPException(400, "尚不能提交或办结：" + "；".join(missing[:5]))
-            if act in ("approve", "complete") and not reason:
-                raise HTTPException(400, "请填写审核或办结意见。")
-            if act == "submit":
-                p["delivery_snapshot"] = [
-                    {
-                        "id": x["target"],
-                        "title": x["title"],
-                        "kind": x["kind"],
-                        "version": x["entity_version"],
-                        "role": x["role"],
-                    }
-                    for x in _objects(c, e)
-                ]
-                p["submitted_at"] = now()
-            else:
-                current = {x["target"]: x["entity_version"] for x in _objects(c, e)}
-                snapshot = p.get("delivery_snapshot", [])
-                changed = [x["title"] for x in snapshot if current.get(x["id"]) != x["version"]]
-                if snapshot and set(current) != {x["id"] for x in snapshot}:
-                    changed.append("工作对象清单发生变化")
-                if changed:
-                    raise HTTPException(409, "提交后关联内容发生变化，请退回重新核对：" + "；".join(changed[:3]))
-            e["status"] = {"submit": "review", "approve": "approved", "complete": "completed"}[act]
-            if act == "approve":
-                p["review_note"] = reason
-                p["reviewer"] = actor
-                p["reviewer_id"] = principal.user_id
-                p["reviewed_at"] = now()
-            if act == "complete":
-                p["completed_at"] = now()
-        elif act == "return":
-            if status not in ("review", "approved"):
-                raise HTTPException(400, "仅待审核或已审核任务可退回。")
-            if not reason:
-                raise HTTPException(400, "请填写退回补充要求。")
-            e["status"] = "returned"
-            p["return_note"] = reason
-        elif act == "revise":
-            if status in EDITABLE:
-                raise HTTPException(400, "任务已可编辑。")
-            if not reason:
-                raise HTTPException(400, "请说明重新办理原因。")
-            e["status"] = "draft"
-            p["delivery_snapshot"] = []
+    e = _get(c, tid, "task", lock=True)
+    from backend.domains.scenarios import guard_asset
+
+    guard_asset(c, e, "review" if act in {"return", "approve"} else "edit")
+    _expect(e, b)
+    p = e["payload"]
+    status = e["status"]
+    if act == "claim":
+        if status not in EDITABLE:
+            raise HTTPException(400, "此任务暂不能认领。")
+        p["owner"] = actor
+        p["owner_user_id"] = principal.user_id
+        e["status"] = "active"
+    elif act in ("submit", "approve", "complete"):
+        if act == "submit" and status not in EDITABLE:
+            raise HTTPException(400, "任务已提交，请等待复核。")
+        if act == "approve" and status != "review":
+            raise HTTPException(400, "请先提交成果复核。")
+        if act == "complete" and status != "approved":
+            raise HTTPException(400, "成果须经审核通过后才能办结。")
+        if b.get("delivery_note") is not None:
+            p["delivery_note"] = str(b["delivery_note"]).strip()
+        missing = _missing(c, e)
+        if missing:
+            raise HTTPException(400, "尚不能提交或办结：" + "；".join(missing[:5]))
+        if act in ("approve", "complete") and not reason:
+            raise HTTPException(400, "请填写审核或办结意见。")
+        if act == "submit":
+            p["delivery_snapshot"] = [
+                {
+                    "id": x["target"],
+                    "title": x["title"],
+                    "kind": x["kind"],
+                    "version": x["entity_version"],
+                    "role": x["role"],
+                }
+                for x in _objects(c, e)
+            ]
+            p["submitted_at"] = now()
+            p["submitted_by"] = principal.user_id
         else:
-            raise HTTPException(400, "工作任务请使用认领、提交复核、审核、退回或办结操作。")
-        p["last_note"] = reason or "责任人已认领，按清单继续办理。"
-        _save(
-            c,
-            e,
-            {
-                "claim": "认领任务",
-                "submit": "提交成果复核",
-                "approve": "成果审核通过",
-                "complete": "办结任务",
-                "return": "退回补充",
-                "revise": "重新办理",
-            }[act],
-            actor,
-            p["last_note"],
-        )
-        _sync(c, p.get("project_id"))
-    return workspace(tid, "task")
+            current = {x["target"]: x["entity_version"] for x in _objects(c, e)}
+            snapshot = p.get("delivery_snapshot", [])
+            changed = [x["title"] for x in snapshot if current.get(x["id"]) != x["version"]]
+            if snapshot and set(current) != {x["id"] for x in snapshot}:
+                changed.append("工作对象清单发生变化")
+            if changed:
+                raise HTTPException(409, "提交后关联内容发生变化，请退回重新核对：" + "；".join(changed[:3]))
+        e["status"] = {"submit": "review", "approve": "approved", "complete": "completed"}[act]
+        if act == "approve":
+            p["review_note"] = reason
+            p["reviewer"] = actor
+            p["reviewer_id"] = principal.user_id
+            p["reviewed_at"] = now()
+        if act == "complete":
+            p["completed_at"] = now()
+    elif act == "return":
+        if status not in ("review", "approved"):
+            raise HTTPException(400, "仅待审核或已审核任务可退回。")
+        if not reason:
+            raise HTTPException(400, "请填写退回补充要求。")
+        e["status"] = "returned"
+        p["return_note"] = reason
+    elif act == "revise":
+        if status in EDITABLE:
+            raise HTTPException(400, "任务已可编辑。")
+        if not reason:
+            raise HTTPException(400, "请说明重新办理原因。")
+        e["status"] = "draft"
+        p["delivery_snapshot"] = []
+    else:
+        raise HTTPException(400, "工作任务请使用认领、提交复核、审核、退回或办结操作。")
+    p["last_note"] = reason or "责任人已认领，按清单继续办理。"
+    _save(
+        c,
+        e,
+        {
+            "claim": "认领任务",
+            "submit": "提交成果复核",
+            "approve": "成果审核通过",
+            "complete": "办结任务",
+            "return": "退回补充",
+            "revise": "重新办理",
+        }[act],
+        actor,
+        p["last_note"],
+    )
+    _sync(c, p.get("project_id"))
 
 
 @router.post("/tasks/{tid}/action")
@@ -600,6 +637,9 @@ async def task_action_endpoint(tid: str, request: Request):
 def project_action(pid, b):
     with closing(connect()) as c, c:
         e = _get(c, pid, "project")
+        from backend.domains.scenarios import guard_asset
+
+        guard_asset(c, e, "edit")
         _expect(e, b)
         act = b.get("action")
         reason = str(b.get("reason", "")).strip()

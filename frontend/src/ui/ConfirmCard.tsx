@@ -11,7 +11,7 @@ export function ConfirmCard({
   confirmLabel = terms.actions.submit,
   busy = false,
 }: {
-  level: 'L1' | 'L2';
+  level: 'L1' | 'L2' | 'L3';
   summary: string;
   impact: string;
   gates?: string[];
@@ -21,7 +21,7 @@ export function ConfirmCard({
   busy?: boolean;
 }) {
   return (
-    <Card title={terms.labels.confirm_title} className={level === 'L2' ? styles.important : styles.standard}>
+    <Card title={terms.labels.confirm_title} className={level === 'L1' ? styles.standard : styles.important}>
       <p>{summary}</p>
       <p>
         <strong>{terms.labels.impact}</strong> · <span>{impact}</span>

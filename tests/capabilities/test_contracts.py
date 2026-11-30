@@ -4,7 +4,8 @@ from unittest.mock import patch
 from backend.api.v2.routes import registry
 from backend.capabilities.context import CapabilityContext
 from backend.core.errors import ApiError
-from backend.security.permissions import permissions_for
+from backend.security.permissions import PermissionScope, permissions_for
+from tests.r6.contracts import CONSTRUCTION
 from tests.security.test_permissions import principal
 
 BINDING = {"object_type": "contract", "source_kind": "dataset", "source_id": "ledger", "sheet_name": "records"}
@@ -38,6 +39,7 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(
             set(registry.entries),
             {
+                *CONSTRUCTION,
                 "session.whoami",
                 "meta.kinds",
                 "org.tree",
@@ -101,6 +103,15 @@ class ContractTests(unittest.TestCase):
         for item in registry.entries.values():
             for model in (item.input, item.output):
                 self.assertEqual(model.model_json_schema()["additionalProperties"], False)
+            if item.id in CONSTRUCTION:
+                level, permission, _ = CONSTRUCTION[item.id]
+                self.assertEqual(
+                    item.effect, {"L0": "read", "L1": "write_draft", "L2": "state_change", "L3": "state_change"}[level]
+                )
+                self.assertEqual(item.confirm, level)
+                self.assertEqual(item.permissions, (permission,) if permission else ())
+                self.assertEqual(item.tool_name, item.id.replace(".", "_"))
+                continue
             mutation = item.id in {
                 "binding.decide",
                 "org.manage",
@@ -233,6 +244,10 @@ class ContractTests(unittest.TestCase):
                     patch("backend.security.store.append_audit"),
                     patch("backend.security.store.authorized_read_tenants", return_value=[]),
                     patch("backend.capabilities.releases._owner_for_target", return_value="another-owner"),
+                    patch(
+                        "backend.domains.scenarios.permission_scope",
+                        return_value=PermissionScope(tenant_id=person.tenant_id, scenario_id="SCN-test"),
+                    ),
                     patch("backend.capabilities.registry.check_all", side_effect=RuntimeError("admitted")),
                 ):
                     # Stop at the business call after checking the declaration's permissions.
@@ -245,6 +260,7 @@ class ContractTests(unittest.TestCase):
                             ctx,
                             {
                                 **INSTANCE_INPUTS,
+                                **{k: v[2] for k, v in CONSTRUCTION.items()},
                                 "recipe.start": {"material_id": "material"},
                                 "recipe.status": {"run_id": "run"},
                                 "changeset.confirm_facts": {"changeset_id": "proposal", "valid_from": "2026-01-01"},

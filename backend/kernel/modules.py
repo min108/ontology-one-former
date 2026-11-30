@@ -46,7 +46,7 @@ def _public(part: dict) -> dict:
 
 def create_scenario(conn: db.Connection, principal: Principal, ident: str, key: str, name: str, domain: str) -> dict:
     _write_scope(conn, principal)
-    if "build.edit" not in permissions_for(principal):
+    if "scenario.propose" not in permissions_for(principal):
         raise ApiError("PERMISSION_DENIED")
     stamp = db.now()
     conn.execute(

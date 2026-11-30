@@ -1,0 +1,352 @@
+"""Institution-local scenario dossiers, with live membership and one optimistic state version."""
+
+import hashlib
+import json
+import uuid
+from contextlib import closing
+
+from backend import db
+from backend.capabilities.context import CapabilityContext, TenantTarget
+from backend.capabilities.scenario_models import ScenarioId, ScenarioVersion
+from backend.core.errors import ApiError
+from backend.kernel import bindings, elements, metadata, modules
+from backend.security import store, visibility
+from backend.security.context import Principal
+from backend.security.permissions import PermissionScope, permissions_for
+
+STEPS = ("说清业务", "找准问题", "明确用法", "补齐要素", "落地并入")
+
+
+def dump(value: object) -> str:
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
+def read_json(value: object) -> object:
+    return json.loads(value) if isinstance(value, str) else value
+
+
+def scoped(
+    conn: db.Connection, principal: Principal, ident: str, *, lock: bool = False
+) -> tuple[dict, PermissionScope]:
+    row = conn.execute("SELECT * FROM scn_scenarios WHERE id=?" + (" FOR UPDATE" if lock else ""), (ident,)).fetchone()
+    if not row:
+        raise ApiError("NOT_FOUND")
+    member = conn.execute(
+        "SELECT role,status FROM scn_members WHERE scenario_id=? AND user_id=?" + (" FOR UPDATE" if lock else ""),
+        (ident, principal.user_id),
+    ).fetchone()
+    role = member["role"] if member and member["status"] == "active" else ""
+    return dict(row), PermissionScope(tenant_id=principal.tenant_id, scenario_id=ident, membership=role)
+
+
+def permission_scope(ctx: CapabilityContext, body: ScenarioId) -> PermissionScope:
+    TenantTarget.require_local(ctx.principal, None)
+    with closing(ctx.connection_factory()) as conn:
+        return scoped(conn, ctx.principal, body.scenario_id)[1]
+
+
+def write(
+    ctx: CapabilityContext, body: ScenarioVersion, permission: str = "scenario.build"
+) -> tuple[db.Connection, dict]:
+    TenantTarget.require_local(ctx.principal, None)
+    conn = ctx.require_transaction()
+    record, scope = scoped(conn, ctx.principal, body.scenario_id, lock=True)
+    if permission and (
+        not scope.membership
+        or permission not in permissions_for(ctx.principal, scope)
+        or (permission == "scenario.manage" and scope.membership != "owner")
+    ):
+        raise ApiError("PERMISSION_DENIED")
+    if record["state_version"] != body.version:
+        raise ApiError("VERSION_CONFLICT", "场景档案已更新，请重新打开这一步。")
+    return conn, record
+
+
+def touch(conn: db.Connection, record: dict) -> dict:
+    conn.execute(
+        "UPDATE scn_scenarios SET state_version=state_version+1,updated_at=? WHERE id=?", (db.now(), record["id"])
+    )
+    return {"scenario_id": record["id"], "version": record["state_version"] + 1}
+
+
+def active_user(conn: db.Connection, person: Principal, ident: str) -> dict:
+    from backend.infra.migrations import database_name
+
+    control = database_name(store._config()["database"])
+    user = conn.execute(
+        f"SELECT id,display_name,role FROM `{control}`.sec_users "
+        "WHERE id=? AND home_tenant_id=? AND is_active=1 FOR SHARE",
+        (ident, person.tenant_id),
+    ).fetchone()
+    if not user:
+        raise ApiError("NOT_FOUND", "未找到本机构的有效人员。")
+    return dict(user)
+
+
+def membership(conn: db.Connection, scenario: str, actor: str, role: str, invited_by: str) -> None:
+    conn.execute(
+        "INSERT INTO scn_members(scenario_id,user_id,role,status,invited_by,joined_at) VALUES(?,?,?,'active',?,?) "
+        "ON DUPLICATE KEY UPDATE role=VALUES(role),status='active',invited_by=VALUES(invited_by),ended_at=NULL",
+        (scenario, actor, role, invited_by, db.now()),
+    )
+
+
+def attach(conn: db.Connection, actor: Principal, record: dict, ident: str) -> dict:
+    entity = visibility.visible_entity(conn, ident, scope=visibility.scope_for(conn))
+    conn.execute(
+        "INSERT INTO scn_refs(scenario_id,entity_id,source,created_by,created_at) VALUES(?,?,'manual',?,?) "
+        "ON DUPLICATE KEY UPDATE entity_id=VALUES(entity_id)",
+        (record["id"], ident, actor.user_id, db.now()),
+    )
+    return entity
+
+
+def create(
+    ctx: CapabilityContext,
+    title: str,
+    proposition: str,
+    domain: str,
+    *,
+    source_id: str | None = None,
+    project: dict | None = None,
+    module: dict | None = None,
+) -> dict:
+    TenantTarget.require_local(ctx.principal, None)
+    conn = ctx.require_transaction()
+    p = ctx.principal
+    if project:
+        existing = conn.execute(
+            "SELECT id,state_version FROM scn_scenarios WHERE project_id=?", (project["id"],)
+        ).fetchone()
+        if existing:
+            return {"scenario_id": existing["id"], "version": existing["state_version"]}
+    seed = (project or {}).get("id") or (module or {}).get("id") or ctx.idempotency_key or uuid.uuid4().hex
+    token = hashlib.sha256((p.tenant_id + ":" + p.user_id + ":" + seed).encode()).hexdigest()[:20]
+    ident = "SCN-" + token
+    previous = conn.execute("SELECT * FROM scn_scenarios WHERE id=? FOR UPDATE", (ident,)).fetchone()
+    if previous:
+        if previous["title"] != title or previous["proposition"] != proposition:
+            raise ApiError("VERSION_CONFLICT")
+        return {"scenario_id": ident, "version": previous["state_version"]}
+    if not module:
+        module = modules.create_scenario(conn, p, "MOD-SCN-" + token, "scn_" + token, title, domain)
+    if not project:
+        project = elements.create_draft(
+            conn,
+            {
+                "kind": "project",
+                "title": title,
+                "summary": proposition,
+                "domain": domain,
+                "payload": {"project_mode": "asset_build", "scenario_id": ident, "goal": proposition},
+            },
+        )
+    metadata.sync_meta(conn, project, {"subtype": "scenario"})
+    stamp = db.now()
+    states = {str(i): "doing" if i == 1 else "todo" for i in range(1, 6)}
+    conn.execute(
+        "INSERT INTO scn_scenarios(id,module_id,project_id,title,proposition,proposition_raw,domain_code,"
+        "step_states,origin,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            ident,
+            module["id"],
+            project["id"],
+            title,
+            proposition,
+            proposition,
+            domain,
+            dump(states),
+            "migrated" if seed == project["id"] else "material" if source_id else "sentence",
+            p.user_id,
+            stamp,
+            stamp,
+        ),
+    )
+    membership(conn, ident, p.user_id, "owner", p.user_id)
+    if seed == project["id"]:
+        for task in conn.execute(
+            "SELECT id FROM entities WHERE kind='task' AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.project_id'))=?",
+            (project["id"],),
+        ):
+            if not conn.execute(
+                "SELECT id FROM relations WHERE source=? AND target=? AND type='contains'", (project["id"], task["id"])
+            ).fetchone():
+                edge = "rel-" + hashlib.sha256((ident + ":" + task["id"]).encode()).hexdigest()[:30]
+                conn.execute(
+                    "INSERT INTO relations(id,source,target,type,label,status,payload) "
+                    "VALUES(?,?,?,'contains','分解任务','confirmed','{}')",
+                    (edge, project["id"], task["id"]),
+                )
+
+    if source_id:
+        attach(conn, p, {"id": ident}, source_id)
+    return {"scenario_id": ident, "project_id": project["id"], "module_id": module["id"], "version": 1}
+
+
+def collection(conn: db.Connection, table: str, scenario: str, columns: tuple[str, ...] = ()) -> list[dict]:
+    rows = [dict(r) for r in conn.execute("SELECT * FROM " + table + " WHERE scenario_id=? ORDER BY id", (scenario,))]
+    for row in rows:
+        for col in columns:
+            if row.get(col) is not None:
+                row[col] = read_json(row[col])
+    return rows
+
+
+def dossier(ctx: CapabilityContext, ident: str) -> dict:
+    TenantTarget.require_local(ctx.principal, None)
+    with closing(ctx.connection_factory()) as conn:
+        record, scope = scoped(conn, ctx.principal, ident)
+        if (
+            not scope.membership
+            and record["lifecycle"] != "online"
+            and not (record["origin"] == "demo_seed" and record["lifecycle"] == "drafting")
+        ):
+            raise ApiError("NOT_FOUND")
+        public = {
+            k: record[k]
+            for k in (
+                "id",
+                "title",
+                "proposition",
+                "goal",
+                "scope_in",
+                "scope_out",
+                "domain_code",
+                "lifecycle",
+                "current_step",
+                "state_version",
+                "module_id",
+                "updated_at",
+            )
+        }
+        if not scope.membership:
+            return {**public, "membership": "", "permissions": []}
+        sv = visibility.scope_for(conn)
+        refs = [
+            r[0]
+            for r in conn.execute("SELECT entity_id FROM scn_refs WHERE scenario_id=? ORDER BY entity_id", (ident,))
+        ]
+        exposed = visibility.visible_entities(conn, refs, scope=sv)
+        steps = []
+        if record["process_id"]:
+            flow = conn.execute(
+                "SELECT payload FROM entities WHERE id=? AND kind='process'", (record["process_id"],)
+            ).fetchone()
+            steps = bindings.decode(flow[0]).get("steps", []) if flow else []
+        members = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT user_id,role,status FROM scn_members WHERE scenario_id=? ORDER BY role,user_id", (ident,)
+            )
+        ]
+        users = directory(conn, ctx.principal, scenario_id=None if scope.membership == "owner" else ident)
+        from backend import projects
+
+        tasks = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT e.id,e.title,e.status,e.version FROM relations r JOIN entities e ON e.id=r.target "
+                "WHERE r.source=? AND r.type='contains' AND e.kind='task' ORDER BY e.title,e.id",
+                (record["project_id"],),
+            )
+        ]
+        return {
+            **public,
+            "tasks": tasks,
+            "task_types": [{"value": v["value"], "label": v["label"]} for v in projects.TASK_TYPES],
+            "transfer": (read_json(record["checkup"]) if record["checkup"] else {}).get("transfer"),
+            "project_id": record["project_id"],
+            "process_id": record["process_id"],
+            "start_event": record["start_event"],
+            "end_result": record["end_result"],
+            "maintainer_user_id": record["maintainer_user_id"],
+            "step_states": read_json(record["step_states"]),
+            "steps": steps,
+            "membership": scope.membership,
+            "permissions": sorted(k for k in permissions_for(ctx.principal, scope) if k.startswith("scenario.")),
+            "members": members,
+            "people": users,
+            "refs": [{k: r[k] for k in ("id", "kind", "title", "status", "version")} for r in exposed.values()],
+            "problems": collection(conn, "scn_problems", ident, ("step_keys",)),
+            "usages": collection(conn, "scn_usages", ident, ("problem_ids", "acceptance", "human_decisions")),
+            "open_items": collection(conn, "scn_open_items", ident, ("subject",)),
+            "followups": collection(conn, "scn_followups", ident),
+            "decisions": collection(conn, "scn_statements", ident, ("evidence_ref",)),
+            "acceptances": collection(
+                conn,
+                "scn_acceptances",
+                ident,
+                ("cq_results", "trials", "consistency", "limitations", "definition_snapshot"),
+            ),
+        }
+
+
+def directory(conn: db.Connection, principal: Principal, *, scenario_id: str | None = None) -> list[dict]:
+    from backend.infra.migrations import database_name
+
+    control = database_name(store._config()["database"])
+    match = ""
+    params = [principal.tenant_id]
+    if scenario_id:
+        match = (
+            " AND EXISTS (SELECT 1 FROM scn_members m WHERE m.user_id=u.id COLLATE utf8mb4_unicode_ci"
+            " AND m.scenario_id=?)"
+        )
+        params.append(scenario_id)
+    return [
+        dict(r)
+        for r in conn.execute(
+            f"SELECT id,display_name,role FROM `{control}`.sec_users u WHERE home_tenant_id=? AND is_active=1"
+            + match
+            + " ORDER BY display_name,id LIMIT 500",
+            params,
+        )
+    ]
+
+
+def link_task(conn: db.Connection, record: dict, task_id: str) -> None:
+    from backend import projects
+
+    conn.execute(
+        "INSERT INTO relations(id,source,target,type,label,status,payload) "
+        "VALUES(?,?,?,'contains','分解任务','confirmed','{}')",
+        ("rel-" + uuid.uuid4().hex, record["project_id"], task_id),
+    )
+    projects._sync(conn, record["project_id"])
+    db.log(conn, record["project_id"], "分解任务", task_id)
+
+
+def guard_asset(conn: db.Connection, entity: dict, mode: str) -> str | None:
+    """A scenario's dossier, legacy project and normal editor use the same membership."""
+    kind = entity["kind"]
+    if kind not in {"project", "process", "task"}:
+        return None
+    if kind == "task":
+        query = (
+            "SELECT s.id,s.lifecycle FROM scn_scenarios s JOIN relations r ON r.source=s.project_id "
+            "WHERE r.type='contains' AND r.target=?"
+        )
+    else:
+        column = "project_id" if kind == "project" else "process_id"
+        query = f"SELECT id,lifecycle FROM scn_scenarios WHERE {column}=?"
+    row = conn.execute(query, (entity["id"],)).fetchone()
+    if not row:
+        return None
+    from backend.security.context import require_context
+
+    who = require_context()
+    _, scope = scoped(conn, who, row["id"], lock=mode != "read")
+    perms = permissions_for(who, scope)
+    reviewable = entity["status"] in {"review", "approved"} and "review.decide" in perms
+    if mode == "read" and (scope.membership or reviewable or row["lifecycle"] == "online"):
+        return row["id"]
+    if mode == "review" and reviewable:
+        if kind == "task" and who.user_id in {
+            entity["payload"].get("owner_user_id"),
+            entity["payload"].get("submitted_by"),
+        }:
+            raise ApiError("PERMISSION_DENIED", "请由其他审核人独立复核这项任务。")
+        return row["id"]
+    if mode == "edit" and scope.membership and "scenario.build" in perms:
+        return row["id"]
+    raise ApiError("NOT_FOUND" if mode == "read" else "PERMISSION_DENIED")

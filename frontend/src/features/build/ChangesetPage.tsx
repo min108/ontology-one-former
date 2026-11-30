@@ -1,3 +1,4 @@
+import { ConfirmCard } from '../../ui/ConfirmCard';
 import { Alert, Button, DatePicker, Input, Modal, Select } from 'antd';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
@@ -79,6 +80,8 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
   const [discarding, setDiscarding] = useState<Item>();
   const [judgementText, setJudgementText] = useState('');
   const [judgementError, setJudgementError] = useState('');
+  const [tierFilter, setTierFilter] = useState('all');
+  const [stateConfirmation, setStateConfirmation] = useState(false);
   const [undo, setUndo] = useState<Item[]>();
   const [draft, setDraft] = useState<CandidatePatch>({ title: '', content: '', kind: 'rule' });
   const lifetime = useLifetime();
@@ -207,9 +210,11 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
       ? '/build/intake?' + new URLSearchParams({ run: proposal.origin_ref })
       : '/build/intake';
   const gate = changesetGate(proposal, canEdit);
-  const groups = groupItems(proposal.items);
+  const filteredItems =
+    tierFilter === 'all' ? proposal.items : proposal.items.filter((i) => i.tier === tierFilter);
+  const groups = groupItems(filteredItems);
   const current =
-    proposal.items.find((item) => item.id === selected) || groups.flatMap((group) => group.items)[0];
+    filteredItems.find((item) => item.id === selected) || groups.flatMap((group) => group.items)[0];
   const submitBlockers = proposal.submit_blockers || [];
   const submitted =
     !proposal.can_submit &&
@@ -223,7 +228,8 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
           !!item.applied_entity_id &&
           (!item.applied_status || !['draft', 'returned'].includes(item.applied_status)),
       );
-  const blocked = !canEdit || busy || resource.refreshing || !!resource.error;
+  const closed = proposal.status === 'abandoned';
+  const blocked = closed || !canEdit || busy || resource.refreshing || !!resource.error;
   const archived =
     current?.applied_status === 'archived' ||
     (!!current?.applied_entity_id && current.decision === 'rejected');
@@ -265,6 +271,46 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
         />
       }
     >
+      <FoldRow title={copy.r6_proposal_control} summary={closed ? copy.r6_abandoned : copy.r6_tier_filter}>
+        <label>
+          {copy.r6_tier_filter}
+          <select value={tierFilter} onChange={(e) => setTierFilter(e.target.value)}>
+            <option value="all">{copy.r6_all_tiers}</option>
+            {(['sure', 'check', 'doubt'] as const).map((t) => (
+              <option key={t} value={t}>
+                {terms.statuses.confidence[t]} · {proposal.items.filter((i) => i.tier === t).length}
+              </option>
+            ))}
+          </select>
+        </label>
+        {canEdit &&
+          proposal.control_token &&
+          (closed || (proposal.status === 'open' && !proposal.items.some((i) => i.applied_entity_id))) && (
+            <Button onClick={() => setStateConfirmation(true)}>
+              {closed ? copy.r6_reopen : copy.r6_abandon}
+            </Button>
+          )}
+        {stateConfirmation && (
+          <ConfirmCard
+            level="L2"
+            summary={closed ? copy.r6_reopen : copy.r6_abandon}
+            impact={copy.r6_abandon_effect}
+            confirmLabel={copy.r6_confirm_action}
+            busy={busy}
+            onCancel={() => setStateConfirmation(false)}
+            onConfirm={() =>
+              void perform(async () => {
+                await invokeCapability(
+                  'changeset.set_state',
+                  { changeset_id: id, token: proposal.control_token, action: closed ? 'reopen' : 'abandon' },
+                  { signal: lifetime.current?.signal },
+                );
+                setStateConfirmation(false);
+              }, copy.r6_saved)
+            }
+          />
+        )}
+      </FoldRow>
       {(error || resource.error) && !editing && !confirm && !discarding && (
         <Alert
           type="error"

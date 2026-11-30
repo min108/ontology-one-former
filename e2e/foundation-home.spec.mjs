@@ -34,14 +34,14 @@ test.describe("R1-6 workbench and intake", () => {
     );
     await expect(page.locator("[data-legacy-page]")).toBeVisible();
   });
-  test("dropping a document transfers the file into the old intake without uploading", async ({
+  test("dropping a document transfers the file into the material desk without uploading", async ({
     page,
   }, testInfo) => {
     let submitted = 0;
     page.on("request", (request) => {
       if (
         request.method() === "POST" &&
-        new URL(request.url()).pathname === "/api/materials/upload"
+        ["/api/materials/upload","/api/v2/sources/upload"].includes(new URL(request.url()).pathname)
       )
         submitted++;
     });
@@ -96,8 +96,8 @@ test.describe("R1-6 workbench and intake", () => {
     await page
       .getByRole("button", { name: "继续带入这批文件", exact: true })
       .click();
-    await expect(page).toHaveURL(/\/materials\?/);
-    const intake = page.getByRole("dialog", { name: "批量上传待整理材料" });
+    await expect(page).toHaveURL(/\/build\/sources(?:\?|$)/);
+    const intake = page.locator("section").filter({has:page.getByRole("heading",{name:"接入制度材料",exact:true})}).last();
     await expect(intake).toBeVisible();
     await expect(
       intake.getByText("home-transfer.md", { exact: true }),

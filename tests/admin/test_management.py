@@ -13,6 +13,7 @@ from backend import main
 from backend.capabilities.context import CapabilityContext
 from backend.capabilities.registry import registry
 from backend.core.errors import ApiError
+from tests.r6.contracts import CONSTRUCTION
 from tests.security.test_permissions import principal
 
 
@@ -43,6 +44,7 @@ class ManagementTests(unittest.TestCase):
         self.assertEqual(
             set(registry.entries),
             {
+                *CONSTRUCTION,
                 "session.whoami",
                 "meta.kinds",
                 "org.tree",

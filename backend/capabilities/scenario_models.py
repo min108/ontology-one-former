@@ -1,0 +1,158 @@
+"""Input contracts for a scenario's manual five-step dossier."""
+
+from typing import Annotated, Literal
+
+from pydantic import Field, model_validator
+
+from backend.core.errors import StrictModel
+
+Id = Annotated[str, Field(min_length=1, max_length=191)]
+Note = Annotated[str, Field(min_length=1, max_length=500)]
+Short = Annotated[str, Field(min_length=1, max_length=100)]
+
+
+class ScenarioId(StrictModel):
+    scenario_id: str = Field(min_length=1, max_length=64)
+
+
+class ScenarioVersion(ScenarioId):
+    version: int = Field(ge=1)
+
+
+class ScenarioStart(StrictModel):
+    title: Short
+    proposition: Note
+    domain: str = Field(default="general", max_length=64)
+    source_id: Id | None = None
+
+
+class ScenarioDefinition(ScenarioVersion):
+    proposition: Note
+    goal: Note
+    scope_in: Note
+    scope_out: str = Field(default="", max_length=500)
+    start_event: Note
+    end_result: Note
+    maintainer_user_id: Id | None = None
+
+
+class Step(StrictModel):
+    key: str = Field(min_length=1, max_length=64, pattern=r"^[a-zA-Z0-9_-]+$")
+    name: Short
+    actor: str = Field(default="", max_length=160)
+    confirmed: bool = False
+
+
+class Panorama(ScenarioVersion):
+    steps: list[Step] = Field(min_length=1, max_length=60)
+    source_id: Id | None = None
+
+    @model_validator(mode="after")
+    def distinct_steps(self) -> "Panorama":
+        if len({s.key for s in self.steps}) != len(self.steps):
+            raise ValueError("办理步骤编号重复")
+        return self
+
+
+class Problem(ScenarioVersion):
+    problem_id: int | None = Field(default=None, ge=1)
+    title: Note
+    step_keys: list[str] = Field(min_length=1, max_length=60)
+    priority: int = Field(ge=1, le=10)
+    current_practice: str = Field(default="", max_length=500)
+
+
+class Usage(ScenarioVersion):
+    usage_id: int | None = Field(default=None, ge=1)
+    problem_ids: list[int] = Field(min_length=1, max_length=10)
+    question: Note
+    usage_type: Literal["basis", "check", "compute", "advise"]
+    acceptance: Note
+    human_decisions: Note
+    evidence_ids: list[Id] = Field(default_factory=list, max_length=24)
+
+
+class OpenItem(ScenarioVersion):
+    item_id: int | None = Field(default=None, ge=1)
+    description: Note
+    resolution: str = Field(default="", max_length=500)
+    status: Literal["open", "resolved", "limitation"] = "open"
+
+
+class Advance(ScenarioVersion):
+    next_step: int = Field(ge=1, le=5)
+    confirm: bool = False
+    pending_reason: str = Field(default="", max_length=500)
+
+
+class Member(ScenarioVersion):
+    user_id: Id
+    role: Literal["builder", "contributor"] = "contributor"
+
+
+class Decision(ScenarioVersion):
+    context: Note
+    text: Note
+
+
+class Followup(ScenarioVersion):
+    title: Note
+    owner_user_id: Id
+    due_date: str = Field(default="", max_length=10)
+
+
+class Adoption(ScenarioVersion):
+    entity_id: Id
+
+
+class Transfer(ScenarioVersion):
+    user_id: Id
+
+
+class MigrateProject(StrictModel):
+    project_id: Id
+    version: int = Field(ge=1)
+
+
+class Acceptance(ScenarioVersion):
+    trial: Note
+    limitations: str = Field(default="", max_length=500)
+
+
+class TaskStart(ScenarioVersion):
+    title: Short
+    instruction: Note
+    task_type: str = Field(min_length=1, max_length=40)
+    owner_user_id: Id
+
+
+class Join(ScenarioId):
+    reason: Note
+
+
+class TaskRef(ScenarioId):
+    task_id: Id
+
+
+class TaskVersion(TaskRef):
+    version: int = Field(ge=1)
+
+
+class TaskSave(TaskVersion):
+    checklist: list[bool] = Field(max_length=32)
+    delivery_note: str = Field(max_length=4000)
+
+
+class TaskAction(TaskVersion):
+    action: Literal["claim", "submit", "complete", "revise"]
+    reason: str = Field(default="", max_length=500)
+
+
+class TaskReview(TaskVersion):
+    action: Literal["approve", "return"]
+    reason: Note
+
+
+class TaskLink(TaskVersion):
+    entity_id: Id
+    role: Literal["work_object", "source_material", "dataset", "produced_asset"]

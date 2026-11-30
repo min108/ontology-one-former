@@ -1,3 +1,4 @@
+import { ConfirmCard } from '../../ui/ConfirmCard';
 import { Alert, Button, Progress } from 'antd';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -55,11 +56,29 @@ function Intake({ canEdit }: { canEdit: boolean }) {
   const itemCount = result.data?.data.items.length;
   const checkCount =
     result.data?.data.items.filter((item) => item.tier !== 'sure' && !item.processed_elsewhere).length || 0;
+  const [cancelOpen, setCancelOpen] = useState(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const lifetime = useLifetime();
   useWorkspaceGuard(Boolean(file) || busy);
+  async function control(operation: 'resume' | 'cancel') {
+    if (!run || busy || !canEdit) return;
+    const signal = lifetime.current?.signal;
+    setBusy(true);
+    setError('');
+    try {
+      await invokeCapability('recipe.' + operation, { run_id: run.id }, { signal });
+      if (!signal?.aborted) {
+        setCancelOpen(false);
+        await runQuery.refetch();
+      }
+    } catch (e) {
+      if (!signal?.aborted) setError(e instanceof Error ? e.message : copy.r2_failure);
+    } finally {
+      if (!signal?.aborted) setBusy(false);
+    }
+  }
   function choose(incoming: File[]) {
     if (!canEdit || busy) return;
     const errors = fileProblems(incoming, 'materials');
@@ -198,6 +217,27 @@ function Intake({ canEdit }: { canEdit: boolean }) {
           <StatusTag domain="recipe" status={run.status} />
           {(!terminal || !!run.changeset_id) && <p>{run.stage_message}</p>}
           <Progress percent={Math.round(((run.progress?.done || 0) / (run.progress?.total || 4)) * 100)} />
+          {canEdit && ['queued', 'running'].includes(run.status) && (
+            <Button disabled={busy} onClick={() => setCancelOpen(true)}>
+              {copy.r6_cancel_recipe}
+            </Button>
+          )}
+          {canEdit && ['cancelled', 'failed'].includes(run.status) && (
+            <Button disabled={busy} onClick={() => void control('resume')}>
+              {copy.r6_resume_recipe}
+            </Button>
+          )}
+          {cancelOpen && (
+            <ConfirmCard
+              level="L2"
+              summary={copy.r6_cancel_recipe}
+              confirmLabel={copy.r6_confirm_action}
+              impact={copy.r6_cancel_impact}
+              busy={busy}
+              onCancel={() => setCancelOpen(false)}
+              onConfirm={() => void control('cancel')}
+            />
+          )}
           {completed && (
             <div
               data-extraction-summary

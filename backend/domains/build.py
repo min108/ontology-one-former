@@ -75,7 +75,9 @@ def model_available() -> bool:
 def start(material_id: str) -> dict:
     person = require_context()
     with closing(db.connect()) as conn, conn:
-        conn.execute("SELECT id FROM entities WHERE id=? FOR UPDATE", (material_id,)).fetchone()
+        from backend.security.visibility import require_local_element
+
+        require_local_element(conn, material_id, lock=True)
         item = materials.material(conn, material_id)
         # Recipe A is explicitly the institution's regulation intake. Classifying
         # the material here does not change its original text or immutable anchors.
@@ -115,7 +117,7 @@ def status(ident: str) -> dict:
         result = decode(row)
     queued = jobs.queue_status(ident)
     if not result["changeset_id"] and queued and queued["status"] in {"failed", "cancelled"}:
-        result.update(status="failed", stage_message=queued["last_error"] or "整理未完成，请重新提交重试。")
+        result.update(status=queued["status"], stage_message=queued["last_error"] or "整理未完成，请重新提交重试。")
     return result
 
 
@@ -139,7 +141,7 @@ def stage(ident: str, name: str, message: str, done: int, state: dict) -> None:
 
 async def run_recipe(ident: str) -> None:
     run = status(ident)
-    if run["changeset_id"]:
+    if run["changeset_id"] or run["status"] == "cancelled":
         return
     material_id = run["input"]["material_id"]
     state = run["state"] or {}
@@ -224,7 +226,7 @@ async def run_recipe(ident: str) -> None:
         stage(ident, "locate", "正在逐字核对引文与原文位置", 2, state)
         with closing(db.connect()) as conn, conn:
             locked = conn.execute("SELECT * FROM recipe_runs WHERE id=? FOR UPDATE", (ident,)).fetchone()
-            if locked["changeset_id"]:
+            if locked["changeset_id"] or locked["status"] == "cancelled":
                 return
             conn.execute("SELECT id FROM entities WHERE id=? FOR UPDATE", (material_id,)).fetchone()
             item = materials.material(conn, material_id)
@@ -369,6 +371,7 @@ def get(ident: str) -> dict:
             decode(item)
             for item in conn.execute("SELECT * FROM changeset_items WHERE changeset_id=? ORDER BY seq", (ident,))
         ]
+        result["control_token"] = control_token(result, result["items"])
         material = materials.material(conn, result["source_refs"][0]["material_id"])
         candidates = {candidate["id"]: candidate for candidate in material["payload"].get("candidates", [])}
         ref = result["source_refs"][0]
@@ -487,11 +490,53 @@ def get(ident: str) -> dict:
         return result
 
 
+def control_token(record: dict, items: list[dict]) -> str:
+    values = [
+        (row["id"], row["decision"], row.get("applied_entity_id"), row.get("applied_version"), row["after_data"])
+        for row in items
+    ]
+    return hashlib.sha256(
+        json.dumps(
+            [record["status"], record.get("assigned_to"), values],
+            sort_keys=True,
+            ensure_ascii=False,
+            default=str,
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest()
+
+
 def lock_changeset(conn: db.Connection, ident: str) -> dict:
     row = conn.execute("SELECT * FROM changesets WHERE id=? FOR UPDATE", (ident,)).fetchone()
     if not row:
         raise ApiError("NOT_FOUND")
-    return decode(row)
+    result = decode(row)
+    if result["status"] == "abandoned":
+        raise ApiError("PRECONDITION_FAILED", "此方案已关闭，请先恢复核对。")
+    return result
+
+
+def set_abandoned(conn: db.Connection, ident: str, token: str, abandon: bool) -> dict:
+    person = require_context()
+    row = conn.execute("SELECT * FROM changesets WHERE id=? FOR UPDATE", (ident,)).fetchone()
+    if not row:
+        raise ApiError("NOT_FOUND")
+    record = decode(row)
+    if person.user_id not in {record["created_by"], record["assigned_to"]}:
+        raise ApiError("PERMISSION_DENIED", "请由方案创建人或经办人办理。")
+    items = [
+        decode(r)
+        for r in conn.execute("SELECT * FROM changeset_items WHERE changeset_id=? ORDER BY seq FOR UPDATE", (ident,))
+    ]
+    if control_token(record, items) != token:
+        raise ApiError("VERSION_CONFLICT")
+    if abandon and (record["status"] != "open" or any(i["applied_entity_id"] for i in items)):
+        raise ApiError("PRECONDITION_FAILED", "已形成的草稿请先逐条办理。")
+    if not abandon and record["status"] != "abandoned":
+        raise ApiError("PRECONDITION_FAILED")
+    state = "abandoned" if abandon else "open"
+    conn.execute("UPDATE changesets SET status=?,updated_at=? WHERE id=?", (state, db.now(), ident))
+    return {"id": ident, "status": state}
 
 
 def retain_source(ident: str, anchor_id: str, source_version: str) -> dict:

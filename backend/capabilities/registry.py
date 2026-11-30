@@ -101,8 +101,13 @@ class Registry:
             raise ValueError("Invalid confirmation or audit mode")
         if set(permissions) - ALL_PERMISSIONS or set(assistants) - {"builder", "analyst"}:
             raise ValueError("Unknown permission or assistant")
-        if owner_scope is not None and permissions != ["module.manage"]:
-            raise ValueError("Owner-scoped authorization requires module.manage")
+        if owner_scope is not None and permissions not in (
+            ["module.manage"],
+            ["scenario.build"],
+            ["scenario.manage"],
+            ["scenario.contribute"],
+        ):
+            raise ValueError("Scoped authorization requires a module or scenario permission")
         if set(preconditions) - CHECKS.keys():
             raise ValueError("Unknown precondition")
         if "analyst" in assistants and effect not in READ_EFFECTS and domain not in {"artifact", "feedback"}:
@@ -173,7 +178,10 @@ class Registry:
             if person.readonly and item.effect not in READ_EFFECTS:
                 raise ApiError("PERMISSION_DENIED")
             missing = set(item.permissions) - ctx.permissions
-            if missing and (not item.owner_scope or person.role != "modeler" or "build.edit" not in ctx.permissions):
+            if missing and (
+                not item.owner_scope
+                or ("module.manage" in missing and (person.role != "modeler" or "build.edit" not in ctx.permissions))
+            ):
                 raise ApiError("PERMISSION_DENIED")
             if ctx.binding == "tool" and ctx.assistant not in item.assistants:
                 raise ApiError("PERMISSION_DENIED")

@@ -11,6 +11,7 @@ import { workspaceQueryKey } from '../../api/query';
 import { useSessionStore } from '../../state/session';
 import { useScopeStore } from '../../state/scope';
 import { useAddressState } from '../../app/addressState';
+import { NextWork } from '../build/sources/SourceDesk';
 import { StateBlock, PageLayout, PageHeader, NextStepBar, HelpTip } from '../../ui';
 import { useUiStore } from '../../state/ui';
 import { terms } from '../../i18n/zh-CN';
@@ -242,6 +243,7 @@ function Workbench({ tenantId, scopeKey }: { tenantId: string; scopeKey: string 
         />
       }
     >
+      <NextWork />
       <NextStepBar
         current={currentStep}
         full

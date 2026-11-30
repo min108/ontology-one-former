@@ -1,3 +1,4 @@
+import { NextWork } from '../build/sources/SourceDesk';
 import { useState } from 'react';
 import { Input } from 'antd';
 import { Link, useNavigate } from 'react-router-dom';
@@ -90,6 +91,7 @@ export function ReaderHome({ scope }: { scope: HomeScope }) {
           )}
         </section>
       </div>
+      <NextWork />
     </PageLayout>
   );
 }

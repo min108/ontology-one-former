@@ -273,6 +273,17 @@ def _scenarios(org: str, builder: Principal) -> dict:
                 )
             elif existing["name"] != "【演示】" + title or existing["created_by"] != builder.user_id:
                 raise HTTPException(409, "已存在其他来源的同名场景。")
+            from backend.domains import scenarios as studio
+
+            if not conn.execute("SELECT id FROM scn_scenarios WHERE module_id=?", (ident,)).fetchone():
+                info = studio.create(
+                    CapabilityContext(builder, transaction=conn),
+                    "【演示】" + title,
+                    "对照本机构已发布的规则、台账与必答问题，核对" + title + "。",
+                    "finance" if key == "M3" else "procurement",
+                    module={"id": ident},
+                )
+                conn.execute("UPDATE scn_scenarios SET origin='demo_seed' WHERE id=?", (info["scenario_id"],))
     return {key: spec.ident(org, "module", key) for key in scenes}
 
 
@@ -356,6 +367,8 @@ def run(origin: Principal, tenant: str, action: str) -> dict:
     ):
         old = installation(conn)
         if old.get("status") == ("ready" if action == "load" else "archived"):
+            if action == "load":
+                _scenarios(org, builder)
             return {k: old[k] for k in ("status", "version", "rows")}
         if action == "clear":
             if not old:
@@ -378,6 +391,7 @@ def run(origin: Principal, tenant: str, action: str) -> dict:
                     )
                 for ident in old.get("questions", []):
                     conn.execute("UPDATE competency_questions SET status='archived' WHERE id=?", (ident,))
+                conn.execute("UPDATE scn_scenarios SET lifecycle='suspended' WHERE origin='demo_seed'")
                 old.update(
                     status="archived",
                     fingerprint=_fingerprint(conn, ids, old["bindings"], old.get("questions", [])),
@@ -391,6 +405,10 @@ def run(origin: Principal, tenant: str, action: str) -> dict:
         ):
             raise HTTPException(409, "归档后的演示内容已发生变化。")
         scenes = _scenarios(org, builder)
+        with conn:
+            conn.execute(
+                "UPDATE scn_scenarios SET lifecycle='drafting' WHERE origin='demo_seed' AND lifecycle='suspended'"
+            )
         material, refs = _reference(org)
         ids = [material]
         for body in spec.definitions(org, books):

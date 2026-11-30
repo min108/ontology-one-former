@@ -319,6 +319,9 @@ def create_draft(conn: db.Connection, body: dict, *, module_id: str | None = Non
 
 def update_draft(conn: db.Connection, old: dict, changes: dict, *, restoring: bool = False) -> dict:
     _writable()
+    from backend.domains.scenarios import guard_asset
+
+    guard_asset(conn, old, "edit")
     check_version(old, changes)
     reason = _reason(changes.get("reason"), "内容修订")
     updates = _meta_updates(changes)
@@ -389,6 +392,9 @@ def update_draft(conn: db.Connection, old: dict, changes: dict, *, restoring: bo
 
 def transition(conn: db.Connection, old: dict, target: str, reason: str, actor: str = "") -> dict:
     _writable()
+    from backend.domains.scenarios import guard_asset
+
+    guard_asset(conn, old, "review" if target in {"approved", "published", "returned"} else "edit")
     if target not in STATUS_LABELS:
         raise HTTPException(400, "不支持此操作。")
     reason = _reason(reason, STATUS_LABELS[target])

@@ -331,3 +331,8 @@
 .omission-evidence {
   margin: var(--zy-space-1) var(--zy-none) var(--zy-space-2) var(--zy-space-6);
 }
+
+.reading-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

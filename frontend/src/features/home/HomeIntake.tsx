@@ -69,7 +69,9 @@ function WorkspaceIntake() {
       setOpen(false);
       setError('');
       requestRouteNavigation(
-        (recipe ? '/build/intake' : '/' + target) + '?' + new URLSearchParams({ upload: '1', intake: id }),
+        (recipe ? '/build/intake' : target === 'datasets' ? '/build/ledgers' : '/build/sources') +
+          '?' +
+          new URLSearchParams({ upload: '1', intake: id }),
         navigate,
       );
     } catch {
