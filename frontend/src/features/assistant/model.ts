@@ -1,0 +1,134 @@
+import { api } from '../../api/client';
+import { terms } from '../../i18n/zh-CN';
+
+export type Assistant = 'builder' | 'analyst';
+export type Value = string | number | boolean | null | Value[] | { [key: string]: Value };
+export interface Schema {
+  type?: string;
+  enum?: string[];
+  anyOf?: Schema[];
+  default?: Value;
+  description?: string;
+  format?: string;
+  items?: Schema;
+  $ref?: string;
+}
+export interface Tool {
+  id: string;
+  title: string;
+  level: string;
+  schema: { properties: Record<string, Schema>; required?: string[] };
+}
+export interface Chat {
+  id: string;
+  assistant: Assistant;
+  title: string;
+  status: string;
+  updated_at: string;
+}
+export interface Pending {
+  id: string;
+  capability_id: string;
+  level: 'L1' | 'L2';
+  status: string;
+  arguments?: Record<string, Value>;
+}
+export interface Receipt {
+  id: string;
+  capability?: string;
+  as_of?: string;
+  status?: string;
+  summary?: Record<string, Value>;
+  sources?: { kind: string; id: string; version: number }[];
+}
+export interface Run {
+  id: string;
+  stage_message: string;
+  status: string;
+  steps: { id: string; title: string; status: string }[];
+  actions: Pending[];
+  receipts: Receipt[];
+}
+export interface Detail extends Chat {
+  attachments: { id: string; filename: string; size_bytes: number; status: string; material_id?: string }[];
+  context: { entity_id?: string; scenario_id?: string };
+  messages: { id: string; text: string; role: string; run_id: string; created_at: string }[];
+  runs: Run[];
+}
+export interface Directory {
+  items: Chat[];
+  tools: Tool[];
+}
+export const busyRun = (status: string) => ['queued', 'running', 'waiting_user'].includes(status);
+export async function read<T>(path: string, signal?: AbortSignal): Promise<T> {
+  return (await api<{ data: T }>('/v2/agent/' + path, { signal })).data;
+}
+export async function write<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  return (await api<{ data: T }>('/v2/agent/' + path, { method: 'POST', body: JSON.stringify(body), signal }))
+    .data;
+}
+const c = terms.labels;
+const names: Record<string, string> = {
+  q: c.r7_keyword,
+  entity_id: c.r7_element_id,
+  material_id: c.r7_material_id,
+  title: c.r6_scene_name,
+  proposition: c.r6_proposition,
+  object_type: c.r7_object_type,
+  rule_id: c.r7_rule_id,
+  metric_id: c.r7_metric_id,
+  limit: c.r7_limit,
+  run_id: c.r7_run_id,
+  scenario_id: c.r7_scenario_id,
+  conversation_id: c.r7_conversation_id,
+  attachment_id: c.r7_attachment_id,
+  dataset_id: c.r7_dataset_id,
+  sheet: c.r7_sheet,
+  version: c.r7_version,
+  changeset_id: c.r7_changeset,
+  grain: c.r6_grain,
+  text: c.r7_question,
+  reason: c.r6_mapping_reason,
+  total: c.r7_total,
+  returned: c.r7_returned,
+  scanned_rows: c.r7_scanned,
+  matched_rows: c.r7_matched,
+  count: c.r7_count,
+  status: c.r7_status,
+  pass: c.r7_pass,
+  violate: c.r7_violate,
+  needs_review: c.r7_needs_review,
+  not_applicable: c.r7_na,
+  value: c.r7_value,
+};
+export const nameOf = (key: string) => names[key] || key;
+export const labels: Record<string, string> = {
+  active: c.r7_active,
+  archived: c.r7_archived,
+  ready: c.r7_ready,
+  completed: c.r7_complete,
+  waiting_user: c.r7_pending,
+  running: c.r7_running,
+  queued: c.r7_queued,
+  failed: c.r7_failed,
+  partial: c.r7_partial,
+  cancelled: c.r7_cancelled,
+  executed: c.r7_complete,
+  confirmed: c.r7_confirmed,
+};
+export function scalar(value: Value): string {
+  if (value === null) return '—';
+  if (typeof value === 'boolean') return value ? c.r7_yes : c.r7_no;
+  if (typeof value === 'object') return JSON.stringify(value);
+  return labels[String(value)] || String(value);
+}
+export function routeFor(tool: string, id: string) {
+  const safe = encodeURIComponent(id);
+  if (tool.startsWith('recipe.')) return '/build/intake?run=' + safe;
+  if (tool.startsWith('scenario.')) return '/build/scenarios/' + safe;
+  if (tool.startsWith('changeset.')) return '/build/changesets/' + safe;
+  if (tool.startsWith('dataset.')) return '/build/ledgers/' + safe;
+  return '/ontology/elements/' + safe;
+}
+export const assistantHref = (assistant: Assistant) =>
+  assistant === 'builder' ? '/build/assistant' : '/apply/assistant';

@@ -1,5 +1,7 @@
 # 建设进度
 
+2026-11-30 · R7（1.6.0）已在真实浏览器完成持久会话、刷新后确认和可回查结果；官方 SDK 接合成本地服务走通同一条办理路径。R5 `dcae044` 的远端快速层通过，R6 `ef22077` 已修复全量任务发现的历史测试夹具偏差。 [R7 交付与截图](rounds/R7-REPORT.md) · [R5 快速层](https://github.com/min108/ontology-one-former/actions/runs/46414810473) · [R6 全量复跑](https://github.com/min108/ontology-one-former/actions/runs/46420672109)
+
 2026-11-30 · R6（1.5.0）在浏览器走通首页拖入台账、字段确认与发布，以及场景发起至第五步验收。三账号验证成员权限、交付记录与任务交接。R5 的基础界面演练在 `dcae044` 通过 109 项。[R6 交付与截图](rounds/R6-REPORT.md)
 
 2026-11-30 · R5（1.4.0）实例查询、两种图谱、两家可切换身份的合成机构已走通。R4-B 下最终提交 `bd27a0a` 快速层通过。 [R5 交付与截图](rounds/R5-REPORT.md) · [R4 快速层](https://github.com/min108/ontology-one-former/actions/runs/46400860208)

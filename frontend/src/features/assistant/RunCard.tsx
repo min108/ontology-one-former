@@ -1,0 +1,118 @@
+import { Link } from 'react-router-dom';
+import { terms } from '../../i18n/zh-CN';
+import { ConfirmCard } from '../../ui/ConfirmCard';
+import { labels, nameOf, routeFor, scalar, type Run, type Tool, type Value } from './model';
+import styles from './Workspace.module.css';
+const c = terms.labels;
+export function RunCard({
+  run,
+  tools,
+  decide,
+  busy,
+}: {
+  run: Run;
+  tools: Tool[];
+  decide: (id: string, choice: string) => void;
+  busy: boolean;
+}) {
+  const title = (id?: string) => tools.find((t) => t.id === id)?.title || id || '';
+  return (
+    <section className={styles.run} aria-label={c.r7_processing}>
+      <details>
+        <summary>{(labels[run.status] || run.status) + ' · ' + run.steps.length + ' ' + c.r7_steps}</summary>
+        <ol>
+          {run.steps.map((s) => (
+            <li key={s.id}>
+              {s.title} · {labels[s.status] || s.status}
+            </li>
+          ))}
+        </ol>
+        {run.stage_message}
+      </details>
+      {run.actions
+        .filter((a) => a.status === 'pending')
+        .map((a) => (
+          <ConfirmCard
+            title={c.r7_confirm_title}
+            key={a.id}
+            level={a.level}
+            summary={title(a.capability_id)}
+            impact={a.level === 'L2' ? c.r7_state_impact : c.r7_draft_impact}
+            gates={Object.entries(a.arguments || {}).map(([k, v]) => nameOf(k) + ' · ' + scalar(v))}
+            onConfirm={() => decide(a.id, 'confirm')}
+            onCancel={() => decide(a.id, 'reject')}
+            confirmLabel={c.r7_confirm}
+            busy={busy}
+          />
+        ))}
+      {run.receipts.map((r) => {
+        const data = r.summary || {},
+          items = Array.isArray(data.items) ? data.items : [],
+          counts =
+            typeof data.counts === 'object' && data.counts !== null && !Array.isArray(data.counts)
+              ? data.counts
+              : {};
+        const resultId =
+          typeof data.scenario_id === 'string'
+            ? data.scenario_id
+            : typeof data.id === 'string'
+              ? data.id
+              : null;
+        const numbers = Object.entries({ ...data, ...counts }).filter(
+          ([key, v]) =>
+            !['id', 'items', 'counts', 'receipt'].includes(key) && ['number', 'boolean'].includes(typeof v),
+        );
+        return (
+          <section className={styles.receipt} key={r.id}>
+            <strong>{r.status === 'unavailable' ? c.r7_unavailable : title(r.capability)}</strong>
+            {r.status !== 'unavailable' && (
+              <>
+                <div className={styles.facts}>
+                  {numbers.map(([k, v]) => (
+                    <span key={k}>
+                      {nameOf(k)} <b>{scalar(v)}</b>
+                    </span>
+                  ))}
+                </div>
+                {items.length > 0 && (
+                  <ul>
+                    {items.map((entry, i) => {
+                      const row =
+                        typeof entry === 'object' && entry !== null && !Array.isArray(entry) ? entry : {};
+                      return (
+                        <li key={i}>
+                          {typeof row.id === 'string' && typeof row.title === 'string' ? (
+                            <Link to={routeFor('element', row.id)}>{row.title}</Link>
+                          ) : (
+                            Object.entries(row)
+                              .map(([k, v]) => nameOf(k) + ' ' + scalar(v as Value))
+                              .join(' · ')
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {resultId && <Link to={routeFor(r.capability || '', resultId)}>{c.r7_open_result}</Link>}
+                <details>
+                  <summary>{c.r7_receipt}</summary>
+                  <small>
+                    {r.as_of && new Date(r.as_of).toLocaleString()} · {r.id}
+                  </small>
+                  <ul>
+                    {r.sources?.map((s) => (
+                      <li key={s.kind + s.id}>
+                        {s.kind === 'entity' ? <Link to={routeFor('element', s.id)}>{s.id}</Link> : s.id} · v
+                        {s.version}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </>
+            )}
+          </section>
+        );
+      })}
+    </section>
+  );
+}

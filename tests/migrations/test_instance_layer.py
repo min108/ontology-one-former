@@ -24,7 +24,7 @@ class InstanceLayerUpgrade(unittest.TestCase):
         self.assertEqual(ctrl["tables"]["demo_persona"], [])
         current = backup.snapshot_database(names["dept-01"])
         self.assertEqual(
-            recovery_schema.validate_schema(current, "tenant"), recovery_schema.trusted_schema("tenant", 12)
+            recovery_schema.validate_schema(current, "tenant"), recovery_schema.trusted_schema("tenant", 13)
         )
         for table in ("entities", "relations", "versions"):
             self.assertEqual(current["hashes"][table], original["hashes"][table])

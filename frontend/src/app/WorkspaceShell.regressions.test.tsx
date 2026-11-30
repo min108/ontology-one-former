@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -87,9 +88,11 @@ afterEach(() => {
 function mount(path = '/authority/rule') {
   window.history.replaceState(null, '', path);
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <WorkspaceShell />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={[path]}>
+        <WorkspaceShell />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 

@@ -36,16 +36,25 @@ export function ModelForm({ initial }: { initial: ModelStatus }) {
   const [status, setStatus] = useState(initial);
   const [base, setBase] = useState(initial.base_url || 'https://api.deepseek.com/anthropic');
   const [model, setModel] = useState(initial.model || 'deepseek-flash');
+  const [deepModel, setDeepModel] = useState(initial.deep_model || '');
   const [key, setKey] = useState('');
   const [clearKey, setClearKey] = useState(false);
-  const [baseline, setBaseline] = useState({ base, model });
+  const [baseline, setBaseline] = useState({ base, model, deepModel });
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [message, setMessage] = useState('');
   const [lastAction, setLastAction] = useState<'save' | 'verify'>('save');
   const lifecycle = useRef<AbortController | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  useWorkspaceGuard(Boolean(key || clearKey || base !== baseline.base || model !== baseline.model));
+  useWorkspaceGuard(
+    Boolean(
+      key ||
+      clearKey ||
+      base !== baseline.base ||
+      model !== baseline.model ||
+      deepModel !== baseline.deepModel,
+    ),
+  );
   useEffect(() => {
     const controller = new AbortController();
     lifecycle.current = controller;
@@ -75,13 +84,14 @@ export function ModelForm({ initial }: { initial: ModelStatus }) {
           {
             base_url: base.trim(),
             model: model.trim(),
+            ...(deepModel !== baseline.deepModel ? { deep_model: deepModel.trim() || null } : {}),
             ...(clearKey ? { clear_key: true } : key ? { api_key: key } : {}),
           },
           { signal },
         );
         if (signal?.aborted) return;
         setStatus(result);
-        setBaseline({ base, model });
+        setBaseline({ base, model, deepModel });
         setKey('');
         setClearKey(false);
         setMessage(copy.admin_saved);
@@ -180,6 +190,17 @@ export function ModelForm({ initial }: { initial: ModelStatus }) {
                 disabled={!canManage || busy}
                 value={model}
                 onChange={(event) => setModel(event.target.value)}
+              />
+            </label>
+            <label className={styles.field}>
+              {copy.r7_deep_model}
+              <Input
+                aria-label={copy.r7_deep_model}
+                value={deepModel}
+                placeholder={copy.r7_empty_key}
+                maxLength={200}
+                disabled={!canManage || busy}
+                onChange={(e) => setDeepModel(e.target.value)}
               />
             </label>
           </FoldRow>

@@ -143,12 +143,13 @@ def organization_tree(ctx: CapabilityContext, body: EmptyInput) -> ListResponse[
 
 @read_capability("agent.readiness", "就绪诊断", EmptyInput, ReadinessOutput)
 def readiness(ctx: CapabilityContext, body: EmptyInput) -> ReadinessOutput:
+    from backend.assistant.diagnostics import checks
+
+    state = checks(ctx.principal)
     return ReadinessOutput(
-        checks=[
-            ReadinessCheck(id="session", label="已登录当前机构", ready=True),
-            ReadinessCheck(id="capabilities", label="内容读取服务可用", ready=True),
-        ],
-        message="当前仅检查登录与内容读取服务；模型与助手运行环境检查将在后续版本提供。",
+        complete=all(c["ready"] for c in state),
+        checks=[ReadinessCheck(**c) for c in state],
+        message="各项就绪后可使用在线模型，也可直接选择业务操作并人工确认。",
     )
 
 

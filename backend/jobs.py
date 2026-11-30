@@ -143,7 +143,7 @@ def harness_queue_summaries(principal, limit=20):
         cursor.execute(
             """SELECT job_id,kind,entity_id,status,created_at,updated_at
             FROM ontology_task_queue WHERE tenant_id=%s
-            AND kind IN ('material_extract','experience_analysis','special_refinement','recipe_run')
+            AND kind IN ('material_extract','experience_analysis','special_refinement','recipe_run','agent_run')
             AND JSON_UNQUOTE(JSON_EXTRACT(principal_json,'$.user_id'))=%s
             AND JSON_UNQUOTE(JSON_EXTRACT(principal_json,'$.session_id'))=%s
             AND JSON_UNQUOTE(JSON_EXTRACT(principal_json,'$.auth_version'))=%s
@@ -153,6 +153,7 @@ def harness_queue_summaries(principal, limit=20):
         rows = cursor.fetchall()
     titles = {
         "recipe_run": "制度整理",
+        "agent_run": "助手办理",
         "material_extract": "材料智能提炼",
         "experience_analysis": "经验原文整理",
         "special_refinement": "专题跨材料提炼",
@@ -212,6 +213,29 @@ def harness_queue_summaries(principal, limit=20):
                 if recipe["stage"] == "failed"
                 else "/build/intake?run=" + row["job_id"]
             )
+        if row["kind"] == "agent_run":
+            from .db import connect
+            from .assistant.store import owned
+            from .core.errors import ApiError
+
+            with closing(connect()) as conn:
+                try:
+                    conv = owned(conn, principal, row["entity_id"])
+                except ApiError:
+                    continue
+                run = conn.execute(
+                    "SELECT status,stage,stage_message FROM ag_runs WHERE id=? AND conversation_id=?",
+                    (row["job_id"], row["entity_id"]),
+                ).fetchone()
+                if not run:
+                    continue
+                href = (
+                    ("/build/assistant" if conv["assistant"] == "builder" else "/apply/assistant")
+                    + "?conversation="
+                    + entity_id
+                )
+                recipe = dict(run)
+                status = run["status"] if status not in ("failed", "cancelled") else status
         result.append(
             {
                 "id": row["job_id"],
@@ -306,7 +330,7 @@ def require_leased_principal(job_id: str) -> Principal:
     return assert_execution_principal_current(require_context(), require_write=True)
 
 
-def _claim():
+def _claim(agent_only=False):
     # InnoDB may deadlock while concurrent SKIP LOCKED claims move rows
     # between status indexes. A 1213 rolls back that transaction entirely;
     # retry only this claim, before any business/model operation has started.
@@ -314,18 +338,20 @@ def _claim():
 
     for attempt in range(3):
         try:
-            return _claim_once()
+            return _claim_once(True) if agent_only else _claim_once()
         except pymysql.err.OperationalError as error:
             if not error.args or error.args[0] != 1213 or attempt == 2:
                 raise
             time.sleep(0.01 * (attempt + 1))
 
 
-def _claim_once():
+def _claim_once(agent_only=False):
     ensure_queue()
     with control_connection() as c, c.cursor() as cur:
         cur.execute(
-            "SELECT * FROM ontology_task_queue WHERE ((status IN ('queued','retry') AND available_at<=UTC_TIMESTAMP(6)) OR (status='running' AND lease_until<UTC_TIMESTAMP(6))) AND attempts<max_attempts ORDER BY available_at,created_at LIMIT 1 FOR UPDATE SKIP LOCKED"
+            "SELECT * FROM ontology_task_queue WHERE "
+            + ("kind='agent_run' " if agent_only else "kind<>'agent_run' ")
+            + "AND ((status IN ('queued','retry') AND available_at<=UTC_TIMESTAMP(6)) OR (status='running' AND lease_until<UTC_TIMESTAMP(6))) AND attempts<max_attempts ORDER BY available_at,created_at LIMIT 1 FOR UPDATE SKIP LOCKED"
         )
         row = cur.fetchone()
         if not row:
@@ -443,6 +469,10 @@ async def _invoke(row):
                 operation = asyncio.to_thread(
                     run_rebuild, row["job_id"], row["entity_id"], json.loads(row["args_json"])
                 )
+            elif row["kind"] == "agent_run":
+                from .assistant.orchestrator import run
+
+                operation = run(row["job_id"])
             elif row["kind"] == "recipe_run":
                 from .domains.build import run_recipe
 
@@ -478,8 +508,8 @@ async def _invoke(row):
             _job_lease.reset(token)
 
 
-async def run_one():
-    row = await asyncio.to_thread(_claim)
+async def run_one(*, agent_only=False):
+    row = await asyncio.to_thread(_claim, True) if agent_only else await asyncio.to_thread(_claim)
     if row is None:
         return False
     try:
@@ -519,14 +549,14 @@ async def run_one():
     return True
 
 
-async def worker_loop(stop=None, concurrency=None):
+async def worker_loop(stop=None, concurrency=None, *, agent_only=False):
     """Use once per service process, or run scripts/run_worker.py separately."""
     limit = max(1, min(int(concurrency or os.getenv("ONTOLOGY_WORKER_CONCURRENCY", "4")), 16))
 
     async def worker():
         while stop is None or not stop.is_set():
             try:
-                worked = await run_one()
+                worked = await run_one(agent_only=True) if agent_only else await run_one()
             except asyncio.CancelledError:
                 raise
             except Exception:
@@ -537,7 +567,8 @@ async def worker_loop(stop=None, concurrency=None):
     from .infra.scheduler import scheduler_loop
 
     tasks = [asyncio.create_task(worker()) for _ in range(limit)]
-    tasks.append(asyncio.create_task(scheduler_loop(stop)))
+    if not agent_only:
+        tasks.append(asyncio.create_task(scheduler_loop(stop)))
     try:
         await asyncio.gather(*tasks)
     finally:

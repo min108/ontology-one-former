@@ -198,8 +198,21 @@ def federation_scope(conn: db.Connection, tenant_id: str, *, published_only: boo
     return _granted_scope(conn, person, database, tenant_id, published_only=published_only, external=False)
 
 
+_PUBLISHED_ASSISTANT = ContextVar("published_assistant_only", default=False)
+
+
+@contextmanager
+def assistant_publication(published: bool) -> Iterator[None]:
+    token = _PUBLISHED_ASSISTANT.set(published or _PUBLISHED_ASSISTANT.get())
+    try:
+        yield
+    finally:
+        _PUBLISHED_ASSISTANT.reset(token)
+
+
 def scope_for(conn: db.Connection, *, published_only: bool = False, metadata_only: bool = False) -> Scope:
     """Bindings may narrow access, but the live principal and physical DB set the upper bound."""
+    published_only = published_only or _PUBLISHED_ASSISTANT.get()
     person, database = _bound(conn)
     if database != person.database_name:
         raise ApiError("NOT_FOUND")

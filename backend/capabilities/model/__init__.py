@@ -25,6 +25,7 @@ class ModelStatus(StrictModel):
     configuration_notice: str = ""
     base_url: str = ""
     model: str = ""
+    deep_model: str = ""
 
     @classmethod
     def public(cls, value: dict) -> "ModelStatus":

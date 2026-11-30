@@ -80,7 +80,7 @@ def lookup(conn: db.Connection, ident: str, kind: str) -> dict:
     return entity
 
 
-@read_capability("source.list", "查看素材与台账", SourceList, InstanceResult)
+@read_capability("source.list", "查看素材与台账", SourceList, InstanceResult, assistants=["builder"])
 def sources(ctx: CapabilityContext, body: SourceList) -> InstanceResult:
     TenantTarget.require_local(ctx.principal, None)
     with closing(ctx.connection_factory()) as conn:
@@ -103,7 +103,7 @@ def sources(ctx: CapabilityContext, body: SourceList) -> InstanceResult:
         return InstanceResult(data={"items": rows, "total": count})
 
 
-@read_capability("source.get", "查看素材的处理记录", SourceId, InstanceResult)
+@read_capability("source.get", "查看素材的处理记录", SourceId, InstanceResult, assistants=["builder"])
 def source(ctx: CapabilityContext, body: SourceId) -> InstanceResult:
     TenantTarget.require_local(ctx.principal, None)
     with closing(ctx.connection_factory()) as conn:
@@ -120,7 +120,7 @@ def source(ctx: CapabilityContext, body: SourceId) -> InstanceResult:
         return InstanceResult(data={**{k: e[k] for k in ("id", "title", "summary", "status", "version")}, "runs": runs})
 
 
-@read_capability("source.read_text", "读取素材原文", Reading, InstanceResult)
+@read_capability("source.read_text", "读取素材原文", Reading, InstanceResult, assistants=["builder"])
 def read_text(ctx: CapabilityContext, body: Reading) -> InstanceResult:
     with closing(ctx.connection_factory()) as conn:
         return InstanceResult(
@@ -151,7 +151,14 @@ def state(column: dict) -> str:
     return "pending"
 
 
-@read_capability("dataset.profile", "查看台账字段、粒度与三态网格", Sheet, InstanceResult, permissions=["draft.read"])
+@read_capability(
+    "dataset.profile",
+    "查看台账字段、粒度与三态网格",
+    Sheet,
+    InstanceResult,
+    permissions=["draft.read"],
+    assistants=["builder"],
+)
 def profile(ctx: CapabilityContext, body: Sheet) -> InstanceResult:
     TenantTarget.require_local(ctx.principal, None)
     with closing(ctx.connection_factory()) as conn:
@@ -206,7 +213,9 @@ def profile(ctx: CapabilityContext, body: Sheet) -> InstanceResult:
         )
 
 
-@read_capability("dataset.rows", "读取台账原行", Rows, InstanceResult, permissions=["draft.read"])
+@read_capability(
+    "dataset.rows", "读取台账原行", Rows, InstanceResult, permissions=["draft.read"], assistants=["builder"]
+)
 def raw_rows(ctx: CapabilityContext, body: Rows) -> InstanceResult:
     with closing(ctx.connection_factory()) as conn:
         e, _, sheet, _ = book(conn, body)

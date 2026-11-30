@@ -46,7 +46,7 @@ export function changesetGate(proposal: Proposal, canEdit: boolean) {
     allowed: canEdit && proposal.can_submit && ready.length > 0,
   };
 }
-export const askHref = (id: string) => '/applications?' + new URLSearchParams({ element: id });
+export const askHref = (id: string) => '/apply/assistant?' + new URLSearchParams({ element: id });
 
 /** Legacy sources can describe datasets or imported excerpts without a material anchor. */
 export function isAnchoredEvidence(value: unknown): value is Evidence {

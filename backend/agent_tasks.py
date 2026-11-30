@@ -21,7 +21,7 @@ def current(principal):
 
 
 async def execute_controlled(
-    principal, *, mode, metadata, instruction="完成当前只读任务。", timeout_seconds=90, on_event=None
+    principal, *, mode, metadata, instruction="完成当前只读任务。", timeout_seconds=90, on_event=None, profile="fast"
 ):
     """Only platform code selects mode/tools. Provider secrets stay in private IPC."""
     with use_context(principal):
@@ -42,6 +42,8 @@ async def execute_controlled(
             "runtime_executable": str(executable),
             "mode": mode,
         }
+        if profile == "deep":
+            payload["configuration"]["model"] = config.get("deep_model") or config["model"]
         started = time.monotonic()
         await asyncio.to_thread(
             append_audit,
@@ -58,7 +60,9 @@ async def execute_controlled(
             result = await harness.EXECUTOR.execute(payload, **options)
             await asyncio.to_thread(current, principal)
             fresh = await asyncio.to_thread(harness._configuration)
-            if any(fresh.get(key) != config.get(key) for key in ("revision", "base_url", "model", "api_key")):
+            if any(
+                fresh.get(key) != config.get(key) for key in ("revision", "base_url", "model", "deep_model", "api_key")
+            ):
                 raise harness._error("HARNESS_CONFIG_CHANGED")
             text = result.get("text")
             if (

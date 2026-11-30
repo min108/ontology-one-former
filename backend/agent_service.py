@@ -32,10 +32,22 @@ async def _runtime_lifespan(app):
             await asyncio.sleep(30)
             SESSIONS._prune()
 
+    import os
+    from .jobs import worker_loop
+
+    agent_worker = (
+        asyncio.create_task(worker_loop(agent_only=True))
+        if os.getenv("ONTOLOGY_AGENT_WORKER_ENABLED", "1") == "1"
+        else None
+    )
+    app.state.durable_worker = agent_worker
     sweeper = asyncio.create_task(sweep())
     try:
         yield
     finally:
+        if agent_worker:
+            agent_worker.cancel()
+            await asyncio.gather(agent_worker, return_exceptions=True)
         sweeper.cancel()
         await asyncio.gather(sweeper, return_exceptions=True)
         from .harness_runs import RUNS
@@ -73,7 +85,13 @@ async def business_error(request: Request, exc: ApiError):
 
 @app.get("/internal/health")
 def health():
-    return {"ready": not SESSIONS.closed, "service": "ontology-agent", "version": APP_VERSION}
+    worker = getattr(app.state, "durable_worker", None)
+    return {
+        "durable_worker": bool(worker and not worker.done()),
+        "ready": not SESSIONS.closed,
+        "service": "ontology-agent",
+        "version": APP_VERSION,
+    }
 
 
 class Strict(BaseModel):

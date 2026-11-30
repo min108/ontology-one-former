@@ -1,3 +1,4 @@
+import { AssistantPage } from '../features/assistant/AssistantPage';
 import { HomeIntake } from '../features/home/HomeIntake';
 import { RecentRecorder } from '../features/home/RecentRecorder';
 import { Alert, Button } from 'antd';
@@ -117,6 +118,11 @@ export function WorkspaceShell() {
     superadmin: session.user.is_superadmin,
     permissions: permission_keys,
   };
+  const legacyAssistant =
+    /^\/(experience|skill-development|authority)(?:\/|$)/.test(pathname) ||
+    Boolean(new URLSearchParams(search).get('harness_run'));
+  const dockAssistant =
+    workspace === 'build' && permission_keys.includes('agent.builder.use') ? 'builder' : 'analyst';
   const items = primaryNavigation(principal.role).map((entry) => {
     const Icon = icons[entry.key];
     return {
@@ -140,15 +146,21 @@ export function WorkspaceShell() {
               onClick={() => setAssistantOpen(false)}
             />
           </header>
-          <div className={styles['assistant-body']}>
-            <p>{terms.labels.r3_ui_assistant_help}</p>
-            <Link to="/applications" onClick={() => setAssistantOpen(false)}>
-              {terms.actions.r3_ui_assistant_open}
-            </Link>
-          </div>
-          <LegacyBlock page={false} className={styles['assistant-task']}>
-            <LegacyHarnessConversation />
-          </LegacyBlock>
+          {legacyAssistant ? (
+            <>
+              <div className={styles['assistant-body']}>
+                <p>{terms.labels.r3_ui_assistant_help}</p>
+                <Link to="/applications" onClick={() => setAssistantOpen(false)}>
+                  {terms.actions.r3_ui_assistant_open}
+                </Link>
+              </div>
+              <LegacyBlock page={false} className={styles['assistant-task']}>
+                <LegacyHarnessConversation />
+              </LegacyBlock>
+            </>
+          ) : (
+            assistantOpen && <AssistantPage assistant={dockAssistant} dock />
+          )}
         </div>
       }
       navigation={

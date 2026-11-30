@@ -349,7 +349,7 @@ function Workbench({ tenantId, scopeKey }: { tenantId: string; scopeKey: string 
         <h2>{terms.labels.r3_main_common}</h2>
         <div className={styles.actions}>
           <Link to="/ontology/catalog">{terms.labels.r2_catalog_title}</Link>
-          <Link to="/applications">{terms.actions.r2_ask}</Link>
+          <Link to="/apply/assistant">{terms.actions.r2_ask}</Link>
           <Link to="/briefing">{terms.labels.home_command_briefing}</Link>
         </div>
       </section>

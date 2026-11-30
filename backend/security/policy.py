@@ -241,6 +241,18 @@ _EVIDENCE_REVIEW = re.compile(r"^/api/special-projects/[^/]+/evidence(?:/[^/]+)?
 
 # Empty permission tuples mean authenticated use; per-capability keys are checked by the gateway.
 V2_RULES = (
+    ("GET", "/api/v2/agent/workspaces/{assistant}", ()),
+    ("POST", "/api/v2/agent/conversations/{cid}/attachments", ()),
+    ("POST", "/api/v2/agent/conversations", ()),
+    ("GET", "/api/v2/agent/conversations/{cid}", ()),
+    ("POST", "/api/v2/agent/turns", ()),
+    ("POST", "/api/v2/agent/decisions", ()),
+    ("POST", "/api/v2/agent/cancel", ()),
+    ("POST", "/api/v2/agent/conversations/{cid}/archive", ()),
+    ("PATCH", "/api/v2/agent/conversations/{cid}", ()),
+    ("POST", "/api/v2/agent/conversations/{cid}/erase", ()),
+    ("GET", "/api/v2/agent/runs/{rid}/events", ()),
+    ("GET", "/api/v2/agent/readiness", ()),
     ("GET", "/api/v2/modules/{module_id}", ()),
     ("GET", "/api/v2/modules/{module_id}/releases", ()),
     ("GET", "/api/v2/releases/{release_id}", ()),

@@ -40,6 +40,7 @@ export function secondaryPaths(workspace, role, permissions) {
   const paths = {
     "/": [],
     "/build": [
+      ...(permissions.includes("agent.builder.use") ? ["/build/assistant"] : []),
       "/build/intake",
       "/materials",
       "/datasets",
@@ -58,7 +59,7 @@ export function secondaryPaths(workspace, role, permissions) {
       "/ontology/graph",
       ...(permissions.includes("federation.read") ? ["/group"] : []),
     ],
-    "/apply": ["/applications", "/apply/artifacts"],
+    "/apply": ["/apply/assistant", "/apply/artifacts"],
     "/govern": ["/govern/reviews", "/maintenance", "/impact"],
     "/admin": [
       ...(role === "admin" ? ["/admin/users"] : []),

@@ -97,6 +97,7 @@ def declaration(ident: str, title: str, model: type[StrictModel], permission: st
         output=BuildResult,
         preconditions=[],
         idempotent=read,
+        transactional=ident in {"changeset.apply", "changeset.apply_and_submit", "changeset.decide_items"},
         audit="metadata",
         limits={"timeout_s": 90, "max_result_bytes": 2097152},
     )
@@ -107,11 +108,20 @@ def recipe_start(ctx: CapabilityContext, body: RecipeStart) -> BuildResult:
     if body.recipe == "B":
         from backend.capabilities.registry import registry
 
+        if ctx.binding == "tool":
+            # This is the fixed, server-defined implementation of recipe B. Its
+            # argument set is derived exclusively from a previously confirmed recipe.
+            from dataclasses import replace
+
+            from backend.capabilities.registry import argument_digest
+
+            params = {"entity_id": body.dataset_id, "version": body.version, "sheet": body.sheet}
+            ctx = replace(ctx, confirmed_capability="dataset.match_columns", confirmed_digest=argument_digest(params))
         result = registry.invoke(
             "dataset.match_columns", ctx, {"entity_id": body.dataset_id, "version": body.version, "sheet": body.sheet}
         )
         return BuildResult(data=result.data)
-    return BuildResult(data=build.start(body.material_id))
+    return BuildResult(data=build.start(body.material_id, idempotency_key=ctx.idempotency_key))
 
 
 @declaration("recipe.status", "查看整理进度", RecipeStatus, "draft.read", read=True)
@@ -134,18 +144,19 @@ def decide_items(ctx: CapabilityContext, body: DecideItems) -> BuildResult:
             body.edit.model_dump(exclude_unset=True) if body.edit else None,
             only_ready=body.only_ready,
             expected_versions=body.expected_versions,
+            transaction=ctx.transaction,
         )
     )
 
 
 @declaration("changeset.apply", "采纳为草稿", ChangesetGet, "build.edit")
 def apply(ctx: CapabilityContext, body: ChangesetGet) -> BuildResult:
-    return BuildResult(data=build.apply(body.changeset_id, submit=False))
+    return BuildResult(data=build.apply(body.changeset_id, submit=False, transaction=ctx.transaction))
 
 
 @declaration("changeset.apply_and_submit", "采纳并提交审核", ChangesetGet, "build.submit")
 def apply_and_submit(ctx: CapabilityContext, body: ChangesetGet) -> BuildResult:
-    return BuildResult(data=build.apply(body.changeset_id, submit=True))
+    return BuildResult(data=build.apply(body.changeset_id, submit=True, transaction=ctx.transaction))
 
 
 @declaration("changeset.confirm_facts", "确认文件事实与缺项", ConfirmFacts, "build.edit")

@@ -26,6 +26,9 @@ class CapabilityContext:
     permissions: frozenset[str] = field(default_factory=frozenset)
     assistant: str = ""
     transaction: Connection | None = None
+    # Set only from an authenticated, locked pending action, never from a tool input.
+    confirmed_capability: str | None = None
+    confirmed_digest: str | None = None
 
     def require_transaction(self) -> Connection:
         if self.transaction is None:

@@ -191,7 +191,7 @@ it('publishes only after L2 confirmation and asks with the published reference s
   );
   await waitFor(() => expect(current.entity.status).toBe('published'));
   fireEvent.click((await screen.findAllByRole('button', { name: terms.labels.r3_main_ask }))[0]);
-  expect(screen.getByTestId('location')).toHaveTextContent('/applications?element=rule-1');
+  expect(screen.getByTestId('location')).toHaveTextContent('/apply/assistant?element=rule-1');
 });
 it('keeps original evidence in the current review drawer', async () => {
   open();

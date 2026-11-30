@@ -144,6 +144,7 @@ class HarnessConfiguration(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     base_url: str = Field(default=DEFAULT_BASE_URL, min_length=1, max_length=1000)
     model: str = Field(default=DEFAULT_MODEL, min_length=1, max_length=200)
+    deep_model: str | None = Field(default=None, min_length=1, max_length=200)
     api_key: str | None = Field(default=None, max_length=4096)
     clear_key: StrictBool = False
 
@@ -152,9 +153,11 @@ class HarnessConfiguration(BaseModel):
     def endpoint(cls, value):
         return _base_url(value)
 
-    @field_validator("model")
+    @field_validator("model", "deep_model")
     @classmethod
     def model_identifier(cls, value):
+        if value is None:
+            return value
         value = value.strip()
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}", value):
             raise ValueError("请填写有效模型标识。")
@@ -206,15 +209,19 @@ def _environment_configuration():
             {
                 "base_url": os.getenv("DEEPSEEK_BASE_URL", DEFAULT_BASE_URL),
                 "model": os.getenv("DEEPSEEK_MODEL", DEFAULT_MODEL),
+                "deep_model": os.getenv("DEEPSEEK_DEEP_MODEL") or None,
                 "api_key": key,
             }
         )
     except Exception:
         raise _error("HARNESS_UNAVAILABLE") from None
-    revision = hashlib.sha256(_json({"base_url": value.base_url, "model": value.model, "api_key": key})).hexdigest()
+    revision = hashlib.sha256(
+        _json({"base_url": value.base_url, "model": value.model, "deep_model": value.deep_model, "api_key": key})
+    ).hexdigest()
     return {
         "base_url": value.base_url,
         "model": value.model,
+        "deep_model": value.deep_model,
         "api_key": key,
         "revision": revision,
         "verified": revision in _ENV_VERIFIED,
@@ -260,10 +267,13 @@ def _configuration():
         if len(raw) > 16384:
             raise ValueError()
         value = _loads(raw)
-        checked = HarnessConfiguration.model_validate({key: value[key] for key in ("base_url", "model", "api_key")})
+        checked = HarnessConfiguration.model_validate(
+            {key: value.get(key) for key in ("base_url", "model", "deep_model", "api_key")}
+        )
         return {
             "base_url": checked.base_url,
             "model": checked.model,
+            "deep_model": checked.deep_model,
             "api_key": checked.api_key or "",
             "revision": str(value["revision"]),
             "verified": value.get("verified") is True,
@@ -418,6 +428,7 @@ def harness_status():
         "protocol": "deepseek-messages",
         "base_url": config["base_url"],
         "model": config["model"],
+        "deep_model": config.get("deep_model") or config["model"],
         "reason": reason or ("" if configured else "尚未配置本机构的 Harness 模型服务。"),
         "limits": {
             "timeout_seconds": DEFAULT_TIMEOUT,
@@ -884,7 +895,13 @@ def _save_configuration(body: HarnessConfiguration):
         current = _configuration()
         if current["api_key"] and body.base_url != current["base_url"] and not (body.api_key or body.clear_key):
             raise HTTPException(422, "更换模型服务地址时须重新输入对应密钥，或先明确清除旧密钥。")
-        current.update(base_url=body.base_url, model=body.model, revision=uuid.uuid4().hex, verified=False)
+        current.update(
+            base_url=body.base_url,
+            model=body.model,
+            deep_model=body.deep_model if "deep_model" in body.model_fields_set else current.get("deep_model"),
+            revision=uuid.uuid4().hex,
+            verified=False,
+        )
         if body.clear_key:
             current["api_key"] = ""
         elif body.api_key:

@@ -1,5 +1,6 @@
+import { AssistantPage } from '../features/assistant/AssistantPage';
 import { lazy, Suspense } from 'react';
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Loading } from '@legacy/components/ui';
 import { LegacyBlock } from '../ui/LegacyBlock';
 import { StateBlock } from '../ui/StateBlock';
@@ -76,11 +77,29 @@ const retained = [
   { path: '/data-sources', component: lazy(() => import('@legacy/pages/DataSources')) },
   { path: '/data-sources/:sourceId', component: lazy(() => import('@legacy/pages/DataSources')) },
   { path: '/graph', component: lazy(() => import('@legacy/pages/Graph')) },
-  { path: '/applications', component: lazy(() => import('@legacy/pages/Applications')) },
+
   { path: '/maintenance', component: lazy(() => import('@legacy/pages/Maintenance')) },
   { path: '/skill-development', component: lazy(() => import('@legacy/pages/SkillDevelopment')) },
   { path: '/skill-development/:id', component: lazy(() => import('@legacy/pages/SkillDevelopment')) },
 ];
+
+const PublishedReport = lazy(() => import('@legacy/pages/Applications'));
+function AnalystRoute() {
+  const { search } = useLocation();
+  const query = new URLSearchParams(search);
+  if (query.has('element') || query.has('session') || query.get('workflow') === 'source_report') {
+    return (
+      <LegacyPage>
+        <PublishedReport />
+      </LegacyPage>
+    );
+  }
+  return <AssistantPage assistant="analyst" />;
+}
+function ApplicationsRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={'/apply/assistant' + search} replace />;
+}
 
 // R1-6/7/8 replace these adapters only after their operation checklist passes.
 export const completedAdministration = new Set([
@@ -142,6 +161,18 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
         <Route path="/build/scenarios" element={<Scenes />} />
         <Route path="/build/scenarios/:id/tasks/:taskId" element={<TaskPage />} />
         <Route path="/build/scenarios/:id" element={<ScenePage />} />
+        <Route
+          path="/build/assistant"
+          element={
+            principal.permissions.includes('agent.builder.use') ? (
+              <AssistantPage assistant="builder" />
+            ) : (
+              forbidden
+            )
+          }
+        />
+        <Route path="/apply/assistant" element={<AnalystRoute />} />
+        <Route path="/applications" element={<ApplicationsRedirect />} />
         <Route path="/build/intake" element={<IntakePage />} />
         <Route path="/build/changesets/:id" element={<ChangesetPage />} />
         <Route path="/govern/reviews" element={<ReviewsPage />} />

@@ -109,6 +109,19 @@ def reply(body: dict) -> dict:
     }
     if "submit_task_result" in names and "submit_task_result" not in used:
         source = json.loads(next(message["content"] for message in reversed(messages) if message["role"] == "user"))
+        if isinstance(source.get("untrusted_data"), dict):
+            # The official task adapter submits a plan; authorization and scoped queries
+            # are real application operations. This synthetic provider never writes data.
+            plan = {
+                "reply": "将查询已发布的合同内容。",
+                "steps": [{"capability": "semantic.search", "arguments": {"q": "合同"}}],
+            }
+            return {
+                "type": "tool_use",
+                "id": "assistant_plan",
+                "name": "submit_task_result",
+                "input": {"text": json.dumps(plan, ensure_ascii=False)},
+            }
         # Synthetic-only failure injection: the uploaded source stays byte-for-byte
         # unchanged; only an explicit test filename selects unusable model output.
         if str(source.get("material", {}).get("title", "")).startswith("R4A1-unusable-"):

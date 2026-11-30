@@ -49,7 +49,7 @@ class DirectoryFilter(StrictModel):
     offset: int = Field(default=0, ge=0, le=50000)
 
 
-@read_capability("scenario.list", "查看场景目录", DirectoryFilter, InstanceResult)
+@read_capability("scenario.list", "查看场景目录", DirectoryFilter, InstanceResult, assistants=["builder"])
 def listing(ctx: CapabilityContext, body: DirectoryFilter) -> InstanceResult:
     TenantTarget.require_local(ctx.principal, None)
     with closing(ctx.connection_factory()) as conn:
@@ -73,7 +73,7 @@ def listing(ctx: CapabilityContext, body: DirectoryFilter) -> InstanceResult:
         return InstanceResult(data={"items": rows, "total": total})
 
 
-@read_capability("scenario.get", "打开场景工作室", m.ScenarioId, InstanceResult)
+@read_capability("scenario.get", "打开场景工作室", m.ScenarioId, InstanceResult, assistants=["builder"])
 def get(ctx: CapabilityContext, body: m.ScenarioId) -> InstanceResult:
     return InstanceResult(data=service.dossier(ctx, body.scenario_id))
 

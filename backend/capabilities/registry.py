@@ -51,10 +51,24 @@ class Capability:
         return self.id.replace(".", "_")
 
 
-def _confirm_binding(item: Capability) -> None:
+def argument_digest(raw: dict) -> str:
+    import hashlib
+    import json
+
+    return hashlib.sha256(
+        json.dumps(raw, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
+    ).hexdigest()
+
+
+def _confirm_binding(item: Capability, ctx: CapabilityContext, raw: dict) -> None:
     if item.confirm == "L3":
         raise ApiError("PAGE_ONLY_ACTION")
-    if item.confirm in {"L1", "L2"}:
+    if item.confirm in {"L1", "L2"} and not (
+        ctx.run_id
+        and ctx.idempotency_key
+        and ctx.confirmed_capability == item.id
+        and ctx.confirmed_digest == argument_digest(raw)
+    ):
         raise ApiError("CONFIRMATION_REQUIRED")
 
 
@@ -188,7 +202,7 @@ class Registry:
             if ctx.binding == "mcp" and not item.mcp:
                 raise ApiError("PERMISSION_DENIED")
             if not missing and ctx.binding == "tool":
-                _confirm_binding(item)
+                _confirm_binding(item, ctx, raw)
             try:
                 body = item.input.model_validate(raw)
             except ValidationError:
@@ -199,14 +213,14 @@ class Registry:
                     if not missing <= permissions_for(person, scope):
                         raise ApiError("PERMISSION_DENIED")
                 if ctx.binding == "tool":
-                    _confirm_binding(item)
+                    _confirm_binding(item, ctx, raw)
             check_all(item.preconditions, ctx, body)
             with use_context(person), business_readonly(item.effect in READ_EFFECTS), ExitStack() as transaction:
                 if ctx.binding == "mcp" and person.identity_kind == "application":
                     from backend.security.visibility import application_v2_projection
 
                     transaction.enter_context(application_v2_projection())
-                if item.transactional:
+                if item.transactional and ctx.transaction is None:
                     conn = transaction.enter_context(closing(ctx.connection_factory()))
                     transaction.enter_context(conn)
                     ctx = replace(ctx, transaction=conn)

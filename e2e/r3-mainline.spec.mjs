@@ -725,7 +725,7 @@ for (
       await button(page, c.r3_main_ask).click();
       await expect(page).toHaveURL(
         (url) =>
-          url.pathname === "/applications" &&
+          url.pathname === "/apply/assistant" &&
           url.searchParams.get("element") === editedId,
       );
       await expect(page.locator(".agent-auto input")).not.toBeChecked();

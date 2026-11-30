@@ -4,7 +4,8 @@ import hashlib
 import json
 import re
 import uuid
-from contextlib import closing
+from collections.abc import Iterator
+from contextlib import closing, contextmanager, nullcontext
 from datetime import date
 from urllib.parse import quote as url_quote
 from urllib.parse import urlencode
@@ -72,12 +73,33 @@ def model_available() -> bool:
         return False
 
 
-def start(material_id: str) -> dict:
+@contextmanager
+def write_session(transaction: db.Connection | None = None) -> Iterator[db.Connection]:
+    if transaction is not None:
+        yield transaction
+    else:
+        with closing(db.connect()) as conn, conn:
+            yield conn
+
+
+def start(material_id: str, *, idempotency_key: str | None = None) -> dict:
     person = require_context()
     with closing(db.connect()) as conn, conn:
         from backend.security.visibility import require_local_element
 
         require_local_element(conn, material_id, lock=True)
+        if idempotency_key:
+            import hashlib
+
+            ident = (
+                "RCP-"
+                + hashlib.sha256((person.user_id + "|" + material_id + "|" + idempotency_key).encode()).hexdigest()[:32]
+            )
+            existing = conn.execute("SELECT * FROM recipe_runs WHERE id=? FOR UPDATE", (ident,)).fetchone()
+            if existing:
+                return decode(existing)
+        else:
+            ident = "RCP-" + uuid.uuid4().hex[:24]
         item = materials.material(conn, material_id)
         # Recipe A is explicitly the institution's regulation intake. Classifying
         # the material here does not change its original text or immutable anchors.
@@ -85,7 +107,7 @@ def start(material_id: str) -> dict:
         ensure_org_root(conn)
         if jobs.active_for("material_extract", material_id) or jobs.active_for("recipe_run", material_id):
             raise ApiError("RUN_BUSY")
-        ident, stamp = "RCP-" + uuid.uuid4().hex[:24], db.now()
+        stamp = db.now()
         title = ("《" + item["title"] + "》整理")[:255]
         conn.execute(
             "INSERT INTO recipe_runs(id,recipe,title,status,stage,stage_message,input,state,created_by,created_at) "
@@ -361,8 +383,8 @@ def insert_candidate_item(
     )
 
 
-def get(ident: str) -> dict:
-    with closing(db.connect()) as conn:
+def get(ident: str, transaction: db.Connection | None = None) -> dict:
+    with nullcontext(transaction) if transaction is not None else closing(db.connect()) as conn:
         row = conn.execute("SELECT * FROM changesets WHERE id=?", (ident,)).fetchone()
         if not row:
             raise ApiError("NOT_FOUND")
@@ -695,12 +717,13 @@ def decide(
     decision: str,
     edit: dict | None,
     *,
+    transaction: db.Connection | None = None,
     only_ready: bool = False,
     expected_versions: dict[str, int] | None = None,
 ) -> dict:
     if (decision == "edited") != (edit is not None) or (edit and len(ids) != 1):
         raise ApiError("VALIDATION_FAILED")
-    with closing(db.connect()) as conn, conn:
+    with write_session(transaction) as conn:
         proposal = lock_changeset(conn, ident)
         material_id = proposal["source_refs"][0]["material_id"]
         conn.execute("SELECT id FROM entities WHERE id=? FOR UPDATE", (material_id,)).fetchone()
@@ -807,7 +830,7 @@ def decide(
                 ),
             )
         conn.execute("UPDATE changesets SET updated_at=? WHERE id=?", (db.now(), ident))
-    return get(ident)
+    return get(ident, transaction)
 
 
 def adopt_changeset_item(conn: db.Connection, material_id: str, item: dict) -> dict:
@@ -840,10 +863,10 @@ def adopt_changeset_item(conn: db.Connection, material_id: str, item: dict) -> d
     return entity
 
 
-def apply(ident: str, *, submit: bool) -> dict:
+def apply(ident: str, *, submit: bool, transaction: db.Connection | None = None) -> dict:
     from backend.api.v1.core import entity_action_in_transaction
 
-    with closing(db.connect()) as conn, conn:
+    with write_session(transaction) as conn:
         proposal = lock_changeset(conn, ident)
         material_id = proposal["source_refs"][0]["material_id"]
         conn.execute("SELECT id FROM entities WHERE id=? FOR UPDATE", (material_id,)).fetchone()

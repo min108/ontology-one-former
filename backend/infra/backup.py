@@ -32,6 +32,29 @@ class BackupError(RuntimeError):
     pass
 
 
+# MySQL returns MEDIUMBLOB as bytes. Only these installation-owned encrypted
+# columns use the reversible transport encoding; JSON and business strings remain ordinary values.
+ENCRYPTED_COLUMNS = {
+    "ag_conversations": {"summary_enc"},
+    "ag_messages": {"content_enc"},
+    "ag_steps": {"result_enc"},
+    "ag_pending_actions": {"args_enc", "answer_enc"},
+    "ag_receipts": {"spec_enc"},
+}
+
+
+def portable_row(table: str, row: dict, *, restore: bool = False) -> dict:
+    from base64 import b64decode, b64encode
+
+    for name in ENCRYPTED_COLUMNS.get(table, ()):
+        value = row.get(name)
+        if isinstance(value, bytes) and not restore:
+            row[name] = b64encode(value).decode("ascii")
+        elif restore and value is not None:
+            row[name] = b64decode(value, validate=True)
+    return row
+
+
 def canonical(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
 
@@ -81,7 +104,9 @@ def snapshot_database(
             # Full archives carry the exact installation schema for derived tables, never their cached documents.
             rows = []
             if not (omit_rebuildable_rows and name in REBUILDABLE_TABLES):
-                rows = sorted([dict(row) for row in conn.execute(f"SELECT * FROM `{name}`")], key=canonical)
+                rows = sorted(
+                    [portable_row(name, dict(row)) for row in conn.execute(f"SELECT * FROM `{name}`")], key=canonical
+                )
             value["tables"][name] = rows
             value["ddl"][name] = conn.execute(f"SHOW CREATE TABLE `{name}`").fetchone()[1]
             value["columns"][name] = [r[0] for r in conn.execute(f"SHOW COLUMNS FROM `{name}`")]
@@ -113,6 +138,16 @@ def _validate_snapshot(value: dict, expected_database: str, kind: str = "tenant"
         columns = value["columns"][table]
         for column in columns:
             database_name(column)
+        if table in ENCRYPTED_COLUMNS:
+            try:
+                for row in rows:
+                    decoded = portable_row(table, dict(row), restore=True)
+                    for name in ENCRYPTED_COLUMNS[table]:
+                        data = decoded.get(name)
+                        if data is not None and (len(data) < 31 or not data.startswith(b"AG1")):
+                            raise ValueError("invalid private record")
+            except (TypeError, ValueError) as exc:
+                raise BackupError("私有记录的密文格式无效。") from exc
         expected = value["hashes"][table]
         if rows != sorted(rows, key=canonical) or expected != {
             "rows": len(rows),
@@ -307,7 +342,7 @@ def restore_upgrade_backup(path: Path) -> dict:
                     # No SQL statement from the backup is ever executed.
                     conn.execute(trusted["ddl"][table])
                     columns = value["columns"][table]
-                    rows = value["tables"][table]
+                    rows = [portable_row(table, dict(row), restore=True) for row in value["tables"][table]]
                     if rows:
                         conn.executemany(
                             f"INSERT INTO `{table}` ("

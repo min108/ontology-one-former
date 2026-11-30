@@ -55,6 +55,7 @@ export function ReaderHome({ scope }: { scope: HomeScope }) {
           onChange={(e) => setText(e.target.value)}
           onSearch={(q) => navigate('/ontology/catalog?' + new URLSearchParams({ q }))}
         />
+        <Link to={'/apply/assistant?' + new URLSearchParams({ q: text })}>{terms.actions.r2_ask}</Link>
       </section>
       <div className={[styles.columns, styles['reader-columns']].join(' ')}>
         <section className={styles.card}>

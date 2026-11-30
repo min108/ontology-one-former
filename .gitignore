@@ -24,3 +24,4 @@ source-credentials.json
 .pytest_cache/
 .coverage
 frontend/coverage/
+.private/

@@ -22,7 +22,7 @@ export function commandsFor(access: CommandAccess): HomeCommand[] {
       allowed: access.canEdit,
     },
     { id: 'assets', label: terms.labels.r2_catalog_title, href: '/ontology/catalog' },
-    { id: 'methods', label: terms.labels.home_command_methods, href: '/applications' },
+    { id: 'methods', label: terms.labels.r7_analyst, href: '/apply/assistant' },
     { id: 'work', label: terms.labels.home_command_work, href: '/work?status=active' },
     { id: 'projects', label: terms.labels.home_command_projects, href: '/projects' },
     { id: 'history', label: terms.labels.home_command_history, href: '/maintenance?tab=history' },

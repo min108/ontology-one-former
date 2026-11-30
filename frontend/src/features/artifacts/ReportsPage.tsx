@@ -164,7 +164,7 @@ function Reports({ id, identity }: { id?: string; identity: string }) {
               loading: busy === 'docx',
             }
           : !id
-            ? { label: actions.r2_ask, onClick: () => navigate('/applications') }
+            ? { label: actions.r2_ask, onClick: () => navigate('/apply/assistant?workflow=source_report') }
             : undefined
       }
       secondaryAction={
@@ -277,7 +277,10 @@ function Reports({ id, identity }: { id?: string; identity: string }) {
         <StateBlock
           state="empty"
           description={copy.r2_report_empty}
-          action={{ label: actions.r2_ask, onClick: () => navigate('/applications') }}
+          action={{
+            label: actions.r2_ask,
+            onClick: () => navigate('/apply/assistant?workflow=source_report'),
+          }}
         />
       )}
       <EvidenceDrawer

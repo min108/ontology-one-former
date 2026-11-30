@@ -1,7 +1,7 @@
 name: ontology-one-v020
 
 x-app: &app
-  image: ontology-one:${ONTOLOGY_APP_VERSION:-1.3.0}
+  image: ontology-one:${ONTOLOGY_APP_VERSION:-1.6.0}
   build: .
   restart: unless-stopped
   init: true
@@ -12,7 +12,15 @@ x-app: &app
   volumes:
     - ontology_files:/app/data
     - ontology_backups:/app/backups
+    - type: bind
+      source: ${ONTOLOGY_DATA_KEY_PATH:-./.private/agent.key}
+      target: /run/ontology-data-key
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &runtime
+    ONTOLOGY_DEPLOYMENT_MODE: container
+    ONTOLOGY_DATA_KEY_FILE: /run/ontology-data-key
     MYSQL_HOST: mysql
     MYSQL_PORT: "3306"
     MYSQL_DATABASE: ontology_one_v020
@@ -93,7 +101,7 @@ services:
     tmpfs:
       - /tmp:size=256m,mode=1777
       - /run/ontology-harness:rw,exec,nosuid,nodev,size=256m,mode=1777
-    # Single memory-only session owner shared by all authenticated API workers.
+    # Owns leased assistant runs and retained compatibility sessions.
     # No published host port; the broker repeats session, tenant and CSRF checks.
     command: ["python", "-m", "uvicorn", "backend.agent_service:app", "--host", "0.0.0.0", "--port", "8766", "--workers", "1", "--no-access-log"]
     depends_on:

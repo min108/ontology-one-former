@@ -57,6 +57,7 @@ export interface ModelStatus {
   configured: boolean;
   verified: boolean;
   model: string;
+  deep_model?: string;
   base_url: string;
   version?: string;
   reason?: string;

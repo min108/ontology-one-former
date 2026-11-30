@@ -3,6 +3,7 @@ import { terms } from '../i18n/zh-CN';
 import styles from './ConfirmCard.module.css';
 export function ConfirmCard({
   level,
+  title = terms.labels.confirm_title,
   summary,
   impact,
   gates = [],
@@ -11,6 +12,7 @@ export function ConfirmCard({
   confirmLabel = terms.actions.submit,
   busy = false,
 }: {
+  title?: string;
   level: 'L1' | 'L2' | 'L3';
   summary: string;
   impact: string;
@@ -21,7 +23,7 @@ export function ConfirmCard({
   busy?: boolean;
 }) {
   return (
-    <Card title={terms.labels.confirm_title} className={level === 'L1' ? styles.standard : styles.important}>
+    <Card title={title} className={level === 'L1' ? styles.standard : styles.important}>
       <p>{summary}</p>
       <p>
         <strong>{terms.labels.impact}</strong> · <span>{impact}</span>

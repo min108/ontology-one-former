@@ -61,6 +61,10 @@ Linux服务部署使用Docker Compose v2。默认仅监听本机 `127.0.0.1:8765
 ```bash
 cp .env.example .env
 # 在 .env 中填写两个不同的随机数据库密码（各至少20位）
+# 仅首次安装时执行，保留此文件用于后续更新和恢复。
+install -d -m 700 .private
+(umask 077 && set -C && openssl rand 32 > .private/agent.key)
+sudo chown 10001:10001 .private/agent.key
 docker compose up -d --build
 docker compose exec api python scripts/bootstrap_admin.py --username group.admin
 ```

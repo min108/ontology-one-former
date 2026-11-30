@@ -110,6 +110,22 @@ TABLE_CLASSIFICATION = dict.fromkeys(
     ),
     "export",
 )
+TABLE_CLASSIFICATION.update(
+    dict.fromkeys(
+        (
+            "ag_conversations",
+            "ag_messages",
+            "ag_runs",
+            "ag_steps",
+            "ag_events",
+            "ag_pending_actions",
+            "ag_attachments",
+            "ag_receipts",
+        ),
+        "private_conversation",
+    )
+)
+TABLE_CLASSIFICATION["ag_usage_daily"] = "export"
 TABLE_CLASSIFICATION["schema_migrations"] = "deployment"
 TABLE_CLASSIFICATION["search_index"] = "rebuildable"
 REBUILDABLE_TABLES = frozenset(name for name, category in TABLE_CLASSIFICATION.items() if category == "rebuildable")

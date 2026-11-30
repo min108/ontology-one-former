@@ -315,7 +315,7 @@ const parents = {
   "data-sources": ["/build", "/data-sources"],
   "data-source": ["/build", "/data-sources"],
   graph: ["/ontology", "/graph"],
-  applications: ["/apply", "/applications"],
+  applications: ["/apply", "/apply/assistant"],
   maintenance: ["/govern", "/maintenance"],
   "integration-applications": ["/admin", "/integration-applications"],
   "skill-development": ["/build", "/skill-development"],

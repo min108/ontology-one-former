@@ -23,6 +23,7 @@ const workspaces: (RouteEntry & { key: Workspace })[] = [
 const entries: Record<Workspace, RouteEntry[]> = {
   home: [],
   build: [
+    { key: 'builder-assistant', label: terms.labels.r7_builder, href: '/build/assistant' },
     { key: 'intake', label: terms.labels.r2_intake_nav, href: '/build/intake' },
     { key: 'materials', label: terms.labels.r6_source_center, href: '/build/sources' },
     { key: 'datasets', label: terms.labels.r6_ledger_hub, href: '/build/ledgers' },
@@ -42,7 +43,7 @@ const entries: Record<Workspace, RouteEntry[]> = {
     { key: 'group', label: terms.labels.shell_group, href: '/group' },
   ],
   apply: [
-    { key: 'applications', label: terms.labels.shell_applications, href: '/applications' },
+    { key: 'applications', label: terms.labels.r7_analyst, href: '/apply/assistant' },
     { key: 'reports', label: terms.labels.r2_reports_title, href: '/apply/artifacts' },
   ],
   govern: [
@@ -73,6 +74,8 @@ export function readerPathAllowed(pathname: string): boolean {
     pathname === '/demo-space' ||
     /^\/build\/scenarios(?:\/[^/]+(?:\/tasks\/[^/]+)?)?$/.test(pathname) ||
     pathname === '/apply' ||
+    pathname === '/apply/assistant' ||
+    pathname === '/applications' ||
     pathname === '/apply/artifacts' ||
     pathname === '/ontology' ||
     /^\/ontology\/(?:catalog|graph|objects(?:\/[^/]+)?|institution(?:\/common)?|collections(?:\/[^/]+)?|elements\/[^/]+)$/.test(
@@ -99,6 +102,7 @@ export function secondaryNavigation(
   return entries[workspace].filter((entry) => {
     if (isReadingRole(principal.role)) return readerPathAllowed(entry.href);
     if (entry.href.startsWith('/admin/') && !completed.has(entry.href)) return false;
+    if (entry.key === 'builder-assistant') return principal.permissions.includes('agent.builder.use');
     if (entry.key === 'group') return principal.permissions.includes('federation.read');
     if (entry.key === 'users')
       return principal.role === 'admin' && principal.permissions.includes('admin.users');

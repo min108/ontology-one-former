@@ -297,7 +297,7 @@ test.describe("R1-6 Overview A.2 operational parity", () => {
         heading: "数据台账导入",
         dialog: "接入数据台账",
       },
-      { id: "methods", path: "/applications", query: {}, heading: "本体应用" },
+      { id: "methods", path: "/apply/assistant", query: {}, heading: "应用助手" },
       { id: "projects", path: "/projects", query: {}, heading: "专题工作室" },
       {
         id: "history",
