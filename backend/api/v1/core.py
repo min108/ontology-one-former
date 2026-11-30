@@ -634,7 +634,14 @@ def relations(node: str = "", status: str = "", q: str = "", page: int = 1, page
             "SELECT " + _RELATION_FIELDS + filt + " ORDER BY r.id LIMIT ? OFFSET ?",
             args + [min(page_size, 100), (max(1, page) - 1) * min(page_size, 100)],
         ).fetchall()
-        return {"items": [{**dict(r), "work_entry": relation_work_entry(c, r)} for r in items], "total": total}
+        from ...security.visibility import project_payloads, scope_for
+
+        payloads = project_payloads(scope_for(c), [json.loads(r["payload"] or "{}") for r in items]) if items else []
+        records = [
+            {**r.copy(), "payload": json.dumps(payload, ensure_ascii=False), "work_entry": relation_work_entry(c, r)}
+            for r, payload in zip(items, payloads, strict=True)
+        ]
+        return {"items": records, "total": total}
 
 
 def relation_work_entry(c, row):

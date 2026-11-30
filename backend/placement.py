@@ -227,7 +227,7 @@ def search_candidates(asset_id: str, q: str = Query(default="", max_length=500))
     }
 
 
-def _proposal_visible(c, result):
+def _proposal_visible(c, result: dict) -> bool:
     snapshots = [result.get("asset_snapshot", {})]
     snapshots.extend(v.get("snapshot", {}) for v in result.get("candidates", []))
     confirmation = result.get("confirmation") or {}

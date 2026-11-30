@@ -67,6 +67,35 @@ def invalidate_graph_cache(tenant_id):
                 _CACHES.pop(key, None)
 
 
+_NODE_FIELDS = """SELECT id,kind,title,summary,domain,org_id,status,source_kind,version,updated_at,
+          json_extract(payload,'$.category') category,json_extract(payload,'$.subcategory') subcategory,
+          json_extract(payload,'$.topic_label') topic_label,json_extract(payload,'$.topic_id') topic_id,
+          json_extract(payload,'$.active_asset') active_asset,json_extract(payload,'$.record_role') record_role,
+          json_extract(payload,'$.merged_into') merged_into,json_extract(payload,'$.type') org_type,
+          json_extract(payload,'$.group') org_group,json_extract(payload,'$.shared') shared,
+          json_extract(payload,'$.is_demo') is_demo,json_extract(payload,'$.collection_scope') collection_scope,json_extract(payload,'$.hide_in_graph') hide_in_graph
+          FROM entities e"""
+
+
+def _node_records(db, where="1=1", args=(), hidden=frozenset()) -> dict:
+    nodes = {}
+    for row in db.execute(_NODE_FIELDS + " WHERE " + where, args):
+        if row["id"] in hidden or row.get("hide_in_graph") in (True, 1, "true", "1"):
+            continue
+        d = row.copy()
+        d["label"] = d.pop("title")
+        d["active"] = d.get("active_asset") != 0 and d.get("record_role") not in (
+            "historical_alias",
+            "procedure_reference",
+        )
+        d["is_demo"] = d.get("source_kind") == "demo" or bool(d.get("is_demo"))
+        d["aggregate"] = False
+        for key in ("category", "subcategory", "topic_label", "domain", "org_id"):
+            d[key] = str(d.get(key) or "")
+        nodes[d["id"]] = d
+    return nodes
+
+
 def _snapshot():
     from .security.context import require_context
     from .security.visibility import scope_for
@@ -99,28 +128,7 @@ def _snapshot():
         )
         if cache["signature"] == sig and time.monotonic() - cache["at"] < 20:
             return cache["value"]
-        nodes = {}
-        for row in db.execute("""SELECT id,kind,title,summary,domain,org_id,status,source_kind,version,updated_at,
-          json_extract(payload,'$.category') category,json_extract(payload,'$.subcategory') subcategory,
-          json_extract(payload,'$.topic_label') topic_label,json_extract(payload,'$.topic_id') topic_id,
-          json_extract(payload,'$.active_asset') active_asset,json_extract(payload,'$.record_role') record_role,
-          json_extract(payload,'$.merged_into') merged_into,json_extract(payload,'$.type') org_type,
-          json_extract(payload,'$.group') org_group,json_extract(payload,'$.shared') shared,
-          json_extract(payload,'$.is_demo') is_demo,json_extract(payload,'$.collection_scope') collection_scope,json_extract(payload,'$.hide_in_graph') hide_in_graph
-          FROM entities"""):
-            if row["id"] in hidden or row.get("hide_in_graph") in (True, 1, "true", "1"):
-                continue
-            d = row.copy()
-            d["label"] = d.pop("title")
-            d["active"] = d.get("active_asset") != 0 and d.get("record_role") not in (
-                "historical_alias",
-                "procedure_reference",
-            )
-            d["is_demo"] = d.get("source_kind") == "demo" or bool(d.get("is_demo"))
-            d["aggregate"] = False
-            for key in ("category", "subcategory", "topic_label", "domain", "org_id"):
-                d[key] = str(d.get(key) or "")
-            nodes[d["id"]] = d
+        nodes = _node_records(db, hidden=hidden)
         # Use the same evidence-based confirmation rule as data import and
         # instance projection. Cache history reads per dataset/standard so a
         # large set of fields never repeats the same version query.
@@ -298,17 +306,22 @@ def _base(snap, history=False):
     live = [n for n in snap["nodes"].values() if _active(n, history)]
     kinds = Counter(n["kind"] for n in live)
     domains = Counter(n["domain"] for n in live if n["domain"])
+    return _base_counts(len(snap["nodes"]), len(snap["edges"]), kinds, domains)
+
+
+def _base_counts(count: int, edge_count: int, kinds: Counter, domains: Counter) -> dict:
+    active_count = sum(kinds.values())
     return {
-        "total_nodes": len(snap["nodes"]),
-        "total_edges": len(snap["edges"]),
-        "active_nodes": len(live),
-        "business_objects": len(live) - kinds["organization"],
+        "total_nodes": count,
+        "total_edges": edge_count,
+        "active_nodes": active_count,
+        "business_objects": active_count - kinds["organization"],
         "active_assets": sum(kinds[k] for k in ASSETS),
-        "historical_nodes": len(snap["nodes"]) - len(live),
+        "historical_nodes": count - active_count,
         "facets": {
             "kinds": [
                 {"value": k, "label": KINDS.get(k, k), "count": v}
-                for k, v in sorted(kinds.items(), key=lambda x: ORDER.get(x[0], 99))
+                for k, v in sorted(kinds.items(), key=lambda x: (ORDER.get(x[0], 99), x[0]))
             ],
             "domains": [{"value": k, "count": v} for k, v in sorted(domains.items())],
             "relation_types": [{"value": k, "label": v[0]} for k, v in RELATION_SEMANTICS.items()],
@@ -316,6 +329,86 @@ def _base(snap, history=False):
         "truncated": False,
         "edge_truncated": False,
     }
+
+
+def _focus_projection(root: str, history: bool) -> tuple[dict, dict] | None:
+    """Read one neighborhood, retaining institution-wide totals and both endpoints' true degrees."""
+    from .security.visibility import scope_for
+
+    with closing(connect()) as conn:
+        scope = scope_for(conn)
+
+        def visible(alias: str) -> tuple[str, tuple]:
+            where, args = scope.predicate(alias, history="all")
+            return (
+                where + f" AND COALESCE(json_extract({alias}.payload,'$.hide_in_graph'),'') NOT IN ('1','true')",
+                args,
+            )
+
+        local, local_args = visible("e")
+        # Large neighborhoods and field mappings use the full evidence projection below.
+        incident = conn.execute(
+            "SELECT source,target FROM relations WHERE source=? OR target=? LIMIT 257", (root, root)
+        ).fetchall()
+        if len(incident) > 256:
+            return None
+        identities = {root} | {row[key] for row in incident for key in ("source", "target")}
+        marks = ",".join("?" for _ in identities)
+        nodes = _node_records(conn, f"e.id IN ({marks}) AND {local}", (*identities, *local_args))
+        if root not in nodes:
+            raise HTTPException(404, "未找到该对象。")
+        source, sa = visible("s")
+        target, ta = visible("t")
+        joins = " FROM relations r JOIN entities s ON s.id=r.source JOIN entities t ON t.id=r.target WHERE "
+        joined = joins + source + " AND " + target
+        marks = ",".join("?" for _ in nodes)
+        rows = conn.execute(
+            "SELECT r.id,r.source,r.target,r.type,r.label,r.status"
+            + joined
+            + f" AND (r.source IN ({marks}) OR r.target IN ({marks})) ORDER BY r.id",
+            (*sa, *ta, *nodes, *nodes),
+        ).fetchall()
+        if any(row["type"] == "maps_to" for row in rows):
+            return None
+        edges, adj = [], defaultdict(list)
+        for row in rows:
+            edge = EDGE(
+                row["id"],
+                row["source"],
+                row["target"],
+                row["type"] or "",
+                row["label"] or "",
+                row["status"] or "candidate",
+            )
+            adj[edge.source].append(edge)
+            if edge.source != edge.target:
+                adj[edge.target].append(edge)
+            if edge.source in nodes and edge.target in nodes:
+                edges.append(edge)
+        active = (
+            "1"
+            if history
+            else "(COALESCE(json_extract(e.payload,'$.active_asset'),1)<>0 AND "
+            "COALESCE(json_extract(e.payload,'$.record_role'),'') NOT IN ('historical_alias','procedure_reference'))"
+        )
+        groups = conn.execute(
+            "SELECT e.kind,e.domain,"
+            + active
+            + " AS graph_active,COUNT(*) AS n FROM entities e WHERE "
+            + local
+            + " GROUP BY e.kind,e.domain,graph_active",
+            local_args,
+        )
+        kinds, domains = Counter(), Counter()
+        count = 0
+        for row in groups:
+            count += row["n"]
+            if row["graph_active"]:
+                kinds[row["kind"]] += row["n"]
+                if row["domain"]:
+                    domains[row["domain"]] += row["n"]
+        edge_count = conn.execute("SELECT COUNT(*)" + joined, (*sa, *ta)).fetchone()[0]
+        return {"nodes": nodes, "adj": adj, "edges": edges}, _base_counts(count, edge_count, kinds, domains)
 
 
 def _bundle_edges(raw, mapping, snap, reading="business"):
@@ -955,7 +1048,7 @@ def search_graph(
 
 @router.get("/graph/edge/{relation_id}")
 def relation_detail(relation_id: str, reading: Literal["business", "original"] = "business"):
-    from .security.visibility import scope_for
+    from .security.visibility import project_payloads, scope_for
 
     snap = _snapshot()
     with closing(connect()) as c:
@@ -967,13 +1060,14 @@ def relation_detail(relation_id: str, reading: Literal["business", "original"] =
             f"WHERE r.id=? AND {source} AND {target}",
             (relation_id, *source_args, *target_args),
         ).fetchone()
-    if not row or row["source"] not in snap["nodes"] or row["target"] not in snap["nodes"]:
-        raise HTTPException(404, "未找到关系记录。")
-    d = row.copy()
-    try:
-        p = json.loads(d.pop("payload") or "{}")
-    except (TypeError, ValueError):
-        p = {}
+        if not row or row["source"] not in snap["nodes"] or row["target"] not in snap["nodes"]:
+            raise HTTPException(404, "未找到关系记录。")
+        d = row.copy()
+        try:
+            p = json.loads(d.pop("payload") or "{}")
+        except (TypeError, ValueError):
+            p = {}
+        p = project_payloads(scope, [p])[0]
     a = snap["nodes"].get(d["source"], {})
     b = snap["nodes"].get(d["target"], {})
     p = {**p, **snap.get("mapping_confirmation", {}).get(relation_id, {})}
@@ -1019,7 +1113,6 @@ def graph(
     direction: str = "both",
     page: int = 1,
 ):
-    snap = _snapshot()
     view = view or (
         "focus"
         if node or mode == "focus"
@@ -1031,6 +1124,12 @@ def graph(
     )
     if view not in ("panorama", "classification", "organization", "focus"):
         raise HTTPException(400, "请选择有效的图谱视角。")
+    projection = _focus_projection(node, include_history) if view == "focus" and node and depth == 1 else None
+    if projection is None:
+        snap = _snapshot()
+        base = _base(snap, include_history)
+    else:
+        snap, base = projection
     k = asset_kind or kind
     if mode == "group" and group_value:
         if group == "kind":
@@ -1040,7 +1139,6 @@ def graph(
         elif group == "org_id":
             org_id = group_value
     history = include_history or bool(node and node in snap["nodes"] and not snap["nodes"][node]["active"])
-    base = _base(snap, include_history)
     raw = [e for e in snap["edges"] if _valid_edge(e, snap, history, relation_status, relation_type)]
     if view == "focus":
         if direction != "both":

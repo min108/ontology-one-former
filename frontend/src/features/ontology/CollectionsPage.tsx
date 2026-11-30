@@ -1,14 +1,16 @@
 import { Alert, Button, Input, Modal, Pagination, Radio, Select } from 'antd';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
+import { useSessionStore } from '../../state/session';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { invokeCapability } from '../../api/client';
 import type { ElementListResult, ShelfChange, ShelfDetail, ShelfList } from '../../api/generated/types';
 import { terms } from '../../i18n/zh-CN';
-import { PageHeader, PageLayout, StatusTag } from '../../ui';
+import { FoldRow, LegacyBlock, PageHeader, PageLayout, StatusTag } from '../../ui';
 import { ResourceState, useResource } from '../admin/shared';
 import { useBuildIdentity, useLifetime } from '../build/shared';
 import styles from '../build/Build.module.css';
 
+const Visibility = lazy(() => import('@legacy/components/EntityVisibility'));
 const copy = terms.labels,
   base = '/ontology/collections';
 const views = {
@@ -32,6 +34,7 @@ function Shelf({ id, embedded = false }: { id: string; embedded?: boolean }) {
     navigate = useNavigate(),
     life = useLifetime(),
     identity = useBuildIdentity();
+  const tenant = useSessionStore((s) => s.session?.workspace.tenant_id);
   const view = (params.get('knowledge_view') ?? params.get('view')) as keyof typeof views,
     state = params.get('state') as keyof typeof states;
   const selectedView = Object.hasOwn(views, view) ? view : 'topic',
@@ -237,6 +240,25 @@ function Shelf({ id, embedded = false }: { id: string; embedded?: boolean }) {
                 {shelf.sharing === 'headquarters' ? copy.r4bl_headquarters : copy.r4bl_own_institution}
               </p>
             </section>
+            {tenant && (
+              <FoldRow
+                title={copy.r4bl_sharing}
+                summary={
+                  shelf.sharing === 'headquarters' ? copy.r4bl_headquarters : copy.r4bl_own_institution
+                }
+              >
+                <Suspense>
+                  <LegacyBlock page={false}>
+                    <Visibility
+                      entityId={id}
+                      tenantId={tenant}
+                      canEdit={identity.canEdit}
+                      onUpdated={detail.reload}
+                    />
+                  </LegacyBlock>
+                </Suspense>
+              </FoldRow>
+            )}
             <section className={styles.card}>
               <h2>{copy.r4bl_contents}</h2>
               <Radio.Group

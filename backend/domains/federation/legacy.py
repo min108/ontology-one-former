@@ -25,6 +25,7 @@ from backend.security import store
 
 router = APIRouter(prefix="/federation", tags=["federation"])
 ASSETS = ("data", "rule", "skill", "knowledge", "term", "object_type", "link_type", "metric", "process")
+SHAREABLE = (*ASSETS, "collection")
 MAX_WORKERS = 8
 _EXECUTOR = ThreadPoolExecutor(max_workers=MAX_WORKERS, thread_name_prefix="federation")
 
@@ -678,7 +679,7 @@ def entity_detail(tenant_id: str, entity_id: str):
         and tenant["category"] == "headquarters_department"
         and principal.role in ("admin", "modeler")
         and not principal.readonly
-        and row["kind"] in ASSETS
+        and row["kind"] in SHAREABLE
     )
     _assert_scope_current(principal, tenants)
     return {
@@ -806,8 +807,8 @@ def set_visibility(tenant_id: str, entity_id: str, body: VisibilityRequest):
         from backend.security.visibility import require_local_element
 
         require_local_element(connection, entity_id)
-        if not entity or entity["kind"] not in ASSETS:
-            raise HTTPException(404, "仅业务资产可以设置共享范围。")
+        if not entity or entity["kind"] not in SHAREABLE:
+            raise HTTPException(404, "仅业务资产与知识专栏可以设置共享范围。")
         connection.execute(
             """INSERT INTO entity_access(entity_id,visibility,updated_by,updated_at) VALUES(?,?,?,?)
             ON DUPLICATE KEY UPDATE visibility=VALUES(visibility),updated_by=VALUES(updated_by),updated_at=VALUES(updated_at)""",

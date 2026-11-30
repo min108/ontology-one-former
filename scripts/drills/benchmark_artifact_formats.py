@@ -4,17 +4,17 @@ import argparse
 import hashlib
 import io
 import json
-from pathlib import Path
 import platform
-from time import perf_counter
 import zipfile
+from pathlib import Path
+from time import perf_counter
 
 from openpyxl import load_workbook
 
 from backend.domains.artifacts import editions
 
 
-def report():
+def report() -> dict:
     citation = {
         "kind": "query",
         "title": "合成移交清册",
@@ -53,7 +53,7 @@ def report():
     }
 
 
-def measure():
+def measure() -> dict:
     result = {
         "python": platform.python_version(),
         "platform": platform.system(),

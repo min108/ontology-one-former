@@ -910,5 +910,10 @@
     "entity_route": "c1d7d43bddeff122079fd9da5efc5f2c1d1ac68aea82ecca89ec545099723ae0",
     "detail": "cd1d3086fde6394d1683a8faf54a4a1f3851342bb3e47cf413b71d56a2e23931",
     "_entity_action": "97c711218a57a7bb2244d944ea579ffdd1ebce0812d127472b38a1c91da8cace"
+  },
+  "r12_functions": {
+    "catalog": "8c3e4bf07563331ddd817ac7c8b044ee04ff00481c974625b087ca20d754bb2e",
+    "detail": "63c3ed27207c0533a1d2cccf076afc317f18bb2bb1fb96ad10cf252534deff18",
+    "relations": "8e6f6112a34485dc653e79a6f5cbc5580b12223afe472808b657aa3b13ee00eb"
   }
 }

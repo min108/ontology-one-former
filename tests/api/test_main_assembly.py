@@ -65,6 +65,8 @@ class AssemblyTests(unittest.TestCase):
         self.assertEqual(
             set(CONTRACT["r4bl_functions"]), {"entities", "versions", "entity_route", "detail", "_entity_action"}
         )
+        # R12 applies sensitivity before catalog counts, relationship counts and per-page evidence.
+        self.assertEqual(set(CONTRACT["r12_functions"]), {"catalog", "detail", "relations"})
         self.assertEqual(
             actual,
             {
@@ -75,6 +77,7 @@ class AssemblyTests(unittest.TestCase):
                 **CONTRACT["r4b1_functions"],
                 **CONTRACT["r4b2_functions"],
                 **CONTRACT["r4bl_functions"],
+                **CONTRACT["r12_functions"],
             },
         )
 

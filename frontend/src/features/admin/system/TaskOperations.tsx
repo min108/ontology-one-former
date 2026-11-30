@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CheckCircle2, CircleX } from 'lucide-react';
 import { Alert, Button, Select, Space, Table, Tag } from 'antd';
 import { api } from '../../../api/client';
 import { formatDateTime } from '../../../ui/dateTime';
@@ -78,7 +79,17 @@ export default function TaskOperations() {
       {result && (
         <Space wrap>
           {(Object.keys(result.checks) as (keyof typeof checks)[]).map((key) => (
-            <Tag key={key} color={result.checks[key] ? 'success' : 'error'}>
+            <Tag
+              key={key}
+              color={result.checks[key] ? 'success' : 'error'}
+              icon={
+                result.checks[key] ? (
+                  <CheckCircle2 aria-hidden="true" size={14} />
+                ) : (
+                  <CircleX aria-hidden="true" size={14} />
+                )
+              }
+            >
               {checks[key]} · {result.checks[key] ? copy.r12_ok : copy.r12_abnormal}
             </Tag>
           ))}

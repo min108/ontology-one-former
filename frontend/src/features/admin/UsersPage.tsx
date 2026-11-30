@@ -96,14 +96,6 @@ export default function UsersPage() {
         />
       }
     >
-      {tab === 'users' && (
-        <RosterImport
-          onApplied={() => {
-            void users.refetch();
-          }}
-        />
-      )}
-      {grants && <DutyEditor users={users.data?.items || []} />}
       <FilterBar
         value={params.get('q') || ''}
         onChange={(value) => update({ q: value, 'identity-users.page': null, 'identity-grants.page': null })}
@@ -132,6 +124,14 @@ export default function UsersPage() {
           setEditing={setGrantEditing}
         />
       )}
+      {tab === 'users' && (
+        <RosterImport
+          onApplied={() => {
+            void users.refetch();
+          }}
+        />
+      )}
+      {grants && <DutyEditor users={users.data?.items || []} />}
     </PageLayout>
   );
 }

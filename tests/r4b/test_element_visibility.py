@@ -5,6 +5,7 @@ import os
 import unittest
 from contextlib import closing
 from dataclasses import replace
+from unittest.mock import patch
 
 from backend import db
 from backend.api.v2.routes import registry
@@ -55,6 +56,16 @@ class PublishedElementDetail(unittest.TestCase):
             {"source": public["id"], "target": ident, "type": "related_to", "reason": "共同签收"},
         )
         self.invoke(admin, "relation.decide", {"relation_id": rel["id"], "status": "confirmed", "reason": "同一业务"})
+        # The bounded neighborhood must agree with the full graph on global figures,
+        # both endpoints' degrees, hidden neighbors, stale roots and actual edges.
+        for client in (owner, peer):
+            for history in ("false", "true"):
+                route = f"/api/graph?view=focus&node={public['id']}&include_history={history}"
+                bounded = self.get(client, route)
+                with patch("backend.graph._focus_projection", return_value=None):
+                    whole = self.get(client, route)
+                self.assertEqual(bounded, whole)
+        self.assertEqual(peer.get("/api/graph", params={"view": "focus", "node": ident}).status_code, 404)
         placement = "/api/placement/" + public["id"]
         candidate = self.get(owner, placement + "/candidates", q=ident)
         self.assertIn(ident, {item["id"] for item in candidate["items"]})
