@@ -31,8 +31,9 @@ FROM_VERSIONS = (
     "1.6.0",
     "1.7.0",
     "1.8.0",
+    "1.9.0",
 )
-TO_VERSION = "1.9.0"
+TO_VERSION = "2.0.0"
 _EPHEMERAL = {
     "runtime-state.json",
     "service.lock",

@@ -4942,8 +4942,13 @@
           },
           "tenant": {
             "enum": [
+              "demo-hq",
+              "demo-fin",
+              "demo-risk",
+              "demo-audit",
               "demo-eqp",
-              "demo-con"
+              "demo-con",
+              "demo-fns"
             ],
             "title": "Tenant",
             "type": "string"
@@ -6661,7 +6666,9 @@
           "action": {
             "enum": [
               "load",
-              "clear"
+              "restore",
+              "clear",
+              "connect_construction"
             ],
             "title": "Action",
             "type": "string"
@@ -6672,12 +6679,25 @@
             "type": "boolean"
           },
           "tenant": {
-            "enum": [
-              "demo-eqp",
-              "demo-con"
+            "anyOf": [
+              {
+                "enum": [
+                  "demo-hq",
+                  "demo-fin",
+                  "demo-risk",
+                  "demo-audit",
+                  "demo-eqp",
+                  "demo-con",
+                  "demo-fns"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "world",
+                "type": "string"
+              }
             ],
-            "title": "Tenant",
-            "type": "string"
+            "title": "Tenant"
           }
         },
         "required": [
@@ -9195,6 +9215,22 @@
         "title": "QuestionFilter",
         "type": "object"
       },
+      "QuestionRegression": {
+        "additionalProperties": false,
+        "properties": {
+          "module_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Module Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "module_id"
+        ],
+        "title": "QuestionRegression",
+        "type": "object"
+      },
       "QuestionRun": {
         "additionalProperties": false,
         "properties": {
@@ -9230,6 +9266,19 @@
               }
             ],
             "title": "Blocking"
+          },
+          "definition_includes": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Definition Includes"
           },
           "entity_id": {
             "maxLength": 191,
@@ -13760,6 +13809,19 @@
             "title": "Acceptance",
             "type": "string"
           },
+          "cq_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cq Id"
+          },
           "evidence_ids": {
             "items": {
               "maxLength": 191,
@@ -14814,7 +14876,7 @@
   },
   "info": {
     "title": "Ontology One REST v2",
-    "version": "1.9.0"
+    "version": "2.0.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -15793,6 +15855,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/QuestionFilter"
+                  },
+                  {
+                    "$ref": "#/components/schemas/QuestionRegression"
                   },
                   {
                     "$ref": "#/components/schemas/QuestionRun"

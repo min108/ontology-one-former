@@ -13,8 +13,8 @@ from backend.security import demo_space, store
 
 
 class ManagePack(StrictModel):
-    tenant: Literal["demo-eqp", "demo-con"]
-    action: Literal["load", "clear"]
+    tenant: demo_space.MirrorId | Literal["world"]
+    action: Literal["load", "restore", "clear", "connect_construction"]
     confirm: Literal[True]
 
 
@@ -74,6 +74,13 @@ def list_spaces(ctx: CapabilityContext, _body: EmptyInput) -> InstanceResult:
     )
 
 
+@read_capability("demo.clear_preview", "核对演示空间清理范围", EmptyInput, InstanceResult, permissions=["admin.demo"])
+def clear_preview(ctx: CapabilityContext, _body: EmptyInput) -> InstanceResult:
+    from backend.infra.demo_cleanup import preview
+
+    return InstanceResult(data=preview(ctx.principal))
+
+
 @capability(
     id="demo.manage_pack",
     version="1.0",
@@ -91,7 +98,7 @@ def list_spaces(ctx: CapabilityContext, _body: EmptyInput) -> InstanceResult:
     preconditions=[],
     idempotent=False,
     audit="metadata",
-    limits={"timeout_s": 300, "max_result_bytes": 8192},
+    limits={"timeout_s": 600, "max_result_bytes": 262144},
 )
 def manage_pack(ctx: CapabilityContext, body: ManagePack) -> InstanceResult:
     return InstanceResult(data=demo_pack.run(ctx.principal, body.tenant, body.action))
@@ -128,3 +135,10 @@ def settings(ctx: CapabilityContext, body: DemoSettings) -> InstanceResult:
             (key, "true" if val else "false", ctx.principal.user_id, db.now()),
         )
     return InstanceResult(data=body.model_dump())
+
+
+@read_capability("showcase.read", "查看演示空间的实时导览", EmptyInput, InstanceResult)
+def showcase(ctx: CapabilityContext, _body: EmptyInput) -> InstanceResult:
+    from backend.domains import showcase as presentation
+
+    return InstanceResult(data=presentation.read(ctx))

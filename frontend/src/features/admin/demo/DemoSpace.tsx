@@ -8,6 +8,13 @@ import { useRead, invoke } from '../../ontology/objects/model';
 import { ResourceState } from '../shared';
 import styles from '../../build/Build.module.css';
 
+type PackAction = 'load' | 'clear' | 'restore' | 'connect_construction';
+type Restore = {
+  items: Record<
+    string,
+    { retained_total: number; retained: { item: string; title: string; change: string }[] }
+  >;
+};
 type Candidate = {
   tenant: string;
   name: string;
@@ -29,6 +36,7 @@ const ledgers: Record<string, string> = {
   contracts: c.r5_demo_contracts,
   payments: c.r5_demo_payments,
   deposits: c.r5_demo_deposits,
+  financing: c.r11_financing_book,
 };
 
 export function DemoSection({ manage = false }: { manage?: boolean }) {
@@ -37,11 +45,16 @@ export function DemoSection({ manage = false }: { manage?: boolean }) {
   const [persona, setPersona] = useState('viewer'),
     [busy, setBusy] = useState(''),
     [error, setError] = useState('');
-  const [change, setChange] = useState<{ item: Candidate; action: 'load' | 'clear' }>();
+  const [restoreReport, setRestoreReport] = useState<Restore>();
+  const [change, setChange] = useState<{ item: Candidate; action: PackAction }>();
+  const clearing = change?.item.tenant === 'world' && change.action === 'clear';
+  const preview = useRead<{
+    items: { tenant: string; name: string; entities: number; scenarios: number; reports: number }[];
+  }>('demo.clear_preview', {}, clearing);
   const [setting, setSetting] = useState<boolean>(),
     [block, setBlock] = useState<boolean>();
   const data = query.data;
-  async function act(tenant: string, action: 'enter' | 'exit' | 'load' | 'clear' | 'setting') {
+  async function act(tenant: string, action: 'enter' | 'exit' | PackAction | 'setting') {
     if (busy) return;
     setError('');
     setBusy(tenant + action);
@@ -56,7 +69,10 @@ export function DemoSection({ manage = false }: { manage?: boolean }) {
         });
         setSetting(undefined);
         setBlock(undefined);
-      } else await invoke('demo.manage_pack', { tenant, action, confirm: true });
+      } else {
+        const result = await invoke<Restore>('demo.manage_pack', { tenant, action, confirm: true });
+        setRestoreReport(action === 'restore' && tenant === 'world' ? result : undefined);
+      }
       await query.refetch();
       setChange(undefined);
     } catch (e) {
@@ -108,6 +124,52 @@ export function DemoSection({ manage = false }: { manage?: boolean }) {
               </Space>
             </details>
           )}
+          <Space wrap>
+            <Link to="/showcase">{c.r11_tour}</Link>
+            {manage &&
+              data.manage &&
+              (['load', 'restore', 'connect_construction', 'clear'] as const).map((action) => (
+                <Button
+                  key={action}
+                  disabled={Boolean(busy)}
+                  onClick={() =>
+                    setChange({
+                      item: { tenant: 'world', name: c.r11_world, status: 'ready', rows: {} },
+                      action,
+                    })
+                  }
+                >
+                  {
+                    {
+                      load: c.r11_world_load,
+                      restore: c.r11_world_restore,
+                      connect_construction: c.r11_world_connect,
+                      clear: c.r11_world_clear,
+                    }[action]
+                  }
+                </Button>
+              ))}
+          </Space>
+          {manage && data.manage && restoreReport && (
+            <section aria-label={c.r11_restore_report}>
+              <h2>{c.r11_restore_report}</h2>
+              {Object.entries(restoreReport.items).map(([key, row]) => (
+                <details key={key}>
+                  <summary>
+                    {data.items.find((item) => item.tenant === key)?.name ?? key} · {c.r11_retained}{' '}
+                    {row.retained_total}
+                  </summary>
+                  <ul>
+                    {row.retained.map((item) => (
+                      <li key={item.item}>
+                        {item.title} · {item.change === 'added' ? c.r11_added : c.r11_modified}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
+            </section>
+          )}
           {data.permitted && (
             <label className={styles.toolbar}>
               {c.r5_demo_persona}{' '}
@@ -143,7 +205,7 @@ export function DemoSection({ manage = false }: { manage?: boolean }) {
                     {data.permitted && item.status === 'ready' && (
                       <Button
                         type="primary"
-                        disabled={Boolean(busy)}
+                        disabled={Boolean(busy) || (persona === 'group_officer' && item.tenant !== 'demo-hq')}
                         onClick={() => void act(item.tenant, 'enter')}
                       >
                         {c.r5_demo_enter}
@@ -166,18 +228,52 @@ export function DemoSection({ manage = false }: { manage?: boolean }) {
           />
           <Modal
             open={Boolean(change)}
-            title={change?.action === 'clear' ? c.r5_demo_clear : c.r5_demo_load}
+            title={
+              change?.action === 'restore'
+                ? c.r11_world_restore
+                : change?.action === 'connect_construction'
+                  ? c.r11_world_connect
+                  : change?.action === 'clear'
+                    ? c.r5_demo_clear
+                    : c.r5_demo_load
+            }
             onCancel={() => {
               if (!busy) setChange(undefined);
             }}
             confirmLoading={Boolean(busy)}
+            okButtonProps={{
+              danger: clearing,
+              disabled: clearing && (preview.isFetching || !preview.data || Boolean(preview.error)),
+            }}
             onOk={() => change && void act(change.item.tenant, change.action)}
             okText={c.r5_demo_confirm}
             cancelText={terms.actions.cancel}
           >
             <p>
-              {change?.item.name} · {change?.action === 'clear' ? c.r5_demo_clear_hint : c.r5_demo_load_hint}
+              {change?.item.name} ·{' '}
+              {clearing
+                ? c.r11_clear_impact
+                : change?.action === 'clear'
+                  ? c.r5_demo_clear_hint
+                  : change?.action === 'restore'
+                    ? c.r11_restore_impact
+                    : change?.action === 'connect_construction'
+                      ? c.r11_connect_impact
+                      : c.r5_demo_load_hint}
             </p>
+            {clearing &&
+              (preview.error ? (
+                <Alert type="error" title={preview.error.message} />
+              ) : (
+                <ul>
+                  {preview.data?.items.map((row) => (
+                    <li key={row.tenant}>
+                      {row.name} · {c.r11_clear_entities} {row.entities} · {c.r11_clear_scenarios}{' '}
+                      {row.scenarios} · {c.r11_clear_reports} {row.reports}
+                    </li>
+                  ))}
+                </ul>
+              ))}
             {error && <Alert type="error" title={error} />}
           </Modal>
         </>

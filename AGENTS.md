@@ -24,6 +24,8 @@
 
 ## 3 代码地图
 
+- R11 的演示世界在 `backend/demo_world.py`，原始资料与独立核算在 `demo/packs/group-demo`。实时导览从 `domains/showcase.py` 按签入身份读取批准的发布版本和源台账，页面在 `features/showcase`。清理、恢复与正式机构隔离有 MySQL、浏览器与实物文件覆盖。
+
 - R10 的集团目录、分级查询、对齐和独立审核在 `backend/domains/federation`，界面在 `frontend/src/features/federation`。源机构申请撤回即暂停读取，集团独立确认后保留撤回记录。控制库 0008、业务库 0013 对应恢复定义 v16。
 
 - R9 的回执复算和个人表格句柄由 `backend/assistant/analysis.py` 管理，常用算子在 `backend/domains/analysis_tables.py`。成果规格、数值核对、版本、共享和四种渲染由 `backend/domains/artifacts` 实现。反馈与事件簿位于 `backend/domains/feedback.py`，页面在 `frontend/src/features/analysis` 和 `features/artifacts`。机构迁移 0012 对应可信恢复 v15。

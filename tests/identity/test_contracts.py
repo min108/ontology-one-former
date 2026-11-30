@@ -11,6 +11,7 @@ from tests.r7.contracts import PLATFORM
 from tests.r8.contracts import GUIDED
 from tests.r9.contracts import ANALYSIS
 from tests.r10.contracts import GROUP
+from tests.r11.contracts import SHOWCASE
 
 
 class IdentityContracts(unittest.TestCase):
@@ -27,6 +28,7 @@ class IdentityContracts(unittest.TestCase):
                 *GUIDED,
                 *ANALYSIS,
                 *GROUP,
+                *SHOWCASE,
                 "meta.kinds",
                 "session.whoami",
                 "org.tree",

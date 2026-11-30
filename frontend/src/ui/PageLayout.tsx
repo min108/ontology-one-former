@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import styles from './PageLayout.module.css';
 export interface PageLayoutProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   header: ReactNode;
-  variant?: 'list' | 'archive' | 'split' | 'workbench';
+  variant?: 'list' | 'archive' | 'split' | 'workbench' | 'presentation';
 }
 export function PageLayout({ header, variant = 'list', children, className = '', ...rest }: PageLayoutProps) {
   return (

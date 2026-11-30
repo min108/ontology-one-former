@@ -134,7 +134,8 @@ def project(
                 record["kind"] == "dataset"
                 and record["entity_id"] in local_ledgers
                 and record["current_status"] == "published"
-                and levels <= {"public", "internal"}
+                and record["sensitivity"] in {"public", "internal"}
+                and not (levels & {"sensitive", "restricted"})
             )
             if record["item_role"] == "ref" and record["owner_module"] != module["id"] and not local_input:
                 hidden_refs += 1

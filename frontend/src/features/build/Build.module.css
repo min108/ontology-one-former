@@ -260,6 +260,16 @@
   width: var(--zy-col-text);
 }
 
+.catalog-refine {
+  --zy-fold-height: var(--zy-control-height);
+
+  min-width: var(--zy-content-min);
+}
+
+.catalog-refine:has(details[open]) {
+  flex-basis: var(--zy-full);
+}
+
 .catalog-table {
   min-width: var(--zy-content-min);
 }

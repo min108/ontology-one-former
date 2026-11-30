@@ -1,7 +1,5 @@
 """A demo role uses a separate session, explicitly linked to the initiating browser session."""
 
-from typing import Literal
-
 from fastapi import APIRouter, Request, Response
 
 from backend import identity
@@ -14,7 +12,7 @@ router = APIRouter(prefix="/demo")
 
 
 class Entry(StrictModel):
-    tenant: Literal["demo-eqp", "demo-con"]
+    tenant: demo_space.MirrorId
     persona: str
 
 

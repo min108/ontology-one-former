@@ -154,11 +154,17 @@ def generate(root: Path = ROOT) -> None:
                     "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                     "rows": len(rows),
                 }
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("demo_world_documents", Path(__file__).with_name("world.py"))
+    documents = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(documents)
+    documents.add_world(root, files, workbook)
     manifest = {
-        "version": "1.4.0",
+        "version": "2.0.0",
         "seed": SEED,
         "as_of": AS_OF.isoformat(),
-        "tenants": ["demo-eqp", "demo-con"],
+        "tenants": ["demo-hq", "demo-fin", "demo-risk", "demo-audit", "demo-eqp", "demo-con", "demo-fns"],
         "files": files,
     }
     (root / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
