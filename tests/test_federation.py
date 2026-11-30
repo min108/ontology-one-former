@@ -266,6 +266,31 @@ class FederationBoundaryTests(unittest.TestCase):
                 expected_scope.setdefault(node["tenant_id"], set()).add(node["entity_id"])
             self.assertEqual(actual_scope, expected_scope)
 
+    def test_graph_requests_only_enough_nodes_for_the_visible_institutions(self):
+        tenants = [{"id": str(i)} for i in range(20)]
+        populations = {tenant["id"]: 80 for tenant in tenants}
+        calls = []
+
+        def fetch(tenant: dict, q: str, kind: str, limit: int) -> dict:
+            calls.append((tenant["id"], limit))
+            available = populations[tenant["id"]]
+            return {"items": list(range(min(available, limit))), "truncated": available > limit}
+
+        with (
+            patch.object(federation, "_ready", return_value=True),
+            patch.object(federation, "_graph_rows", side_effect=fetch),
+        ):
+            rows, unavailable = federation._graph_pages(tenants, "", "", 100)
+            self.assertFalse(unavailable)
+            self.assertEqual(sum(len(page["items"]) for page in rows.values()), 100)
+            self.assertCountEqual(calls, [(t["id"], 5) for t in tenants])
+            populations.update({str(i): 0 for i in range(19)})
+            calls.clear()
+            rows, unavailable = federation._graph_pages(tenants, "", "", 100)
+            self.assertFalse(unavailable)
+            self.assertEqual(rows["19"]["items"], list(range(80)))
+            self.assertEqual([key for key, limit in calls if limit == 100], ["19"])
+
     def test_unselected_edges_do_not_consume_selected_graph_edge_limit(self):
         for ident in ("chosen-a", "chosen-b", "zz-outside"):
             self.add("dept-01", ident, "knowledge", ident, "draft", "institution")

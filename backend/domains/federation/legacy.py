@@ -700,6 +700,27 @@ def _graph_rows(tenant, q, kind, limit):
     return {"items": items[:limit], "truncated": len(items) > limit}
 
 
+def _graph_pages(tenants, q, kind, limit):
+    ready = [tenant for tenant in tenants if _ready(tenant)]
+    if not ready:
+        return {}, []
+    # In the common balanced case the first round supplies the entire global display budget.
+    first = (limit + len(ready) - 1) // len(ready)
+    pages, unavailable = _parallel(ready, lambda tenant: _graph_rows(tenant, q, kind, first))
+    observed = sum(len(page["items"]) for page in pages.values())
+    if observed < limit:
+        # Thin or unavailable institutions leave places for those with additional visible nodes.
+        # Fetch a fresh, ordered prefix in one read so no two changing pages are spliced together.
+        more = [tenant for tenant in ready if pages.get(tenant["id"], {}).get("truncated")]
+        if more:
+            extended, failed = _parallel(more, lambda tenant: _graph_rows(tenant, q, kind, limit))
+            for ident in failed:
+                pages.pop(ident, None)
+            pages.update(extended)
+            unavailable.extend(failed)
+    return pages, unavailable
+
+
 @router.get("/graph")
 def graph(
     tenant_id: str = Query("", max_length=100),
@@ -709,7 +730,7 @@ def graph(
 ):
     principal, tenants = _scope()
     tenants = _filter_tenants(tenants, tenant_id)
-    results, unavailable = _parallel(tenants, lambda tenant: _graph_rows(tenant, q, kind, limit))
+    results, unavailable = _graph_pages(tenants, q, kind, limit)
     roots, nodes, relations, truncated = [], [], [], False
     # Round-robin allocation retains institution diversity within the global cap.
     root_ids = set()
