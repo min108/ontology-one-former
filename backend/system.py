@@ -129,6 +129,9 @@ TABLE_CLASSIFICATION["ag_usage_daily"] = "export"
 TABLE_CLASSIFICATION["schema_migrations"] = "deployment"
 TABLE_CLASSIFICATION["search_index"] = "rebuildable"
 REBUILDABLE_TABLES = frozenset(name for name, category in TABLE_CLASSIFICATION.items() if category == "rebuildable")
+PRIVATE_TABLES = frozenset(
+    name for name, category in TABLE_CLASSIFICATION.items() if category == "private_conversation"
+)
 EXPORTED_TABLES = frozenset(name for name, category in TABLE_CLASSIFICATION.items() if category == "export")
 
 
