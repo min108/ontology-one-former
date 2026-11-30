@@ -48,7 +48,7 @@ LEGACY_AUTHOR_ACTIONS = {
     "申请发布检查豁免",
 }
 PUBLICATION_ACTIONS = {"发布成果", "发布技能版本"}
-SEPARATION_MESSAGE = "你参与过本次修订的编辑或提交。请交由本机构另一名未参与此次修订的审核人员办理。"
+SEPARATION_MESSAGE = "你参与过本次修订的编辑或提交。请交由本机构未参与此次修订的其他审核人员办理。"
 MISSING_EXPERIENCE_AUTHOR = (
     "本次经验稿存在已确认的历史改动，尚缺可核对的编辑人记录。"
     "请恢复该次业务记录或签名回执，或由改动后开通账号的其他独立审核人办理。"
