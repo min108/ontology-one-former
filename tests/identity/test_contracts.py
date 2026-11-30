@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from backend.security.context import Principal
 from tests.r6.contracts import CONSTRUCTION
 from tests.r7.contracts import PLATFORM
+from tests.r8.contracts import GUIDED
 
 
 class IdentityContracts(unittest.TestCase):
@@ -21,6 +22,7 @@ class IdentityContracts(unittest.TestCase):
             {
                 *CONSTRUCTION,
                 *PLATFORM,
+                *GUIDED,
                 "meta.kinds",
                 "session.whoami",
                 "org.tree",

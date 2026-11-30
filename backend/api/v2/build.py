@@ -20,7 +20,7 @@ def call(ident: str, body: dict) -> BuildResult:
 
 @router.post("/recipes", response_model=RecipeResult)
 def start_recipe(body: RecipeStart) -> BuildResult:
-    return call("recipe.start", body.model_dump())
+    return call("recipe.start", body.model_dump(exclude_unset=True))
 
 
 @router.get("/recipes/{id}", response_model=RecipeResult)
