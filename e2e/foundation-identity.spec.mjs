@@ -54,7 +54,7 @@ async function createUser(
     .getByLabel(c.identity_role, { exact: true })
     .locator("option")
     .evaluateAll((nodes) => nodes.map((node) => node.value));
-  expect(roleValues).toEqual(["", "admin", "modeler", "reviewer"]);
+  expect(roleValues).toEqual(["", "admin", "modeler", "reviewer", "viewer", "analyst"]);
   await dialog(page)
     .getByLabel(c.identity_initial_password, { exact: true })
     .fill(initialPassword);
