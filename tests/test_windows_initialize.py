@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from backend.security import store
-from ops import windows_initialize
+from ops import windows_initialize, windows_launcher
 
 
 class InitializeTests(unittest.TestCase):
@@ -21,7 +21,7 @@ class InitializeTests(unittest.TestCase):
             progress = windows_initialize.ProgressWriter(Path(directory))
             progress("tenants", 51, 51)
             progress("bootstrap")
-            value = windows_initialize.read_progress(Path(directory))
+            value = windows_launcher.read_migration_progress(Path(directory))
             self.assertEqual(value, {"run_id": "a" * 32, "phase": "bootstrap", "completed": 51, "total": 51})
             with self.assertRaises(ValueError):
                 progress("account-secret")
@@ -40,7 +40,7 @@ class InitializeTests(unittest.TestCase):
             writer = windows_initialize.ProgressWriter(root, clock=lambda: clock[0])
             writer("backup", 1, 10000)
             writer("backup", 2, 10000)
-            self.assertEqual(windows_initialize.read_progress(root)["completed"], 1)
+            self.assertEqual(windows_launcher.read_migration_progress(root)["completed"], 1)
             clock[0] += 1
             entered = Event()
 
@@ -59,9 +59,9 @@ class InitializeTests(unittest.TestCase):
                     self.assertEqual(json.loads(original.read())["completed"], 1)
                     self.assertFalse(future.done())
                 future.result(timeout=3)
-            self.assertEqual(windows_initialize.read_progress(root)["completed"], 3)
+            self.assertEqual(windows_launcher.read_migration_progress(root)["completed"], 3)
             writer("tenants", 4, 10000)
-            self.assertEqual(windows_initialize.read_progress(root)["phase"], "tenants")
+            self.assertEqual(windows_launcher.read_migration_progress(root)["phase"], "tenants")
 
     def invoke(self, body, row):
         stdin = MagicMock()

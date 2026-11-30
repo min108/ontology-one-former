@@ -252,13 +252,15 @@ class LauncherTests(unittest.TestCase):
                 raise SystemExit(19)
             return original_import(name, *args, **kwargs)
 
-        watch = launcher.MigrationWatch(
-            "a" * 32,
-            threading.Event(),
-            reader=lambda: {"run_id": "a" * 32, "phase": "received", "completed": 0, "total": 0},
-        )
+        from ops.windows_initialize import ProgressWriter
+
+        launcher.get_installation()
+        with patch.dict(os.environ, {"ONTOLOGY_INITIALIZATION_RUN_ID": "a" * 32}):
+            ProgressWriter(self.local)("received")
+        watch = launcher.MigrationWatch("a" * 32, threading.Event())
         with patch("builtins.__import__", side_effect=reject_worker_import):
             self.assertFalse(watch.cancelled())
+        self.assertEqual(watch.metadata()["migration_phase"], "received")
 
     def test_control_channel_authenticates_token_and_installation(self):
         settings = launcher.get_installation()

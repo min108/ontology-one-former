@@ -157,6 +157,55 @@
         ]
       },
       "repair_commit": "4a9308a"
+    },
+    {
+      "source_commit": "f80ac63058f50e9f890ac4819dfa5e4394944e6e",
+      "workflow": "https://github.com/min108/ontology-one-former/actions/runs/46536565183",
+      "reports": "https://github.com/min108/ontology-one-former/actions/runs/46536565183/artifacts/15435233025",
+      "reports_zip_sha256": "75ddabf5377ac576c40e51e0e60a8bd869d8151e365f359ef59163d6d32bcb1a",
+      "passed": false,
+      "native_units": {
+        "ran": 292,
+        "skipped": 10
+      },
+      "fresh": {
+        "passed": 3,
+        "failed": 1,
+        "checks": [
+          {
+            "name": "offline_runtime_check",
+            "status": "passed",
+            "duration_ms": 359
+          },
+          {
+            "name": "explicit_utf8_redirected_chinese_json",
+            "status": "passed",
+            "duration_ms": 31
+          },
+          {
+            "name": "port_conflict_preserves_other_listener",
+            "status": "passed",
+            "duration_ms": 375
+          },
+          {
+            "name": "first_migration_failure_reaps_only_owned_jobs",
+            "status": "failed",
+            "code": "FAILURE_NOT_REPORTED",
+            "duration_ms": 24922,
+            "launcher_failure": {
+              "error": "INTERNAL_ERROR",
+              "diagnostic": {
+                "phase": "migrating",
+                "exception": "SystemExit"
+              }
+            }
+          }
+        ]
+      },
+      "upgrade": {
+        "status": "not_run",
+        "reason": "portable_smoke_failed"
+      }
     }
   ]
 }

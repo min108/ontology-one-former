@@ -22,22 +22,6 @@ PROGRESS_PHASES = (
 )
 
 
-def read_progress(directory):
-    from backend.platform_io import file_lock, secure_open
-
-    # A native rename of an existing progress file can fail while a reader has the old leaf open.
-    # Hold a stable sibling lock through the complete read. A busy writer is polled on the next tick.
-    with (
-        secure_open(directory / "migration-progress.lock", "rb", require_private=True) as lease,
-        file_lock(lease, shared=True, blocking=False),
-        secure_open(directory / "migration-progress.json", "rb", require_private=True) as stream,
-    ):
-        raw = stream.read(4097)
-    if len(raw) > 4096:
-        raise ValueError("Invalid migration progress")
-    return json.loads(raw)
-
-
 class ProgressWriter:
     """Private installation metadata, never SQL, account names or secrets."""
 
