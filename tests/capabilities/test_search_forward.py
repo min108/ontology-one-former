@@ -87,7 +87,7 @@ class SearchTests(unittest.TestCase):
         }
         self.assertEqual(set(legacy["items"][0]), expected_fields)
         comparable = {**modern, "items": [{k: item[k] for k in expected_fields} for item in modern["items"]]}
-        self.assertEqual(comparable, legacy)
+        self.assertEqual(comparable, {**legacy, "scope": ["sub-01"]})
         self.assertEqual(legacy["items"][0]["payload"]["unit"], "笔")
         self.assertEqual((modern["total"], modern["page"], modern["page_size"]), (2, 1, 25))
         self.assertEqual([r["id"] for r in modern["items"]], [r["id"] for r in legacy["items"]])

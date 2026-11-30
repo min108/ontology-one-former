@@ -213,7 +213,10 @@ def verify_upgrade_backup(path: Path) -> tuple[dict, dict]:
                 with zipfile.ZipFile(path / archive_name) as archive:
                     validate_archive(archive)
                     portable = json.loads(archive.read("data/mysql-workspace.json"))
-                    validate_snapshot(portable, ident)
+                    # The full snapshot already passed the exact migration-history schema check.
+                    # Compare the portable archive to that original generation without upgrading it.
+                    portable_columns = {t: set(cols) for t, cols in value["columns"].items() if t in EXPORTED_TABLES}
+                    validate_snapshot(portable, ident, portable_columns)
                     expected_tables = {
                         table: rows for table, rows in value["tables"].items() if table in EXPORTED_TABLES
                     }

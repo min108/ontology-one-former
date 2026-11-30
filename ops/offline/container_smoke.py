@@ -18,14 +18,19 @@ def command(args: list[str]) -> None:
     subprocess.run(args, check=True)
 
 
+def installation_schema(kind: str) -> tuple[int, tuple[str, ...]]:
+    from backend.infra.migrations import ROOT, discover
+    from backend.infra.recovery_schema import trusted_schema
+
+    sequence = discover(kind)
+    latest = max(int(p.stem[1:]) for p in (ROOT / "restore").glob("v[0-9]*.json"))
+    columns = trusted_schema(kind, latest)["columns"]
+    first = {"tenant": "entity_meta", "control": "job_schedule_state"}[kind]
+    return sequence[-1].version, (first, *sorted(set(columns) - {first}))
+
+
 def require_migrated_schema(kind: str, status: dict) -> dict:
-    version, tables = {
-        "control": (6, ("job_schedule_state",)),
-        "tenant": (
-            6,
-            ("entity_meta", "ont_modules", "ont_module_deps", "ont_releases", "ont_release_items", "search_index"),
-        ),
-    }[kind]
+    version, tables = installation_schema(kind)
     if status["current"] != version or status["pending"]:
         raise RuntimeError(f"Offline {kind} migration is incomplete: expected version {version}")
     for table in tables:
