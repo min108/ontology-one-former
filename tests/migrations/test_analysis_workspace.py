@@ -21,5 +21,5 @@ class AnalysisUpgrade(unittest.TestCase):
         self.assertEqual(recovery_schema.validate_schema(after, "tenant"), recovery_schema.trusted_schema("tenant", 15))
         for name in ("entities", "versions", "relations"):
             self.assertEqual(before["hashes"][name], after["hashes"][name])
-        for table in ("ag_analysis_handles","feedback_items","feedback_reporters","feedback_topics","work_events"):
+        for table in ("ag_analysis_handles", "feedback_items", "feedback_reporters", "feedback_topics", "work_events"):
             self.assertEqual(after["tables"][table], [])

@@ -31,6 +31,7 @@ NAMESPACES = {
 }
 SCHEMA_IDENTIFIER = "https://json-schema.org/draft/2020-12/schema"
 SCHEMA_PATHS = {
+    "backend/domains/artifacts/spec/report-1.schema.json",
     "backend/kernel/schemas/position.json",
     "backend/kernel/schemas/party.json",
     "backend/kernel/schemas/term.json",
@@ -125,7 +126,7 @@ def permitted(text: str, start: int, url: str, path: str) -> bool:
 def schema_metadata(text: str, path: str) -> str:
     """Mask only the reviewed root-first dialect identifier, preserving offsets.
 
-    The seven local schemas declare their dialect as the first root member.
+    Registered local schemas declare their dialect as the first root member.
     This is metadata, not a remote reference; every other URL stays scanned.
     Validate before URL escape normalization so only the literal is exempt.
     """
