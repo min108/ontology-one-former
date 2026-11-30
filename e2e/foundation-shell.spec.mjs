@@ -157,7 +157,8 @@ for (const role of roles) {
         await expect(page).toHaveURL((url) => url.pathname === "/ontology/graph");
         // Graph has a separate retained-route acceptance; capture the stable materials view.
         await primary(page).locator('a[href="/build"]').click();
-        await expect(page).toHaveURL((url) => url.pathname === "/build/intake");
+        const person = await identity(page);
+        await expect(page).toHaveURL((url) => url.pathname === secondaryPaths("/build", role, person.permissions)[0]);
         await secondary(page).locator('a[href="/build/sources"]').click();
         await expect(page).toHaveURL((url) => url.pathname === "/build/sources");
         await expect(
