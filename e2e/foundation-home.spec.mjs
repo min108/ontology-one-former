@@ -162,7 +162,8 @@ async function command(page, id, pathname, query = {}) {
       ),
   );
   await expect(page.getByRole("combobox", { name: "查找内容" })).toHaveCount(0);
-  await expect(page.locator("[data-legacy-page]")).toBeVisible();
+  const content = pathname === "/apply/assistant" ? '[data-page-template="workbench"]' : "[data-legacy-page]";
+  await expect(page.locator(content)).toBeVisible();
 }
 
 test.describe("R1-6 Overview A.2 operational parity", () => {
@@ -307,9 +308,10 @@ test.describe("R1-6 Overview A.2 operational parity", () => {
       },
     ]) {
       await command(page, entry.id, entry.path, entry.query);
+      const content = entry.path === "/apply/assistant" ? '[data-page-template="workbench"]' : "[data-legacy-page]";
       await expect(
         page
-          .locator("[data-legacy-page]")
+          .locator(content)
           .getByRole("heading", { name: entry.heading, exact: true }),
       ).toBeVisible();
       if (entry.dialog)

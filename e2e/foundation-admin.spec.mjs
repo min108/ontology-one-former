@@ -38,8 +38,13 @@ async function ready(page, path, title) {
   await expect(
     page.getByRole("heading", { name: title, level: 1 }),
   ).toBeVisible();
-  if (new URL(page.url()).pathname !== "/admin/demo")
+  if (new URL(page.url()).pathname === "/admin/demo") {
+    const entry = page.locator("summary").filter({hasText:"查看原有微型样例"});
+    await expect(entry).toBeVisible();
+    await entry.click();
+  } else {
     await expect(page.locator('[data-admin-ready="true"]')).toBeVisible();
+  }
   await page.waitForLoadState("networkidle");
 }
 for (const role of roles) {
