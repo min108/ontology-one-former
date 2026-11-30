@@ -40,6 +40,7 @@ class ReviewBoundaryTests(unittest.TestCase):
                 CREATE TABLE versions(id INTEGER PRIMARY KEY,entity_id TEXT,version INTEGER,snapshot TEXT,created_at TEXT,reason TEXT);
                 CREATE TABLE activities(id INTEGER PRIMARY KEY,entity_id TEXT,action TEXT,detail TEXT,actor TEXT,created_at TEXT);
                 CREATE TABLE jobs(id TEXT PRIMARY KEY,kind TEXT,entity_id TEXT,status TEXT,progress INTEGER,message TEXT,result TEXT,created_at TEXT,updated_at TEXT);
+                CREATE TABLE scn_scenarios(id TEXT PRIMARY KEY,project_id TEXT,process_id TEXT,lifecycle TEXT);
                 CREATE TABLE skill_documents(entity_id TEXT PRIMARY KEY);
                 CREATE TABLE entity_meta(entity_id TEXT PRIMARY KEY,module_id TEXT);
                 CREATE TABLE federation_links(id TEXT PRIMARY KEY,source_tenant_id TEXT,source_entity_id TEXT,

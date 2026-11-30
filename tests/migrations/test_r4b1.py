@@ -302,7 +302,12 @@ class InstitutionMigration(unittest.TestCase):
             migrations.validate_runtime()
         self.assertEqual(
             migrations.migration_status("tenant", database)["pending"],
-            ["0006_search_index", "0007_release_draft_reservations", "0008_instance_layer"],
+            [
+                "0006_search_index",
+                "0007_release_draft_reservations",
+                "0008_instance_layer",
+                "0009_construction_workspace",
+            ],
         )
 
     def test_original_v070_portable_archive_restores_its_rows_originals_and_default_ownership(self) -> None:
