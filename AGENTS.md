@@ -24,6 +24,8 @@
 
 ## 3 代码地图
 
+- R12 的企业登录和实名人员迁移在 `backend/security/idp`、`backend/security/roster.py`。站点配置交换由 `backend/infra/deployment_config.py` 和两项命令行入口实现。隔离部署、源码与镜像校验在 `ops/offline`，实物验证在 `scripts/drills/offline_site.py`。控制库迁移 0009 对应恢复定义 v17。实际路径与受验范围见 [R12 记录](docs/blueprint/rounds/R12-REPORT.md)。
+
 - R11 的演示世界在 `backend/demo_world.py`，原始资料与独立核算在 `demo/packs/group-demo`。实时导览从 `domains/showcase.py` 按签入身份读取批准的发布版本和源台账，页面在 `features/showcase`。清理、恢复与正式机构隔离有 MySQL、浏览器与实物文件覆盖。
 
 - R10 的集团目录、分级查询、对齐和独立审核在 `backend/domains/federation`，界面在 `frontend/src/features/federation`。源机构申请撤回即暂停读取，集团独立确认后保留撤回记录。控制库 0008、业务库 0013 对应恢复定义 v16。

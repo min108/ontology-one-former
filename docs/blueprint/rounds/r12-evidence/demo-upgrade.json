@@ -1,0 +1,20 @@
+{
+  "source_commit": "37205d2a2b3bc799a86440e54c66b9785682732b",
+  "source_version": "1.4.0",
+  "target_version": "2.0.0",
+  "target_commit": "957793103e29b2528e2e7249ad8ccf1a3cf21740",
+  "verified_upgrade_backup": true,
+  "institutions": {
+    "demo-eqp": {
+      "previous_versions": 90,
+      "current_versions": 181,
+      "retained_edits": false
+    },
+    "demo-con": {
+      "previous_versions": 139,
+      "current_versions": 141,
+      "retained_edits": true
+    }
+  },
+  "idempotent": true
+}

@@ -1,0 +1,42 @@
+{
+  "ready": true,
+  "source": "signed_http",
+  "scenes": 7,
+  "steps_per_scene": 5,
+  "counts": {
+    "DEMO14-EQP-rule-approval": {
+      "violate": 2,
+      "needs_review": 6
+    },
+    "DEMO14-CON-rule-refund": {
+      "needs_review": 3,
+      "violate": 8
+    }
+  },
+  "group_statistics": [
+    3,
+    6
+  ],
+  "files": {
+    "html": {
+      "bytes": 9610,
+      "sha256": "fdc1a0485b87d24a4cc279ac6e99e516c3d8b11b2b5e74d85f61bbc472dde696"
+    },
+    "docx": {
+      "bytes": 39719,
+      "sha256": "3a4e9ffbbfe79ea9138aaad6240b7dea8a7acc04c245cd171010ee797b4f273a"
+    },
+    "xlsx": {
+      "bytes": 10859,
+      "sha256": "5b79738c359d962a87184d42955b8e0c94358494b67a4691b6b5030ab614936e"
+    },
+    "md": {
+      "bytes": 5442,
+      "sha256": "a0e8c8a3bc0759afe6050e6d9584e309565f5481070f607010245d40922eff68"
+    }
+  },
+  "network_internal": true,
+  "image_commit": "957793103e29b2528e2e7249ad8ccf1a3cf21740",
+  "runtime_uid": "10001",
+  "operation": "fresh"
+}

@@ -61,7 +61,20 @@ def run(args: list[str], *, capture: bool = False, payload: str | None = None, e
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("install", "upgrade", "start", "stop", "status", "backup", "restore"))
+    parser.add_argument(
+        "command",
+        choices=(
+            "install",
+            "upgrade",
+            "start",
+            "stop",
+            "status",
+            "backup",
+            "restore",
+            "export-config",
+            "import-config",
+        ),
+    )
     parser.add_argument("--site", type=Path, required=True)
     parser.add_argument("--project", default="ontology-one-v020")
     parser.add_argument("--port", type=int, default=8765)
@@ -71,6 +84,9 @@ def main() -> None:
     parser.add_argument("--username", default="group.admin")
     parser.add_argument("--password-stdin", action="store_true")
     parser.add_argument("--checkpoint")
+    parser.add_argument("--config", type=Path, help="正式机构配置交换文件")
+    parser.add_argument("--sections", nargs="+", choices=("organizations", "domains", "settings", "models", "roles"))
+    parser.add_argument("--apply", metavar="PREVIEW_SHA256")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,47}", args.project) or not 1 <= args.port <= 65535:
         parser.error("部署名称或端口无效。")
@@ -78,13 +94,22 @@ def main() -> None:
     if site == BUNDLE or site.is_relative_to(BUNDLE) or any(c in str(site) for c in "\n\r'"):
         parser.error("请为持久部署指定发行包以外的独立目录。")
     password = None
-    if args.command == "install":
-        password = (
-            sys.stdin.readline(131).rstrip("\r\n") if args.password_stdin else getpass.getpass("总部初始管理员密码 ")
-        )
-        if not 12 <= len(password) <= 128 or not re.search("[A-Za-z]", password) or not re.search("[0-9]", password):
+    exchange = args.command in {"export-config", "import-config"}
+    if exchange and (
+        not args.config or args.config.resolve().is_relative_to(BUNDLE) or args.config.resolve().is_relative_to(site)
+    ):
+        parser.error("请指定站点及发行包以外的配置交换文件。")
+    if args.command == "export-config" and args.config.exists():
+        parser.error("配置输出文件已经存在。")
+    if args.apply and (args.command != "import-config" or not re.fullmatch(r"[a-f0-9]{64}", args.apply)):
+        parser.error("应用配置需要本次导入预览的完整摘要。")
+    if args.command == "install" or exchange:
+        password = sys.stdin.readline(131).rstrip("\r\n") if args.password_stdin else getpass.getpass("总部管理员密码 ")
+        if args.command == "install" and (
+            not 12 <= len(password) <= 128 or not re.search("[A-Za-z]", password) or not re.search("[0-9]", password)
+        ):
             parser.error("密码需要 12 至 128 个字符、英文字母和数字。")
-        if not args.password_stdin and password != getpass.getpass("再次输入密码 "):
+        if args.command == "install" and not args.password_stdin and password != getpass.getpass("再次输入密码 "):
             parser.error("两次密码不一致。")
     manifest = verify_manifest(BUNDLE)
     images = manifest["images"]
@@ -117,6 +142,15 @@ def main() -> None:
         parser.error("请继续已中断的 install。")
     if args.command == "restore" and not re.fullmatch(r"upgrade-[0-9A-Za-z.+_-]+", args.checkpoint or ""):
         parser.error("恢复需要指定本部署的备份目录名称。")
+    target = state.get("checkpoints", {}).get(args.checkpoint)
+    if args.command == "restore" and not target:
+        parser.error("此站点没有登记该恢复点，请核对站点与备份编号。")
+    pending = state.get("pending_upgrade")
+    if pending and (
+        args.command not in {"status", "stop", "restore", "upgrade"}
+        or (args.command == "upgrade" and pending["target"] != source["commit"])
+    ):
+        parser.error("此前升级尚未完成。请用同一目标版本重试，或从登记的恢复点恢复。")
     if not settings.exists():
         if state["installed"]:
             parser.error("站点数据库配置缺失，请恢复原站点配置。")
@@ -185,7 +219,10 @@ def main() -> None:
         run(["docker", "load", "-i", str(BUNDLE / "images.tar")], capture=True)
         for name, tag in (("app", app_tag), ("mysql", mysql_tag)):
             run(["docker", "tag", images[name], tag])
-    if args.command in {"backup", "restore"} and state.get("commit") != source["commit"]:
+    if (
+        args.command in {"backup", "restore", "export-config", "import-config"}
+        and state.get("commit") != source["commit"]
+    ):
         parser.error("请使用与当前站点一致的发行包执行备份或恢复。")
     key = private / "agent.key"
     if not key.is_file():
@@ -213,30 +250,83 @@ def main() -> None:
         services()
         return
     active = set(dc("ps", "--services", "--status", "running", capture=True).splitlines())
+    job = ("run", "--rm", "--pull", "never", "--no-deps", "-T", "migrate")
+    if exchange:
+        if "mysql" not in active or (args.command == "import-config" and active.intersection(SERVICES)):
+            parser.error("请保持数据库运行。导入前须用 stop 停止应用服务。")
+        if args.command == "export-config":
+            value = dc(
+                *job,
+                "python",
+                "scripts/export_config.py",
+                "-",
+                "--username",
+                args.username,
+                "--password-stdin",
+                payload=password + "\n",
+                capture=True,
+            )
+            if json.loads(value).get("format") != "ontology-deployment/1":
+                parser.error("配置导出的格式无效。")
+            private_write(args.config, value + "\n")
+            print("已导出正式部署配置。")
+        else:
+            with args.config.open("rb") as stream:
+                content = stream.read(16 * 1024 * 1024 + 1)
+            if len(content) > 16 * 1024 * 1024:
+                parser.error("配置文件超过 16 MiB。")
+            options = (["--sections", *args.sections] if args.sections else []) + (
+                ["--apply", args.apply] if args.apply else []
+            )
+            dc(
+                *job,
+                "python",
+                "scripts/import_config.py",
+                "-",
+                "--username",
+                args.username,
+                "--password-stdin",
+                *options,
+                payload=password + "\n" + content.decode("utf-8"),
+            )
+        return
     dc("stop", *SERVICES)
     dc("up", "-d", "--no-build", "--pull", "never", "--wait", "mysql")
-    job = ("run", "--rm", "--pull", "never", "--no-deps", "-T", "migrate")
+
+    def checkpoint(*, installed_image: bool = False) -> str:
+        previous = env["ONTOLOGY_APP_VERSION"]
+        try:
+            if installed_image:
+                env["ONTOLOGY_APP_VERSION"] = state["version"] + "-" + state["commit"][:12]
+            point = dc(*job, "python", "scripts/backup_deployment.py", capture=True).splitlines()[-1]
+        finally:
+            env["ONTOLOGY_APP_VERSION"] = previous
+        if not re.fullmatch(r"upgrade-[0-9A-Za-z.+_-]+", point):
+            parser.error("未读到已验证的备份编号。")
+        state.setdefault("checkpoints", {})[point] = {"commit": state["commit"], "version": state["version"]}
+        return point
+
     if args.command == "backup":
         try:
-            checkpoint = dc(*job, "python", "scripts/backup_deployment.py", capture=True).splitlines()[-1]
-            if not re.fullmatch(r"upgrade-[0-9A-Za-z.+_-]+", checkpoint):
-                parser.error("未读到已验证的备份编号。")
-            state.setdefault("checkpoints", {})[checkpoint] = {"commit": state["commit"], "version": state["version"]}
+            point = checkpoint()
             private_write(receipt, json.dumps(state), replace=True)
-            print(checkpoint)
+            print(point)
         finally:
             running = [name for name in SERVICES if name in active]
             if running:
                 dc("up", "-d", "--no-build", "--pull", "never", "--no-deps", *running)
         return
     if args.command == "restore":
-        target = state.get("checkpoints", {}).get(args.checkpoint)
-        if not target:
-            parser.error("站点尚未登记该备份所属版本。请使用运维手册的排他恢复程序核对实际来源版本。")
         dc(*job, "python", "scripts/restore_upgrade_backup.py", "--maintenance", "/app/backups/" + args.checkpoint)
+        state.pop("pending_upgrade", None)
         private_write(receipt, json.dumps({**state, **target}), replace=True)
         print("备份已经复核并恢复。请用该备份对应版本的离线包启动。")
         return
+    if args.command == "upgrade" and state["commit"] != source["commit"] and not pending:
+        point = checkpoint(installed_image=True)
+        state["pending_upgrade"] = {"target": source["commit"], "checkpoint": point}
+        private_write(receipt, json.dumps(state), replace=True)
+        print("升级前恢复点 " + point, flush=True)
     dc(*job, "python", "ops/provision.py")
     if args.command == "install":
         dc(
@@ -249,6 +339,7 @@ def main() -> None:
             payload=password + "\n",
         )
     services()
+    state.pop("pending_upgrade", None)
     private_write(
         receipt,
         json.dumps({**state, "installed": True, "commit": source["commit"], "version": source["version"]}),

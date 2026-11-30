@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import time
 import uuid
 from collections.abc import Iterator
@@ -76,14 +77,16 @@ def parent_level(rows: dict, ident: str, parent_id: str | None) -> int:
     return 0 if parent_id is None else rows[parent_id]["level"] + 1
 
 
-def manage(principal: Principal, body: OrgManageInput) -> str:
+def manage(principal: Principal, body: OrgManageInput, *, portable_id: str | None = None) -> str:
     principal = store.require_admin(principal, superadmin=True)
     if principal.home_tenant_id != "hq":
         raise HTTPException(403, "机构目录仅由总部平台管理员管理。")
     with directory_lock():
         rows = {row["id"]: row for row in store.list_tenants()}
         if body.action == "create":
-            return _create(principal, body, rows)
+            if portable_id is not None and (not re.fullmatch(r"org-[0-9a-f]{8}", portable_id) or portable_id in rows):
+                raise HTTPException(409, "待迁移机构的稳定编号无效或已占用。")
+            return _create(principal, body, rows, ident=portable_id)
         row = rows.get(body.org_id)
         if row is None:
             raise HTTPException(404, "机构不存在。")
@@ -143,10 +146,10 @@ def manage(principal: Principal, body: OrgManageInput) -> str:
         return row["id"]
 
 
-def _create(principal: Principal, body: OrgManageInput, rows: dict) -> str:
+def _create(principal: Principal, body: OrgManageInput, rows: dict, *, ident: str | None = None) -> str:
     if body.category == "headquarters":
         raise HTTPException(422, "总部机构已存在，请选择其他类别。")
-    ident = "org-" + uuid.uuid4().hex[:8]
+    ident = ident or "org-" + uuid.uuid4().hex[:8]
     level = parent_level(rows, ident, body.parent_id)
     control = store._config()["database"]
     database = (

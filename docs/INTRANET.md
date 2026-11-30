@@ -48,3 +48,23 @@ python deploy.py restore --site /srv/ontology/site --checkpoint upgrade-实际�
 ```
 
 Windows x64 便携包请解压到本地磁盘。首次运行双击“启动平台”，设置总部账号密码。升级时先关闭旧实例，在全新目标目录双击“升级平台”并选择已关闭的旧版目录。程序核对已支持的版本及固定 MySQL 运行时，完成冷复制后启动目标版本。保留旧目录作为恢复点。仅当新包核验通过、完成正常业务和备份复查后再切换用户入口。
+
+## 在两个部署之间迁移配置
+
+在源站点使用自己的正式总部管理员账户导出。文件包含正式机构目录、领域名称、普通人员角色及显式授权、各机构快慢模型名称和五项业务设置。模型服务地址、密钥、口令、会话、业务记录及演示工作区由各站点独立保管。导出文件中有人员账号和授权，应按内部资料保管。
+
+```sh
+python deploy.py export-config --site /srv/ontology/site --config /srv/exchange/group-settings.json
+```
+
+目标站点先备份，在人员清单中开通与来源相同的普通账号，然后停止应用服务。配置工具使用总部账号重新登录，并按当前职责核对每项操作。可从全部五类中指定本次范围。预览列出变更前后值、未满足的条件和摘要。
+
+```sh
+python deploy.py backup --site /srv/ontology/site
+python deploy.py stop --site /srv/ontology/site
+python deploy.py import-config --site /srv/ontology/site --config /srv/exchange/group-settings.json --sections organizations domains settings models roles
+```
+
+同一名管理员核对预览，原样重跑最后一条命令并附加 `--apply 完整的预览摘要`。变更领域需要已获集团治理职责的总部管理员。环境集中指定模型名称时需先在目标主机配置相应档位。导入按差异新增或更新目录中的机构，按具名账号同步角色授权。目标独有机构和账号保留。跨机构建库是分步操作，如遇中断，先预览实际剩余差异，再决定继续应用或恢复备份。完成后再次预览应无差异，运行 `python deploy.py start --site /srv/ontology/site`，复核实名登录和目标机构访问范围。
+
+跨版本升级使用已安装镜像创建并登记旧版恢复点，随后执行迁移。若升级中断，站点凭据文件夹内的 `site.json` 记录目标提交和恢复点编号。可使用同一目标包重试，或通过该文件所示的当前版本包执行恢复，再用恢复点对应的原包启动。恢复时各应用服务保持停止，数据库和业务原件均校验完毕后再切换入口。

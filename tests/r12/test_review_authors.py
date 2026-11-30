@@ -97,7 +97,11 @@ class ReviewAuthors(unittest.TestCase):
         )
         source = path + "/candidates/" + cand["id"]
         self.ok(self.editor.patch(source, json={"content": "移交双方清点每张单据的交接记录。"}))
-        self.ok(self.builder.patch(source, json={"title": "专项交接原件份数"}))
+        revised = self.ok(self.builder.patch(source, json={"title": "专项交接原件份数"}))
+        self.assertCountEqual(
+            revised["content_author_ids"],
+            [self.ok(c.get("/api/auth/session"))["user"]["id"] for c in (self.editor, self.builder)],
+        )
         draft = self.ok(self.builder.post(source + "/review", json={"action": "adopt", "reason": "核对所引清册"}))[
             "entity"
         ]
