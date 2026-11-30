@@ -1,3 +1,4 @@
+import ObjectSuggestions from '../../build/workbenches/ObjectSuggestions';
 import { Alert, Button, Input, Select, Table } from 'antd';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -313,6 +314,7 @@ function ObjectDetail({ id }: { id: string }) {
         <ResourceState error={schema.error?.message} reload={() => void schema.refetch()} />
       ) : (
         <>
+          <ObjectSuggestions id={id} />
           <TableView key={id + ':' + value.bindings.map((b) => b.version).join(',')} schema={value} />
           <section className={styles.card}>
             <FoldRow title={c.r5_fields} summary={value.properties.length}>

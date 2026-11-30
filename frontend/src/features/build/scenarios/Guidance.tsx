@@ -1,0 +1,461 @@
+import { Button, Input, Select } from 'antd';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useSessionStore } from '../../../state/session';
+import { useRead } from '../../ontology/objects/model';
+import { ResourceState } from '../../admin/shared';
+import { c, stepNames, type Act, type Dossier } from './model';
+import s from '../Build.module.css';
+
+export type Ask = {
+  id: string;
+  scenario_id: string;
+  scenario_title: string;
+  status: string;
+  assignee_id: string;
+  asker_id: string;
+  due_at: string;
+  overdue: boolean;
+  reminded_at?: string;
+  items: {
+    id: number;
+    question: string;
+    why: string;
+    status: string;
+    statement_id?: string;
+    options: string[];
+  }[];
+};
+type Requirement = {
+  id: number | null;
+  title: string;
+  kind: string;
+  status: string;
+  usage_ids: number[];
+  core: boolean;
+  entity_id?: string;
+  fill_plan?: string;
+};
+const phrases: Record<string, string> = {
+  draft: c.r8_draft,
+  open: c.r6_open,
+  partly: c.r8_partly,
+  answered: c.r8_answered,
+  withdrawn: c.r8_retracted,
+  expired: c.r8_overdue,
+  missing: c.r8_missing,
+  reuse: c.r8_reuse,
+  excluded: c.r8_excluded,
+  verify: c.r8_verify,
+  drafting: c.r6_drafting,
+};
+export function AskInbox() {
+  const session = useSessionStore((v) => v.session);
+  const data = useRead<{ items: Ask[] }>(
+    'scenario.ask_inbox',
+    {},
+    Boolean(session && !session.workspace.readonly),
+  );
+  if (!data.data?.items.length) return null;
+  return (
+    <section className={s.card}>
+      <h2>{c.r8_inbox}</h2>
+      <ul>
+        {data.data.items.map((item) => (
+          <li key={item.id}>
+            <Link to={'/build/scenarios/' + encodeURIComponent(item.scenario_id) + '/guide#consultations'}>
+              {item.scenario_title} · {item.items[0]?.question}
+            </Link>
+            {' · '}
+            {item.due_at.slice(0, 10)} {item.overdue ? c.r8_overdue : item.reminded_at ? c.r8_due_soon : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+function Consultation({ item, scene, act, me }: { item: Ask; scene: Dossier; act: Act; me: string }) {
+  const [text, setText] = useState(''),
+    [target, setTarget] = useState(''),
+    [date, setDate] = useState('');
+  const open = ['open', 'partly', 'expired'].includes(item.status);
+  const confirm = (title: string) => ({ title, impact: c.r8_ask_effect });
+  return (
+    <article>
+      <h3>{item.items[0]?.question}</h3>
+      <p>
+        {phrases[item.status] || item.status} · {c.r8_due} {item.due_at.slice(0, 10)}
+      </p>
+      {item.items.map((q) => (
+        <div className={s.stack} key={q.id}>
+          <p>
+            {q.question} · {q.why}
+          </p>
+          {open && me === item.assignee_id && q.status === 'open' && (
+            <>
+              <label>
+                {c.r8_answer}
+                {q.options.length ? (
+                  <Select
+                    aria-label={c.r8_answer}
+                    value={text || undefined}
+                    onChange={setText}
+                    options={q.options.map((value) => ({ value, label: value }))}
+                  />
+                ) : (
+                  <Input.TextArea
+                    rows={2}
+                    maxLength={2000}
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                  />
+                )}
+              </label>
+              <div className={s.actions}>
+                <Button
+                  disabled={!text.trim()}
+                  onClick={() =>
+                    act('ask_answer', { ask_id: item.id, item_id: q.id, text }, confirm(c.r8_reply))
+                  }
+                >
+                  {c.r8_reply}
+                </Button>
+                <Button
+                  onClick={() =>
+                    act(
+                      'ask_answer',
+                      { ask_id: item.id, item_id: q.id, text: c.r8_unsure, unclear: true },
+                      confirm(c.r8_unsure),
+                    )
+                  }
+                >
+                  {c.r8_unsure}
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+      ))}
+      {item.status === 'draft' && me === item.asker_id && (
+        <Button onClick={() => act('ask_send', { ask_id: item.id }, confirm(c.r8_send))}>{c.r8_send}</Button>
+      )}
+      {open && (
+        <div className={s.actions}>
+          {me === item.assignee_id && (
+            <>
+              <Select
+                aria-label={c.r8_forward_to}
+                value={target || undefined}
+                onChange={setTarget}
+                placeholder={c.r8_forward_to}
+                options={scene.members
+                  .filter((m) => m.status === 'active' && m.user_id !== me && m.user_id !== item.asker_id)
+                  .map((m) => ({
+                    value: m.user_id,
+                    label: scene.people.find((p) => p.id === m.user_id)?.display_name || m.user_id,
+                  }))}
+              />
+              <Button
+                disabled={!target}
+                onClick={() => act('ask_forward', { ask_id: item.id, target }, confirm(c.r8_forward))}
+              >
+                {c.r8_forward}
+              </Button>
+            </>
+          )}
+          {me === item.asker_id && (
+            <>
+              <input
+                type="date"
+                aria-label={c.r8_extend}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+              />
+              <Button
+                disabled={!date}
+                onClick={() => act('ask_extend', { ask_id: item.id, date }, confirm(c.r8_extend))}
+              >
+                {c.r8_extend}
+              </Button>
+              <Button onClick={() => act('ask_withdraw', { ask_id: item.id }, confirm(c.r8_retract))}>
+                {c.r8_retract}
+              </Button>
+            </>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}
+export function Guide({ scene, act }: { scene: Dossier; act: Act }) {
+  const me = useSessionStore((v) => v.session?.user.id) || '';
+  const query = useRead<{ question: string; step: number; known: Record<string, number> }>('scenario.guide', {
+    scenario_id: scene.id,
+  });
+  const gaps = useRead<{ items: Requirement[] }>('scenario.gap_analyze', { scenario_id: scene.id });
+  const gate = useRead<{ passed: boolean; checks: { key: string; label: string; passed: boolean }[] }>(
+    'scenario.merge_check',
+    { scenario_id: scene.id },
+  );
+  const [text, setText] = useState(''),
+    [material, setMaterial] = useState(''),
+    [person, setPerson] = useState(''),
+    [question, setQuestion] = useState(''),
+    [why, setWhy] = useState(''),
+    [reason, setReason] = useState(''),
+    [summary, setSummary] = useState('');
+  const contributor = scene.permissions.includes('scenario.contribute');
+  return (
+    <>
+      <section className={s.card}>
+        <h2>{c.r8_guide}</h2>
+        {query.data ? (
+          <>
+            <p>{stepNames[query.data.step - 1]}</p>
+            <h3>{query.data.question}</h3>
+          </>
+        ) : (
+          <ResourceState error={query.error?.message} reload={() => void query.refetch()} />
+        )}
+        {contributor && (
+          <div className={s.stack}>
+            <label>
+              {c.r8_narrative}
+              <Input.TextArea maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} />
+            </label>
+            <label>
+              {c.r8_material_ref}
+              <Input value={material} onChange={(e) => setMaterial(e.target.value)} />
+            </label>
+            <div className={s.actions}>
+              <Button
+                type="primary"
+                disabled={!text.trim()}
+                onClick={() => act('guide_record', { text, ...(material && { entity_id: material }) })}
+              >
+                {c.r8_save_original}
+              </Button>
+              {scene.permissions.includes('agent.scenario.use') && (
+                <Link to={'/build/scenarios/' + encodeURIComponent(scene.id) + '/assistant'}>
+                  {c.r8_scene_assistant}
+                </Link>
+              )}
+              <Link to={'/build/scenarios/' + encodeURIComponent(scene.id)}>{c.r8_structured}</Link>
+            </div>
+          </div>
+        )}
+        {scene.decisions
+          .filter((d) => !d.is_decision)
+          .map((d) => (
+            <blockquote key={d.id}>
+              <p>{d.text}</p>
+              <small>
+                {d.speaker_label} {d.withdrawn_at ? c.r8_retracted : ''}
+              </small>
+              {d.speaker_id === me && !d.withdrawn_at && (
+                <div className={s.actions}>
+                  <Input
+                    aria-label={c.r8_retract_reason}
+                    placeholder={c.r8_retract_reason}
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                  <Button
+                    disabled={!reason.trim()}
+                    onClick={() =>
+                      act(
+                        'statement_withdraw',
+                        { statement_id: d.id, reason },
+                        { title: c.r8_retract, impact: c.r8_retract_effect },
+                      )
+                    }
+                  >
+                    {c.r8_retract}
+                  </Button>
+                </div>
+              )}
+            </blockquote>
+          ))}
+      </section>
+      <section className={s.card} id="consultations">
+        <h2>{c.r8_asks}</h2>
+        {contributor && (
+          <div className={s.stack}>
+            <label>
+              {c.r8_ask_who}
+              <Select
+                aria-label={c.r8_ask_who}
+                value={person || undefined}
+                onChange={setPerson}
+                options={scene.members
+                  .filter((m) => m.status === 'active' && m.user_id !== me)
+                  .map((m) => ({
+                    value: m.user_id,
+                    label: scene.people.find((p) => p.id === m.user_id)?.display_name || m.user_id,
+                  }))}
+              />
+            </label>
+            <label>
+              {c.r8_question}
+              <Input value={question} onChange={(e) => setQuestion(e.target.value)} />
+            </label>
+            <label>
+              {c.r8_why}
+              <Input value={why} onChange={(e) => setWhy(e.target.value)} />
+            </label>
+            <Button
+              disabled={!person || !question.trim() || !why.trim()}
+              onClick={() => act('ask_draft', { assignee_id: person, items: [{ question, why }] })}
+            >
+              {c.r8_draft_ask}
+            </Button>
+          </div>
+        )}
+        {scene.asks.map((a) => (
+          <Consultation key={a.id} item={a} scene={scene} act={act} me={me} />
+        ))}
+      </section>
+      <section className={s.card}>
+        <h2>{c.r8_gaps}</h2>
+        {!gaps.data ? (
+          <ResourceState error={gaps.error?.message} reload={() => void gaps.refetch()} />
+        ) : gaps.data.items.length ? (
+          gaps.data.items.map((r, i) => <Gap key={r.id || 'n' + i} item={r} scene={scene} act={act} />)
+        ) : (
+          <p>{c.r8_no_gaps}</p>
+        )}
+      </section>
+      <section className={s.card}>
+        <h2>{c.r8_merge}</h2>
+        {gate.data ? (
+          <>
+            <ul>
+              {gate.data.checks.map((x) => (
+                <li key={x.key}>
+                  {x.label} · {x.passed ? c.r8_pass : c.r8_wait}
+                </li>
+              ))}
+            </ul>
+            {scene.membership === 'owner' && (
+              <div className={s.stack}>
+                <label>
+                  {c.r8_merge_note}
+                  <Input value={summary} onChange={(e) => setSummary(e.target.value)} />
+                </label>
+                <Button
+                  disabled={!gate.data.passed || !summary.trim() || scene.lifecycle === 'merging'}
+                  onClick={() =>
+                    act('merge_submit', { summary }, { title: c.r8_merge, impact: c.r8_merge_effect })
+                  }
+                >
+                  {c.r8_request_merge}
+                </Button>
+                {scene.lifecycle === 'merging' && (
+                  <Button
+                    disabled={!summary.trim()}
+                    onClick={() =>
+                      act('merge_reopen', { summary }, { title: c.r8_reopen, impact: c.r8_reopen_effect })
+                    }
+                  >
+                    {c.r8_reopen}
+                  </Button>
+                )}
+              </div>
+            )}
+          </>
+        ) : (
+          <ResourceState error={gate.error?.message} reload={() => void gate.refetch()} />
+        )}
+      </section>
+    </>
+  );
+}
+function Gap({ item, scene, act }: { item: Requirement; scene: Dossier; act: Act }) {
+  const [status, setStatus] = useState(item.status),
+    [id, setId] = useState(item.entity_id || ''),
+    [reason, setReason] = useState(''),
+    [plan, setPlan] = useState(item.fill_plan || 'ask');
+  const plans: Record<string, string> = {
+    ask: c.r8_asks,
+    material: c.r8_interview,
+    dataset: c.r6_ledger_hub,
+    task: c.r6_task_center,
+    decision: c.r8_decision,
+    ai_draft: c.r8_scene_assistant,
+  };
+  return (
+    <article>
+      <h3>{item.title}</h3>
+      <p>{phrases[item.status] || item.status}</p>
+      {scene.permissions.includes('scenario.build') && (
+        <div className={s.stack}>
+          <Select
+            aria-label={c.r8_gap_status}
+            value={status}
+            onChange={setStatus}
+            options={['missing', 'verify', 'reuse', 'drafting', 'excluded'].map((value) => ({
+              value,
+              label: phrases[value] || value,
+            }))}
+          />
+          {['reuse', 'drafting'].includes(status) && (
+            <Input
+              aria-label={c.r8_linked}
+              placeholder={c.r8_linked}
+              value={id}
+              onChange={(e) => setId(e.target.value)}
+            />
+          )}
+          {status === 'excluded' && (
+            <Input
+              aria-label={c.r8_reason}
+              placeholder={c.r8_reason}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          )}
+          <Select
+            aria-label={c.r8_fill}
+            value={plan}
+            onChange={setPlan}
+            options={Object.entries(plans).map(([value, label]) => ({ value, label }))}
+          />
+          <div className={s.actions}>
+            <Button
+              onClick={() =>
+                act('requirement_update', {
+                  requirement_id: item.id,
+                  usage_ids: item.usage_ids,
+                  kind: item.kind,
+                  title: item.title,
+                  core: item.core,
+                  status,
+                  entity_id: ['reuse', 'drafting'].includes(status) ? id : null,
+                  reason,
+                  plan,
+                })
+              }
+            >
+              {c.r8_save_gap}
+            </Button>
+            <Link
+              to={
+                plan === 'ask'
+                  ? '#consultations'
+                  : plan === 'dataset'
+                    ? '/build/ledgers'
+                    : plan === 'material'
+                      ? '/build/sources?tab=interviews'
+                      : plan === 'ai_draft'
+                        ? '/build/scenarios/' + scene.id + '/assistant'
+                        : '/build/scenarios/' + scene.id
+              }
+            >
+              {plans[plan]}
+            </Link>
+          </div>
+        </div>
+      )}
+    </article>
+  );
+}

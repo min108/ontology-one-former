@@ -1,6 +1,7 @@
 import { Alert, Button, Input, InputNumber, Table } from 'antd';
 import { useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import InterviewPage from '../workbenches/Interview';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../../../api/client';
 import { useSessionStore } from '../../../state/session';
 import { useWorkspaceGuard } from '../../../app/useWorkspaceGuard';
@@ -134,6 +135,8 @@ export function UploadPanel({ ledger, onComplete }: { ledger: boolean; onComplet
 }
 export function SourceDirectory({ ledger = false }: { ledger?: boolean }) {
   const { key } = useBuildIdentity();
+  const [params] = useSearchParams();
+  if (!ledger && params.get('tab') === 'interviews') return <InterviewPage />;
   return <Directory key={key + String(ledger)} ledger={ledger} />;
 }
 function Directory({ ledger }: { ledger: boolean }) {
@@ -155,9 +158,12 @@ function Directory({ ledger }: { ledger: boolean }) {
           title={ledger ? c.r6_ledger_hub : c.r6_source_center}
           lead={ledger ? c.r6_ledger_help : c.r6_sources_help}
           extra={
-            <Link to={ledger ? '/datasets' : '/materials'}>
-              {ledger ? c.r6_ledger_original : c.r6_old_source}
-            </Link>
+            <div className={layout.actions}>
+              {!ledger && <Link to="/build/sources?tab=interviews">{c.r8_interview}</Link>}
+              <Link to={ledger ? '/datasets' : '/materials'}>
+                {ledger ? c.r6_ledger_original : c.r6_old_source}
+              </Link>
+            </div>
           }
         />
       }

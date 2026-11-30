@@ -15,6 +15,7 @@ export default defineConfig({
           "**/r5-*.spec.mjs",
           "**/r6-*.spec.mjs",
           "**/r7-*.spec.mjs",
+          "**/r8-*.spec.mjs",
         ],
   workers: 1,
   retries: 0,

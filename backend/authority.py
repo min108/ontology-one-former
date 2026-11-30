@@ -457,42 +457,47 @@ def asset_detail(eid: str):
 
 @router.post("/authority/assets")
 def create_asset(body: SaveRequest):
+    with closing(connect()) as c, c:
+        eid = create_asset_record(c, body)
+    return asset_detail(eid)
+
+
+def create_asset_record(c, body):
     if not body.title.strip():
         raise HTTPException(422, "请填写规范名称。")
-    with closing(connect()) as c, c:
-        spec = validate_refs(c, body.spec.model_dump(), body.org_id)
-        from .domains.reviews import record_editor
+    spec = validate_refs(c, body.spec.model_dump(), body.org_id)
+    from .domains.reviews import record_editor
 
-        eid, stamp = "R-AUTH-" + uuid.uuid4().hex[:12], now()
-        payload = make_payload(spec)
-        record_editor({"payload": payload}, require_context().user_id)
-        c.execute(
-            "INSERT INTO entities VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-            (
-                eid,
-                "rule",
-                body.title.strip(),
-                body.summary,
-                body.domain,
-                body.org_id or (spec["org_ids"][0] if spec["org_ids"] else ""),
-                "draft",
-                body.source_kind,
-                dump(payload),
-                stamp,
-                stamp,
-                1,
-            ),
-        )
-        entity = get_asset(c, eid)
-        sync_relations(c, entity)
-        from .kernel.gate_fields import record_editor_changes
+    eid, stamp = "R-AUTH-" + uuid.uuid4().hex[:12], now()
+    payload = make_payload(spec)
+    record_editor({"payload": payload}, require_context().user_id)
+    c.execute(
+        "INSERT INTO entities VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            eid,
+            "rule",
+            body.title.strip(),
+            body.summary,
+            body.domain,
+            body.org_id or (spec["org_ids"][0] if spec["org_ids"] else ""),
+            "draft",
+            body.source_kind,
+            dump(payload),
+            stamp,
+            stamp,
+            1,
+        ),
+    )
+    entity = get_asset(c, eid)
+    sync_relations(c, entity)
+    from .kernel.gate_fields import record_editor_changes
 
-        record_editor_changes(c, entity, None)
-        from .kernel.elements import snapshot
+    record_editor_changes(c, entity, None)
+    from .kernel.elements import snapshot
 
-        snapshot(c, entity, "创建权责规范草稿")
-        log(c, eid, "创建权责规范", body.title.strip())
-    return asset_detail(eid)
+    snapshot(c, entity, "创建权责规范草稿")
+    log(c, eid, "创建权责规范", body.title.strip())
+    return eid
 
 
 def _save_draft(c, old, body, reason):

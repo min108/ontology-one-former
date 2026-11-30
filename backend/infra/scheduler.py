@@ -15,7 +15,7 @@ from backend.security.store import control_connection, get_tenant, list_tenants
 
 BEIJING = timezone(timedelta(hours=8))
 SYSTEM_USER = "system:scheduler"
-SCHEDULED_KINDS = frozenset({"meta_backfill"})
+SCHEDULED_KINDS = frozenset({"meta_backfill", "ask_remind"})
 
 
 def timestamp(value: datetime) -> str:
@@ -93,53 +93,55 @@ def tick(now: datetime | None = None) -> int:
         # Lazy, unprovisioned tenant databases must not be initialized by a timer.
         from backend.infra.migrations import table_names
 
-        if "entity_meta" not in table_names(tenant["db_name"]):
-            continue
-        kind = "meta_backfill"
-        with control_connection() as conn, conn.cursor() as cur:
-            cur.execute(
-                "UPDATE job_schedule_state s JOIN ontology_task_queue q ON q.job_id=s.last_job_id "
-                "SET s.last_status='failed' WHERE s.tenant_id=%s AND q.kind='meta_backfill' "
-                "AND q.status='failed' AND s.last_status='running'",
-                (tenant["id"],),
-            )
-            cur.execute(
-                "INSERT IGNORE INTO job_schedule_state(job_kind,tenant_id,next_due_at) VALUES(%s,%s,%s)",
-                (kind, tenant["id"], following),
-            )
-            cur.execute(
-                "SELECT next_due_at FROM job_schedule_state WHERE job_kind=%s AND tenant_id=%s",
-                (kind, tenant["id"]),
-            )
-            previous = cur.fetchone()["next_due_at"]
-            if previous > current:
+        tables = table_names(tenant["db_name"])
+        for kind, required in (("meta_backfill", "entity_meta"), ("ask_remind", "scn_asks")):
+            if required not in tables:
                 continue
-            slot = _slot(tenant["id"], kind, tenant["id"])
-            cur.execute("SELECT job_id FROM ontology_task_queue WHERE active_key=%s", (slot,))
-            if cur.fetchone():
-                continue
-            job_id = "SCHED-" + uuid4().hex
-            cur.execute(
-                "UPDATE job_schedule_state SET next_due_at=%s,last_enqueued_at=%s,last_job_id=%s,last_status='running' "
-                "WHERE job_kind=%s AND tenant_id=%s AND next_due_at=%s",
-                (following, current, job_id, kind, tenant["id"], previous),
-            )
-            if cur.rowcount != 1:
-                continue
-            cur.execute(
-                "INSERT INTO ontology_task_queue(job_id,tenant_id,kind,entity_id,principal_json,args_json,status,"
-                "available_at,active_key,created_at,updated_at) "
-                "VALUES(%s,%s,%s,%s,%s,'[]','queued',UTC_TIMESTAMP(6),%s,UTC_TIMESTAMP(6),UTC_TIMESTAMP(6))",
-                (
-                    job_id,
-                    tenant["id"],
-                    kind,
-                    tenant["id"],
-                    json.dumps(asdict(system_principal(tenant)), ensure_ascii=False),
-                    slot,
-                ),
-            )
-            count += 1
+            with control_connection() as conn, conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE job_schedule_state s JOIN ontology_task_queue q ON q.job_id=s.last_job_id "
+                    "SET s.last_status='failed' WHERE s.tenant_id=%s AND q.kind=%s "
+                    "AND q.status='failed' AND s.last_status='running'",
+                    (tenant["id"], kind),
+                )
+                cur.execute(
+                    "INSERT IGNORE INTO job_schedule_state(job_kind,tenant_id,next_due_at) VALUES(%s,%s,%s)",
+                    (kind, tenant["id"], following),
+                )
+                cur.execute(
+                    "SELECT next_due_at FROM job_schedule_state WHERE job_kind=%s AND tenant_id=%s",
+                    (kind, tenant["id"]),
+                )
+                previous = cur.fetchone()["next_due_at"]
+                if previous > current:
+                    continue
+                slot = _slot(tenant["id"], kind, tenant["id"])
+                cur.execute("SELECT job_id FROM ontology_task_queue WHERE active_key=%s", (slot,))
+                if cur.fetchone():
+                    continue
+                job_id = "SCHED-" + uuid4().hex
+                cur.execute(
+                    "UPDATE job_schedule_state SET next_due_at=%s,last_enqueued_at=%s,last_job_id=%s,"
+                    "last_status='running' "
+                    "WHERE job_kind=%s AND tenant_id=%s AND next_due_at=%s",
+                    (following, current, job_id, kind, tenant["id"], previous),
+                )
+                if cur.rowcount != 1:
+                    continue
+                cur.execute(
+                    "INSERT INTO ontology_task_queue(job_id,tenant_id,kind,entity_id,principal_json,args_json,status,"
+                    "available_at,active_key,created_at,updated_at) "
+                    "VALUES(%s,%s,%s,%s,%s,'[]','queued',UTC_TIMESTAMP(6),%s,UTC_TIMESTAMP(6),UTC_TIMESTAMP(6))",
+                    (
+                        job_id,
+                        tenant["id"],
+                        kind,
+                        tenant["id"],
+                        json.dumps(asdict(system_principal(tenant)), ensure_ascii=False),
+                        slot,
+                    ),
+                )
+                count += 1
     return count
 
 

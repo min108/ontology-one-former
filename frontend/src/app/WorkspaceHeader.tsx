@@ -12,14 +12,13 @@ import {
 } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import HarnessActivity from '@legacy/components/HarnessActivity';
+import { BackgroundWork } from '../features/assistant/Activity';
 import { readAssistantStatus } from '../api/shell';
 import { workspaceQueryKey } from '../api/query';
 import { terms } from '../i18n/zh-CN';
 import { useSessionStore } from '../state/session';
 import { useScopeStore } from '../state/scope';
 import { useUiStore } from '../state/ui';
-import { LegacyBlock } from '../ui/LegacyBlock';
 import { TopBar } from '../ui/TopBar';
 import { UserMenu } from './UserMenu';
 import { roleLabel } from './identity';
@@ -134,9 +133,7 @@ export function WorkspaceHeader({
       }
       actions={
         <>
-          <LegacyBlock variant="contents">
-            <HarnessActivity />
-          </LegacyBlock>
+          <BackgroundWork />
           <Tooltip
             title={
               query.data?.online_verified

@@ -1,5 +1,7 @@
 """Server-selected assistant tools, published-only analyst projection and bounded receipts."""
 
+from contextlib import closing, nullcontext
+
 from pydantic import ValidationError
 
 from backend import db
@@ -32,6 +34,15 @@ READS = {
     "rule.test_cases",
 }
 BUILD_READS = {
+    "interview.list",
+    "interview.get",
+    "skill.workbench",
+    "skill.validate",
+    "skill.explain_failure",
+    "skill.export",
+    "object.suggest",
+    "impact.analyze",
+    "authority.suggest",
     "recipe.status",
     "changeset.get",
     "source.list",
@@ -46,6 +57,13 @@ BUILD_READS = {
     "scenario.get",
 }
 WRITES = {
+    "interview.record",
+    "interview.finish",
+    "skill.draft",
+    "skill.test",
+    "skill.repair",
+    "object.adopt_properties",
+    "authority.draft",
     "attachment.promote",
     "recipe.start",
     "dataset.match_columns",
@@ -68,11 +86,54 @@ WRITES = {
 }
 
 
-def catalog(person: Principal, assistant: str) -> list:
-    perms = permissions_for(person)
-    if "agent." + assistant + ".use" not in perms:
+SCENE_TOOLS = {
+    "scenario." + name
+    for name in (
+        "get",
+        "guide",
+        "gap_analyze",
+        "fill",
+        "merge_check",
+        "guide_record",
+        "ask_draft",
+        "ask_send",
+        "save",
+        "problem_save",
+        "usage_save",
+        "panorama_update",
+        "advance",
+        "ref_add",
+        "requirement_update",
+        "merge_submit",
+        "acceptance",
+    )
+}
+
+
+def workspace_permissions(
+    person: Principal, assistant: str, scenario_id: str | None = None, conn: db.Connection | None = None
+) -> set[str]:
+    if scenario_id:
+        from backend.domains.scenarios import scoped
+
+        with nullcontext(conn) if conn is not None else closing(db.connect()) as handle:
+            _, scope = scoped(handle, person, scenario_id)
+        perms = permissions_for(person, scope)
+        if assistant != "builder" or not scope.membership or "agent.scenario.use" not in perms:
+            raise ApiError("NOT_FOUND")
+        return perms
+    return permissions_for(person)
+
+
+def catalog(person: Principal, assistant: str, scenario_id: str | None = None) -> list:
+    perms = workspace_permissions(person, assistant, scenario_id)
+    if not scenario_id and "agent." + assistant + ".use" not in perms:
         return []
     allowed = READS if assistant == "analyst" else READS | BUILD_READS | WRITES
+    if assistant == "builder":
+        allowed = allowed | SCENE_TOOLS
+    if scenario_id:
+        allowed = SCENE_TOOLS
     return [
         c
         for c in sorted(registry.entries.values(), key=lambda i: i.id)
@@ -89,8 +150,12 @@ def bind_conversation(args: dict, cid: str) -> None:
         raise ApiError("NOT_FOUND")
 
 
-def contract(person: Principal, assistant: str, name: str, args: dict) -> tuple[Capability, dict]:
-    item = next((v for v in catalog(person, assistant) if v.id == name), None)
+def contract(
+    person: Principal, assistant: str, name: str, args: dict, scenario_id: str | None = None
+) -> tuple[Capability, dict]:
+    if scenario_id and args.get("scenario_id") != scenario_id:
+        raise ApiError("NOT_FOUND")
+    item = next((v for v in catalog(person, assistant, scenario_id) if v.id == name), None)
     if item is None:
         raise ApiError("PERMISSION_DENIED", "此助手当前没有这项操作的授权。")
     try:
@@ -107,11 +172,12 @@ def execute(
     args: dict,
     *,
     run: str,
+    scenario_id: str | None = None,
     action: str | None = None,
     digest: str | None = None,
     conn: db.Connection | None = None,
 ) -> dict:
-    item, params = contract(person, assistant, name, args)
+    item, params = contract(person, assistant, name, args, scenario_id)
     ctx = CapabilityContext(
         person,
         binding="tool",
@@ -128,10 +194,10 @@ def execute(
     return value.get("data", value)
 
 
-def public_tools(person: Principal, assistant: str) -> list[dict]:
+def public_tools(person: Principal, assistant: str, scenario_id: str | None = None) -> list[dict]:
     return [
         {"id": t.id, "title": t.title, "level": t.confirm, "effect": t.effect, "schema": t.input.model_json_schema()}
-        for t in catalog(person, assistant)
+        for t in catalog(person, assistant, scenario_id)
     ]
 
 
@@ -148,6 +214,13 @@ def describe_result(name: str, result: dict) -> dict:
             "scanned_rows",
             "truncated",
             "changeset_id",
+            "run_id",
+            "material_id",
+            "question",
+            "next",
+            "outcome",
+            "passed",
+            "next_capability",
             "scenario_id",
             "version",
         )

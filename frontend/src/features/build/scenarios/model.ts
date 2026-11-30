@@ -56,7 +56,16 @@ export type Dossier = ShortScene & {
     problem_ids: number[];
   }[];
   open_items: { id: number; description: string; status: string; resolution: string }[];
-  decisions: { id: string; context: string; text: string; speaker_label: string }[];
+  asks: import('./Guidance').Ask[];
+  decisions: {
+    id: string;
+    context: string;
+    text: string;
+    speaker_label: string;
+    speaker_id: string;
+    is_decision: boolean;
+    withdrawn_at?: string;
+  }[];
   followups: { id: number; description: string; owner_user_id: string; due_date: string }[];
   refs: { id: string; title: string; kind: string; status: string }[];
   acceptances: { id: number; summary: string; status: string }[];

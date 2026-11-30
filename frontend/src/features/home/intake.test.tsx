@@ -37,13 +37,18 @@ beforeEach(() => {
   });
 });
 afterEach(() => clearTransfers());
-function Receiver() {
+function Receiver({ route = '/materials' }: { route?: string }) {
   const [files, setFiles] = useState<File[]>([]);
   useWorkspaceGuard(files.length > 0);
-  useIncomingFiles('materials', (incoming) => {
-    setFiles((old) => [...old, ...incoming]);
-    return true;
-  });
+  useIncomingFiles(
+    'materials',
+    (incoming) => {
+      setFiles((old) => [...old, ...incoming]);
+      return true;
+    },
+    true,
+    route,
+  );
   return (
     <ul data-testid="received">
       {files.map((file, i) => (
@@ -142,7 +147,7 @@ it('keeps an unacknowledged handoff recoverable after navigation', async () => {
   );
   expect(await screen.findByText('retained.md')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: terms.labels.home_resume_transfer }));
-  expect(screen.getByTestId('location')).toHaveTextContent('/materials?upload=1&intake=');
+  expect(screen.getByTestId('location')).toHaveTextContent('/build/sources?upload=1&intake=');
   fireEvent.click(screen.getByRole('button', { name: terms.labels.home_intake_cancel }));
   expect(screen.queryByText('retained.md')).not.toBeInTheDocument();
   expect(readWorkspaceGuards().dirtyCount).toBe(0);
@@ -164,12 +169,12 @@ it('does not carry an unchosen file batch into another scope', async () => {
 it('defers a late receiver while confirming and resumes once only after explicit retry', async () => {
   const id = stageFiles(scope, 'materials', [new File(['a'], 'waiting.md')]);
   setWorkspaceTransition('confirming');
-  window.history.replaceState(null, '', '/materials?upload=1&intake=' + id);
+  window.history.replaceState(null, '', '/build/sources?upload=1&intake=' + id);
   render(
     <StrictMode>
       <MemoryRouter initialEntries={[window.location.pathname + window.location.search]}>
         <HomeIntake />
-        <Receiver />
+        <Receiver route="/build/sources" />
       </MemoryRouter>
     </StrictMode>,
   );
@@ -206,7 +211,7 @@ it('preserves the staged file batch when an editor rejects navigation and can re
     expect(readWorkspaceGuards().dirtyCount).toBeGreaterThan(0);
     refuse = false;
     fireEvent.click(screen.getByRole('button', { name: terms.labels.home_resume_transfer }));
-    expect(screen.getByTestId('location')).toHaveTextContent('/materials?upload=1&intake=');
+    expect(screen.getByTestId('location')).toHaveTextContent('/build/sources?upload=1&intake=');
     expect(screen.getByText('guarded.md')).toBeInTheDocument();
   } finally {
     window.removeEventListener('ontology:request-route-navigation', guard);

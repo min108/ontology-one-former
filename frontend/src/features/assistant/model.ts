@@ -124,6 +124,11 @@ export function scalar(value: Value): string {
 }
 export function routeFor(tool: string, id: string) {
   const safe = encodeURIComponent(id);
+  if (id.startsWith('CS-')) return '/build/changesets/' + safe;
+  if (id.startsWith('EXP-')) return '/build/sources?tab=interviews&session=' + safe;
+  if (tool === 'authority.draft') return '/authority/' + safe;
+  if (tool.startsWith('skill.') || id.startsWith('SKILL-') || id.startsWith('SK-'))
+    return '/build/skills/' + safe;
   if (tool.startsWith('recipe.')) return '/build/intake?run=' + safe;
   if (tool.startsWith('scenario.')) return '/build/scenarios/' + safe;
   if (tool.startsWith('changeset.')) return '/build/changesets/' + safe;

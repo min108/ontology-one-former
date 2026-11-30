@@ -31,7 +31,9 @@ def action(ident: str, title: str, model: type[StrictModel], permission: str, le
         effect="state_change" if level == "L2" else "write_draft",
         confirm=level,
         permissions=[permission],
-        assistants=[] if level == "L2" else ["builder"],
+        assistants=["builder"]
+        if level != "L2" or ident in {"ask_send", "advance", "merge_submit", "acceptance"}
+        else [],
         mcp=False,
         input=model,
         output=InstanceResult,

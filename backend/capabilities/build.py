@@ -18,10 +18,14 @@ class BuildResult(StrictModel):
 
 class RecipeStart(StrictModel):
     material_id: str | None = Field(default=None, min_length=1, max_length=191)
-    recipe: Literal["A", "B"] = "A"
+    recipe: Literal["A", "B", "C", "D", "E"] = "A"
     dataset_id: str | None = Field(default=None, min_length=1, max_length=191)
     version: int | None = Field(default=None, ge=1)
     sheet: str = Field(default="", max_length=255)
+
+    title: str = Field(default="", max_length=160)
+    summary: str = Field(default="", max_length=2000)
+    entity_id: str | None = Field(default=None, min_length=1, max_length=191)
 
     @model_validator(mode="after")
     def source_for_recipe(self) -> "RecipeStart":
@@ -29,6 +33,22 @@ class RecipeStart(StrictModel):
             raise ValueError("请选择原始素材")
         if self.recipe == "B" and (not self.dataset_id or not self.version or self.material_id):
             raise ValueError("请选择台账和当前版本")
+        present = self.model_fields_set - {"recipe"}
+        legal = {
+            "A": {"material_id"},
+            "B": {"dataset_id", "sheet", "version"},
+            "C": {"material_id", "version"},
+            "D": {"title", "summary"},
+            "E": {"entity_id", "dataset_id", "sheet"},
+        }
+        if present - legal[self.recipe]:
+            raise ValueError("配方参数与所选建设工作不匹配")
+        if self.recipe == "C" and not (self.material_id and self.version):
+            raise ValueError("请选择访谈及版本")
+        if self.recipe == "D" and not self.title.strip():
+            raise ValueError("请填写技能名称")
+        if self.recipe == "E" and not self.entity_id:
+            raise ValueError("请选择对象类型")
         return self
 
 
@@ -105,6 +125,31 @@ def declaration(ident: str, title: str, model: type[StrictModel], permission: st
 
 @declaration("recipe.start", "开始整理", RecipeStart, "build.edit")
 def recipe_start(ctx: CapabilityContext, body: RecipeStart) -> BuildResult:
+    if body.recipe in {"C", "D", "E"}:
+        from backend.capabilities import workbenches as w
+        from backend.domains import interviews
+
+        if body.recipe == "C":
+            with build.write_session(ctx.transaction) as conn:
+                from dataclasses import replace
+
+                return BuildResult(
+                    data=interviews.finish(replace(ctx, transaction=conn), body.material_id, body.version)
+                )
+        if body.recipe == "D":
+            with build.write_session(ctx.transaction) as conn:
+                from dataclasses import replace
+
+                return BuildResult(
+                    data=w.draft(
+                        replace(ctx, transaction=conn), w.SkillDraft(title=body.title, summary=body.summary)
+                    ).data
+                )
+        return BuildResult(
+            data=w.suggest(
+                ctx, w.ObjectSuggest(entity_id=body.entity_id, dataset_id=body.dataset_id, sheet=body.sheet)
+            ).data
+        )
     if body.recipe == "B":
         from backend.capabilities.registry import registry
 

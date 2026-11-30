@@ -1,3 +1,4 @@
+import { AskInbox } from '../build/scenarios/Guidance';
 import { NextWork } from '../build/sources/SourceDesk';
 import { useState } from 'react';
 import { Input } from 'antd';
@@ -93,6 +94,7 @@ export function ReaderHome({ scope }: { scope: HomeScope }) {
         </section>
       </div>
       <NextWork />
+      <AskInbox />
     </PageLayout>
   );
 }

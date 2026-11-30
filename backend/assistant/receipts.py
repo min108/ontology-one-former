@@ -84,9 +84,16 @@ def save(conn: db.Connection, person: Principal, assistant: str, rid: str, step:
     return ident
 
 
-def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict) -> dict:
+def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict, scenario_id: str | None = None) -> dict:
     spec = crypto.unseal(person.tenant_id, row["id"], "receipt", row["spec_enc"])
-    gateway.contract(person, assistant, spec["capability"], spec["arguments"])
+    gateway.contract(person, assistant, spec["capability"], spec["arguments"], scenario_id)
+    scene_id = spec["arguments"].get("scenario_id")
+    if scene_id and spec["capability"].startswith("scenario."):
+        from backend.domains.scenarios import scoped
+
+        _, membership = scoped(conn, person, scene_id)
+        if not membership.membership:
+            raise ApiError("NOT_FOUND")
     refs = store.unpack(row["sources"])
     with visibility.assistant_publication(assistant == "analyst"):
         scope = visibility.scope_for(conn)
@@ -114,11 +121,13 @@ def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict) -
     }
 
 
-def manifest(conn: db.Connection, person: Principal, assistant: str, rid: str) -> list[dict]:
+def manifest(
+    conn: db.Connection, person: Principal, assistant: str, rid: str, scenario_id: str | None = None
+) -> list[dict]:
     values = []
     for row in conn.execute("SELECT * FROM ag_receipts WHERE run_id=? ORDER BY created_at,id", (rid,)):
         try:
-            values.append(inspect(conn, person, assistant, row))
+            values.append(inspect(conn, person, assistant, row, scenario_id))
         except (ApiError, HTTPException):
             values.append({"id": row["id"], "status": "unavailable"})
     return values
@@ -136,10 +145,14 @@ def requery(person: Principal, cid: str, ident: str) -> dict:
         if not row:
             raise ApiError("NOT_FOUND")
         spec = crypto.unseal(person.tenant_id, ident, "receipt", row["spec_enc"])
-        item, args = gateway.contract(person, conv["assistant"], spec["capability"], spec["arguments"])
+        item, args = gateway.contract(
+            person, conv["assistant"], spec["capability"], spec["arguments"], conv["scenario_id"]
+        )
         if item.confirm != "L0" or item.id == "object.requery":
             raise ApiError("PAGE_ONLY_ACTION")
-        result = gateway.execute(person, conv["assistant"], item.id, args, run=row["run_id"])
+        result = gateway.execute(
+            person, conv["assistant"], item.id, args, run=row["run_id"], scenario_id=conv["scenario_id"]
+        )
         return {
             "receipt_id": ident,
             "as_of": db.now(),

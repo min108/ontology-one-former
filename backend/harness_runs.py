@@ -56,6 +56,10 @@ def register_operation(name, handler):
     _REGISTERED[name] = handler
 
 
+def registered_operation(name):
+    return _REGISTERED.get(name)
+
+
 def progress_callback():
     return _public_progress.get()
 
@@ -689,6 +693,28 @@ async def public_proxy(request: Request, tail: str = "", ident: str = ""):
     )
     if any(key not in allowed for key in request.query_params):
         raise HTTPException(422, "后台任务查询参数无效。")
+    from .assistant import inline
+
+    if method == "POST" and path == "/harness/tasks":
+        from .skills import _body
+
+        body = await _body(request, TaskBody)
+        return JSONResponse(await inline.start(require_context(), body), status_code=202)
+    target = re.fullmatch(r"/harness/runs/([a-f0-9]{32})(?:/(cancel|events))?", path)
+    if target:
+        principal = require_context()
+        rid = target.group(1)
+        cid = await asyncio.to_thread(inline.find, principal, rid)
+        if cid:
+            if target.group(2) == "cancel":
+                from .assistant import store as conversations
+
+                await asyncio.to_thread(conversations.cancel, principal, cid, rid)
+            if target.group(2) == "events":
+                from .api.v2.agent import events
+
+                return await events(rid, request, int(request.query_params.get("after", 0)))
+            return await asyncio.to_thread(inline.detail, principal, cid, rid)
     raw = bytearray()
     async for chunk in request.stream():
         raw.extend(chunk)

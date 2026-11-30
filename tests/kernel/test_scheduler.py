@@ -60,7 +60,10 @@ class SchedulerMySQL(unittest.TestCase):
         self.addCleanup(self.select.stop)
         scheduler.tick()
         with store.control_connection() as conn, conn.cursor() as cur:
-            cur.execute("UPDATE job_schedule_state SET next_due_at=%s", ("2020-01-01T00:00:00+00:00",))
+            cur.execute(
+                "UPDATE job_schedule_state SET next_due_at=%s WHERE job_kind='meta_backfill'",
+                ("2020-01-01T00:00:00+00:00",),
+            )
 
     def queued(self) -> list:
         with store.control_connection() as conn, conn.cursor() as cur:
@@ -83,7 +86,10 @@ class SchedulerMySQL(unittest.TestCase):
         self.assertEqual(scheduler.tick(), 1)
         self.assertEqual(scheduler.tick(), 0)
         with store.control_connection() as conn, conn.cursor() as cur:
-            cur.execute("UPDATE job_schedule_state SET next_due_at=%s", ("2020-01-01T00:00:00+00:00",))
+            cur.execute(
+                "UPDATE job_schedule_state SET next_due_at=%s WHERE job_kind='meta_backfill'",
+                ("2020-01-01T00:00:00+00:00",),
+            )
         self.assertEqual(scheduler.tick(), 0)
         self.assertEqual(len(self.queued()), 1)
 
@@ -105,7 +111,10 @@ class SchedulerMySQL(unittest.TestCase):
                 result = get_meta(db.Connection(raw), removed[scope])
                 self.assertEqual(result is not None, scope == "dept-01")
         with store.control_connection() as conn, conn.cursor() as cur:
-            cur.execute("SELECT last_status FROM job_schedule_state WHERE tenant_id=%s", ("dept-01",))
+            cur.execute(
+                "SELECT last_status FROM job_schedule_state WHERE job_kind='meta_backfill' AND tenant_id=%s",
+                ("dept-01",),
+            )
             self.assertEqual(cur.fetchone()["last_status"], "done")
 
     def test_expired_or_forged_system_identity_cannot_access_tenant(self) -> None:
@@ -137,7 +146,9 @@ class SchedulerMySQL(unittest.TestCase):
         self.assertTrue(asyncio.run(jobs.run_one()))
         self.assertEqual(self.queued()[0]["status"], "cancelled")
         with store.control_connection() as conn, conn.cursor() as cur:
-            cur.execute("SELECT last_status FROM job_schedule_state WHERE tenant_id='dept-01'")
+            cur.execute(
+                "SELECT last_status FROM job_schedule_state WHERE job_kind='meta_backfill' AND tenant_id='dept-01'"
+            )
             self.assertEqual(cur.fetchone()["last_status"], "failed")
 
     def test_queue_insert_failure_rolls_back_period_claim(self) -> None:
@@ -150,7 +161,10 @@ class SchedulerMySQL(unittest.TestCase):
         with self.assertRaises(db.pymysql.MySQLError):
             scheduler.tick()
         with store.control_connection() as conn, conn.cursor() as cur:
-            cur.execute("SELECT next_due_at,last_job_id FROM job_schedule_state WHERE tenant_id='dept-01'")
+            cur.execute(
+                "SELECT next_due_at,last_job_id FROM job_schedule_state "
+                "WHERE job_kind='meta_backfill' AND tenant_id='dept-01' "
+            )
             state = cur.fetchone()
             self.assertEqual(state["next_due_at"], "2020-01-01T00:00:00+00:00")
             self.assertIsNone(state["last_job_id"])

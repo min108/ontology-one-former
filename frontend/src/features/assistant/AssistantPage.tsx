@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, Checkbox, Input, Popconfirm, Select } from 'antd';
 import { BookOpen, MessagesSquare, Plus } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useParams } from 'react-router-dom';
 import { terms } from '../../i18n/zh-CN';
 import { api } from '../../api/client';
 import { useSessionStore } from '../../state/session';
@@ -25,9 +25,10 @@ import styles from './Workspace.module.css';
 const c = terms.labels;
 export function AssistantPage({ assistant, dock = false }: { assistant: Assistant; dock?: boolean }) {
   const { session } = useSessionStore();
+  const { id: scene } = useParams();
   return (
     <Conversation
-      key={[session?.workspace.tenant_id, session?.user.id, assistant].join('/')}
+      key={[session?.workspace.tenant_id, session?.user.id, assistant, scene].join('/')}
       assistant={assistant}
       dock={dock}
       scope={session?.workspace.tenant_id + '-' + session?.user.id}
@@ -52,9 +53,15 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
     mounted.current = controller;
     return () => controller.abort();
   }, []);
+  const { id: routeScene } = useParams();
+  const scene = routeScene || params.get('scenario_id') || '';
   const directory = useQuery({
-    queryKey: ['agent-workspace', scope, assistant],
-    queryFn: ({ signal }) => read<Directory>('workspaces/' + assistant, signal),
+    queryKey: ['agent-workspace', scope, assistant, scene],
+    queryFn: ({ signal }) =>
+      read<Directory>(
+        'workspaces/' + assistant + (scene ? '?scenario_id=' + encodeURIComponent(scene) : ''),
+        signal,
+      ),
     retry: false,
   });
   const chosen =
@@ -84,8 +91,7 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
   const title = assistant === 'builder' ? c.r7_builder : c.r7_analyst;
   const tools = directory.data?.tools || [],
     tool = tools.find((t) => t.id === picked);
-  const entity = params.get('entity_id') || '',
-    scene = params.get('scenario_id') || '';
+  const entity = params.get('entity_id') || '';
   function select(id: string) {
     setFresh(!id);
     token.current = '';

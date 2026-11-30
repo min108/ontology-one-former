@@ -253,6 +253,7 @@ V2_RULES = (
     ("POST", "/api/v2/agent/conversations/{cid}/erase", ()),
     ("GET", "/api/v2/agent/runs/{rid}/events", ()),
     ("GET", "/api/v2/agent/readiness", ()),
+    ("GET", "/api/v2/agent/activity", ()),
     ("GET", "/api/v2/modules/{module_id}", ()),
     ("GET", "/api/v2/modules/{module_id}/releases", ()),
     ("GET", "/api/v2/releases/{release_id}", ()),

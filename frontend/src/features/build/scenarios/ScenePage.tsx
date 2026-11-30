@@ -1,6 +1,7 @@
 import { Alert, Button, Input, Steps } from 'antd';
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams, useLocation } from 'react-router-dom';
+import { Guide } from './Guidance';
 import { registerWorkspaceGuard } from '../../../state/workspace-guard';
 import { ConfirmCard, PageHeader, PageLayout } from '../../../ui';
 import { ResourceState } from '../../admin/shared';
@@ -23,6 +24,7 @@ function Studio({ id }: { id: string }) {
   const dirty = useRef(false);
   useEffect(() => registerWorkspaceGuard(() => dirty.current), []);
   const scene = data.data;
+  const guided = useLocation().pathname.endsWith('/guide');
   async function save(name: string, body: Record<string, unknown>) {
     if (!scene || busy) return;
     const signal = life.current?.signal;
@@ -61,6 +63,13 @@ function Studio({ id }: { id: string }) {
         <PageHeader
           title={scene?.title || c.r6_scenes}
           lead={scene?.proposition}
+          extra={
+            scene?.membership && (
+              <Link to={'/build/scenarios/' + encodeURIComponent(id) + (guided ? '' : '/guide')}>
+                {guided ? c.r8_structured : c.r8_guide}
+              </Link>
+            )
+          }
           back={{ href: '/build/scenarios', label: c.r6_scenes }}
         />
       }
@@ -76,57 +85,62 @@ function Studio({ id }: { id: string }) {
           <>
             {error && <Alert role="alert" type="error" title={error} />}
             {notice && <Alert role="status" type="success" title={notice} />}
-            <section className={s.card}>
-              <p>
-                {labels[scene.lifecycle]} · {c.r6_working} · {stepNames[scene.current_step - 1]}
-              </p>
-              <Steps
-                responsive
-                current={active - 1}
-                onChange={(i) => setStep(i + 1)}
-                items={stepNames.map((title) => ({ title }))}
-              />
-            </section>
-            <div
-              className={s.stack}
-              key={scene.state_version + ':' + active}
-              onChange={() => {
-                dirty.current = true;
-              }}
-            >
-              {active === 1 && <Definition {...props} />} {active === 2 && <Problems {...props} />}{' '}
-              {active === 3 && <Usages {...props} />}
-              {active === 4 && <References {...props} />} {active === 5 && <Delivery {...props} />}
-              <Pending {...props} />
-              <Tasks {...props} />
-              <Members scene={scene} act={act} />
-            </div>
-            {enabled && active === scene.current_step && active < 5 && (
-              <section className={s.card}>
-                <div className={s.stack}>
-                  <label>
-                    {c.r6_pending_reason}
-                    <Input
-                      value={pendingReason}
-                      maxLength={500}
-                      onChange={(e) => setReason(e.target.value)}
-                    />
-                  </label>
-                  <Button
-                    type="primary"
-                    disabled={active === 3 && !scene.permissions.includes('scenario.manage')}
-                    onClick={() =>
-                      act(
-                        'advance',
-                        { next_step: active + 1, confirm: active === 3, pending_reason: pendingReason },
-                        { title: c.r6_step_confirm, impact: c.r6_step_effect },
-                      )
-                    }
-                  >
-                    {active === 3 ? c.r6_next_build : c.r6_next}
-                  </Button>
+            {guided && <Guide key={scene.state_version} scene={scene} act={act} />}
+            {!guided && (
+              <>
+                <section className={s.card}>
+                  <p>
+                    {labels[scene.lifecycle]} · {c.r6_working} · {stepNames[scene.current_step - 1]}
+                  </p>
+                  <Steps
+                    responsive
+                    current={active - 1}
+                    onChange={(i) => setStep(i + 1)}
+                    items={stepNames.map((title) => ({ title }))}
+                  />
+                </section>
+                <div
+                  className={s.stack}
+                  key={scene.state_version + ':' + active}
+                  onChange={() => {
+                    dirty.current = true;
+                  }}
+                >
+                  {active === 1 && <Definition {...props} />} {active === 2 && <Problems {...props} />}{' '}
+                  {active === 3 && <Usages {...props} />}
+                  {active === 4 && <References {...props} />} {active === 5 && <Delivery {...props} />}
+                  <Pending {...props} />
+                  <Tasks {...props} />
+                  <Members scene={scene} act={act} />
                 </div>
-              </section>
+                {enabled && active === scene.current_step && active < 5 && (
+                  <section className={s.card}>
+                    <div className={s.stack}>
+                      <label>
+                        {c.r6_pending_reason}
+                        <Input
+                          value={pendingReason}
+                          maxLength={500}
+                          onChange={(e) => setReason(e.target.value)}
+                        />
+                      </label>
+                      <Button
+                        type="primary"
+                        disabled={active === 3 && !scene.permissions.includes('scenario.manage')}
+                        onClick={() =>
+                          act(
+                            'advance',
+                            { next_step: active + 1, confirm: active === 3, pending_reason: pendingReason },
+                            { title: c.r6_step_confirm, impact: c.r6_step_effect },
+                          )
+                        }
+                      >
+                        {active === 3 ? c.r6_next_build : c.r6_next}
+                      </Button>
+                    </div>
+                  </section>
+                )}
+              </>
             )}
             {pending && (
               <ConfirmCard

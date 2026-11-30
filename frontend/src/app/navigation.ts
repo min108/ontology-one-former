@@ -28,8 +28,8 @@ const entries: Record<Workspace, RouteEntry[]> = {
     { key: 'materials', label: terms.labels.r6_source_center, href: '/build/sources' },
     { key: 'datasets', label: terms.labels.r6_ledger_hub, href: '/build/ledgers' },
     { key: 'sources', label: terms.labels.shell_sources, href: '/data-sources' },
-    { key: 'experience', label: terms.labels.shell_experience, href: '/experience' },
-    { key: 'skills', label: terms.labels.shell_skills, href: '/skill-development' },
+    { key: 'experience', label: terms.labels.r8_interview, href: '/build/sources?tab=interviews' },
+    { key: 'skills', label: terms.labels.r8_skills, href: '/build/skills' },
     { key: 'projects', label: terms.labels.r6_scenes, href: '/build/scenarios' },
     { key: 'work', label: terms.labels.shell_work, href: '/work' },
   ],
@@ -38,11 +38,12 @@ const entries: Record<Workspace, RouteEntry[]> = {
     { key: 'objects', label: terms.labels.r5_objects, href: '/ontology/objects' },
     { key: 'institution', label: terms.labels.r4bl_institution, href: '/ontology/institution' },
     { key: 'collections', label: terms.labels.r4bl_collections, href: '/ontology/collections' },
-    { key: 'authority', label: terms.labels.shell_authority, href: '/authority' },
+    { key: 'authority', label: terms.labels.shell_authority, href: '/build/authority' },
     { key: 'graph', label: terms.labels.shell_graph, href: '/ontology/graph' },
     { key: 'group', label: terms.labels.shell_group, href: '/group' },
   ],
   apply: [
+    { key: 'skill-shelf', label: terms.labels.r8_shelf, href: '/apply/skills' },
     { key: 'applications', label: terms.labels.r7_analyst, href: '/apply/assistant' },
     { key: 'reports', label: terms.labels.r2_reports_title, href: '/apply/artifacts' },
   ],
@@ -72,9 +73,10 @@ export function readerPathAllowed(pathname: string): boolean {
     pathname === '/' ||
     pathname === '/account/security' ||
     pathname === '/demo-space' ||
-    /^\/build\/scenarios(?:\/[^/]+(?:\/tasks\/[^/]+)?)?$/.test(pathname) ||
+    /^\/build\/scenarios(?:\/[^/]+(?:\/(?:tasks\/[^/]+|guide|assistant))?)?$/.test(pathname) ||
     pathname === '/apply' ||
     pathname === '/apply/assistant' ||
+    pathname === '/apply/skills' ||
     pathname === '/applications' ||
     pathname === '/apply/artifacts' ||
     pathname === '/ontology' ||

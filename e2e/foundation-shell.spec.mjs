@@ -158,10 +158,10 @@ for (const role of roles) {
         // Graph has a separate retained-route acceptance; capture the stable materials view.
         await primary(page).locator('a[href="/build"]').click();
         await expect(page).toHaveURL((url) => url.pathname === "/build/intake");
-        await secondary(page).locator('a[href="/materials"]').click();
-        await expect(page).toHaveURL((url) => url.pathname === "/materials");
+        await secondary(page).locator('a[href="/build/sources"]').click();
+        await expect(page).toHaveURL((url) => url.pathname === "/build/sources");
         await expect(
-          page.getByRole("heading", { name: "素材整理", exact: true }),
+          page.getByRole("heading", { name: "素材中心", exact: true }),
         ).toBeVisible();
         await capture(page, role, `shell-${layout.name}`, testInfo);
       });
@@ -186,9 +186,9 @@ test.describe("admin: collapsed pointer navigation", () => {
     await page.mouse.move(itemBox.x + itemBox.width - 2, itemBox.y + 20);
     await page.mouse.move(menuBox.x + 12, itemBox.y + 20, { steps: 16 });
     await expect(menu).toBeVisible();
-    await menu.locator('a[href="/materials"]').click();
+    await menu.locator('a[href="/build/sources"]').click();
     await expect(
-      page.getByRole("heading", { name: "素材整理", exact: true }),
+      page.getByRole("heading", { name: "素材中心", exact: true }),
     ).toBeVisible();
   });
 });

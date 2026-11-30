@@ -1,10 +1,11 @@
+import { AskInbox } from '../build/scenarios/Guidance';
 import { Alert, Drawer } from 'antd';
 import { useEffect, useState } from 'react';
 import { isReadingRole } from '../../app/navigation';
 import { ReaderHome } from './ReaderHome';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { activityHref } from '@legacy/components/HarnessActivity';
+import { activityHref } from '../assistant/Activity';
 import { api } from '../../api/client';
 import type { ProposalResult } from '../../api/generated/types';
 import { workspaceQueryKey } from '../../api/query';
@@ -416,6 +417,7 @@ function Workbench({ tenantId, scopeKey }: { tenantId: string; scopeKey: string 
           </>
         )}
       </Drawer>
+      <AskInbox />
     </PageLayout>
   );
 }

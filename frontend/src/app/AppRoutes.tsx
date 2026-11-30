@@ -17,6 +17,10 @@ import {
   type NavigationPrincipal,
 } from './navigation';
 
+const SkillDesk = lazy(() =>
+  import('../features/build/workbenches/Skills').then((m) => ({ default: m.SkillDesk })),
+);
+const AuthorityDesk = lazy(() => import('../features/build/workbenches/Authority'));
 const IntakePage = lazy(() => import('../features/build/IntakePage'));
 const DemoSpace = lazy(() => import('../features/admin/demo/DemoSpace'));
 const GraphPage = lazy(() => import('../features/ontology/graph/GraphPage'));
@@ -161,6 +165,12 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
         <Route path="/build/scenarios" element={<Scenes />} />
         <Route path="/build/scenarios/:id/tasks/:taskId" element={<TaskPage />} />
         <Route path="/build/scenarios/:id" element={<ScenePage />} />
+        <Route path="/build/scenarios/:id/guide" element={<ScenePage />} />
+        <Route path="/build/scenarios/:id/assistant" element={<AssistantPage assistant="builder" />} />
+        <Route path="/build/skills" element={<SkillDesk />} />
+        <Route path="/build/skills/:id" element={<SkillDesk />} />
+        <Route path="/apply/skills" element={<SkillDesk shelf />} />
+        <Route path="/build/authority" element={<AuthorityDesk />} />
         <Route
           path="/build/assistant"
           element={

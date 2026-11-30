@@ -19,9 +19,14 @@ router = APIRouter(prefix="/agent")
 
 
 @router.get("/workspaces/{assistant}", response_model=InstanceResult)
-def workspace(assistant: Assistant) -> InstanceResult:
+def workspace(assistant: Assistant, scenario_id: str | None = None) -> InstanceResult:
     p = require_context()
-    return InstanceResult(data={**store.conversations(p, assistant), "tools": gateway.public_tools(p, assistant)})
+    return InstanceResult(
+        data={
+            **store.conversations(p, assistant, scenario_id),
+            "tools": gateway.public_tools(p, assistant, scenario_id),
+        }
+    )
 
 
 @router.post("/conversations", response_model=InstanceResult)
@@ -113,3 +118,24 @@ def rename(cid: str, body: Rename) -> InstanceResult:
 @router.post("/conversations/{cid}/erase", response_model=InstanceResult)
 def erase(cid: str, body: Erase) -> InstanceResult:
     return InstanceResult(data=store.erase(require_context(), cid))
+
+
+@router.get("/activity", response_model=InstanceResult)
+def active_work() -> InstanceResult:
+    from backend import jobs
+    from backend.assistant import inline
+    from backend.capabilities.context import TenantTarget
+
+    person = require_context()
+    TenantTarget.require_local(person, None)
+    rows = jobs.harness_queue_summaries(person, 40)
+    own = {r["id"]: r for r in inline.listing(person, 40)}
+    for r in rows:
+        own.setdefault(r["id"], r)
+    return InstanceResult(
+        data={
+            "items": sorted(own.values(), key=lambda r: r.get("updated_at") or r.get("created_at") or "", reverse=True)[
+                :40
+            ]
+        }
+    )

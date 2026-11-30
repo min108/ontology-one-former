@@ -1,0 +1,273 @@
+"""Find actual missing evidence and attach the scenario's acceptance to an independently reviewed release."""
+
+from contextlib import closing
+
+from backend import db
+from backend.capabilities.context import CapabilityContext, TenantTarget
+from backend.capabilities.scenario_models import ScenarioId, ScenarioVersion
+from backend.core.errors import ApiError
+from backend.domains import consultations
+from backend.domains import scenarios as sc
+from backend.kernel import releases
+from backend.security import visibility
+
+KINDS = {"basis": "knowledge", "check": "rule", "compute": "data", "advise": "knowledge"}
+LABELS = {"basis": "原文依据", "check": "适用规则", "compute": "计算口径", "advise": "经验依据"}
+
+
+def member_scene(conn: db.Connection, ctx: CapabilityContext, cid: str) -> dict:
+    TenantTarget.require_local(ctx.principal, None)
+    scene, scope = sc.scoped(conn, ctx.principal, cid)
+    if not scope.membership:
+        raise ApiError("NOT_SCENARIO_MEMBER")
+    return scene
+
+
+def requirement_map(conn: db.Connection, scene: dict) -> list[dict]:
+    saved = [
+        dict(r) | {"usage_ids": sc.read_json(r["usage_ids"])}
+        for r in conn.execute("SELECT * FROM scn_requirements WHERE scenario_id=? ORDER BY id", (scene["id"],))
+    ]
+    represented = {uid for row in saved for uid in row["usage_ids"]}
+    for row in conn.execute(
+        "SELECT id,question,usage_type FROM scn_usages WHERE scenario_id=? AND status='active' ORDER BY seq",
+        (scene["id"],),
+    ):
+        if row["id"] not in represented:
+            saved.append(
+                {
+                    "id": None,
+                    "usage_ids": [row["id"]],
+                    "kind": KINDS[row["usage_type"]],
+                    "title": LABELS[row["usage_type"]] + " · " + row["question"],
+                    "core": True,
+                    "status": "missing",
+                    "candidates": [],
+                    "entity_id": None,
+                    "fill_plan": None,
+                }
+            )
+    for r in saved:
+        pinned = sc.read_json(r.get("candidates")) or []
+        if r.get("entity_id"):
+            try:
+                item = visibility.visible_entity(conn, r["entity_id"])
+                if r["status"] == "reuse" and (
+                    item["status"] != "published"
+                    or any(v.get("id") == item["id"] and v.get("version") != item["version"] for v in pinned)
+                ):
+                    r["status"] = "verify"
+            except ApiError:
+                r.update(entity_id=None, status="verify")
+        r["candidates"] = sc.read_json(r.get("candidates")) or []
+    return saved
+
+
+def gaps(ctx: CapabilityContext, body: ScenarioId) -> dict:
+    with closing(ctx.connection_factory()) as conn:
+        scene = member_scene(conn, ctx, body.scenario_id)
+        items = requirement_map(conn, scene)
+        return {
+            "scenario_id": scene["id"],
+            "version": scene["state_version"],
+            "items": items,
+            "total": len(items),
+            "missing": sum(x["status"] in {"missing", "verify"} and bool(x["core"]) for x in items),
+        }
+
+
+def save_requirement(ctx: CapabilityContext, body: ScenarioVersion) -> dict:
+    conn, scene = sc.write(ctx, body)
+    for ident in body.usage_ids:
+        if not conn.execute(
+            "SELECT id FROM scn_usages WHERE id=? AND scenario_id=? AND status='active'", (ident, scene["id"])
+        ).fetchone():
+            raise ApiError("NOT_FOUND")
+    if body.status in {"reuse", "drafting"}:
+        if not body.entity_id:
+            raise ApiError("VALIDATION_FAILED")
+        element = visibility.visible_entity(conn, body.entity_id)
+        if element["kind"] != body.kind or (body.status == "reuse" and element["status"] != "published"):
+            raise ApiError("PRECONDITION_FAILED", "复用项须指向匹配类型的已发布要素。")
+    elif body.entity_id:
+        raise ApiError("VALIDATION_FAILED")
+    if body.status == "excluded" and not body.reason:
+        raise ApiError("VALIDATION_FAILED", "排除需求需要说明原因。")
+    fields = (
+        sc.dump(list(dict.fromkeys(body.usage_ids))),
+        body.kind,
+        body.title,
+        body.core,
+        body.status,
+        body.entity_id,
+        body.plan,
+        body.reason,
+        db.now(),
+    )
+    if body.requirement_id:
+        row = conn.execute(
+            "SELECT id FROM scn_requirements WHERE id=? AND scenario_id=? FOR UPDATE",
+            (body.requirement_id, scene["id"]),
+        ).fetchone()
+        if not row:
+            raise ApiError("NOT_FOUND")
+        conn.execute(
+            "UPDATE scn_requirements SET usage_ids=?,kind=?,title=?,core=?,"
+            "status=?,entity_id=?,fill_plan=?,exclude_reason=?,updated_at=? WHERE id=?",
+            (*fields, row["id"]),
+        )
+        ident = row["id"]
+    else:
+        ident = conn.execute(
+            "INSERT INTO scn_requirements(usage_ids,kind,title,core,status,"
+            "entity_id,fill_plan,exclude_reason,updated_at,scenario_id,origin) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,'user')",
+            (*fields, scene["id"]),
+        ).lastrowid
+    if body.entity_id:
+        sc.attach(conn, ctx.principal, scene, body.entity_id)
+    conn.execute(
+        "UPDATE scn_requirements SET candidates=? WHERE id=?",
+        (sc.dump([{"id": element["id"], "version": element["version"]}] if body.entity_id else []), ident),
+    )
+    return sc.touch(conn, scene) | {"requirement_id": ident}
+
+
+def gate(conn: db.Connection, scene: dict) -> dict:
+    sid = scene["id"]
+    items = requirement_map(conn, scene)
+    acceptance = conn.execute(
+        "SELECT * FROM scn_acceptances WHERE scenario_id=? ORDER BY id DESC LIMIT 1", (sid,)
+    ).fetchone()
+    questions = conn.execute(
+        "SELECT last_result,last_run_at FROM competency_questions WHERE module_id=? AND status='active' AND blocking=1",
+        (scene["module_id"],),
+    ).fetchall()
+    current = conn.execute(
+        "SELECT count(*) FROM scn_open_items WHERE scenario_id=? AND status='open'", (sid,)
+    ).fetchone()[0]
+    actions = conn.execute(
+        "SELECT count(*) FROM scn_followups WHERE scenario_id=? AND status='open' AND blocking=1", (sid,)
+    ).fetchone()[0]
+    checks = [
+        ("step", "已经进入第五步", scene["current_step"] == 5),
+        (
+            "questions",
+            "有实测通过的必答问题",
+            bool(questions) and all(x["last_result"] == "pass" and x["last_run_at"] for x in questions),
+        ),
+        ("trial", "已留存试跑与一致性验收", bool(acceptance and acceptance["status"] == "passed")),
+        (
+            "requirements",
+            "核心要素已有依据",
+            bool(items) and all(not i["core"] or i["status"] in {"reuse", "excluded"} for i in items),
+        ),
+        ("open", "待确认与阻断事项已处理", not current and not actions),
+    ]
+    return {
+        "passed": all(v for _, _, v in checks),
+        "checks": [{"key": k, "label": t, "passed": bool(v)} for k, t, v in checks],
+        "acceptance_id": acceptance["id"] if acceptance else None,
+    }
+
+
+def merge_check(ctx: CapabilityContext, body: ScenarioId) -> dict:
+    with closing(ctx.connection_factory()) as conn:
+        scene = member_scene(conn, ctx, body.scenario_id)
+        return gate(conn, scene) | {"scenario_id": scene["id"], "version": scene["state_version"]}
+
+
+def submit(ctx: CapabilityContext, body: ScenarioVersion) -> dict:
+    conn, scene = sc.write(ctx, body, "scenario.manage")
+    result = gate(conn, scene)
+    if not result["passed"]:
+        raise ApiError("GATE_NOT_PASSED", details={"checks": result["checks"]})
+    if scene["lifecycle"] != "building":
+        raise ApiError("PRECONDITION_FAILED")
+    release = releases.create_draft(conn, ctx.principal, scene["module_id"], changelog=body.summary)
+    if release.get("no_changes"):
+        raise ApiError("PRECONDITION_FAILED", "当前版本与已发布内容一致。")
+    conn.execute("UPDATE scn_scenarios SET lifecycle='merging' WHERE id=?", (scene["id"],))
+    conn.execute(
+        "UPDATE scn_acceptances SET "
+        "definition_snapshot=JSON_SET(definition_snapshot,'$.merge_release_id',?,'$.merge_scene_version',?) WHERE id=?",
+        (release["id"], scene["state_version"] + 1, result["acceptance_id"]),
+    )
+    changes = sc.touch(conn, scene)
+    candidate = releases.submit(conn, ctx.principal, release["id"])
+    db.log(conn, scene["project_id"], "提交场景并入审核", release["id"])
+    return changes | {"release_id": candidate["id"], "status": candidate["status"]}
+
+
+def guide(ctx: CapabilityContext, body: ScenarioId) -> dict:
+    dossier = sc.dossier(ctx, body.scenario_id)
+    if not dossier.get("membership"):
+        raise ApiError("NOT_SCENARIO_MEMBER")
+    step = dossier["current_step"]
+    # Each alternative asks for a different form of input. No default invents a
+    # business fact, a quantitative threshold, a speaker or an acceptance result.
+    questions = (
+        "这件事从什么事件开始，到什么结果算结束？",
+        "在这些环节里，哪一步最容易耽误或返工？",
+        "谁希望用本体回答什么问题，怎样判断答对了？",
+        "哪一项用法还缺规则、台账或原文依据？",
+        "本次试跑回答了什么，还留有哪些局限？",
+    )
+    next_actions = (
+        "scenario.save",
+        "scenario.problem_save",
+        "scenario.usage_save",
+        "scenario.requirement_update",
+        "scenario.record_acceptance",
+    )
+    return {
+        "scenario_id": dossier["id"],
+        "title": dossier["title"],
+        "step": step,
+        "version": dossier["state_version"],
+        "question": questions[step - 1],
+        "next_capability": next_actions[step - 1],
+        "alternatives": [
+            {"mode": "text", "label": "用自己的话说"},
+            {"mode": "material", "label": "从已有材料说明"},
+            {"mode": "ask", "label": "请一位成员回答"},
+        ],
+        "known": {
+            "steps": len(dossier["steps"]),
+            "problems": len(dossier["problems"]),
+            "usages": len(dossier["usages"]),
+            "references": len(dossier["refs"]),
+        },
+        "permissions": dossier["permissions"],
+    }
+
+
+def narrative(ctx: CapabilityContext, body: ScenarioVersion) -> dict:
+    conn, scene = sc.write(ctx, body, "scenario.contribute")
+    if body.entity_id:
+        r = visibility.visible_entity(conn, body.entity_id)
+        if r["kind"] not in {"material", "knowledge", "data", "dataset", "rule"}:
+            raise ApiError("VALIDATION_FAILED")
+        evidence = {"entity_id": r["id"], "version": r["version"]}
+    else:
+        evidence = {}
+    sid = consultations.statement(conn, ctx, scene, body.text, sc.STEPS[scene["current_step"] - 1], evidence, "guide")
+    return sc.touch(conn, scene) | {"statement_id": sid}
+
+
+def reopen(ctx: CapabilityContext, body: ScenarioVersion) -> dict:
+    conn, scene = sc.write(ctx, body, "scenario.manage")
+    if scene["lifecycle"] != "merging":
+        raise ApiError("PRECONDITION_FAILED")
+    row = conn.execute(
+        "SELECT r.id,r.status FROM scn_acceptances a JOIN ont_releases r ON "
+        "r.id=JSON_UNQUOTE(JSON_EXTRACT(a.definition_snapshot,"
+        "'$.merge_release_id')) WHERE a.scenario_id=? AND r.module_id=? ORDER BY a.id DESC LIMIT 1 FOR UPDATE",
+        (scene["id"], scene["module_id"]),
+    ).fetchone()
+    if not row or row["status"] != "candidate":
+        raise ApiError("VERSION_CONFLICT")
+    conn.execute("UPDATE ont_releases SET status='discarded' WHERE id=?", (row["id"],))
+    conn.execute("UPDATE scn_scenarios SET lifecycle='building' WHERE id=?", (scene["id"],))
+    db.log(conn, scene["project_id"], "撤回场景发布候选", body.summary)
+    return sc.touch(conn, scene) | {"release_id": row["id"], "status": "discarded"}

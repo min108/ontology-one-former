@@ -59,9 +59,42 @@ def _lock_release(conn: db.Connection, person: Principal, release_id: str) -> tu
     return dict(row), _release(conn, release_id, lock=True)
 
 
-def _public_flow(module: dict) -> None:
-    if module["module_type"] != "org_common" or module["status"] != "active":
-        raise ApiError("PRECONDITION_FAILED", "目前仅开放机构公共部分的发布流程。")
+def _public_flow(conn: db.Connection, module: dict, release_id: str) -> None:
+    if module["status"] == "active" and module["module_type"] == "org_common":
+        return
+    if module["status"] == "active" and module["module_type"] == "scenario":
+        row = conn.execute(
+            "SELECT s.*,a.definition_snapshot FROM scn_scenarios s JOIN scn_acceptances a ON a.scenario_id=s.id "
+            "WHERE s.module_id=? AND s.lifecycle IN ('merging','online') AND a.status='passed' "
+            "AND JSON_UNQUOTE(JSON_EXTRACT(a.definition_snapshot,'$.merge_release_id'))=? ORDER BY a.id DESC LIMIT 1",
+            (module["id"], release_id),
+        ).fetchone()
+        if row:
+            if row["lifecycle"] == "merging":
+                from backend.domains import scenario_guidance
+                from backend.domains import scenarios as scenes
+
+                if (
+                    scenes.read_json(row["definition_snapshot"]).get("merge_scene_version") != row["state_version"]
+                    or not scenario_guidance.gate(conn, row)["passed"]
+                ):
+                    raise ApiError("VERSION_CONFLICT", "场景验收内容已经变化，请重新核对后并入。")
+            return
+    raise ApiError("PRECONDITION_FAILED", "请从场景工作室完成验收并提交并入。")
+
+
+def _manage_release(conn: db.Connection, person: Principal, module: dict) -> None:
+    if (
+        module["module_type"] == "scenario"
+        and module["status"] == "active"
+        and conn.execute(
+            "SELECT 1 FROM scn_scenarios s JOIN scn_members m ON m.scenario_id=s.id WHERE s.module_id=? "
+            "AND m.user_id=? AND m.role='owner' AND m.status='active'",
+            (module["id"], person.user_id),
+        ).fetchone()
+    ):
+        return
+    modules.require_management(person, module)
 
 
 def _frozen_items(conn: db.Connection, release_id: str, *, lock: bool = False) -> list[dict]:
@@ -164,10 +197,20 @@ def _project(conn: db.Connection, person: Principal, result: dict, private_refs:
     return {**result, "items": projected}
 
 
+def scene_owner(conn: db.Connection, person: Principal, module_id: str) -> bool:
+    return bool(
+        conn.execute(
+            "SELECT 1 FROM scn_scenarios s JOIN scn_members m ON "
+            "m.scenario_id=s.id WHERE s.module_id=? AND m.user_id=? AND m.role='owner' AND m.status='active'",
+            (module_id, person.user_id),
+        ).fetchone()
+    )
+
+
 def get_release(conn: db.Connection, person: Principal, release_id: str) -> dict:
     _tenant(conn, person)
     release = _release(conn, release_id)
-    if not _can_read(person, release):
+    if not _can_read(person, release) and not scene_owner(conn, person, release["module_id"]):
         raise ApiError("NOT_FOUND")
     module = readable_module(conn, person, release["module_id"])
     return _project(conn, person, _detail(conn, person, release, module), release["stats"].get("private_refs", []))
@@ -176,7 +219,11 @@ def get_release(conn: db.Connection, person: Principal, release_id: str) -> dict
 def readable_module(conn: db.Connection, person: Principal, module_id: str) -> dict:
     _tenant(conn, person)
     module = modules.get_module(conn, module_id)
-    if module["module_type"] != "org_common" and "draft.read" not in permissions_for(person):
+    if (
+        module["module_type"] != "org_common"
+        and "draft.read" not in permissions_for(person)
+        and not scene_owner(conn, person, module_id)
+    ):
         released = conn.execute(
             "SELECT 1 FROM ont_releases WHERE module_id=? AND status IN ('published','withdrawn') "
             "AND published_at IS NOT NULL LIMIT 1",
@@ -268,7 +315,17 @@ def _prepare(conn: db.Connection, person: Principal, module: dict) -> tuple[dict
         baseline_items = _frozen_items(conn, latest["id"], lock=True)
     prior_gates = {check["entity_id"]: check for check in baseline["stats"]["gates"]} if baseline else {}
     promoted = modules.promoted_ids(conn, module["id"])
-    items, checks, private_refs = snapshots.collect(conn, module["id"], promoted, baseline_items, prior_gates)
+    manifest_refs = promoted
+    if module["module_type"] == "scenario":
+        manifest_refs = manifest_refs | {
+            r["entity_id"]
+            for r in conn.execute(
+                "SELECT f.entity_id FROM scn_refs f JOIN scn_scenarios s ON "
+                "s.id=f.scenario_id JOIN entities e ON e.id=f.entity_id WHERE s.module_id=? AND e.status='published'",
+                (module["id"],),
+            )
+        }
+    items, checks, private_refs = snapshots.collect(conn, module["id"], manifest_refs, baseline_items, prior_gates)
     diff, bump = snapshots.compare(prior_items, items, promoted)
     bump = "major" if latest is None else bump
     suggested = snapshots.next_version(latest["version"], bump) if latest else "1.0.0"
@@ -320,7 +377,7 @@ def create_draft(
 ) -> dict:
     _tenant(conn, person, writing=True)
     module = modules.get_module(conn, module_id, lock=True)
-    modules.require_management(person, module)
+    _manage_release(conn, person, module)
     stats, bump, manifest = _prepare(conn, person, module)
     current = module["current_release_id"]
     if current and not any(stats["diff"].values()):
@@ -374,8 +431,8 @@ def create_draft(
 
 def discard_draft(conn: db.Connection, person: Principal, release_id: str) -> dict:
     module, release = _lock_release(conn, person, release_id)
-    _public_flow(module)
-    modules.require_management(person, module)
+    _public_flow(conn, module, release_id)
+    _manage_release(conn, person, module)
     if release["status"] not in {"draft", "discarded"}:
         raise ApiError("VERSION_CONFLICT", "只有尚未提交的发布草稿可以作废。")
     if release["status"] == "draft":
@@ -400,8 +457,8 @@ def _validate_current(conn: db.Connection, person: Principal, module: dict, rele
 
 def submit(conn: db.Connection, person: Principal, release_id: str, *, version: str | None = None) -> dict:
     module, release = _lock_release(conn, person, release_id)
-    modules.require_management(person, module)
-    _public_flow(module)
+    _manage_release(conn, person, module)
+    _public_flow(conn, module, release_id)
     if release["status"] != "draft":
         raise ApiError("VERSION_CONFLICT", "仅草稿可以提交审核。")
     selected = snapshots.choose_version(release["version"], version)
@@ -418,7 +475,7 @@ def submit(conn: db.Connection, person: Principal, release_id: str, *, version: 
 
 def _review(conn: db.Connection, person: Principal, release_id: str) -> tuple[dict, dict, dict]:
     module, release = _lock_release(conn, person, release_id)
-    _public_flow(module)
+    _public_flow(conn, module, release_id)
     if "review.decide" not in permissions_for(person):
         raise ApiError("PERMISSION_DENIED")
     if release["status"] != "candidate" or not release["stats"].get("submitted_by"):
@@ -480,6 +537,12 @@ def publish(
     conn.execute(
         "UPDATE ont_modules SET current_release_id=?,updated_at=? WHERE id=?", (release_id, stamp, module["id"])
     )
+    if module["module_type"] == "scenario":
+        conn.execute(
+            "UPDATE scn_scenarios SET lifecycle='online',revising=0,state_version=state_version+1,updated_at=? "
+            "WHERE module_id=? AND lifecycle='merging'",
+            (stamp, module["id"]),
+        )
     return get_release(conn, person, release_id)
 
 
@@ -487,7 +550,7 @@ def withdraw(conn: db.Connection, person: Principal, release_id: str) -> dict:
     module, release = _lock_release(conn, person, release_id)
     if "review.decide" not in permissions_for(person):
         raise ApiError("PERMISSION_DENIED")
-    _public_flow(module)
+    _public_flow(conn, module, release_id)
     if release["status"] == "withdrawn" and release["published_at"]:
         return _project(conn, person, _detail(conn, person, release, module), release["stats"]["private_refs"])
     if release["status"] != "published":
@@ -505,4 +568,10 @@ def withdraw(conn: db.Connection, person: Principal, release_id: str) -> dict:
         conn.execute(
             "UPDATE ont_modules SET current_release_id=?,updated_at=? WHERE id=?", (previous, db.now(), module["id"])
         )
+        if module["module_type"] == "scenario" and not previous:
+            conn.execute(
+                "UPDATE scn_scenarios SET lifecycle='suspended',"
+                "state_version=state_version+1,updated_at=? WHERE module_id=? AND lifecycle='online'",
+                (db.now(), module["id"]),
+            )
     return get_release(conn, person, release_id)

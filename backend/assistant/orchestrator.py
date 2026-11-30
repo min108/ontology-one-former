@@ -51,13 +51,13 @@ def load(person: Principal, rid: str) -> tuple[str, str, dict, dict, list[dict],
 
 def prepare(person: Principal, cid: str, rid: str, assistant: str, plan: Plan, origin: str, usage: dict | None) -> None:
     with closing(db.connect()) as conn, conn:
-        _, run = store.run_locked(conn, person, cid, rid)
+        conv, run = store.run_locked(conn, person, cid, rid)
         if run["status"] != "running" or run["plan"]:
             return
         safe = []
         for index, req in enumerate(plan.steps, 1):
             gateway.bind_conversation(req.arguments, cid)
-            item, args = gateway.contract(person, assistant, req.capability, req.arguments)
+            item, args = gateway.contract(person, assistant, req.capability, req.arguments, conv["scenario_id"])
             ident = store.derived(rid, index)
             digest = argument_digest(args)
             conn.execute(
@@ -118,7 +118,7 @@ def advance(person: Principal, cid: str, rid: str) -> bool:
             return False
         sid = step["id"]
         args = crypto.unseal(person.tenant_id, sid, "step", step["result_enc"])["arguments"]
-        item, params = gateway.contract(person, conv["assistant"], step["capability_id"], args)
+        item, params = gateway.contract(person, conv["assistant"], step["capability_id"], args, conv["scenario_id"])
         frozen = argument_digest(params)
         if frozen != step["args_digest"]:
             raise ApiError("ITEM_CHANGED")
@@ -174,6 +174,7 @@ def advance(person: Principal, cid: str, rid: str) -> bool:
             item.id,
             args,
             run=rid,
+            scenario_id=conv["scenario_id"],
             action=step["idempotency_key"] if action else None,
             digest=frozen if action else None,
             conn=conn,
@@ -202,13 +203,25 @@ async def run(rid: str) -> None:
 
     person = require_context()
     try:
+        from backend.assistant import inline
+
+        inline_cid = await asyncio.to_thread(inline.find, person, rid)
+        if inline_cid:
+            await inline.process(person, inline_cid, rid)
+            return
         data = await asyncio.to_thread(load, person, rid)
         if not data:
             return
         cid, assistant, capsule, content, history, prepared = data
         if not prepared:
             plan, origin, usage = await runtime.plan(
-                person, assistant, content, capsule, history, gateway.catalog(person, assistant), content["profile"]
+                person,
+                assistant,
+                content,
+                capsule,
+                history,
+                gateway.catalog(person, assistant, capsule.get("scenario_id")),
+                content["profile"],
             )
             await asyncio.to_thread(prepare, person, cid, rid, assistant, plan, origin, usage)
         while await asyncio.to_thread(advance, person, cid, rid):

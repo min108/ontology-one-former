@@ -250,8 +250,11 @@ def dossier(ctx: CapabilityContext, ident: str) -> dict:
                 (record["project_id"],),
             )
         ]
+        from backend.domains import consultations
+
         return {
             **public,
+            "asks": consultations.list_for(conn, ctx.principal.user_id, ident),
             "tasks": tasks,
             "task_types": [{"value": v["value"], "label": v["label"]} for v in projects.TASK_TYPES],
             "transfer": (read_json(record["checkup"]) if record["checkup"] else {}).get("transfer"),
@@ -263,7 +266,11 @@ def dossier(ctx: CapabilityContext, ident: str) -> dict:
             "step_states": read_json(record["step_states"]),
             "steps": steps,
             "membership": scope.membership,
-            "permissions": sorted(k for k in permissions_for(ctx.principal, scope) if k.startswith("scenario.")),
+            "permissions": sorted(
+                k
+                for k in permissions_for(ctx.principal, scope)
+                if k.startswith("scenario.") or k == "agent.scenario.use"
+            ),
             "members": members,
             "people": users,
             "refs": [{k: r[k] for k in ("id", "kind", "title", "status", "version")} for r in exposed.values()],

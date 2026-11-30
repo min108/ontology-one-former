@@ -1,0 +1,61 @@
+.activity {
+  position: relative;
+}
+
+.activity summary {
+  display: flex;
+  align-items: center;
+  gap: var(--zy-space-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.pop {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: min(24rem, 85vw);
+  padding: var(--zy-space-4);
+  background: var(--zy-color-surface);
+  border: var(--zy-border-width) solid var(--zy-color-border);
+  border-radius: var(--zy-radius-card);
+  box-shadow: var(--zy-shadow-md);
+  max-height: 70vh;
+  overflow: auto;
+  z-index: 20;
+}
+
+.pop header,
+.receipt header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--zy-space-3);
+}
+
+.pop h2,
+.receipt h2 {
+  font-size: var(--zy-font-h3);
+  margin: 0;
+}
+
+.pop li a,
+.receipt {
+  display: grid;
+  gap: var(--zy-space-2);
+}
+
+.pop li {
+  padding-block: var(--zy-space-2);
+}
+
+.receipt {
+  padding: var(--zy-space-4);
+  overflow: auto;
+  align-content: start;
+}
+
+.receipt p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

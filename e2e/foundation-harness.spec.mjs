@@ -107,7 +107,7 @@ test("real SDK task survives closing its global view and is stopped through the 
     await expect.poll(async () => (await read()).status).toBe("running");
     record.states.push("running");
 
-    const panel = page.locator("details.harness-activity");
+    const panel = page.locator("details[data-background-work]");
     const openRun = async () => {
       await panel.locator('summary[aria-label^="后台任务"]').click();
       await panel
@@ -126,11 +126,11 @@ test("real SDK task survives closing its global view and is stopped through the 
     ).toBeVisible();
     expect(
       await conversation.evaluate((node) =>
-        Boolean(node.closest(".legacy-root")),
+        Boolean(node.closest("[data-assistant-panel]")),
       ),
     ).toBe(true);
     expect(
-      await panel.evaluate((node) => Boolean(node.closest(".legacy-root"))),
+      await panel.evaluate((node) => Boolean(node.closest("header"))),
     ).toBe(true);
     for (const layout of [
       { name: "1920", width: 1920, height: 1080, zoom: "native 100%" },
@@ -207,7 +207,7 @@ test("real SDK task survives closing its global view and is stopped through the 
     await openRun();
     await expect(conversation).toBeVisible();
     await expect(
-      conversation.locator(".legacy-progress ol li").first(),
+      conversation.locator("ol li").first(),
     ).toBeVisible();
     const cancelled = page.waitForResponse(
       (response) =>

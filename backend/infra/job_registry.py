@@ -16,7 +16,18 @@ def _meta_backfill() -> None:
         conn.commit()
 
 
-HANDLERS = MappingProxyType({"meta_backfill": _meta_backfill})
+def _ask_remind() -> None:
+    from backend import db
+    from backend.domains.consultations import remind
+    from backend.jobs import assert_job_lease_current
+
+    with closing(db.connect()) as conn:
+        remind(conn)
+        assert_job_lease_current()
+        conn.commit()
+
+
+HANDLERS = MappingProxyType({"meta_backfill": _meta_backfill, "ask_remind": _ask_remind})
 
 
 async def invoke(kind: str) -> None:

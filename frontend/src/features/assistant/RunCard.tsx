@@ -52,12 +52,9 @@ export function RunCard({
             typeof data.counts === 'object' && data.counts !== null && !Array.isArray(data.counts)
               ? data.counts
               : {};
-        const resultId =
-          typeof data.scenario_id === 'string'
-            ? data.scenario_id
-            : typeof data.id === 'string'
-              ? data.id
-              : null;
+        const resultId = [data.changeset_id, data.scenario_id, data.id, data.material_id, data.run_id].find(
+          (v): v is string => typeof v === 'string',
+        );
         const numbers = Object.entries({ ...data, ...counts }).filter(
           ([key, v]) =>
             !['id', 'items', 'counts', 'receipt'].includes(key) && ['number', 'boolean'].includes(typeof v),
@@ -67,6 +64,8 @@ export function RunCard({
             <strong>{r.status === 'unavailable' ? c.r7_unavailable : title(r.capability)}</strong>
             {r.status !== 'unavailable' && (
               <>
+                {typeof data.question === 'string' && <p>{data.question}</p>}
+                {typeof data.next === 'string' && <p>{data.next}</p>}
                 <div className={styles.facts}>
                   {numbers.map(([k, v]) => (
                     <span key={k}>

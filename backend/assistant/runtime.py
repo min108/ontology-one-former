@@ -22,7 +22,7 @@ class HarnessRuntime:
         profile: str,
     ) -> tuple[Plan, str, dict | None]:
         role = (
-            "帮助建设人员处理材料、台账与建设方案。"
+            "帮助建设人员整理材料、台账、访谈、技能、对象及场景。信息不足时只问一个具体问题。先核对原话或查询回执，再展示候选、影响范围、需要人判断的地方。写入和提交分别确认。"
             if assistant == "builder"
             else "围绕已发布业务对象、口径与规则分析，引用实际查询回执；遇到缺口如实说明。"
         )
@@ -74,7 +74,9 @@ class MockRuntime:
         with demo_space.store.control_connection() as control, control.cursor() as cursor:
             demo_space.demo_identity(cursor, person)
         tool_ids = {t.id for t in tools}
-        if capsule.get("entity_id") and "semantic.describe" in tool_ids:
+        if capsule.get("scenario_id") and "scenario.guide" in tool_ids:
+            req = ToolRequest(capability="scenario.guide", arguments={"scenario_id": capsule["scenario_id"]})
+        elif capsule.get("entity_id") and "semantic.describe" in tool_ids:
             req = ToolRequest(capability="semantic.describe", arguments={"entity_id": capsule["entity_id"]})
         else:
             req = ToolRequest(capability="semantic.search", arguments={"q": content["text"][:120]})

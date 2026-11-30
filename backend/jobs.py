@@ -224,13 +224,24 @@ def harness_queue_summaries(principal, limit=20):
                 except ApiError:
                     continue
                 run = conn.execute(
-                    "SELECT status,stage,stage_message FROM ag_runs WHERE id=? AND conversation_id=?",
+                    "SELECT kind,status,stage,stage_message FROM ag_runs WHERE id=? AND conversation_id=?",
                     (row["job_id"], row["entity_id"]),
                 ).fetchone()
                 if not run:
                     continue
+                if run["kind"] == "inline":
+                    from .assistant import inline
+
+                    result.append(inline.detail(principal, conv["id"], row["job_id"], summary=True))
+                    continue
                 href = (
-                    ("/build/assistant" if conv["assistant"] == "builder" else "/apply/assistant")
+                    (
+                        "/build/scenarios/" + quote(conv["scenario_id"], safe="") + "/assistant"
+                        if conv["scenario_id"]
+                        else "/build/assistant"
+                        if conv["assistant"] == "builder"
+                        else "/apply/assistant"
+                    )
                     + "?conversation="
                     + entity_id
                 )
@@ -385,7 +396,7 @@ def _finish(row, status, message=""):
             "UPDATE ontology_task_queue SET status=%s,last_error=%s,lease_until=NULL,lease_token=NULL,active_key=IF(%s,active_key,NULL),available_at=DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 10 SECOND),updated_at=UTC_TIMESTAMP(6) WHERE job_id=%s AND lease_token=%s",
             (status, message[:500], retrying, row["job_id"], row["lease_token"]),
         )
-        if cur.rowcount == 1 and row["kind"] == "meta_backfill":
+        if cur.rowcount == 1 and row["kind"] in {"meta_backfill", "ask_remind"}:
             cur.execute(
                 "UPDATE job_schedule_state SET last_status=%s WHERE job_kind=%s AND tenant_id=%s AND last_job_id=%s",
                 (

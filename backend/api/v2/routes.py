@@ -35,6 +35,8 @@ importlib.import_module("backend.capabilities.scenarios")
 importlib.import_module("backend.capabilities.construction")
 importlib.import_module("backend.capabilities.review_work")
 importlib.import_module("backend.capabilities.assistant")
+importlib.import_module("backend.capabilities.guidance")
+importlib.import_module("backend.capabilities.workbenches")
 router = APIRouter(prefix="/api/v2")
 
 router.include_router(system_router)

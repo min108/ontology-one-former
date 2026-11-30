@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { AssistantPage } from '../features/assistant/AssistantPage';
 import { HomeIntake } from '../features/home/HomeIntake';
 import { RecentRecorder } from '../features/home/RecentRecorder';
@@ -5,12 +6,11 @@ import { Alert, Button } from 'antd';
 import { Blocks, Building2, Hammer, House, Play, ShieldCheck, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import LegacyHarnessConversation from '@legacy/components/LegacyHarnessConversation';
+import { PageResult, usePageRun } from '../features/assistant/PageResult';
 import { terms } from '../i18n/zh-CN';
 import { setWorkspaceConfirmation, useSessionStore } from '../state/session';
 import { useUiStore } from '../state/ui';
 import { AppShell } from '../ui/AppShell';
-import { LegacyBlock } from '../ui/LegacyBlock';
 import { NavRail } from '../ui/NavRail';
 import { AppRoutes, completedAdministration } from './AppRoutes';
 import { GlobalSearch } from './GlobalSearch';
@@ -19,7 +19,6 @@ import { WorkspaceBreadcrumbs } from './WorkspaceBreadcrumbs';
 import { WorkspaceConfirmation } from './WorkspaceConfirmation';
 import { WorkspaceHeader } from './WorkspaceHeader';
 import { useDownloadWorkspace } from './useDownloadWorkspace';
-import { Link } from 'react-router-dom';
 import styles from './WorkspaceShell.module.css';
 
 const icons = {
@@ -39,6 +38,7 @@ export function WorkspaceShell() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const pageRun = usePageRun();
   const [narrowSplit, setNarrowSplit] = useState(() => window.matchMedia('(max-width: 1439px)').matches);
   useEffect(() => {
     if (new URLSearchParams(search).get('harness_run')?.trim()) setAssistantOpen(true);
@@ -118,9 +118,6 @@ export function WorkspaceShell() {
     superadmin: session.user.is_superadmin,
     permissions: permission_keys,
   };
-  const legacyAssistant =
-    /^\/(experience|skill-development|authority)(?:\/|$)/.test(pathname) ||
-    Boolean(new URLSearchParams(search).get('harness_run'));
   const dockAssistant =
     workspace === 'build' && permission_keys.includes('agent.builder.use') ? 'builder' : 'analyst';
   const items = primaryNavigation(principal.role).map((entry) => {
@@ -146,21 +143,12 @@ export function WorkspaceShell() {
               onClick={() => setAssistantOpen(false)}
             />
           </header>
-          {legacyAssistant ? (
-            <>
-              <div className={styles['assistant-body']}>
-                <p>{terms.labels.r3_ui_assistant_help}</p>
-                <Link to="/applications" onClick={() => setAssistantOpen(false)}>
-                  {terms.actions.r3_ui_assistant_open}
-                </Link>
-              </div>
-              <LegacyBlock page={false} className={styles['assistant-task']}>
-                <LegacyHarnessConversation />
-              </LegacyBlock>
-            </>
-          ) : (
-            assistantOpen && <AssistantPage assistant={dockAssistant} dock />
-          )}
+          {assistantOpen &&
+            (pageRun ? (
+              <PageResult id={pageRun} close={() => setAssistantOpen(false)} />
+            ) : (
+              <AssistantPage assistant={dockAssistant} dock />
+            ))}
         </div>
       }
       navigation={

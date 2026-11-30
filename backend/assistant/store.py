@@ -18,11 +18,20 @@ from backend.infra.migrations import database_name
 from backend.security import store as identity
 from backend.security import visibility
 from backend.security.context import Principal
-from backend.security.permissions import permissions_for
 
 ACTIVE = ("queued", "running", "waiting_user")
 FINAL = ("completed", "partial", "failed", "cancelled")
-CONVERSATION_FIELDS = ("id", "assistant", "title", "mode", "status", "created_at", "updated_at", "last_message_at")
+CONVERSATION_FIELDS = (
+    "id",
+    "assistant",
+    "title",
+    "mode",
+    "scenario_id",
+    "status",
+    "created_at",
+    "updated_at",
+    "last_message_at",
+)
 RUN_FIELDS = (
     "id",
     "status",
@@ -60,9 +69,15 @@ def until(days: int) -> str:
     return (datetime.now(UTC) + timedelta(days=days)).isoformat()
 
 
-def workspace(person: Principal, assistant: str) -> None:
+def workspace(
+    person: Principal, assistant: str, scenario_id: str | None = None, conn: db.Connection | None = None
+) -> None:
     TenantTarget.require_local(person, None)
-    if person.identity_kind != "session" or "agent." + assistant + ".use" not in permissions_for(person):
+    perms = gateway.workspace_permissions(person, assistant, scenario_id, conn)
+    if (
+        person.identity_kind != "session"
+        or ("agent.scenario.use" if scenario_id else "agent." + assistant + ".use") not in perms
+    ):
         raise ApiError("PERMISSION_DENIED")
 
 
@@ -84,7 +99,7 @@ def owned(conn: db.Connection, person: Principal, cid: str, *, lock: bool = Fals
     ).fetchone()
     if not row:
         raise ApiError("NOT_FOUND")
-    workspace(person, row["assistant"])
+    workspace(person, row["assistant"], row["scenario_id"], conn)
     return row
 
 
@@ -96,9 +111,11 @@ def display_conversation(person: Principal, row: dict) -> dict:
 
 
 def create(person: Principal, body: ConversationStart) -> dict:
-    workspace(person, body.assistant)
     cid, stamp = identifier("C"), db.now()
     with closing(db.connect()) as conn, conn:
+        workspace(person, body.assistant, body.context.scenario_id, conn)
+        if body.context.scenario_id and body.context.entity_id:
+            raise ApiError("VALIDATION_FAILED", "请从场景资料内打开要素。")
         capsule = body.context.model_dump(exclude_none=True)
         check_capsule(conn, person, body.assistant, capsule)
         crypto.key()
@@ -122,13 +139,14 @@ def create(person: Principal, body: ConversationStart) -> dict:
         return display_conversation(person, owned(conn, person, cid))
 
 
-def conversations(person: Principal, assistant: str) -> dict:
-    workspace(person, assistant)
+def conversations(person: Principal, assistant: str, scenario_id: str | None = None) -> dict:
     with closing(db.connect()) as conn:
+        workspace(person, assistant, scenario_id, conn)
         rows = conn.execute(
             "SELECT * FROM ag_conversations WHERE owner_user_id=? AND assistant=? "
-            "ORDER BY updated_at DESC,id LIMIT 100",
-            (person.user_id, assistant),
+            + ("AND scenario_id=? " if scenario_id else "AND scenario_id IS NULL AND mode='general' ")
+            + "ORDER BY updated_at DESC,id LIMIT 100",
+            (person.user_id, assistant, scenario_id) if scenario_id else (person.user_id, assistant),
         ).fetchall()
         return {"items": [display_conversation(person, row) for row in rows]}
 
@@ -216,7 +234,9 @@ def post(person: Principal, body: Turn) -> dict:
             raise ApiError("RUN_BUSY")
         if body.request:
             gateway.bind_conversation(body.request.arguments, cid)
-            gateway.contract(person, row["assistant"], body.request.capability, body.request.arguments)
+            gateway.contract(
+                person, row["assistant"], body.request.capability, body.request.arguments, row["scenario_id"]
+            )
         stamp = db.now()
         conn.execute(
             "INSERT INTO ag_runs(id,conversation_id,kind,status,stage,"
@@ -286,7 +306,9 @@ def decide(person: Principal, body: Decision) -> dict:
         if body.choice == "confirm":
             check_capsule(conn, person, conv["assistant"], unpack(conv["context"]) or {})
             args = crypto.unseal(person.tenant_id, action["id"], "args", action["args_enc"])
-            item, frozen = gateway.contract(person, conv["assistant"], action["capability_id"], args)
+            item, frozen = gateway.contract(
+                person, conv["assistant"], action["capability_id"], args, conv["scenario_id"]
+            )
             from backend.assistant import baseline
 
             baseline.verify(conn, action, item, frozen)
@@ -384,14 +406,14 @@ def detail(person: Principal, cid: str) -> dict:
                 if a["status"] == "pending":
                     args = crypto.unseal(person.tenant_id, a["id"], "args", a["args_enc"])
                     try:
-                        gateway.contract(person, conv["assistant"], a["capability_id"], args)
+                        gateway.contract(person, conv["assistant"], a["capability_id"], args, conv["scenario_id"])
                     except ApiError:
                         continue
                     action["arguments"] = args
                 view["actions"].append(action)
             from backend.assistant.receipts import manifest
 
-            view["receipts"] = manifest(conn, person, conv["assistant"], run["id"])
+            view["receipts"] = manifest(conn, person, conv["assistant"], run["id"], conv["scenario_id"])
             runs.append(view)
         attachments = [
             selected(r, ("id", "filename", "size_bytes", "status", "material_id"))

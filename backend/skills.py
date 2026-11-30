@@ -7,7 +7,7 @@ receive a bounded snapshot after authorization and cannot publish their output.
 
 from __future__ import annotations
 
-from contextlib import closing
+from contextlib import closing, contextmanager, nullcontext
 import asyncio
 import hashlib
 import json
@@ -929,25 +929,36 @@ async def create_skill(request: Request):
     _role(BUILD)
     body = await _body(request, CreateBody)
 
-    def create():
-        manifest = Manifest().model_dump(mode="python")
-        package_name = body.package_name.strip() or _automatic_package_name(body.title)
-        files = {
-            "SKILL.md": "---\nname: "
-            + json.dumps(package_name, ensure_ascii=False)
-            + "\ndescription: "
-            + json.dumps((body.summary or body.title)[:1024], ensure_ascii=False)
-            + "\n---\n\n# "
-            + body.title
-            + "\n\n请补充技能说明、适用条件与操作步骤。\n"
-        }
-        with closing(_connect()) as conn, conn:
-            entity, document = _create_document(conn, body.title, body.summary, files, manifest, body.legacy_entity_id)
-            result = _detail(conn, entity, document)
-        _audit("create", entity["id"], revision=document["current_revision"], digest=document["digest"])
-        return result
+    return await asyncio.to_thread(create_package, body)
 
-    return await asyncio.to_thread(create)
+
+@contextmanager
+def skill_transaction(transaction=None):
+    if transaction is not None:
+        yield transaction
+    else:
+        with closing(_connect()) as conn, conn:
+            yield conn
+
+
+def create_package(body, transaction=None):
+    _role(BUILD)
+    manifest = Manifest().model_dump(mode="python")
+    package_name = body.package_name.strip() or _automatic_package_name(body.title)
+    files = {
+        "SKILL.md": "---\nname: "
+        + json.dumps(package_name, ensure_ascii=False)
+        + "\ndescription: "
+        + json.dumps((body.summary or body.title)[:1024], ensure_ascii=False)
+        + "\n---\n\n# "
+        + body.title
+        + "\n\n请补充技能说明、适用条件与操作步骤。\n"
+    }
+    with skill_transaction(transaction) as conn:
+        entity, document = _create_document(conn, body.title, body.summary, files, manifest, body.legacy_entity_id)
+        result = _detail(conn, entity, document)
+    _audit("create", entity["id"], revision=document["current_revision"], digest=document["digest"])
+    return result
 
 
 async def _import_payload(request):
@@ -1030,50 +1041,54 @@ async def import_skill(request: Request):
     if len(raw) > 2 * 1024 * 1024 or len(title) > 200:
         _fail("skill_import_limit", "ZIP最多2MiB，标题最多200字符。", 413)
 
-    def perform():
-        from .skill_package import read_zip, validate_files, SkillPackageError
+    return await asyncio.to_thread(import_package, raw, title)
 
+
+def import_package(raw, title, transaction=None):
+    _role(BUILD)
+    if len(raw) > 2 * 1024 * 1024 or len(title) > 200:
+        _fail("skill_import_limit", "技能包超出大小限制。", 413)
+    from .skill_package import read_zip, validate_files, SkillPackageError
+
+    try:
+        files = read_zip(raw)
+        parsed = validate_files(files)
+    except SkillPackageError as exc:
+        _fail("skill_import_invalid", exc.message)
+    manifest, warnings = Manifest().model_dump(mode="python"), list(parsed["warnings"])
+    pointer = parsed["frontmatter"].get("metadata", {}).get("ontology-one.manifest")
+    if pointer and pointer in files:
         try:
-            files = read_zip(raw)
-            parsed = validate_files(files)
-        except SkillPackageError as exc:
-            _fail("skill_import_invalid", exc.message)
-        manifest, warnings = Manifest().model_dump(mode="python"), list(parsed["warnings"])
-        pointer = parsed["frontmatter"].get("metadata", {}).get("ontology-one.manifest")
-        if pointer and pointer in files:
-            try:
-                value = json.loads(files[pointer])
-                portable = {key: value[key] for key in portable_manifest(manifest) if key in value}
-                manifest = Manifest.model_validate(portable, strict=True).model_dump(mode="python")
-            except Exception:
-                warnings.append(
-                    {
-                        "code": "MANIFEST_REVIEW_REQUIRED",
-                        "path": MANIFEST_PATH,
-                        "message": "原包清单不符合平台契约，已建立空治理清单供人工补齐。",
-                    }
-                )
-        warnings.append(
-            {
-                "code": "LOCAL_AUTHORITY_NOT_IMPORTED",
-                "path": MANIFEST_PATH,
-                "message": "导入不会继承机构关联、工具授权、审核状态或测试证明，请在本机构重新选择并核对。",
-            }
-        )
-        with closing(_connect()) as conn, conn:
-            entity, document = _create_document(
-                conn,
-                title.strip() or parsed["frontmatter"]["name"],
-                parsed["frontmatter"]["description"],
-                files,
-                manifest,
+            value = json.loads(files[pointer])
+            portable = {key: value[key] for key in portable_manifest(manifest) if key in value}
+            manifest = Manifest.model_validate(portable, strict=True).model_dump(mode="python")
+        except Exception:
+            warnings.append(
+                {
+                    "code": "MANIFEST_REVIEW_REQUIRED",
+                    "path": MANIFEST_PATH,
+                    "message": "原包清单不符合平台契约，已建立空治理清单供人工补齐。",
+                }
             )
-            result = _detail(conn, entity, document)
-        result["import_warnings"] = warnings
-        _audit("import", entity["id"], revision=1, digest=document["digest"], files=len(files))
-        return result
-
-    return await asyncio.to_thread(perform)
+    warnings.append(
+        {
+            "code": "LOCAL_AUTHORITY_NOT_IMPORTED",
+            "path": MANIFEST_PATH,
+            "message": "导入不会继承机构关联、工具授权、审核状态或测试证明，请在本机构重新选择并核对。",
+        }
+    )
+    with skill_transaction(transaction) as conn:
+        entity, document = _create_document(
+            conn,
+            title.strip() or parsed["frontmatter"]["name"],
+            parsed["frontmatter"]["description"],
+            files,
+            manifest,
+        )
+        result = _detail(conn, entity, document)
+    result["import_warnings"] = warnings
+    _audit("import", entity["id"], revision=1, digest=document["digest"], files=len(files))
+    return result
 
 
 @router.get("/{ident}")
@@ -1090,11 +1105,11 @@ async def save_skill(ident: str, request: Request):
     return await asyncio.to_thread(_save_skill, ident, body)
 
 
-def _save_skill(ident, body):
+def _save_skill(ident, body, transaction=None):
     principal = _role(BUILD)
     manifest = body.manifest.model_dump(mode="python")
     files, package = _coherent_files(body.files, manifest)
-    with closing(_connect()) as conn, conn:
+    with skill_transaction(transaction) as conn:
         entity, document = _document(conn, ident, lock=True)
         _expected(entity, body.expected_version)
         if entity["status"] not in {"draft", "returned"}:
@@ -1221,28 +1236,30 @@ async def validate_skill(ident: str, request: Request):
     _role()
     body = await _body(request, VersionBody)
 
-    def perform():
-        with closing(_connect()) as conn:
-            entity, document = _document(conn, ident)
-            _expected(entity, body.expected_version)
-            validation = _validation(document["files"], document["manifest"])
-            checks, _ = _dependency_state(conn, document["manifest"], strict=False)
-            validation["valid"] = validation["valid"] and all(item["current"] for item in checks)
-        _audit(
-            "validate",
-            ident,
-            "success" if validation["valid"] else "failed",
-            revision=document["current_revision"],
-            digest=document["digest"],
-        )
-        return {
-            "validation": validation,
-            "dependency_checks": checks,
-            "digest": document["digest"],
-            "package_revision": document["current_revision"],
-        }
+    return await asyncio.to_thread(validate_package, ident, body)
 
-    return await asyncio.to_thread(perform)
+
+def validate_package(ident, body):
+    _role()
+    with closing(_connect()) as conn:
+        entity, document = _document(conn, ident)
+        _expected(entity, body.expected_version)
+        validation = _validation(document["files"], document["manifest"])
+        checks, _ = _dependency_state(conn, document["manifest"], strict=False)
+        validation["valid"] = validation["valid"] and all(item["current"] for item in checks)
+    _audit(
+        "validate",
+        ident,
+        "success" if validation["valid"] else "failed",
+        revision=document["current_revision"],
+        digest=document["digest"],
+    )
+    return {
+        "validation": validation,
+        "dependency_checks": checks,
+        "digest": document["digest"],
+        "package_revision": document["current_revision"],
+    }
 
 
 def _safe_test_result(raw, manifest, mode):
@@ -1302,11 +1319,16 @@ def _safe_test_result(raw, manifest, mode):
 
 @router.post("/{ident}/test")
 async def test_skill(ident: str, request: Request):
-    principal = _role(BUILD)
+    _role(BUILD)
     body = await _body(request, VersionBody)
+    return await test_package(ident, body, request=request)
+
+
+async def test_package(ident, body, *, request=None, transaction=None):
+    principal = _role(BUILD)
 
     def prepare():
-        with closing(_connect()) as conn:
+        with nullcontext(transaction) if transaction is not None else closing(_connect()) as conn:
             entity, document = _document(conn, ident)
             _expected(entity, body.expected_version)
             if entity["status"] not in {"draft", "returned"}:
@@ -1314,7 +1336,7 @@ async def test_skill(ident: str, request: Request):
             _, checks, _ = _validate_current(conn, entity, document)
             return document, _proof_fingerprint(document, checks)
 
-    document, initial_proof = await asyncio.to_thread(prepare)
+    document, initial_proof = prepare() if transaction is not None else await asyncio.to_thread(prepare)
     manifest = document["manifest"]
     mode = "isolated_python" if manifest["entrypoint"] else "contract"
     cancelled = threading.Event()
@@ -1333,7 +1355,7 @@ async def test_skill(ident: str, request: Request):
 
         async def disconnect():
             while True:
-                if await request.is_disconnected():
+                if request is not None and await request.is_disconnected():
                     cancelled.set()
                     return
                 await asyncio.sleep(0.2)
@@ -1368,7 +1390,7 @@ async def test_skill(ident: str, request: Request):
 
     def store_result():
         assert_principal_current(principal)
-        with closing(_connect()) as conn, conn:
+        with skill_transaction(transaction) as conn:
             entity, fresh = _document(conn, ident, lock=True)
             _expected(entity, body.expected_version)
             if fresh["digest"] != document["digest"] or fresh["current_revision"] != document["current_revision"]:
@@ -1410,7 +1432,7 @@ async def test_skill(ident: str, request: Request):
             "package_revision": fresh["current_revision"],
         }
 
-    return await asyncio.to_thread(store_result)
+    return store_result() if transaction is not None else await asyncio.to_thread(store_result)
 
 
 @router.post("/{ident}/action")

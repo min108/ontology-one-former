@@ -143,7 +143,7 @@ def chunks_for(conn, sid):
     ids = [t["chunk_id"] for t in payload.get("turns", []) if t.get("role") == "user" and t.get("chunk_id")]
     # New turns are inserted before the payload is saved; include their narrative IDs.
     rows = [dict(r) for r in conn.execute("SELECT * FROM chunks WHERE material_id=? ORDER BY position", (sid,))]
-    if ids:
+    if ids or any("::narrative-" in r["id"] for r in rows):
         return [r for r in rows if r["id"] in ids or "::narrative-" in r["id"]]
     return get_active_chunks(conn, sid)
 

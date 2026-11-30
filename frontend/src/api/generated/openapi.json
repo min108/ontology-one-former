@@ -219,6 +219,53 @@
         "title": "AggregateOrder",
         "type": "object"
       },
+      "Answer": {
+        "additionalProperties": false,
+        "properties": {
+          "ask_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Ask Id",
+            "type": "string"
+          },
+          "item_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Item Id",
+            "type": "integer"
+          },
+          "scenario_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "unclear": {
+            "default": false,
+            "title": "Unclear",
+            "type": "boolean"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "version",
+          "ask_id",
+          "item_id",
+          "text"
+        ],
+        "title": "Answer",
+        "type": "object"
+      },
       "ApplicabilityOption": {
         "additionalProperties": true,
         "properties": {
@@ -700,6 +747,116 @@
         "title": "ArtifactVersion",
         "type": "object"
       },
+      "AskDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "assignee_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Assignee Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AskItem"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "scenario_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "version",
+          "assignee_id",
+          "items"
+        ],
+        "title": "AskDraft",
+        "type": "object"
+      },
+      "AskId": {
+        "additionalProperties": false,
+        "properties": {
+          "ask_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Ask Id",
+            "type": "string"
+          },
+          "scenario_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "version",
+          "ask_id"
+        ],
+        "title": "AskId",
+        "type": "object"
+      },
+      "AskItem": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "default": "question",
+            "enum": [
+              "question",
+              "check"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Options",
+            "type": "array"
+          },
+          "question": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "why": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "why"
+        ],
+        "title": "AskItem",
+        "type": "object"
+      },
       "AttachmentId": {
         "additionalProperties": false,
         "properties": {
@@ -933,6 +1090,55 @@
           "details"
         ],
         "title": "AuditRow",
+        "type": "object"
+      },
+      "AuthorityDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "draft": {
+            "$ref": "#/components/schemas/SaveRequest"
+          }
+        },
+        "required": [
+          "draft"
+        ],
+        "title": "AuthorityDraft",
+        "type": "object"
+      },
+      "AuthoritySuggestion": {
+        "additionalProperties": false,
+        "properties": {
+          "material_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Material Ids",
+            "type": "array"
+          },
+          "subtype": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Subtype",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 16000,
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "default": "workflow",
+            "enum": [
+              "workflow",
+              "position"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "title": "AuthoritySuggestion",
         "type": "object"
       },
       "BackupList": {
@@ -2174,6 +2380,38 @@
         "title": "DemoSettings",
         "type": "object"
       },
+      "Dependency": {
+        "additionalProperties": false,
+        "properties": {
+          "entity_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "data",
+              "rule",
+              "knowledge"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entity_id",
+          "version",
+          "kind"
+        ],
+        "title": "Dependency",
+        "type": "object"
+      },
       "DependentPart": {
         "additionalProperties": false,
         "properties": {
@@ -2419,6 +2657,41 @@
           "scope"
         ],
         "title": "DocumentFacts",
+        "type": "object"
+      },
+      "Edge": {
+        "properties": {
+          "id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "maxLength": 160,
+            "title": "Label",
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "target"
+        ],
+        "title": "Edge",
         "type": "object"
       },
       "ElementAction": {
@@ -4227,6 +4500,41 @@
         "title": "ExportOutput",
         "type": "object"
       },
+      "Extend": {
+        "additionalProperties": false,
+        "properties": {
+          "ask_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Ask Id",
+            "type": "string"
+          },
+          "date": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Date",
+            "type": "string"
+          },
+          "scenario_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "version",
+          "ask_id",
+          "date"
+        ],
+        "title": "Extend",
+        "type": "object"
+      },
       "ExtractionSummary": {
         "additionalProperties": true,
         "properties": {
@@ -4387,6 +4695,42 @@
           "owner_user_id"
         ],
         "title": "Followup",
+        "type": "object"
+      },
+      "Forward": {
+        "additionalProperties": false,
+        "properties": {
+          "ask_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Ask Id",
+            "type": "string"
+          },
+          "scenario_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "target": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Target",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "version",
+          "ask_id",
+          "target"
+        ],
+        "title": "Forward",
         "type": "object"
       },
       "GateCheck": {
@@ -5018,6 +5362,28 @@
         "title": "ImpactResult",
         "type": "object"
       },
+      "ImportPackage": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "default": "",
+            "maxLength": 160,
+            "title": "Title",
+            "type": "string"
+          },
+          "zip_base64": {
+            "maxLength": 2796204,
+            "minLength": 1,
+            "title": "Zip Base64",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zip_base64"
+        ],
+        "title": "ImportPackage",
+        "type": "object"
+      },
       "InstanceResult": {
         "additionalProperties": false,
         "properties": {
@@ -5033,6 +5399,44 @@
           "data"
         ],
         "title": "InstanceResult",
+        "type": "object"
+      },
+      "InterviewId": {
+        "additionalProperties": false,
+        "properties": {
+          "material_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Material Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "material_id"
+        ],
+        "title": "InterviewId",
+        "type": "object"
+      },
+      "InterviewVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "material_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Material Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "material_id",
+          "version"
+        ],
+        "title": "InterviewVersion",
         "type": "object"
       },
       "ItemValidation": {
@@ -5435,6 +5839,94 @@
         "title": "ManagePack",
         "type": "object"
       },
+      "Manifest": {
+        "additionalProperties": false,
+        "properties": {
+          "applicability": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Applicability",
+            "type": "string"
+          },
+          "dependencies": {
+            "items": {
+              "$ref": "#/components/schemas/Dependency"
+            },
+            "maxItems": 50,
+            "title": "Dependencies",
+            "type": "array"
+          },
+          "dependency_note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Dependency Note",
+            "type": "string"
+          },
+          "entrypoint": {
+            "anyOf": [
+              {
+                "maxLength": 240,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entrypoint"
+          },
+          "inputs": {
+            "additionalProperties": true,
+            "title": "Inputs",
+            "type": "object"
+          },
+          "outputs": {
+            "additionalProperties": true,
+            "title": "Outputs",
+            "type": "object"
+          },
+          "schema_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_refs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "maxItems": 30,
+            "title": "Source Refs",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/backend__skills__Step"
+            },
+            "maxItems": 30,
+            "title": "Steps",
+            "type": "array"
+          },
+          "test_cases": {
+            "items": {
+              "$ref": "#/components/schemas/TestCase"
+            },
+            "maxItems": 10,
+            "title": "Test Cases",
+            "type": "array"
+          },
+          "tool_dependencies": {
+            "items": {
+              "$ref": "#/components/schemas/ToolDependency"
+            },
+            "maxItems": 10,
+            "title": "Tool Dependencies",
+            "type": "array"
+          }
+        },
+        "title": "Manifest",
+        "type": "object"
+      },
       "MappingDecision": {
         "additionalProperties": false,
         "properties": {
@@ -5738,6 +6230,35 @@
           "user_id"
         ],
         "title": "Member",
+        "type": "object"
+      },
+      "Merge": {
+        "additionalProperties": false,
+        "properties": {
+          "scenario_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "version",
+          "summary"
+        ],
+        "title": "Merge",
         "type": "object"
       },
       "MigrateProject": {
@@ -6332,6 +6853,166 @@
         "title": "NextAction",
         "type": "object"
       },
+      "Node": {
+        "properties": {
+          "authority": {
+            "default": "",
+            "maxLength": 3000,
+            "title": "Authority",
+            "type": "string"
+          },
+          "control": {
+            "default": "",
+            "maxLength": 3000,
+            "title": "Control",
+            "type": "string"
+          },
+          "evidence": {
+            "default": "",
+            "maxLength": 3000,
+            "title": "Evidence",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "default": "step",
+            "enum": [
+              "start",
+              "step",
+              "decision",
+              "end",
+              "unit"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "org_id": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Org Id",
+            "type": "string"
+          },
+          "person_id": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Person Id",
+            "type": "string"
+          },
+          "responsibility": {
+            "default": "",
+            "maxLength": 3000,
+            "title": "Responsibility",
+            "type": "string"
+          },
+          "role": {
+            "default": "",
+            "maxLength": 160,
+            "title": "Role",
+            "type": "string"
+          },
+          "time_limit": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Time Limit",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Title",
+            "type": "string"
+          },
+          "x": {
+            "default": 0,
+            "maximum": 10000.0,
+            "minimum": -10000.0,
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "default": 0,
+            "maximum": 10000.0,
+            "minimum": -10000.0,
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "Node",
+        "type": "object"
+      },
+      "ObjectAdopt": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id"
+          },
+          "dataset_version": {
+            "minimum": 1.0,
+            "title": "Dataset Version",
+            "type": "integer"
+          },
+          "entity_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "identity": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Identity",
+            "type": "array"
+          },
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Keys",
+            "type": "array"
+          },
+          "sheet": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Sheet",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entity_id",
+          "version",
+          "dataset_version",
+          "keys"
+        ],
+        "title": "ObjectAdopt",
+        "type": "object"
+      },
       "ObjectAggregate": {
         "additionalProperties": false,
         "properties": {
@@ -6581,6 +7262,41 @@
         "title": "ObjectRef",
         "type": "object"
       },
+      "ObjectSuggest": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id"
+          },
+          "entity_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "sheet": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Sheet",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id"
+        ],
+        "title": "ObjectSuggest",
+        "type": "object"
+      },
       "ObjectType": {
         "additionalProperties": false,
         "properties": {
@@ -6798,6 +7514,48 @@
         "title": "OrgManageInput",
         "type": "object"
       },
+      "PackageEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "edit": {
+            "$ref": "#/components/schemas/SaveBody"
+          },
+          "skill_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Skill Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill_id",
+          "edit"
+        ],
+        "title": "PackageEdit",
+        "type": "object"
+      },
+      "PackageVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "skill_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Skill Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "skill_id",
+          "version"
+        ],
+        "title": "PackageVersion",
+        "type": "object"
+      },
       "Panorama": {
         "additionalProperties": false,
         "properties": {
@@ -6822,7 +7580,7 @@
           },
           "steps": {
             "items": {
-              "$ref": "#/components/schemas/Step"
+              "$ref": "#/components/schemas/backend__capabilities__scenario_models__Step"
             },
             "maxItems": 60,
             "minItems": 1,
@@ -7665,6 +8423,19 @@
             ],
             "title": "Dataset Id"
           },
+          "entity_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
           "material_id": {
             "anyOf": [
               {
@@ -7682,7 +8453,10 @@
             "default": "A",
             "enum": [
               "A",
-              "B"
+              "B",
+              "C",
+              "D",
+              "E"
             ],
             "title": "Recipe",
             "type": "string"
@@ -7691,6 +8465,18 @@
             "default": "",
             "maxLength": 255,
             "title": "Sheet",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 160,
+            "title": "Title",
             "type": "string"
           },
           "version": {
@@ -8743,6 +9529,129 @@
         "title": "Report",
         "type": "object"
       },
+      "Requirement": {
+        "additionalProperties": false,
+        "properties": {
+          "core": {
+            "default": true,
+            "title": "Core",
+            "type": "boolean"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "kind": {
+            "enum": [
+              "material",
+              "dataset",
+              "data",
+              "rule",
+              "knowledge",
+              "skill",
+              "object_type",
+              "metric",
+              "term",
+              "process"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "enum": [
+                  "material",
+                  "dataset",
+                  "ask",
+                  "decision",
+                  "ai_draft",
+                  "task"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "reason": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Reason",
+            "type": "string"
+          },
+          "requirement_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Id"
+          },
+          "scenario_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "reuse",
+              "drafting",
+              "missing",
+              "verify",
+              "excluded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "usage_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Usage Ids",
+            "type": "array"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "version",
+          "usage_ids",
+          "kind",
+          "title",
+          "status"
+        ],
+        "title": "Requirement",
+        "type": "object"
+      },
       "ResolveInput": {
         "additionalProperties": false,
         "properties": {
@@ -9451,6 +10360,113 @@
         "title": "RunEvaluation",
         "type": "object"
       },
+      "SaveBody": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "files": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 64,
+            "minProperties": 1,
+            "title": "Files",
+            "type": "object"
+          },
+          "manifest": {
+            "$ref": "#/components/schemas/Manifest"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_version",
+          "title",
+          "files",
+          "manifest",
+          "reason"
+        ],
+        "title": "SaveBody",
+        "type": "object"
+      },
+      "SaveRequest": {
+        "properties": {
+          "domain": {
+            "default": "综合管理",
+            "maxLength": 100,
+            "title": "Domain",
+            "type": "string"
+          },
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "org_id": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Org Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "default": "user",
+            "enum": [
+              "user",
+              "demo"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/Spec"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 3000,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "spec"
+        ],
+        "title": "SaveRequest",
+        "type": "object"
+      },
       "ScenarioDefinition": {
         "additionalProperties": false,
         "properties": {
@@ -9708,6 +10724,33 @@
           "total"
         ],
         "title": "SearchOutput",
+        "type": "object"
+      },
+      "Section": {
+        "properties": {
+          "content": {
+            "default": "",
+            "maxLength": 8000,
+            "title": "Content",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "Section",
         "type": "object"
       },
       "SemanticEdge": {
@@ -10129,6 +11172,34 @@
         "title": "Skill",
         "type": "object"
       },
+      "SkillDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "package_name": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Package Name",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "SkillDraft",
+        "type": "object"
+      },
       "SkillInput": {
         "additionalProperties": false,
         "properties": {
@@ -10200,39 +11271,123 @@
         "title": "SourceList",
         "type": "object"
       },
-      "Step": {
+      "Spec": {
         "additionalProperties": false,
         "properties": {
-          "actor": {
+          "basis": {
             "default": "",
-            "maxLength": 160,
-            "title": "Actor",
+            "maxLength": 5000,
+            "title": "Basis",
             "type": "string"
           },
-          "confirmed": {
-            "default": false,
-            "title": "Confirmed",
-            "type": "boolean"
-          },
-          "key": {
-            "maxLength": 64,
-            "minLength": 1,
-            "pattern": "^[a-zA-Z0-9_-]+$",
-            "title": "Key",
+          "conditions": {
+            "default": "",
+            "maxLength": 3000,
+            "title": "Conditions",
             "type": "string"
           },
-          "name": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/Edge"
+            },
+            "maxItems": 180,
+            "title": "Edges",
+            "type": "array"
+          },
+          "effective_from": {
+            "default": "",
+            "maxLength": 10,
+            "title": "Effective From",
+            "type": "string"
+          },
+          "effective_to": {
+            "default": "",
+            "maxLength": 10,
+            "title": "Effective To",
+            "type": "string"
+          },
+          "exceptions": {
+            "default": "",
+            "maxLength": 3000,
+            "title": "Exceptions",
+            "type": "string"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            },
+            "maxItems": 80,
+            "title": "Nodes",
+            "type": "array"
+          },
+          "notes": {
+            "default": "",
+            "maxLength": 8000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "org_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 60,
+            "title": "Org Ids",
+            "type": "array"
+          },
+          "person_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 60,
+            "title": "Person Ids",
+            "type": "array"
+          },
+          "purpose": {
+            "default": "",
+            "maxLength": 3000,
+            "title": "Purpose",
+            "type": "string"
+          },
+          "scope": {
+            "default": "",
+            "maxLength": 3000,
+            "title": "Scope",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/Section"
+            },
+            "maxItems": 40,
+            "title": "Sections",
+            "type": "array"
+          },
+          "source_refs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "maxItems": 30,
+            "title": "Source Refs",
+            "type": "array"
+          },
+          "subtype": {
+            "default": "",
             "maxLength": 100,
-            "minLength": 1,
-            "title": "Name",
+            "title": "Subtype",
+            "type": "string"
+          },
+          "type": {
+            "default": "workflow",
+            "enum": [
+              "workflow",
+              "position"
+            ],
+            "title": "Type",
             "type": "string"
           }
         },
-        "required": [
-          "key",
-          "name"
-        ],
-        "title": "Step",
+        "title": "Spec",
         "type": "object"
       },
       "SystemMetadata": {
@@ -10525,6 +11680,68 @@
           "owner_user_id"
         ],
         "title": "TaskStart",
+        "type": "object"
+      },
+      "TestCase": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_output": {
+            "title": "Expected Output"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "input",
+          "expected_output"
+        ],
+        "title": "TestCase",
+        "type": "object"
+      },
+      "ToolDependency": {
+        "additionalProperties": false,
+        "properties": {
+          "mapping_ids": {
+            "items": {
+              "maxLength": 191,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Mapping Ids",
+            "type": "array"
+          },
+          "name": {
+            "enum": [
+              "ontology_discover",
+              "ontology_query",
+              "ontology_traverse",
+              "ontology_explain",
+              "ontology_join"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "purpose": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Purpose",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "purpose"
+        ],
+        "title": "ToolDependency",
         "type": "object"
       },
       "ToolRequest": {
@@ -11514,6 +12731,42 @@
         "title": "WaiveGates",
         "type": "object"
       },
+      "Withdrawal": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "scenario_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "statement_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Statement Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "version",
+          "statement_id",
+          "reason"
+        ],
+        "title": "Withdrawal",
+        "type": "object"
+      },
       "backend__api__v2__models__ListResponse_Organization___1": {
         "additionalProperties": false,
         "properties": {
@@ -11773,6 +13026,48 @@
         "title": "RunId",
         "type": "object"
       },
+      "backend__capabilities__guidance__Narrative": {
+        "additionalProperties": false,
+        "properties": {
+          "entity_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "scenario_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "version",
+          "text"
+        ],
+        "title": "Narrative",
+        "type": "object"
+      },
       "backend__capabilities__read__Organization": {
         "additionalProperties": false,
         "properties": {
@@ -11853,15 +13148,147 @@
         ],
         "title": "Decision",
         "type": "object"
+      },
+      "backend__capabilities__scenario_models__Step": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "default": "",
+            "maxLength": 160,
+            "title": "Actor",
+            "type": "string"
+          },
+          "confirmed": {
+            "default": false,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "key": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "Step",
+        "type": "object"
+      },
+      "backend__capabilities__workbenches__Narrative": {
+        "additionalProperties": false,
+        "properties": {
+          "material_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Id"
+          },
+          "mode": {
+            "default": "interview",
+            "enum": [
+              "interview",
+              "record"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 160,
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "Narrative",
+        "type": "object"
+      },
+      "backend__skills__Step": {
+        "additionalProperties": false,
+        "properties": {
+          "instruction": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Instruction",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "instruction"
+        ],
+        "title": "Step",
+        "type": "object"
       }
     }
   },
   "info": {
     "title": "Ontology One REST v2",
-    "version": "1.6.0"
+    "version": "1.7.0"
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v2/agent/activity": {
+      "get": {
+        "operationId": "active_work_api_v2_agent_activity_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstanceResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Active Work"
+      }
+    },
     "/api/v2/agent/cancel": {
       "post": {
         "operationId": "cancel_api_v2_agent_cancel_post",
@@ -12318,6 +13745,22 @@
               "title": "Assistant",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "scenario_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scenario Id"
+            }
           }
         ],
         "responses": {
@@ -12703,6 +14146,12 @@
                     "$ref": "#/components/schemas/AuditInput"
                   },
                   {
+                    "$ref": "#/components/schemas/AuthorityDraft"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AuthoritySuggestion"
+                  },
+                  {
                     "$ref": "#/components/schemas/RestoreInput"
                   },
                   {
@@ -12823,6 +14272,15 @@
                     "$ref": "#/components/schemas/SemanticTarget"
                   },
                   {
+                    "$ref": "#/components/schemas/InterviewVersion"
+                  },
+                  {
+                    "$ref": "#/components/schemas/InterviewId"
+                  },
+                  {
+                    "$ref": "#/components/schemas/backend__capabilities__workbenches__Narrative"
+                  },
+                  {
                     "$ref": "#/components/schemas/RunEvaluation"
                   },
                   {
@@ -12835,6 +14293,9 @@
                     "$ref": "#/components/schemas/ModuleSave"
                   },
                   {
+                    "$ref": "#/components/schemas/ObjectAdopt"
+                  },
+                  {
                     "$ref": "#/components/schemas/ObjectAggregate"
                   },
                   {
@@ -12842,6 +14303,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/ReceiptId"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ObjectSuggest"
                   },
                   {
                     "$ref": "#/components/schemas/Traverse"
@@ -12895,13 +14359,31 @@
                     "$ref": "#/components/schemas/Advance"
                   },
                   {
+                    "$ref": "#/components/schemas/Answer"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AskDraft"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Extend"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Forward"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AskId"
+                  },
+                  {
                     "$ref": "#/components/schemas/backend__capabilities__scenario_models__Decision"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ScenarioId"
                   },
                   {
                     "$ref": "#/components/schemas/Followup"
                   },
                   {
-                    "$ref": "#/components/schemas/ScenarioId"
+                    "$ref": "#/components/schemas/backend__capabilities__guidance__Narrative"
                   },
                   {
                     "$ref": "#/components/schemas/ScenarioVersion"
@@ -12914,6 +14396,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/Transfer"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Merge"
                   },
                   {
                     "$ref": "#/components/schemas/MigrateProject"
@@ -12937,7 +14422,13 @@
                     "$ref": "#/components/schemas/Adoption"
                   },
                   {
+                    "$ref": "#/components/schemas/Requirement"
+                  },
+                  {
                     "$ref": "#/components/schemas/ScenarioDefinition"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Withdrawal"
                   },
                   {
                     "$ref": "#/components/schemas/TaskAction"
@@ -12976,10 +14467,22 @@
                     "$ref": "#/components/schemas/SearchInput"
                   },
                   {
+                    "$ref": "#/components/schemas/SkillDraft"
+                  },
+                  {
                     "$ref": "#/components/schemas/SkillInput"
                   },
                   {
+                    "$ref": "#/components/schemas/PackageVersion"
+                  },
+                  {
                     "$ref": "#/components/schemas/Skill"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ImportPackage"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PackageEdit"
                   },
                   {
                     "$ref": "#/components/schemas/SourceId"

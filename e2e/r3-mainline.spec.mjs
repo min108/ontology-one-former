@@ -172,17 +172,17 @@ for (
       const recipe = (await (await starting).json()).data;
       expect(Boolean(recipe.id)).toBe(true);
       await expect(page).toHaveURL(/\/build\/intake/);
-      await page.locator(".harness-activity summary").click();
+      await page.locator("[data-background-work] summary").click();
       await button(page, "刷新后台任务").click();
       const trayItem = page
-        .locator(".harness-activity-item")
+        .locator("[data-background-work] li a")
         .filter({ hasText: "制度整理" })
         .first();
       await expect(trayItem).toBeVisible();
-      const trayStage = trayItem.locator(".harness-activity-task > small");
+      const trayStage = trayItem.locator("span");
       await expect(trayStage).toBeVisible();
       assertRecipeTrayStage(await trayStage.innerText());
-      await page.locator(".harness-activity summary").click();
+      await page.locator("[data-background-work] summary").click();
       await expect(
         page.getByRole("button", { name: "核对建设方案", exact: true }),
       ).toBeVisible({ timeout: 180_000 });
