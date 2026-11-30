@@ -324,7 +324,7 @@ function Element({ id }: { id: string }) {
                 }}
               />
             )}
-            {professional && !reader && ['rule', 'metric'].includes(entity.kind) && (
+            {!reader && (professional || detail.can_edit) && ['rule', 'metric'].includes(entity.kind) && (
               <RuleTests
                 key={`tests:${entity.id}:${entity.version}`}
                 id={id}

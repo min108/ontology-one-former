@@ -26,6 +26,9 @@ class SearchTests(unittest.TestCase):
             "version INTEGER"
             ");"
             "CREATE TABLE search_index(doc_id TEXT,doc_type TEXT,entity_id TEXT,kind TEXT,pillar TEXT,module_id TEXT);"
+            "CREATE TABLE entity_meta(entity_id TEXT PRIMARY KEY,module_id TEXT,sensitivity TEXT,owner_user_id TEXT);"
+            "CREATE TABLE ont_modules(id TEXT PRIMARY KEY,owner_user_id TEXT);"
+            "CREATE TABLE versions(id INTEGER PRIMARY KEY,entity_id TEXT,version INTEGER,snapshot TEXT);"
             "CREATE TABLE entity_access(entity_id TEXT,visibility TEXT);"
         )
         for ident, status in [("DRAFT", "draft"), ("LIVE", "published")]:

@@ -60,6 +60,10 @@ class AssemblyTests(unittest.TestCase):
         self.assertEqual(set(CONTRACT["r4b1_functions"]), {"_create_entity", "_confirm_relation"})
         # Both old catalog reads keep their response contracts and use the shared retrieval policy.
         self.assertEqual(set(CONTRACT["r4b2_functions"]), {"entities", "entity_facets"})
+        # The legacy list, snapshots, detail and status writes recheck sensitive visibility.
+        self.assertEqual(
+            set(CONTRACT["r4bl_functions"]), {"entities", "versions", "entity_route", "detail", "_entity_action"}
+        )
         self.assertEqual(
             actual,
             {
@@ -69,6 +73,7 @@ class AssemblyTests(unittest.TestCase):
                 **CONTRACT["r4a1_functions"],
                 **CONTRACT["r4b1_functions"],
                 **CONTRACT["r4b2_functions"],
+                **CONTRACT["r4bl_functions"],
             },
         )
 

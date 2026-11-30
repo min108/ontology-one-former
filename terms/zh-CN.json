@@ -1671,7 +1671,16 @@
     "r4bl_enum_public": "公开",
     "r4bl_enum_internal": "内部",
     "r4bl_enum_sensitive": "敏感",
-    "r4bl_enum_restricted": "受限"
+    "r4bl_enum_restricted": "受限",
+    "r4bl_export_record": "导出原始分析记录",
+    "r4bl_judgement": "规则判定与测试用例",
+    "r4bl_condition_expr": "何时适用",
+    "r4bl_requirement_expr": "应当满足",
+    "r4bl_exception_expr": "例外条件",
+    "r4bl_test_data": "测试输入",
+    "r4bl_business_sentence": "业务读法",
+    "r4bl_invalid_input": "每个测试输入须为有效的数据对象。",
+    "r4bl_rule_input_hint": "填写该用例的字段和值，例如 {\"金额\": 1200}。"
   },
   "states": {
     "loading": {

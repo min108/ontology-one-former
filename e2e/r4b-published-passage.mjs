@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect } from "./runtime.mjs";
 import { evidence } from "./fixture.mjs";
-import { a, button, read } from "./r3-support.mjs";
+import { a, button, c, read } from "./r3-support.mjs";
 import { fixture, person, post, topSearch } from "./r4b-search-support.mjs";
 
 export async function uploadConfirmedMaterial(page, name, text) {
@@ -136,6 +136,7 @@ export async function verifyPublishedPassage(
   builder,
   reviewer,
   source,
+  citingId,
 ) {
   expect(fixture("department_viewer").tenant_id).toBe("dept-01");
   const reader = await person(browser, "b2.passage.viewer", "viewer");
@@ -154,6 +155,17 @@ export async function verifyPublishedPassage(
     expect(
       (await page.request.get("/api/v2" + path + "/source")).status(),
     ).toBe(404);
+    await page.goto("/ontology/elements/" + encodeURIComponent(citingId));
+    await button(page, c.r3_main_view_original).first().click();
+    const citation = page.locator('a[href*="citing_entity_id="]');
+    const anchor = citation.and(page.locator('a[href*="' + source.anchor_id + '"]')).first();
+    await expect(anchor).toBeVisible();
+    await anchor.click();
+    await expect(page).toHaveURL(url=>url.pathname===path && url.searchParams.get("citing_entity_id")===citingId);
+    const cited = await read(page, "/api/v2" + path + "/source?" + new URLSearchParams({...location.params,citing_entity_id:citingId}));
+    await expect(page.getByRole("heading",{name:cited.title,exact:true})).toBeVisible();
+    await expect(page.getByRole("main").locator("[data-source-viewer] mark")).toHaveText(source.quote);
+    await page.screenshot({path:resolve(evidence,"r4bl-cited-passage.png")});
     await publishMaterial(builder, reviewer, source.material_id, source.quote);
     expect((await page.request.get("/api" + path)).status()).toBe(403);
     const whole = await openMaterialHit(

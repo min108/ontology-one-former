@@ -5,7 +5,7 @@ import { api, invokeCapability } from '../../api/client';
 import type { ElementDetail, ElementVersion } from '../../api/generated/types';
 import { terms } from '../../i18n/zh-CN';
 import { useSessionStore } from '../../state/session';
-import { FoldRow, LegacyBlock, StatusTag, formatDateTime } from '../../ui';
+import { FoldRow, LegacyBlock, StatusTag, TechnicalDetails, formatDateTime } from '../../ui';
 import { useLifetime } from '../build/shared';
 import { businessText } from '../build/businessText';
 import styles from '../build/Build.module.css';
@@ -82,6 +82,9 @@ function Snapshot({ row }: { row: ElementVersion }) {
             <p className={styles.paragraph}>{String(objectValue(s).content ?? '')}</p>
           </section>
         ))}
+      <TechnicalDetails>
+        <pre className={styles.paragraph}>{JSON.stringify(snap, null, 2)}</pre>
+      </TechnicalDetails>
     </article>
   );
 }

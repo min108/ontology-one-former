@@ -232,9 +232,14 @@ def _create_entity(b):
 @router.get("/api/entities/{eid}/versions")
 def versions(eid: str):
     with closing(connect()) as c, c:
-        require_local_element(c, eid)
+        visible, bound = local_sensitivity()
         rows = [
-            dict(r) for r in c.execute("SELECT * FROM versions WHERE entity_id=? ORDER BY version DESC,id DESC", (eid,))
+            dict(r)
+            for r in c.execute(
+                "SELECT v.* FROM versions v JOIN entities e ON e.id=v.entity_id "
+                f"WHERE e.id=? AND {visible} ORDER BY v.version DESC,v.id DESC",
+                (eid, *bound),
+            )
         ]
         for r in rows:
             try:

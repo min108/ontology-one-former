@@ -3,6 +3,7 @@
 import json
 from fastapi import APIRouter, HTTPException
 from .db import connect
+from .security.visibility import require_local_element, redact_local_payloads
 
 router = APIRouter(tags=["historical applications"])
 
@@ -21,6 +22,7 @@ def run_check():
 def export_check(run_id: str):
     conn = connect()
     try:
+        require_local_element(conn, run_id)
         row = conn.execute("SELECT payload FROM entities WHERE id=? AND kind='issue'", (run_id,)).fetchone()
         if not row:
             raise HTTPException(404, "未找到该次分析记录")
@@ -38,6 +40,8 @@ def export_check(run_id: str):
                 result["insufficient"] = [json.loads(r["payload"]) for r in full if r["category"] == "insufficient"]
                 result["findings_truncated"] = False
                 result["insufficient_truncated"] = False
-        return result
+        record = {"payload": result}
+        redact_local_payloads(conn, [record])
+        return record["payload"]
     finally:
         conn.close()

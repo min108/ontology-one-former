@@ -35,7 +35,11 @@ export function ManualAssetCreate({ kind, catalog = false }: { kind: string; cat
           title: title.trim(),
           summary: content.trim(),
           payload: newKinds.some((k) => k === target)
-            ? { schema: target + '/1', definition: content.trim() }
+            ? {
+                schema: target + '/1',
+                ...(['party', 'position'].includes(target) ? {} : { definition: content.trim() }),
+                ...(target === 'position' && { duties: content.trim() }),
+              }
             : { content: content.trim() },
         } satisfies ElementCreate,
         { signal },

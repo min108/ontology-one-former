@@ -19,6 +19,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend import db, federation
+from backend.infra import migrations
 from backend.security import store
 from backend.security.context import use_context
 from backend.security.middleware import SecurityMiddleware
@@ -34,7 +35,7 @@ class FederationMySQLTests(unittest.TestCase):
         database_names = {base + "_control"}
         clients = []
         try:
-            __import__("backend.infra.migrations", fromlist=["run_migrations"]).run_migrations()
+            migrations.run_migrations()
             database_names.update(tenant["db_name"] for tenant in store.list_tenants())
             federation.initialize_federation()
             initial = "Fixture1-" + secrets.token_hex(12)
@@ -77,7 +78,7 @@ class FederationMySQLTests(unittest.TestCase):
                 principal = store.authenticate_session(token, "federation-test")[0]
                 identities[username] = (uid, principal, client(token))
             for tenant in ("hq", "dept-01", "dept-02", "sub-01"):
-                db.ensure_tenant_schema(tenant)
+                migrations.provision_tenant(tenant)
 
             def add(username, ident, kind, title, status, visibility, payload=None):
                 principal = identities[username][1]

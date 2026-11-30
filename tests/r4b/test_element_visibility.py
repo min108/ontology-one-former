@@ -79,6 +79,42 @@ class PublishedElementDetail(unittest.TestCase):
         )
         self.assertEqual(peer.get(path).status_code, 404)
 
+    def test_archiving_a_published_element_preserves_the_version_an_admin_can_restore(self) -> None:
+        owner, reviewer, admin = (self.login(name) for name in ("b1.modeler", "b1.reviewer", "r2.other"))
+        source = self.evidence(owner)
+        article = self.create(
+            owner,
+            "data",
+            "交接登记的份数",
+            {
+                "definition": "以归档登记的交接单为准",
+                "unit": "份",
+                "grain": "每次交接",
+                "source_refs": [source],
+            },
+        )
+        self.publish_asset(owner, reviewer, article)
+        path = "/api/v2/elements/" + article["id"]
+        published = self.get(owner, path)["data"]["entity"]
+        action = {"entity_id": article["id"], "version": published["version"], "reason": "由新表接替登记"}
+        self.assertEqual(owner.post("/api/v2/capabilities/element.archive:invoke", json=action).status_code, 403)
+        archived = self.invoke(reviewer, "element.archive", action)
+        self.assertEqual(archived["entity"]["status"], "archived")
+        historical = next(v for v in archived["versions"] if v["version"] == published["version"])
+        self.assertEqual(historical["snapshot"]["payload"]["unit"], "份")
+        self.invoke(
+            admin,
+            "element.restore_version",
+            {
+                **action,
+                "version": archived["entity"]["version"],
+                "restore_version": published["version"],
+                "reason": "恢复归档登记，重新走审核",
+            },
+        )
+        restored = self.get(admin, path)["data"]["entity"]
+        self.assertEqual((restored["status"], restored["payload"]["definition"]), ("draft", "以归档登记的交接单为准"))
+
     def test_register_alias_keeps_an_archived_source_through_independent_publication(self) -> None:
         editor, reviewer, viewer = (self.login("b1." + role) for role in ("modeler", "reviewer", "viewer"))
         current = self.evidence(editor)

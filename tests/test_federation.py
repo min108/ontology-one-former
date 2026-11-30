@@ -56,6 +56,9 @@ class FederationBoundaryTests(unittest.TestCase):
             connection.executescript("""
                 CREATE TABLE entities(id TEXT PRIMARY KEY,kind TEXT,title TEXT,summary TEXT,domain TEXT,org_id TEXT,
                                       status TEXT,source_kind TEXT,payload TEXT,created_at TEXT,updated_at TEXT,version INTEGER);
+                CREATE TABLE entity_meta(entity_id TEXT PRIMARY KEY,module_id TEXT,sensitivity TEXT,owner_user_id TEXT);
+                CREATE TABLE ont_modules(id TEXT PRIMARY KEY,owner_user_id TEXT);
+                CREATE TABLE versions(id INTEGER PRIMARY KEY,entity_id TEXT,version INTEGER,snapshot TEXT);
                 CREATE TABLE entity_access(entity_id TEXT PRIMARY KEY,visibility TEXT,updated_by TEXT,updated_at TEXT);
                 CREATE TABLE search_index(doc_id TEXT PRIMARY KEY,doc_type TEXT,entity_id TEXT,pillar TEXT,module_id TEXT,kind TEXT);
                 CREATE TABLE relations(id TEXT PRIMARY KEY,source TEXT,target TEXT,type TEXT,label TEXT,status TEXT,payload TEXT);
@@ -97,6 +100,7 @@ class FederationBoundaryTests(unittest.TestCase):
         connection.commit()
         connection.close()
         self.patches = [
+            patch.object(federation, "require_context", side_effect=lambda: self.principal),
             patch.object(federation, "_scope", side_effect=lambda: (self.principal, list(self.tenants.values()))),
             patch.object(federation.db, "tenant_connection", side_effect=self.connection),
             patch.object(federation, "_central_links", return_value=[]),

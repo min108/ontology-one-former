@@ -61,9 +61,11 @@ def _target(conn: db.Connection, ident: object, kinds: set[str] | None = None) -
         raise HTTPException(422, "请填写有效的关联对象。")
     from backend.security.visibility import require_local_element
 
-    require_local_element(conn, ident)
     target = db.entity_json(conn.execute("SELECT * FROM entities WHERE id=? FOR UPDATE", (ident,)).fetchone())
-    if not target or target["status"] == "archived" or target["payload"].get("active_asset") in (False, 0):
+    if not target:
+        raise HTTPException(422, "关联对象不存在或已成为历史内容。")
+    require_local_element(conn, ident)
+    if target["status"] == "archived" or target["payload"].get("active_asset") in (False, 0):
         raise HTTPException(422, "关联对象不存在或已成为历史内容。")
     if kinds and target["kind"] not in kinds:
         raise HTTPException(422, "关联对象的种类不正确。")
@@ -426,7 +428,9 @@ def restore(conn: db.Connection, old: dict, saved: dict, reason: str) -> dict:
     changes.update(status="draft", reason="还原前快照：" + reason, sentence_confirmed=True)
     # Module/owner/sensitivity assignments are current authorization, not content
     # supplied by an old snapshot. Restore only publicly editable business dates.
-    changes["meta"] = {key: value for key, value in saved.get("_meta", {}).items() if key in PUBLIC_META_FIELDS}
+    changes["meta"] = {
+        key: value for key, value in saved.get("_meta", {}).items() if key in PUBLIC_META_FIELDS - {"sensitivity"}
+    }
     result = update_draft(conn, old, changes, restoring=True)
     db.log(conn, old["id"], "还原历史版本", f"还原版本{saved.get('version')}为草稿：{reason}")
     return result

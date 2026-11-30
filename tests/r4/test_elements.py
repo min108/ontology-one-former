@@ -56,6 +56,7 @@ class Connection:
             CREATE TABLE skill_documents(entity_id TEXT PRIMARY KEY);
             CREATE TABLE entity_ownership(entity_id TEXT PRIMARY KEY,tenant_id TEXT,created_by TEXT,
                 created_at TEXT,updated_by TEXT,updated_at TEXT);
+            CREATE TABLE ont_modules(id TEXT PRIMARY KEY,owner_user_id TEXT);
             CREATE TABLE entity_meta(entity_id TEXT PRIMARY KEY,pillar TEXT,subtype TEXT,
                 module_id TEXT,element_key TEXT,
                 owner_user_id TEXT,provider_note TEXT,valid_from TEXT,valid_to TEXT,sensitivity TEXT,
@@ -225,7 +226,7 @@ class ElementWrites(unittest.TestCase):
             restored = elements.restore(self.conn, self.read(created["id"]), saved, "核对原版后还原")
         self.assertEqual((restored["title"], restored["status"], restored["version"]), ("业务内容", "draft", 3))
         self.assertEqual(get_meta(self.conn, created["id"])["valid_from"], "2026-01-01")
-        self.assertIsNone(get_meta(self.conn, created["id"])["owner_user_id"])
+        self.assertEqual(get_meta(self.conn, created["id"])["owner_user_id"], self.editor.user_id)
         self.assertEqual(get_meta(self.conn, created["id"])["module_id"], "MOD-DEFAULT")
         self.assertEqual(self.conn.execute("SELECT count(*) FROM versions").fetchone()[0], 3)
 

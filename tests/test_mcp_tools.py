@@ -405,6 +405,7 @@ class DiagnosticAndGraph(unittest.TestCase):
         conn.row_factory = sqlite3.Row
         conn.executescript(
             "CREATE TABLE entities(id TEXT PRIMARY KEY,kind TEXT,title TEXT,summary TEXT,status TEXT,version INTEGER,payload TEXT);"
+            "CREATE TABLE entity_meta(entity_id TEXT PRIMARY KEY, sensitivity TEXT);"
             "CREATE TABLE relations(id TEXT PRIMARY KEY,source TEXT,target TEXT,type TEXT,label TEXT,status TEXT);"
         )
         entities = [

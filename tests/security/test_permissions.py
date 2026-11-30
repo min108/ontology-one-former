@@ -110,7 +110,7 @@ class PermissionTests(unittest.TestCase):
         from backend.security import policy, store
 
         self.assertEqual(set(policy.ROLES), {"admin", "modeler", "reviewer"})
-        self.assertEqual(set(store.ROLES), {"admin", "modeler", "reviewer"})
+        self.assertEqual(set(store.ROLES), set(policy.ROLES) | {"viewer", "analyst"})
 
     def test_readonly_permissions_exclude_writes_and_drafts(self) -> None:
         actual = permissions_for(principal(readonly=True))

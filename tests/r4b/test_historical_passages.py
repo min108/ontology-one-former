@@ -273,7 +273,9 @@ class HistoricalPassagesHTTP(unittest.TestCase):
         mid = ref["material_id"]
         self.new_version(ref)
         args = self.target(ref, citing_entity_id=asset["id"])
-        self.assert_hidden(self.viewer, mid, args, ref["quote"])
+        (cited,) = self.receipt(self.passage(self.viewer, mid, **args))["sources"]
+        self.assertEqual(cited["quote"], ref["quote"])
+        self.assertEqual(self.viewer.get("/api/v2/materials/" + mid + "/source").status_code, 404)
         self.publish_material(mid)
         for reader in (self.owner, self.viewer):
             (source,) = self.receipt(self.passage(reader, mid, **args))["sources"]

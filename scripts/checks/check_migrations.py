@@ -8,6 +8,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# Applied migrations are byte-pinned. An existing lifecycle test may gain a dedicated
+# migration test after deployment without changing the installed migration checksum.
+MIGRATION_TEST_LOCATIONS = {
+    "tests/r4/test_release_transactions.py:test_discard_preserves_the_preview_and_frees_only_its_reservation": (
+        "tests/migrations/test_release_reservations.py:test_v9_upgrade_preserves_releases_and_frees_discarded_numbers"
+    ),
+}
+
 BASELINE = {
     "backend/sources.py": 6,
     "backend/db.py": 13,
@@ -59,7 +67,7 @@ def check(root: Path = ROOT) -> list[str]:
             if not isinstance(test, str) or ":" not in test:
                 errors.append(str(path.relative_to(root)) + "：迁移未登记测试。")
                 continue
-            filename, method = test.split(":", 1)
+            filename, method = MIGRATION_TEST_LOCATIONS.get(test, test).split(":", 1)
             test_path = root / filename
             if (
                 not filename.startswith("tests/migrations/")

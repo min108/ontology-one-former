@@ -24,7 +24,7 @@
 
 ## 3 代码地图
 
-- R4-B 下的目录与要素页由 `frontend/src/features/ontology` 承接。目录、要素及专栏在 `backend/capabilities/elements.py`、`collections.py` 读取，编辑走 `element.update_draft`。专栏复用 `backend/asset_catalog.py` 的收录理由与历史版本。发布版本界面为 `InstitutionPage.tsx`。租户迁移 0007 和可信恢复定义 v10 同步维护。
+- R4-B 下的目录与要素页由 `frontend/src/features/ontology` 承接。目录、要素及专栏在 `backend/capabilities/elements.py`、`collections.py` 读取，编辑走 `element.update_draft`。专栏复用 `backend/asset_catalog.py` 的收录理由与历史版本。普通编辑由 `ElementEditor.tsx`、`DraftField.tsx` 与 `RuleDraftFields.tsx` 承接，历史、还原和归档见 `ElementGovernance.tsx`。发布版本界面为 `InstitutionPage.tsx`。租户迁移 0007 和可信恢复定义 v10 同步维护。
 - 查阅工作台为 `frontend/src/features/home/ReaderHome.tsx`。敏感级别判定见 `backend/security/visibility.py`。已发布要素只开放与该要素实际绑定、经不可变原件核对的引用，进入整份材料仍经材料自己的授权。浏览器主路径见 `e2e/r4b-catalog-library.spec.mjs`。
 
 - R4-B1 的机构归属、提升与依赖由 `backend/kernel/modules.py` 管理。`releases.py` 调用 `release_snapshots.py` 生成差异和冻结条目，独立审核通过后在同一事务更新当前版本。后台批准保存在 `backend/infra/release_snapshot.py`。机构库 0005 对应可信恢复定义 v8。 [办理与恢复实测](docs/blueprint/rounds/R4-B-UPPER-EVIDENCE.md#b1-动作反例和恢复)

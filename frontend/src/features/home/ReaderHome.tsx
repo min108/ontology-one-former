@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Input } from 'antd';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQueries } from '@tanstack/react-query';
-import type { ElementDetailResult, ElementListResult } from '../../api/generated/types';
+import type { ElementListResult } from '../../api/generated/types';
 import { api } from '../../api/client';
 import { workspaceQueryKey } from '../../api/query';
 import { PageHeader, PageLayout, KindTag } from '../../ui';
@@ -33,16 +33,15 @@ export function ReaderHome({ scope }: { scope: HomeScope }) {
   const recent = useQueries({
     queries: ids.map((id) => ({
       queryKey: workspaceQueryKey(scope.tenantId, scope.scopeKey, 'reader-recent', scope.userId, id),
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        api<ElementDetailResult>('/v2/elements/' + encodeURIComponent(id), { signal }),
+      queryFn: async ({ signal }: { signal: AbortSignal }) => {
+        const params = new URLSearchParams({ q: id, pillar: 'all', status: 'published', page_size: '1' });
+        const found = await api<ElementListResult>('/v2/elements?' + params, { signal });
+        return found.data.items.find((row) => row.id === id && row.status === 'published') ?? null;
+      },
       retry: false,
       staleTime: 0,
     })),
-  }).flatMap((q) =>
-    q.isSuccess && q.isFetchedAfterMount && !q.isFetching && q.data.data.entity.status === 'published'
-      ? [q.data.data.entity]
-      : [],
-  );
+  }).flatMap((q) => (q.isSuccess && q.isFetchedAfterMount && !q.isFetching && q.data ? [q.data] : []));
   const href = (id: string, kind: string) =>
     (kind === 'material' ? '/materials/' : '/ontology/elements/') + encodeURIComponent(id);
   return (
@@ -56,7 +55,7 @@ export function ReaderHome({ scope }: { scope: HomeScope }) {
           onSearch={(q) => navigate('/ontology/catalog?' + new URLSearchParams({ q }))}
         />
       </section>
-      <div className={styles.columns}>
+      <div className={[styles.columns, styles.readerColumns].join(' ')}>
         <section className={styles.card}>
           <h2>{copy.r4bl_reader_overview}</h2>
           {!overview.data || overview.error ? (

@@ -7,6 +7,7 @@ import { registerWorkspaceGuard } from '../../state/workspace-guard';
 import { FoldRow } from '../../ui';
 import { useLifetime } from '../build/shared';
 import { DraftField, enumName, objectValue, type Shape } from './DraftField';
+import { RuleDraftFields } from './RuleDraftFields';
 import styles from '../build/Build.module.css';
 
 const copy = terms.labels;
@@ -43,6 +44,8 @@ export function ElementEditor({
     [changed, setChanged] = useState<Record<string, JsonValue>>({});
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('');
+  const [validCases, setValidCases] = useState(true),
+    [sentenceConfirmed, setSentenceConfirmed] = useState(false);
   const dirty =
     title !== e.title ||
     summary !== (e.summary ?? '') ||
@@ -64,7 +67,7 @@ export function ElementEditor({
   }
   async function save() {
     const signal = life.current?.signal;
-    if (busy || disabled || !dirty || !title.trim() || signal?.aborted) return;
+    if (busy || disabled || !dirty || !validCases || !title.trim() || signal?.aborted) return;
     const fields = { ...changed };
     if (Array.isArray(fields.article_sections)) {
       const sections = fields.article_sections.map(objectValue);
@@ -89,6 +92,7 @@ export function ElementEditor({
       summary: summary.trim(),
       domain: domain.trim(),
       payload_fields: fields,
+      ...(sentenceConfirmed && { sentence_confirmed: true }),
       ...(level !== originalLevel && { meta: { sensitivity: level } }),
     };
     setBusy(true);
@@ -156,6 +160,17 @@ export function ElementEditor({
             ))}
           </FoldRow>
         )}
+        {e.kind === 'rule' && (
+          <RuleDraftFields
+            original={e.payload.judgement}
+            confirmed={sentenceConfirmed}
+            onConfirm={setSentenceConfirmed}
+            onChange={(v, valid) => {
+              change('judgement', v);
+              setValidCases(valid);
+            }}
+          />
+        )}
         <div className={styles.field}>
           {copy.r4bl_sensitivity}
           <Select
@@ -168,7 +183,7 @@ export function ElementEditor({
         <Button
           type="primary"
           loading={busy}
-          disabled={!dirty || !title.trim() || disabled}
+          disabled={!dirty || !validCases || !title.trim() || disabled}
           onClick={() => void save()}
         >
           {copy.r4bl_save}

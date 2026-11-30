@@ -903,5 +903,12 @@
   "r4b2_functions": {
     "entities": "570064889749bd354e882cd2d752b296d3afb13818cb28cc2d56a3cd2c18fb0f",
     "entity_facets": "402c87e0b6508099ead171732b002cc86d382fd7c84ea083340e27a748427b8a"
+  },
+  "r4bl_functions": {
+    "entities": "183cc5bb59aee596fd4f4a02ad5ec999d8929fd0746f25115bc0896aae1b3e7a",
+    "versions": "a4733ca73f9b2613ff86ce0b3e34593ba1565801a39dfe9079bfed26474b1adc",
+    "entity_route": "c1d7d43bddeff122079fd9da5efc5f2c1d1ac68aea82ecca89ec545099723ae0",
+    "detail": "cd1d3086fde6394d1683a8faf54a4a1f3851342bb3e47cf413b71d56a2e23931",
+    "_entity_action": "97c711218a57a7bb2244d944ea579ffdd1ebce0812d127472b38a1c91da8cace"
   }
 }

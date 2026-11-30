@@ -176,7 +176,7 @@ test("R4-B unified element edits preserve an archived original throughout indepe
     await preserved("review");
     await publish(reviewer.page, page, rule.id);
     expect((await preserved("published")).payload.aliases).toContain(alias);
-    await verifyPublishedPassage(browser, page, reviewer.page, first);
+    await verifyPublishedPassage(browser, page, reviewer.page, first, rule.id);
   } finally {
     await builder.context.close();
     await reviewer.context.close();

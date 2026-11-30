@@ -371,4 +371,11 @@ def normalize_source_ref(conn, material_id, ref, min_quote_length=1):
         original = ensure_chunk_anchor(conn, material_id, chunk_id)
         if original["source_version"] != source["id"] or not original["start"] <= start < end <= original["end"]:
             raise HTTPException(422, "出处锚点不在声明的原文片段内")
+    position = None
+    if chunk_id:
+        row = conn.execute(
+            "SELECT position FROM chunks WHERE id=? AND material_id=?", (chunk_id, material_id)
+        ).fetchone()
+        position = row[0] if row else None
+    anchor["locator"] = business_locator(anchor["locator"], quote, position)
     return _ref(anchor, chunk_id, ref)

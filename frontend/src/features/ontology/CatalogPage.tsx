@@ -1,4 +1,4 @@
-import { Input, Select } from 'antd';
+import { Alert, Button, Input, Select } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { Link, useSearchParams } from 'react-router-dom';
 import { lazy, Suspense, useState } from 'react';
@@ -15,7 +15,8 @@ import {
   formatDateTime,
 } from '../../ui';
 import { ResourceState, useResource } from '../admin/shared';
-import { useBuildIdentity } from '../build/shared';
+import { useBuildIdentity, useLifetime } from '../build/shared';
+import { apiBlob } from '../../api/client';
 import { askHref, sentence } from '../build/model';
 import { CatalogFilters, pillars, pillarKinds, type Pillar } from './CatalogFilters';
 import { ManualAssetCreate } from './ManualAssetCreate';
@@ -38,6 +39,24 @@ function Catalog() {
   const identity = useBuildIdentity();
   const professional = useUiStore((state) => state.viewMode === 'professional');
   const [text, setText] = useState(params.get('q') || '');
+  const [exportError, setExportError] = useState('');
+  const lifetime = useLifetime();
+  async function downloadRecord(item: Item) {
+    const signal = lifetime.current?.signal;
+    setExportError('');
+    try {
+      const record = await apiBlob('/applications/' + encodeURIComponent(item.id) + '/export', { signal });
+      if (signal?.aborted) return;
+      const url = URL.createObjectURL(record),
+        anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = item.title + '.json';
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    } catch (error) {
+      if (!signal?.aborted) setExportError(error instanceof Error ? error.message : copy.r2_failure);
+    }
+  }
   const kind = params.get('kind') || '',
     page = Math.max(1, Number(params.get('page')) || 1);
   const pillar = Object.hasOwn(pillars, params.get('pillar') ?? '')
@@ -121,6 +140,11 @@ function Catalog() {
       render: (_, item) => (
         <div className={styles.actions}>
           <Link to={elementHref(item.id, item.kind, !identity.canRead)}>{copy.r3_main_catalog_open}</Link>
+          {identity.canRead && params.get('record_type') === 'analysis_run' && item.kind === 'issue' && (
+            <Button type="link" onClick={() => void downloadRecord(item)}>
+              {copy.r4bl_export_record}
+            </Button>
+          )}
           {identity.canRead && item.status === 'published' && (
             <Link to={askHref(item.id)}>{copy.r3_main_ask}</Link>
           )}
@@ -148,6 +172,7 @@ function Catalog() {
       }
     >
       <div className={styles.toolbar}>
+        {exportError && <Alert type="error" role="alert" title={exportError} />}
         <Select
           aria-label={copy.r4bl_pillar}
           value={pillar}

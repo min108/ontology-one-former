@@ -137,5 +137,5 @@ class Discovery(unittest.TestCase):
         for kind in ("control", "tenant"):
             self.assertEqual(
                 [m.version for m in migrations.discover(kind)],
-                [1, 2, 3, 4, 5, 6],
+                list(range(1, 8 if kind == "tenant" else 7)),
             )

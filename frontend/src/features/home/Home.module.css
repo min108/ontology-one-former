@@ -18,6 +18,10 @@
   gap: var(--zy-space-5);
 }
 
+.readerColumns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .links,
 .recent,
 .files {
