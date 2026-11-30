@@ -136,7 +136,7 @@ it('guards multipart progress, credentials and late responses through a workspac
   originalWindow.addEventListener('ontology:unauthorized', unauthorized);
   try {
     const form = new FormData();
-    form.set('file', new File(['一份材料'], 'file.txt'));
+    form.set('file', new File(['document'], 'file.txt'));
     const next = uploadForm('/materials/upload', form, (n) => events.push(n));
     expect(sent).toHaveLength(1);
     const xhr = sent[0];
