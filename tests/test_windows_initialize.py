@@ -3,7 +3,9 @@
 import io
 import json
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from backend.security import store
@@ -14,17 +16,52 @@ class InitializeTests(unittest.TestCase):
     def test_progress_contains_only_run_phase_and_counts(self):
         with (
             patch.dict(os.environ, {"ONTOLOGY_INITIALIZATION_RUN_ID": "a" * 32}),
-            patch("backend.platform_io.atomic_write") as write,
+            tempfile.TemporaryDirectory() as directory,
         ):
-            progress = windows_initialize.ProgressWriter()
+            progress = windows_initialize.ProgressWriter(Path(directory))
             progress("tenants", 51, 51)
             progress("bootstrap")
-            value = json.loads(write.call_args.args[1])
+            value = windows_initialize.read_progress(Path(directory))
             self.assertEqual(value, {"run_id": "a" * 32, "phase": "bootstrap", "completed": 51, "total": 51})
             with self.assertRaises(ValueError):
                 progress("account-secret")
             with self.assertRaises(ValueError):
                 progress("tenants", True, 51)
+
+    def test_progress_updates_do_not_replace_a_leaf_during_a_read(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+
+        from backend.platform_io import file_lock, secure_open
+
+        clock = [100]
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"ONTOLOGY_INITIALIZATION_RUN_ID": "a" * 32}):
+            root = Path(tmp)
+            writer = windows_initialize.ProgressWriter(root, clock=lambda: clock[0])
+            writer("backup", 1, 10000)
+            writer("backup", 2, 10000)
+            self.assertEqual(windows_initialize.read_progress(root)["completed"], 1)
+            clock[0] += 1
+            entered = Event()
+
+            def advance() -> None:
+                entered.set()
+                writer("backup", 3, 10000)
+
+            with ThreadPoolExecutor(1) as worker:
+                with (
+                    secure_open(root / "migration-progress.lock", "rb", require_private=True) as lease,
+                    file_lock(lease, shared=True),
+                    secure_open(root / "migration-progress.json", "rb", require_private=True) as original,
+                ):
+                    future = worker.submit(advance)
+                    self.assertTrue(entered.wait(3))
+                    self.assertEqual(json.loads(original.read())["completed"], 1)
+                    self.assertFalse(future.done())
+                future.result(timeout=3)
+            self.assertEqual(windows_initialize.read_progress(root)["completed"], 3)
+            writer("tenants", 4, 10000)
+            self.assertEqual(windows_initialize.read_progress(root)["phase"], "tenants")
 
     def invoke(self, body, row):
         stdin = MagicMock()

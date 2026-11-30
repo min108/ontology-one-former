@@ -140,11 +140,9 @@ class MysqlDiagnostics:
 
 
 def read_migration_progress():
-    with secure_open(LOCAL / "migration-progress.json", "rb", require_private=True) as stream:
-        raw = stream.read(4097)
-    if len(raw) > 4096:
-        raise ValueError("Invalid migration progress")
-    return json.loads(raw)
+    from ops.windows_initialize import read_progress
+
+    return read_progress(LOCAL)
 
 
 class MigrationWatch:
@@ -896,14 +894,19 @@ class Supervisor:
             from ops.windows_diagnostics import FAILURE_COMPONENTS, FAILURE_TYPES
 
             location = re.fullmatch(
-                rb"LOCAL_INIT ([a-z_]+) ([0-9]{1,6}) ([A-Za-z]+) ([0-9]{1,5})", migration_error.strip()
+                rb"LOCAL_INIT ([a-z_]+) ([0-9]{1,6}) ([A-Za-z]+) ([0-9]{1,5})(?: ([a-z_]+) ([0-9]{1,6}))?",
+                migration_error.strip(),
             )
             if location:
-                component, line, category, number = [v.decode("ascii") for v in location.groups()]
+                component, line, category, number, caller, caller_line = [
+                    v.decode("ascii") if v else "" for v in location.groups()
+                ]
                 if component in FAILURE_COMPONENTS | {"unknown"} and category in FAILURE_TYPES | {"Other"}:
                     diagnostic.update(
                         init_component=component, init_line=int(line), init_exception=category, init_number=int(number)
                     )
+                    if caller in FAILURE_COMPONENTS and caller_line:
+                        diagnostic.update(init_caller=caller, init_caller_line=int(caller_line))
             if self.migration_watch.error:
                 diagnostic["code"] = self.migration_watch.error
             try:

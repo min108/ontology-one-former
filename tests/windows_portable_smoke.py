@@ -211,6 +211,7 @@ class Acceptance:
                     "code",
                     "migration_phase",
                     "init_component",
+                    "init_caller",
                     "init_exception",
                 ):
                     item = diagnostic.get(name)
@@ -222,6 +223,7 @@ class Acceptance:
                         safe[name] = item
                 for name in (
                     "init_line",
+                    "init_caller_line",
                     "init_number",
                     "native_error",
                     "winerror",

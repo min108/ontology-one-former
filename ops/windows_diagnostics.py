@@ -44,10 +44,13 @@ FAILURE_TYPES = frozenset(
 def failure_location(error: Exception) -> str:
     root = Path(__file__).resolve().parents[1]
     component, line = "unknown", 0
+    caller, caller_line = "", 0
     frame = error.__traceback__
     while frame:
         file = Path(frame.tb_frame.f_code.co_filename)
         if file.stem in FAILURE_COMPONENTS and file.is_relative_to(root):
+            if file.stem == "platform_io" and component not in {"platform_io", "unknown"}:
+                caller, caller_line = component, line
             component, line = file.stem, frame.tb_lineno
         frame = frame.tb_next
     category = type(error).__name__
@@ -58,9 +61,10 @@ def failure_location(error: Exception) -> str:
         and error.args
     ):
         code = error.args[0]
-    return "LOCAL_INIT {} {} {} {}".format(
+    location = "LOCAL_INIT {} {} {} {}".format(
         component,
         line,
         category if category in FAILURE_TYPES else "Other",
         code if type(code) is int and 0 <= code < 65536 else 0,
     )
+    return location + (f" {caller} {caller_line}" if caller and component == "platform_io" else "")

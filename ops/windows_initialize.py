@@ -22,19 +22,39 @@ PROGRESS_PHASES = (
 )
 
 
+def read_progress(directory):
+    from backend.platform_io import file_lock, secure_open
+
+    # A native rename of an existing progress file can fail while a reader has the old leaf open.
+    # Hold a stable sibling lock through the complete read. A busy writer is polled on the next tick.
+    with (
+        secure_open(directory / "migration-progress.lock", "rb", require_private=True) as lease,
+        file_lock(lease, shared=True, blocking=False),
+        secure_open(directory / "migration-progress.json", "rb", require_private=True) as stream,
+    ):
+        raw = stream.read(4097)
+    if len(raw) > 4096:
+        raise ValueError("Invalid migration progress")
+    return json.loads(raw)
+
+
 class ProgressWriter:
     """Private installation metadata, never SQL, account names or secrets."""
 
-    def __init__(self):
+    def __init__(self, directory=None, *, clock=None):
         import re
+        import time
 
         self.run_id = os.environ.get("ONTOLOGY_INITIALIZATION_RUN_ID", "")
         if not re.fullmatch("[0-9a-f]{32}", self.run_id):
             raise ValueError("Missing initialization run identity")
         self.completed, self.total = 0, 0
+        self.directory = directory if directory is not None else Path(__file__).resolve().parents[1] / "data" / "local"
+        self.clock = clock or time.monotonic
+        self.phase, self.last_write = None, 0.0
 
     def __call__(self, phase, completed=None, total=None):
-        from backend.platform_io import atomic_write
+        from backend.platform_io import atomic_write, file_lock, secure_open
 
         if phase not in PROGRESS_PHASES:
             raise ValueError("Invalid initialization phase")
@@ -42,11 +62,18 @@ class ProgressWriter:
             if type(completed) is not int or type(total) is not int or not 0 <= completed <= total <= 10000:
                 raise ValueError("Invalid initialization progress")
             self.completed, self.total = completed, total
+        now = self.clock()
+        if phase == self.phase and now - self.last_write < 0.5:
+            return
         value = {"run_id": self.run_id, "phase": phase, "completed": self.completed, "total": self.total}
-        atomic_write(
-            Path(__file__).resolve().parents[1] / "data" / "local" / "migration-progress.json",
-            json.dumps(value, separators=(",", ":")).encode("ascii"),
-        )
+        with (
+            secure_open(self.directory / "migration-progress.lock", "a+b", require_private=True) as lease,
+            file_lock(lease),
+        ):
+            atomic_write(
+                self.directory / "migration-progress.json", json.dumps(value, separators=(",", ":")).encode("ascii")
+            )
+        self.phase, self.last_write = phase, now
 
 
 def main(progress=None):
