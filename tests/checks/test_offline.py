@@ -62,6 +62,9 @@ class OfflineTests(unittest.TestCase):
         self.assertEqual(scan_text(r'value.replace(/\//g,"%2F")', "frontend/dist/a.js"), [])
 
     def test_graph_notices_and_inline_data_do_not_exempt_runtime_hosts(self) -> None:
+        self.assertTrue(
+            scan_text('fetch("https://outside.invalid/image.png")', "frontend/dist/static/GraphCanvas-demo.js")
+        )
         path = "frontend/dist/static/GraphPage-demo.js"
         gif = '"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"'
         self.assertEqual(scan_text(gif, path), [])

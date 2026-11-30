@@ -161,7 +161,7 @@ GRAPH_DATA_HASHES = {
 
 
 def graph_literals(text: str, path: str) -> str:
-    if not re.fullmatch(r"frontend/dist/static/GraphPage-[a-zA-Z0-9_-]+\.js", path):
+    if not re.fullmatch(r"frontend/dist/static/Graph(?:Page|Canvas)-[a-zA-Z0-9_-]+\.js", path):
         return text
 
     def inspect(match: re.Match) -> str:
