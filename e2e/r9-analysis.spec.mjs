@@ -41,7 +41,7 @@ test('R9 governed demo assistant obtains eight violations and three uncertain de
  }
  await expect(ready).toBeVisible({timeout:100000});
  await button(tenant,c.r5_demo_enter).click();
- await expect(page).toHaveURL(/\/ontology\/objects$/);await page.goto('/apply/assistant');
+ await expect(page).toHaveURL(url => url.pathname === '/ontology/objects');await page.goto('/apply/assistant');
  await page.getByLabel(c.r7_question,{exact:true}).fill('请核对已到期的履约保证金，有多少逾期未退，多少待核实？');
  const tool=page.getByRole('combobox',{name:c.r7_operation,exact:true});await tool.click();await tool.fill('核对台账中的业务规则');
  await page.locator('.ant-select-item-option').filter({hasText:'核对台账中的业务规则'}).first().click();

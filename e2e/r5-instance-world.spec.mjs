@@ -22,7 +22,7 @@ test('R5 signed demo discovers published objects, graph and rule findings', asyn
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await capture(page, 'demo');
     await button(tenant, c.r5_demo_enter).click();
-    await expect(page).toHaveURL(/\/ontology\/objects$/);
+    await expect(page).toHaveURL(url => url.pathname === '/ontology/objects');
     await expect(page.getByText(/演示空间 · 业务数据均为合成资料/)).toBeVisible();
     const ot = page.getByRole('link', { name: '【演示】保证金记录', exact: true });
     await expect(ot).toBeVisible();
@@ -67,7 +67,7 @@ test('R5 signed demo discovers published objects, graph and rule findings', asyn
     await capture(page, 'source-row');
     await page.goto('/demo-space');
     await button(page, c.r5_demo_exit).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(url => url.pathname === '/');
     await expect(page.getByText(/演示空间 · 业务数据均为合成资料/)).toHaveCount(0);
   } finally {
     await context.close();
