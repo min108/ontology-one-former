@@ -41,12 +41,12 @@ export function secondaryPaths(workspace, role, permissions) {
     "/": [],
     "/build": [
       "/build/intake",
-      "/materials",
-      "/datasets",
+      "/build/sources",
+      "/build/ledgers",
       "/data-sources",
       "/experience",
       "/skill-development",
-      "/projects",
+      "/build/scenarios",
       "/work",
     ],
     "/ontology": [
