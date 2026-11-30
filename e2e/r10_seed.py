@@ -24,13 +24,13 @@ def seed() -> None:
         tenant = directory.manage(
             admin, OrgManageInput(action="create", name="工程档案核验中心", category="subsidiary", parent_id="hq")
         )
-        for user, org, role in (("owner", tenant, "admin"), ("review", tenant, "reviewer"), ("officer", "hq", "admin")):
+        for user, org, role in (("owner", tenant, "admin"), ("reviewer", tenant, "reviewer"), ("officer", "hq", "admin")):
             uid = store.create_user(
                 admin,
                 username="r10." + user,
                 tenant_id=org,
                 role=role,
-                display_name="工程档案" + user,
+                display_name={"owner": "工程档案负责人", "reviewer": "工程档案审核人", "officer": "集团接入经办人"}[user],
                 password="SyntheticFixture9!",
                 must_change_password=False,
             )
@@ -39,7 +39,7 @@ def seed() -> None:
                 helper.invoke(
                     client, "user.group_duty", {"user_id": uid, "enabled": True, "reason": "审核档案共享标准"}
                 )
-        owner, reviewer = helper.login("r10.owner"), helper.login("r10.review")
+        owner, reviewer = helper.login("r10.owner"), helper.login("r10.reviewer")
         original = helper.evidence(owner, "工程档案移交时按份登记，每次交接均登记清册份数并由经办人签收。")
         draft = helper.invoke(
             owner,

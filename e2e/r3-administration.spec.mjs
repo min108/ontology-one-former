@@ -272,15 +272,7 @@ test("R3 new administration and landing pages: structural baseline and leakage",
     ]) {
       await admin.page.goto(path);
       if (path === "/apply") {
-        // /apply remains the legacy application redirect; integration has its dedicated U6 suite.
-        await expect(admin.page.locator("[data-legacy-page]")).toBeVisible();
-        await admin.page.waitForLoadState("networkidle");
-        await checkStructure(
-          admin.page,
-          "retained" + path.replaceAll("/", "-"),
-          { legacy: true },
-        );
-        continue;
+        await expect(admin.page).toHaveURL((url) => url.pathname === "/apply/skills");
       }
       await expect
         .soft(admin.page.locator("[data-page-title]"), path + " page skeleton")
@@ -297,29 +289,29 @@ test("R3 new administration and landing pages: structural baseline and leakage",
 const parents = {
   briefing: ["/", "/"],
   group: ["/ontology", "/group"],
-  experience: ["/build", "/experience"],
+  experience: ["/build", "/build/sources?tab=interviews"],
   impact: ["/govern", "/impact"],
   work: ["/build", "/work"],
-  materials: ["/build", "/materials"],
-  material: ["/build", "/materials"],
-  projects: ["/build", "/projects"],
-  project: ["/build", "/projects"],
+  materials: ["/build", "/build/sources"],
+  material: ["/build", "/build/sources"],
+  projects: ["/build", "/build/scenarios"],
+  project: ["/build", "/build/scenarios"],
   task: ["/build", "/work"],
-  assets: ["/ontology", "/assets"],
-  asset: ["/ontology", "/assets"],
-  authority: ["/ontology", "/authority"],
-  "authority-detail": ["/ontology", "/authority"],
-  collection: ["/ontology", "/assets"],
-  datasets: ["/build", "/datasets"],
-  dataset: ["/build", "/datasets"],
+  assets: ["/ontology", "/ontology/catalog"],
+  asset: ["/ontology", "/ontology/catalog"],
+  authority: ["/ontology", "/build/authority"],
+  "authority-detail": ["/ontology", "/build/authority"],
+  collection: ["/ontology", "/ontology/collections"],
+  datasets: ["/build", "/build/ledgers"],
+  dataset: ["/build", "/build/ledgers"],
   "data-sources": ["/build", "/data-sources"],
   "data-source": ["/build", "/data-sources"],
-  graph: ["/ontology", "/graph"],
+  graph: ["/ontology", "/ontology/graph"],
   applications: ["/apply", "/apply/assistant"],
   maintenance: ["/govern", "/maintenance"],
   "integration-applications": ["/admin", "/integration-applications"],
-  "skill-development": ["/build", "/skill-development"],
-  skill: ["/build", "/skill-development"],
+  "skill-development": ["/build", "/build/skills"],
+  skill: ["/build", "/build/skills"],
 };
 test("R3 A17: expanded rail and all 25 retained routes with legacy bridge", async ({
   browser,
@@ -341,7 +333,9 @@ test("R3 A17: expanded rail and all 25 retained routes with legacy bridge", asyn
         });
         await expect(secondary).toBeVisible();
         await secondary.locator(`a[href="${list}"]`).click();
-        await expect(page).toHaveURL((url) => url.pathname === list);
+        const expected = new URL(list, page.url());
+        await expect(page).toHaveURL((url) => url.pathname === expected.pathname &&
+          [...expected.searchParams].every(([key, value]) => url.searchParams.get(key) === value));
       }
       if (path !== list) {
         const link = page.locator(`a[href="${path}"]`).first();
@@ -350,8 +344,9 @@ test("R3 A17: expanded rail and all 25 retained routes with legacy bridge", asyn
       }
       await expect(page.locator("main")).toBeVisible();
       await page.waitForLoadState("networkidle");
-      if (name === "integration-applications") {
-        await expect(page.locator('[data-page-template="list"]')).toBeVisible();
+      if (["integration-applications", "applications", "group"].includes(name)) {
+        await expect(page.locator("[data-page-title]")).toBeVisible();
+        if (name === "integration-applications") await expect(page.locator('[data-page-template="list"]')).toBeVisible();
         await checkStructure(page, `legacy-${name}`);
       } else {
         await expect(page.locator("[data-legacy-page]")).toBeVisible();
