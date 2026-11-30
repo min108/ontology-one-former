@@ -889,7 +889,7 @@ class Supervisor:
             self.migration_watch.cancelled()
             diagnostic = safe_diagnostic(exc, self.phase)
             diagnostic.update(self.migration_watch.metadata())
-            from ops.windows_initialize import FAILURE_COMPONENTS, FAILURE_TYPES
+            from ops.windows_diagnostics import FAILURE_COMPONENTS, FAILURE_TYPES
 
             location = re.fullmatch(
                 rb"LOCAL_INIT ([a-z_]+) ([0-9]{1,6}) ([A-Za-z]+) ([0-9]{1,5})", migration_error.strip()
