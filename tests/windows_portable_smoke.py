@@ -201,7 +201,15 @@ class Acceptance:
             diagnostic = value.get("diagnostic") if isinstance(value, dict) else None
             if isinstance(diagnostic, dict):
                 safe = {}
-                for name in ("phase", "exception", "operation", "code", "migration_phase"):
+                for name in (
+                    "phase",
+                    "exception",
+                    "operation",
+                    "code",
+                    "migration_phase",
+                    "init_component",
+                    "init_exception",
+                ):
                     item = diagnostic.get(name)
                     if (
                         isinstance(item, str)
@@ -210,6 +218,8 @@ class Acceptance:
                     ):
                         safe[name] = item
                 for name in (
+                    "init_line",
+                    "init_number",
                     "native_error",
                     "winerror",
                     "errno",

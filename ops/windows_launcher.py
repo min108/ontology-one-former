@@ -874,8 +874,9 @@ class Supervisor:
             [self.runtime["python"], "-I", "-X", "utf8", "-B", ROOT / "ops" / "windows_initialize.py"],
             environment,
         )
+        migration_error = b""
         try:
-            migration.communicate(
+            _, migration_error = migration.communicate(
                 json.dumps(bootstrap).encode("utf-8"),
                 timeout=MIGRATION_TIMEOUT + 5,
                 cancelled=self.migration_watch.cancelled,
@@ -888,6 +889,17 @@ class Supervisor:
             self.migration_watch.cancelled()
             diagnostic = safe_diagnostic(exc, self.phase)
             diagnostic.update(self.migration_watch.metadata())
+            from ops.windows_initialize import FAILURE_COMPONENTS, FAILURE_TYPES
+
+            location = re.fullmatch(
+                rb"LOCAL_INIT ([a-z_]+) ([0-9]{1,6}) ([A-Za-z]+) ([0-9]{1,5})", migration_error.strip()
+            )
+            if location:
+                component, line, category, number = [v.decode("ascii") for v in location.groups()]
+                if component in FAILURE_COMPONENTS | {"unknown"} and category in FAILURE_TYPES | {"Other"}:
+                    diagnostic.update(
+                        init_component=component, init_line=int(line), init_exception=category, init_number=int(number)
+                    )
             if self.migration_watch.error:
                 diagnostic["code"] = self.migration_watch.error
             try:
