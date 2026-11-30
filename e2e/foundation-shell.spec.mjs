@@ -150,8 +150,9 @@ for (const role of roles) {
         ).toBeInViewport();
         await primary(page).locator('a[href="/ontology"]').click();
         await expect(
-          secondary(page).locator('a[href="/assets"]'),
+          secondary(page).locator('a[href="/ontology/catalog"]'),
         ).toBeVisible();
+        await expect(page.getByRole("link", { name: "旧版入口" })).toHaveAttribute("href", "/assets");
         await secondary(page).locator('a[href="/graph"]').click();
         await expect(page).toHaveURL((url) => url.pathname === "/graph");
         // Graph has a separate retained-route acceptance; capture the stable materials view.

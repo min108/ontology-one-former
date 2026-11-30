@@ -51,7 +51,8 @@ export function secondaryPaths(workspace, role, permissions) {
     ],
     "/ontology": [
       "/ontology/catalog",
-      "/assets",
+      "/ontology/institution",
+      "/ontology/collections",
       "/authority",
       "/graph",
       ...(permissions.includes("federation.read") ? ["/group"] : []),
