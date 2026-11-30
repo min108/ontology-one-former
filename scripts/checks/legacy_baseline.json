@@ -93,6 +93,8 @@
     "pages/Overview.tsx",
     "auth.css",
     "pages/Administration.tsx",
-    "pages/Security.tsx"
+    "pages/Security.tsx",
+    "components/harness-activity.css",
+    "components/legacy-harness-conversation.css"
   ]
 }
