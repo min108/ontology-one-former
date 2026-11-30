@@ -30,10 +30,17 @@ test('R9 governed demo assistant obtains eight violations and three uncertain de
  test.setTimeout(200000);const {page,context}=await login(browser,'superadmin');
  try{
  await page.goto('/admin/demo');const tenant=page.getByRole('row').filter({hasText:'中信建设'});
- await expect(tenant).toBeVisible();await button(tenant,c.r5_demo_load).click();
- const loaded=page.waitForResponse(r=>r.url().includes('demo.manage_pack')&&r.request().method()==='POST');
- await button(page.getByRole('dialog'),c.r5_demo_confirm).click();expect((await loaded).ok()).toBe(true);
- await expect(tenant.getByText(c.r5_demo_ready,{exact:true})).toBeVisible({timeout:100000});await button(tenant,c.r5_demo_enter).click();
+ await expect(tenant).toBeVisible();
+ const ready = tenant.getByText(c.r5_demo_ready, {exact:true});
+ if (!(await ready.isVisible())) {
+   await button(tenant,c.r5_demo_load).click();
+   const loaded = page.waitForResponse(r => r.url().includes('demo.manage_pack') && r.request().method() === 'POST');
+   await button(page.getByRole('dialog'),c.r5_demo_confirm).click();
+   const response = await loaded;
+   expect(response.ok(),await response.text()).toBe(true);
+ }
+ await expect(ready).toBeVisible({timeout:100000});
+ await button(tenant,c.r5_demo_enter).click();
  await expect(page).toHaveURL(/\/ontology\/objects$/);await page.goto('/apply/assistant');
  await page.getByLabel(c.r7_question,{exact:true}).fill('请核对已到期的履约保证金，有多少逾期未退，多少待核实？');
  const tool=page.getByRole('combobox',{name:c.r7_operation,exact:true});await tool.click();await tool.fill('核对台账中的业务规则');
