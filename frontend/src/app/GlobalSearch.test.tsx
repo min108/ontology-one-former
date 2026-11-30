@@ -194,7 +194,7 @@ it.each([
   ['historic_kind', '/assets/'],
   ['position', '/ontology/elements/'],
 ])('opens %s on its working page with an encoded local identity', (kind, path) => {
-  const [item] = parseSearchItems({ items: [{ kind, id: 'A/B?', href: 'https://invalid.example/' }] });
+  const [item] = parseSearchItems({ items: [{ kind, id: 'A/B?', href: '/unrelated/record' }] });
   expect(item.href).toBe(path + 'A%2FB%3F');
 });
 
