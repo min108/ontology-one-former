@@ -66,6 +66,7 @@ describe('workspace navigation contracts', () => {
 describe('saved legacy links', () => {
   for (const [from, to] of [
     ['/security', '/account/security'],
+    ['/integration-applications', '/admin/integrations'],
     ['/administration', '/admin/users'],
     ['/settings', '/admin/model'],
   ]) {

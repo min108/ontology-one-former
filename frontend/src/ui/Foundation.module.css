@@ -39,6 +39,10 @@
   padding: var(--zy-none) var(--zy-space-6) var(--zy-space-6);
 }
 
+.fold:not([open]) > .fold-body {
+  display: none;
+}
+
 .caption {
   color: var(--zy-color-text-secondary);
   font-size: var(--zy-font-caption);

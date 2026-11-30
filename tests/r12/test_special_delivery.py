@@ -1,8 +1,13 @@
+import asyncio
 import io
+import json
 import os
+import time
 import unittest
+from unittest.mock import patch
 
 from docx import Document
+from fastapi.testclient import TestClient
 from httpx import Response
 
 from tests.r2 import test_build
@@ -92,3 +97,268 @@ class SpecialArchives(unittest.TestCase):
         self.assertEqual(maker.get(edition + "/export?format=docx").content, raw.content)
         for suffix in ("", "/export", "/export?format=json", "/export?format=docx"):
             self.assertEqual(foreign.get(edition + suffix).status_code, 404)
+
+    def test_shared_capabilities_gate_review_and_reuse_original_records(self) -> None:
+        maker, reviewer, foreign = (self.login(name) for name in ("fixture.builder", "fixture.reviewer", "r2.other"))
+
+        def call(person: TestClient, name: str, **body: object) -> Response:
+            return person.post("/api/v2/capabilities/special." + name + ":invoke", json=body)
+
+        saved = self.ok(call(maker, "save", title="上期票据回访", scope="核对原件签收时间"))["data"]
+        key = {"project_id": saved["id"]}
+        original = "/api/special-projects/" + saved["id"]
+        self.assertEqual(self.ok(call(maker, "list", search="上期票据回访"))["data"]["items"][0]["id"], saved["id"])
+        self.assertEqual(call(foreign, "check_delivery", **key).status_code, 404)
+        self.assertEqual(call(maker, "save", **key, version=245, scope="过期修改").status_code, 409)
+        source = self.ok(
+            maker.post(
+                "/api/materials/upload", files={"file": ("签收.txt", "本期货物已经签收。".encode(), "text/plain")}
+            )
+        )
+        self.ok(
+            call(
+                maker,
+                "collect",
+                **key,
+                material_ids=[source["id"]],
+                registration={
+                    "category": "working_paper",
+                    "disposition": "usable",
+                    "reviewed": True,
+                    "classification_confirmed": True,
+                },
+            )
+        )
+        matter = self.ok(call(maker, "save_matter", **key, title="到货签收"))["data"]["id"]
+        evidence = self.ok(
+            call(
+                maker,
+                "save_evidence",
+                **key,
+                matter_id=matter,
+                source_ref={"source_id": source["id"], "quote": "本期货物已经签收"},
+                stance="supports",
+                note="以本期签收单为准",
+            )
+        )["data"]["id"]
+        self.assertEqual(
+            call(
+                maker,
+                "review_evidence",
+                **key,
+                evidence_id=evidence,
+                version=1,
+                review_state="confirmed",
+                note="原件已查",
+            ).status_code,
+            403,
+        )
+        self.ok(
+            call(
+                reviewer,
+                "review_evidence",
+                **key,
+                evidence_id=evidence,
+                version=1,
+                review_state="confirmed",
+                note="原件已查",
+            )
+        )
+        current = self.ok(maker.get(original + "/workspace"))
+        data = {
+            **key,
+            "matter_id": matter,
+            "version": current["matters"][0]["version"],
+            "review_state": "checked",
+            "review_note": "确认签收原件",
+        }
+        self.assertEqual(call(maker, "review_matter", **data).status_code, 403)
+        self.ok(call(reviewer, "review_matter", **data))
+        check = self.ok(call(reviewer, "check_delivery", **key))["data"]
+        self.assertTrue(check["ready"], check)
+        version = self.ok(maker.get(original + "/workspace"))["project"]["version"]
+        delivery = {**key, "version": version, "note": "逐项核对本期签收单"}
+        self.assertEqual(call(maker, "deliver", **delivery).status_code, 403)
+        archived = self.ok(call(reviewer, "deliver", **delivery))["data"]
+        downloaded = self.ok(call(maker, "export", **key, delivery_id=archived["id"], format="docx"))["data"]["href"]
+        self.assertEqual(
+            maker.get(downloaded).content,
+            maker.get(original + "/deliveries/" + archived["id"] + "/export?format=docx").content,
+        )
+        self.assertEqual(call(foreign, "export", **key, delivery_id=archived["id"]).status_code, 404)
+
+    def test_leased_refinement_opens_one_proposal_and_excludes_an_unverified_quote(self) -> None:
+        from backend import jobs
+
+        maker = self.login("fixture.builder")
+        call = test_build.BuildMySQL.invoke
+        pid = call(self, maker, "special.save", {"title": "仓库盘点复核", "scope": "核对本次盘点与交接记录"})["id"]
+        base = "/api/special-projects/" + pid + "/workspace"
+        quotes = ["三号仓库于本期完成原材料盘点。", "交接单已经由主管当场复核并签收。"]
+        ids = [
+            self.ok(maker.post("/api/materials/upload", files={"file": ("现场记录.txt", q.encode(), "text/plain")}))[
+                "id"
+            ]
+            for q in quotes
+        ]
+        call(
+            self,
+            maker,
+            "special.collect",
+            {
+                "project_id": pid,
+                "material_ids": ids,
+                "registration": {
+                    "category": "working_paper",
+                    "disposition": "usable",
+                    "classification_confirmed": True,
+                    "reviewed": True,
+                },
+            },
+        )
+        matter = call(self, maker, "special.save_matter", {"project_id": pid, "title": "核验两处签收"})["id"]
+        with patch("backend.ai.config", return_value={"api_key": "test-provider"}):
+            queued = call(
+                self, maker, "special.refine", {"project_id": pid, "material_ids": ids, "matter_ids": [matter]}
+            )
+
+        async def provider(messages: list[dict[str, str]], structured: bool) -> str:
+            self.assertTrue(structured)
+            packet = json.loads(messages[-1]["content"])
+            if "原材料" in packet:
+                self.assertEqual({r["material_id"] for r in packet["原材料"]}, set(ids))
+                candidate = {
+                    "kind": "knowledge",
+                    "title": "现场交接核对",
+                    "content": "以盘点与签收的两份原始记录核对本期物料交接。",
+                    "matter_ids": [matter],
+                    "source_refs": [{"source_id": sid, "quote": q} for sid, q in zip(ids, quotes, strict=True)],
+                }
+                invented = {
+                    **candidate,
+                    "title": "待排除的引句",
+                    "source_refs": [{"source_id": ids[0], "quote": "未记载的金额"}],
+                }
+                return json.dumps({"candidates": [candidate, invented]})
+            return json.dumps({"candidates": packet["candidates"]})
+
+        with patch("backend.ai.complete", side_effect=provider) as generation:
+            deadline = time.monotonic() + 25
+            while time.monotonic() < deadline:
+                if not asyncio.run(jobs.run_one()):
+                    time.sleep(0.1)
+                    continue
+                workspace = self.ok(maker.get(base))
+                record = next(j for j in workspace["jobs"] if j["id"] == queued["id"])
+                if record["status"] in {"failed", "completed"}:
+                    break
+            else:
+                self.fail("已提交的任务在租约期限内未完成")
+        self.assertEqual(record["status"], "completed", record)
+        generation.assert_awaited()
+        self.assertEqual(generation.await_count, 2)
+        result = record["result"]
+        self.assertEqual([item["title"] for item in result["invalid_candidates"]], ["待排除的引句"])
+        self.assertEqual(len(result["candidate_ids"]), 1)
+        self.assertEqual(set(result["coverage"]), set(ids))
+        self.assertEqual(workspace["outputs"], [])
+        view = self.ok(maker.get("/api/v2/changesets/" + result["changeset_id"]))["data"]
+        self.assertEqual(view["special_project_id"], pid)
+        self.assertEqual([item["after_data"]["id"] for item in view["items"]], result["candidate_ids"])
+        self.assertEqual({r["quote"] for r in view["items"][0]["evidence"]}, set(quotes))
+
+    def test_project_proposal_records_multi_source_decision_and_historical_ids(self) -> None:
+        maker, foreign = (self.login(name) for name in ("fixture.builder", "r2.other"))
+        cap = "/api/v2/capabilities/special."
+
+        def call(name: str, **args: object) -> dict:
+            return self.ok(maker.post(cap + name + ":invoke", json=args))["data"]
+
+        saved = call("save", title="两地签收专项", scope="核对两份原始签收凭据")
+        pid = saved["id"]
+        base = "/api/special-projects/" + pid
+
+        def version() -> int:
+            return self.ok(maker.get(base + "/workspace"))["project"]["version"]
+
+        quotes = ["东部仓库已按单据签收。", "西部仓库已按原件交接。"]
+        mats = [
+            self.ok(maker.post("/api/materials/upload", files={"file": ("签收.txt", q.encode(), "text/plain")}))["id"]
+            for q in quotes
+        ]
+        call(
+            "collect",
+            project_id=pid,
+            material_ids=mats,
+            registration={
+                "category": "working_paper",
+                "disposition": "usable",
+                "reviewed": True,
+                "classification_confirmed": True,
+            },
+        )
+        matter = call("save_matter", project_id=pid, title="核对两处原件")["id"]
+        refs = [{"source_id": sid, "quote": q, "matter_id": matter} for sid, q in zip(mats, quotes, strict=True)]
+        args = {
+            "title": "仓库交接方法",
+            "kind": "knowledge",
+            "content": "分别核对两处签收凭据。",
+            "matter_ids": [matter],
+            "source_refs": refs,
+        }
+        cid = call("save_candidate", project_id=pid, version=version(), **args)["id"]
+        proposal = call("form_proposal", project_id=pid, version=version(), candidate_ids=[cid])["changeset_id"]
+        path = "/api/v2/changesets/" + proposal
+        initial = self.ok(maker.get(path))["data"]
+        self.assertEqual(initial["special_project_id"], pid)
+        item = initial["items"][0]
+        self.assertEqual(item["after_data"]["id"], cid)
+        self.assertEqual([r["quote"] for r in item["evidence"]], quotes)
+        self.assertEqual(foreign.get(path).status_code, 404)
+        stale = version()
+        call(
+            "decide_candidate",
+            project_id=pid,
+            version=stale,
+            candidate_id=cid,
+            action="defer",
+            reason="月底补充签收件",
+            followup_owner="本期经办人",
+        )
+        self.assertEqual(self.ok(maker.get(path))["data"]["items"][0]["decision"], "deferred")
+        self.assertEqual(
+            maker.post(
+                cap + "decide_candidate:invoke",
+                json={
+                    "project_id": pid,
+                    "version": stale,
+                    "candidate_id": cid,
+                    "action": "restore",
+                    "reason": "已收齐",
+                },
+            ).status_code,
+            409,
+        )
+        self.ok(
+            maker.post(base + "/candidates/" + cid + "/review", json={"action": "restore", "reason": "签收件已补充"})
+        )
+        self.assertEqual(self.ok(maker.get(path))["data"]["items"][0]["decision"], "pending")
+        result = call(
+            "decide_candidate",
+            project_id=pid,
+            version=version(),
+            candidate_id=cid,
+            action="adopt",
+            reason="两处签收原件已复核",
+        )
+        final = self.ok(maker.get(path))["data"]["items"][0]
+        self.assertEqual(final["applied_entity_id"], result["entity_id"])
+        asset = self.ok(maker.get("/api/entities/" + result["entity_id"]))
+        self.assertEqual(asset["status"], "draft")
+        self.assertEqual({r["quote"] for r in asset["payload"]["source_refs"]}, set(quotes))
+        self.assertEqual(
+            self.ok(
+                maker.post(base + "/candidates/" + cid + "/review", json={"action": "adopt", "reason": "幂等复核"})
+            )["entity"]["id"],
+            result["entity_id"],
+        )

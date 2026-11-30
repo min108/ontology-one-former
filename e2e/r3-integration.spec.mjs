@@ -14,7 +14,8 @@ test("R3 integration applications: governed operations, one-time credentials and
   page.on("pageerror", (error) => errors.push(error.message));
   try {
     await selectSavedViewMode(page, "simple");
-    await page.goto("/integration-applications");
+    await page.goto("/integration-applications?from=bookmark#access");
+    await expect(page).toHaveURL(/\/admin\/integrations\?from=bookmark#access$/);
     await expect(page.locator("[data-page-title]")).toHaveText(
       c.r3_integration_title,
     );

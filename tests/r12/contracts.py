@@ -3,3 +3,103 @@
 INTRANET = {"user.import": ("L3", "admin.users", {"action": "preview", "format": "csv", "content": "YQ=="})}
 
 INTRANET["user.handoff"] = ("L3", "admin.users", {"action": "list", "user_id": "workforce-user"})
+
+INTRANET.update(
+    {
+        "special.list": ("L0", "draft.read", {}),
+        "special.save": ("L1", "build.edit", {"title": "专项", "scope": "核对本期资料"}),
+        "special.collect": (
+            "L1",
+            "build.edit",
+            {"project_id": "project", "material_ids": ["material"], "registration": {"category": "other"}},
+        ),
+        "special.save_matter": ("L1", "build.edit", {"project_id": "project", "title": "合同核对"}),
+        "special.review_matter": (
+            "L2",
+            "review.decide",
+            {
+                "project_id": "project",
+                "matter_id": "matter",
+                "version": 1,
+                "review_state": "excluded",
+                "review_note": "不在本期范围",
+            },
+        ),
+        "special.save_evidence": (
+            "L1",
+            "build.edit",
+            {
+                "project_id": "project",
+                "matter_id": "matter",
+                "source_ref": {"source_id": "source", "quote": "收到确认函"},
+                "stance": "supports",
+            },
+        ),
+        "special.review_evidence": (
+            "L2",
+            "review.decide",
+            {
+                "project_id": "project",
+                "evidence_id": "evidence",
+                "version": 1,
+                "review_state": "confirmed",
+                "note": "确认引用",
+            },
+        ),
+        "special.refine": (
+            "L1",
+            "build.edit",
+            {"project_id": "project", "material_ids": ["source"], "matter_ids": ["matter"]},
+        ),
+        "special.check_delivery": ("L0", "draft.read", {"project_id": "project"}),
+        "special.deliver": ("L2", "review.decide", {"project_id": "project", "version": 1, "note": "逐项核对原件存档"}),
+        "special.export": ("L0", "draft.read", {"project_id": "project", "delivery_id": "edition", "format": "docx"}),
+    }
+)
+
+INTRANET.update(
+    {
+        "special.save_candidate": (
+            "L1",
+            "build.edit",
+            {
+                "project_id": "project",
+                "version": 1,
+                "kind": "knowledge",
+                "title": "接单",
+                "content": "核对签收件",
+                "matter_ids": ["matter"],
+                "source_refs": [{"source_id": "original", "quote": "已接单"}],
+            },
+        ),
+        "special.decide_candidate": (
+            "L2",
+            "build.edit",
+            {
+                "project_id": "project",
+                "version": 1,
+                "candidate_id": "candidate",
+                "action": "defer",
+                "reason": "待收齐凭据",
+                "followup_owner": "办理人员",
+            },
+        ),
+        "special.form_proposal": (
+            "L1",
+            "build.edit",
+            {"project_id": "project", "version": 1, "candidate_ids": ["candidate"]},
+        ),
+    }
+)
+
+INTRANET["integration.manage"] = (
+    "L3",
+    "admin.users",
+    {
+        "change": {
+            "action": "revoke",
+            "application_id": "test-application",
+            "settings": {"expected_version": 1, "reason": "撤销本次应用凭据"},
+        }
+    },
+)

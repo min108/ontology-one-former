@@ -138,6 +138,7 @@ class ProposalItem(ReadModel):
 
 
 class Proposal(ReadModel):
+    special_project_id: str | None = None
     control_token: str | None = None
     can_submit: bool
     id: str

@@ -48,6 +48,8 @@ const Source = lazy(() =>
   import('../features/build/sources/SourceDesk').then((m) => ({ default: m.SourceDetail })),
 );
 const Ledger = lazy(() => import('../features/build/sources/LedgerPage'));
+const Specials = lazy(() => import('../features/build/specials/SpecialDirectory'));
+const Special = lazy(() => import('../features/build/specials/SpecialWorkspace'));
 const Scenes = lazy(() => import('../features/build/scenarios/SceneDirectory'));
 const TaskPage = lazy(() => import('../features/build/scenarios/TaskPage'));
 const ScenePage = lazy(() => import('../features/build/scenarios/ScenePage'));
@@ -118,6 +120,7 @@ export const completedAdministration = new Set([
   '/admin/orgs',
   '/admin/audit',
   '/admin/model',
+  '/admin/integrations',
   '/admin/backup',
   '/admin/demo',
   '/admin/system',
@@ -178,6 +181,8 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
         <Route path="/build/sources/:id" element={<Source />} />
         <Route path="/build/ledgers" element={<Sources ledger />} />
         <Route path="/build/ledgers/:id" element={<Ledger />} />
+        <Route path="/build/specials" element={<Specials />} />
+        <Route path="/build/specials/:id" element={<Special key={scope + pathname} />} />
         <Route path="/build/scenarios" element={<Scenes />} />
         <Route path="/build/scenarios/:id/tasks/:taskId" element={<TaskPage />} />
         <Route path="/build/scenarios/:id" element={<ScenePage />} />
@@ -220,7 +225,7 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
               }
             />
           ))}
-        {['/security', '/administration', '/settings'].map((path) => (
+        {['/security', '/administration', '/settings', '/integration-applications'].map((path) => (
           <Route key={path} path={path} element={<LegacyRedirect />} />
         ))}
         <Route path="/account/security" element={<Security />} />
@@ -238,7 +243,7 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
         <Route path="/admin/backup" element={<BackupPage />} />
         <Route path="/admin/system" element={<SystemPage />} />
         <Route path="/admin/demo" element={<DemoPage />} />
-        <Route path="/integration-applications" element={<IntegrationApplicationsPage />} />
+        <Route path="/admin/integrations" element={<IntegrationApplicationsPage />} />
         <Route path="/admin/orgs" element={<Organizations />} />
         <Route path="/admin/audit" element={<Audit />} />
         <Route path="/assets/:id" element={<EntityDossierRoute />} />

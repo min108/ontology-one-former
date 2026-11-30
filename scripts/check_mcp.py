@@ -708,7 +708,10 @@ async def run_checks(box, external, ui_access=None):
             builder.login()
             rotate(first)
             success(await caller.call(token(), "ontology_query", q(left)))
-        listed = admin.ok("GET", APPS).text
+        directory = admin.ok("GET", APPS)
+        recent = next(a["recent_calls"] for a in directory.json()["items"] if a["id"] == first["application"]["id"])
+        assert recent["total"] > 0 and recent["last_call"], "Actual MCP calls are missing from the signed directory"
+        listed = directory.text
         assert not any(value in listed for value in tokens)
         assert "token_hash" not in listed
 

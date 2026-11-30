@@ -42,18 +42,18 @@ const application = {
     },
   ],
 };
-vi.mock('@legacy/auth', () => ({
-  useAuth: () => ({
+vi.mock('../../ontology/objects/model', () => ({ invoke: state.api }));
+vi.mock('../shared', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../shared')>()),
+  useManagementSession: () => ({
+    canManage: state.manage && !state.readonly,
     session: {
       user: { id: 'admin' },
       workspace: { tenant_id: 'hq', name: 'Headquarters', readonly: state.readonly },
       permissions: { manage_users: state.manage, can_edit: true },
     },
   }),
-}));
-vi.mock('@legacy/api', () => ({
-  api: state.api,
-  useApi: (path: string) => ({
+  useResource: (path: string) => ({
     reload: state.reload,
     data: path.endsWith('/options')
       ? {
@@ -62,6 +62,7 @@ vi.mock('@legacy/api', () => ({
           tools: [
             {
               name: 'ontology_discover',
+              version: 'v1',
               title: 'Discover business assets',
               description: 'Read allowed business assets',
             },
@@ -130,18 +131,21 @@ it('R3 integration applications retains one-time issuance, clear-on-close, and d
   fireEvent.click(screen.getByRole('button', { name: copy.r3_integration_create }));
   await waitFor(() => expect(screen.getByLabelText(copy.r3_integration_token)).toHaveValue(token));
   expect(state.api).toHaveBeenCalledWith(
-    '/integrations/applications',
-    expect.objectContaining({
-      method: 'POST',
-      body: JSON.stringify({
-        name: 'Procurement reader',
-        description: '',
-        tool_scopes: ['ontology_discover'],
-        mapping_ids: [],
-        delegate_user_id: 'delegate',
-        expires_days: 30,
-      }),
-    }),
+    'integration.manage',
+    {
+      change: {
+        action: 'register',
+        settings: {
+          name: 'Procurement reader',
+          description: '',
+          tool_scopes: ['ontology_discover'],
+          mapping_ids: [],
+          delegate_user_id: 'delegate',
+          expires_days: 30,
+        },
+      },
+    },
+    expect.any(AbortSignal),
   );
   expect(readWorkspaceGuards().dirtyCount).toBe(0);
   fireEvent.click(screen.getByRole('button', { name: copy.r3_integration_token_close }));
@@ -182,17 +186,21 @@ it('R3 integration applications keeps original optimistic version and scope fiel
   fireEvent.click(within(dialog).getByRole('button', { name: copy.r3_integration_save }));
   await waitFor(() =>
     expect(state.api).toHaveBeenCalledWith(
-      '/integrations/applications/' + appId,
-      expect.objectContaining({
-        method: 'PATCH',
-        body: JSON.stringify({
-          name: application.name,
-          description: 'Updated business description',
-          tool_scopes: ['ontology_discover'],
-          mapping_ids: [],
-          expected_version: 2,
-        }),
-      }),
+      'integration.manage',
+      {
+        change: {
+          action: 'update',
+          application_id: appId,
+          settings: {
+            name: application.name,
+            description: 'Updated business description',
+            tool_scopes: ['ontology_discover'],
+            mapping_ids: [],
+            expected_version: 2,
+          },
+        },
+      },
+      expect.any(AbortSignal),
     ),
   );
 });

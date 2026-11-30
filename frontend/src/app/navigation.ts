@@ -31,6 +31,7 @@ const entries: Record<Workspace, RouteEntry[]> = {
     { key: 'experience', label: terms.labels.r8_interview, href: '/build/sources?tab=interviews' },
     { key: 'skills', label: terms.labels.r8_skills, href: '/build/skills' },
     { key: 'projects', label: terms.labels.r6_scenes, href: '/build/scenarios' },
+    { key: 'specials', label: terms.specials.title, href: '/build/specials' },
     { key: 'work', label: terms.labels.shell_work, href: '/work' },
   ],
   ontology: [
@@ -60,7 +61,7 @@ const entries: Record<Workspace, RouteEntry[]> = {
     { key: 'orgs', label: terms.labels.shell_orgs, href: '/admin/orgs' },
     { key: 'users', label: terms.labels.shell_users, href: '/admin/users' },
     { key: 'model', label: terms.labels.shell_model, href: '/admin/model' },
-    { key: 'integrations', label: terms.labels.shell_integrations, href: '/integration-applications' },
+    { key: 'integrations', label: terms.labels.shell_integrations, href: '/admin/integrations' },
     { key: 'backup', label: terms.labels.shell_backup, href: '/admin/backup' },
     { key: 'demo', label: terms.labels.shell_demo, href: '/admin/demo' },
     { key: 'system', label: terms.labels.system_info, href: '/admin/system' },
@@ -166,6 +167,7 @@ export function routeEntry(pathname: string): RouteEntry | undefined {
 export function legacyRedirect(pathname: string, search: string, hash: string): string | null {
   const targets: Record<string, string> = {
     '/security': '/account/security',
+    '/integration-applications': '/admin/integrations',
     '/administration': '/admin/users',
     '/settings': hash === '#demo' ? '/admin/demo' : '/admin/model',
   };

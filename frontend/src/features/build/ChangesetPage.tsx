@@ -2,7 +2,7 @@ import { ConfirmCard } from '../../ui/ConfirmCard';
 import { Alert, Button, DatePicker, Input, Modal, Select } from 'antd';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { api, invokeCapability } from '../../api/client';
 import type {
   CandidatePatch,
@@ -199,6 +199,18 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
       () => resultMessage,
     );
   }
+  if (proposal?.special_project_id)
+    return (
+      <Navigate
+        replace
+        to={
+          '/build/specials/' +
+          encodeURIComponent(proposal.special_project_id) +
+          '?panel=review&proposal=' +
+          encodeURIComponent(id)
+        }
+      />
+    );
   if (!proposal)
     return (
       <PageLayout variant="split" header={<PageHeader title={copy.r2_changeset_title} />}>

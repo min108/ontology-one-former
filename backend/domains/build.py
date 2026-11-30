@@ -397,6 +397,10 @@ def get(ident: str, transaction: db.Connection | None = None) -> dict:
         if not row:
             raise ApiError("NOT_FOUND")
         result = decode(row)
+        if result.get("origin") == "special":
+            from backend.domains.work import proposals
+
+            return proposals.view(conn, result)
         result["items"] = [
             decode(item)
             for item in conn.execute("SELECT * FROM changeset_items WHERE changeset_id=? ORDER BY seq", (ident,))
@@ -541,6 +545,10 @@ def lock_changeset(conn: db.Connection, ident: str) -> dict:
     if not row:
         raise ApiError("NOT_FOUND")
     result = decode(row)
+    if result.get("origin") == "special":
+        from backend.domains.work import proposals
+
+        raise proposals.domain_action(result)
     if result["status"] == "abandoned":
         raise ApiError("PRECONDITION_FAILED", "此方案已关闭，请先恢复核对。")
     return result

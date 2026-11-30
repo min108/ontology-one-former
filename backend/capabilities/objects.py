@@ -28,7 +28,13 @@ from backend.security import visibility
 
 
 def mutation(
-    ident: str, title: str, model: type[StrictModel], permission: str = "build.edit", *, confirm: str = "L1"
+    ident: str,
+    title: str,
+    model: type[StrictModel],
+    permission: str = "build.edit",
+    *,
+    confirm: str = "L1",
+    assistants: list[str] | None = None,
 ) -> Callable:
     return capability(
         id=ident,
@@ -40,7 +46,7 @@ def mutation(
         effect="state_change" if confirm in {"L2", "L3"} else "write_draft",
         confirm=confirm,
         permissions=[permission],
-        assistants=[] if confirm == "L3" else ["builder"],
+        assistants=assistants if assistants is not None else ([] if confirm == "L3" else ["builder"]),
         mcp=False,
         input=model,
         output=InstanceResult,

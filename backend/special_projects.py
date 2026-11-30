@@ -2,7 +2,6 @@
 
 from contextlib import closing
 from collections import Counter
-from copy import deepcopy
 import hashlib, html, json, uuid
 from datetime import date
 from fastapi import APIRouter, HTTPException, Request
@@ -18,10 +17,10 @@ from .domains.work.special_delivery import (
     STANCES,
     authorize_snapshot,
     delivery_word,
-    record_protection,
 )
 from .storage import ScopedActivitySet
 from .security.context import require_context
+from .security.visibility import require_local_element
 
 router = APIRouter()
 _running = ScopedActivitySet()
@@ -74,8 +73,6 @@ def validate_scope(c, payload):
 
 
 def project(c, pid, write=False):
-    from .security.visibility import require_local_element
-
     require_local_element(c, pid, lock=write)
     p = _get(c, pid, "project")
     if p["payload"].get("project_mode") != "special_review":
@@ -91,7 +88,8 @@ def insert(
     eid = eid or uid(kind.upper())
     stamp = now()
     c.execute(
-        "INSERT INTO entities VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO entities(id,kind,title,summary,domain,org_id,status,source_kind,payload,created_at,updated_at,version) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
         (eid, kind, title, summary, domain, org_id, status, source_kind, jd(payload), stamp, stamp, 1),
     )
     log(c, eid, "建立" + ({"matter": "业务事项", "evidence": "依据引用"}.get(kind, KINDS.get(kind, "工作对象"))), title)
@@ -103,7 +101,7 @@ def edge(c, source, target, typ, label, payload=None, status="confirmed"):
         "SELECT 1 FROM relations WHERE source=? AND target=? AND type=? AND status!='rejected'", (source, target, typ)
     ).fetchone():
         c.execute(
-            "INSERT INTO relations VALUES(?,?,?,?,?,?,?)",
+            "INSERT INTO relations(id,source,target,type,label,status,payload) VALUES(?,?,?,?,?,?,?)",
             (uid("REL-SP"), source, target, typ, label, status, jd(payload or {})),
         )
 
@@ -170,6 +168,7 @@ def materials(c, p):
 
 def normalize_ref(c, pid, ref):
     source_id = str(ref.get("material_id") or ref.get("dataset_id") or ref.get("source_id") or "")
+    require_local_element(c, source_id)
     source = _get(c, source_id)
     if not c.execute(
         "SELECT 1 FROM relations WHERE source=? AND target=? AND status!='rejected'", (pid, source_id)
@@ -232,6 +231,7 @@ def normalize_ref(c, pid, ref):
 
 
 def _evidence(c, pid, matter_id, ref, stance, note="", review="pending"):
+    require_local_element(c, matter_id)
     m = _get(c, matter_id, "matter")
     if m["payload"].get("project_id") != pid:
         raise HTTPException(422, "事项不属于本专项。")
@@ -380,7 +380,7 @@ def workspace(pid):
                 "SELECT * FROM entities WHERE kind='collection' AND json_extract(payload,'$.project_id')=?", (pid,)
             )
         ]
-        return {
+        result = {
             "project": p,
             "materials": mats,
             "matters": matters,
@@ -400,6 +400,9 @@ def workspace(pid):
             ],
         }
 
+        authorize_snapshot(c, {**result, "assets": [*outputs, *collections]})
+        return result
+
 
 @router.get("/special-projects/{pid}/workspace")
 def get_workspace(pid: str):
@@ -408,255 +411,72 @@ def get_workspace(pid: str):
 
 @router.post("/special-projects")
 async def create_project(request: Request):
-    b = await request.json()
-    title = str(b.get("title", "")).strip()
-    scope = str(b.get("scope", "")).strip()
-    if not title or not scope:
-        raise HTTPException(422, "请填写专项名称和本次整理范围。")
-    with closing(connect()) as c, c:
-        orgs = [str(x) for x in b.get("subject_org_ids", [])]
-        for oid in orgs:
-            _get(c, oid, "organization")
-        payload = {
-            "project_mode": "special_review",
-            "work_type": b.get("work_type", "专项工作"),
-            "owner": str(b.get("owner", "")),
-            "objective": b.get("objective") or "围绕本次业务实践整理可复用业务资产。",
-            "scope": scope,
-            "work_period": b.get("work_period", ""),
-            "original_work_status": b.get("original_work_status", "已结束"),
-            "original_work_conclusion": b.get(
-                "original_work_conclusion", "以正式报告和原始材料记载为准，整理工作不改变原结论。"
-            ),
-            "subject_org_ids": orgs,
-            "role_periods": b.get("role_periods", []),
-            "material_register": {},
-            "asset_candidates": [],
-            "progress": 0,
-        }
-        validate_scope(c, payload)
-        p = insert(c, "project", title, payload["objective"], payload)
-        log(c, p["id"], "建立专项成果整理档案", scope)
-    return workspace(p["id"])
+    from .domains.work.records import open_record
+
+    body = await request.json()
+    with closing(connect()) as conn, conn:
+        result = open_record(conn, body)
+    return workspace(result)
 
 
 @router.patch("/special-projects/{pid}/scope")
 async def edit_scope(pid: str, request: Request):
-    b = await request.json()
-    with closing(connect()) as c, c:
-        p = project(c, pid, True)
-        if b.get("version") and b["version"] != p["version"]:
-            raise HTTPException(409, "专项档案已更新，请刷新。")
-        for key in (
-            "scope",
-            "objective",
-            "owner",
-            "work_period",
-            "original_work_status",
-            "original_work_conclusion",
-            "role_periods",
-            "subject_org_ids",
-        ):
-            if key in b:
-                p["payload"][key] = b[key]
-        validate_scope(c, p["payload"])
-        _save(c, p, "调整专项整理范围")
-    return workspace(pid)
+    from .domains.work.records import change_scope
+
+    body = await request.json()
+    with closing(connect()) as conn, conn:
+        result = change_scope(conn, pid, body)
+    return workspace(result)
 
 
 @router.post("/special-projects/{pid}/materials")
 async def register_materials(pid: str, request: Request):
-    b = await request.json()
-    ids = list(dict.fromkeys(b.get("material_ids", [])))
-    if not ids or len(ids) > 150:
-        raise HTTPException(422, "每次请选择1至150份材料。")
-    with closing(connect()) as c, c:
-        c.execute("BEGIN IMMEDIATE")
-        p = project(c, pid, True)
-        meta = p["payload"].setdefault("material_register", {})
-        updates = b.get("registration", {})
-        if (
-            updates.get("category", "other") not in CATEGORIES
-            or updates.get("disposition", "pending") not in DISPOSITIONS
-        ):
-            raise HTTPException(422, "资料分类或处理方式无效。")
-        for eid in ids:
-            e = _get(c, eid)
-            if e["kind"] not in ("material", "dataset"):
-                raise HTTPException(422, "请选择原始材料或数据台账。")
-            attach_context(c, eid, pid, role="dataset" if e["kind"] == "dataset" else "source_material")
-            old = meta.get(eid, {})
-            old.update(
-                {
-                    k: v
-                    for k, v in updates.items()
-                    if k
-                    in (
-                        "category",
-                        "disposition",
-                        "reviewed",
-                        "classification_confirmed",
-                        "note",
-                        "related_material_id",
-                        "batch",
-                        "document_stage",
-                    )
-                }
-            )
-            meta[eid] = old
-            if old.get("disposition") in ("duplicate", "superseded"):
-                other = old.get("related_material_id")
-                if not other or other == eid:
-                    raise HTTPException(422, "请指定另一份对应原件或更正版材料。")
-                if _get(c, other)["kind"] not in ("material", "dataset"):
-                    raise HTTPException(422, "重复或更正版来源必须是原始材料或台账。")
-                if not c.execute("SELECT 1 FROM relations WHERE source=? AND target=?", (pid, other)).fetchone():
-                    raise HTTPException(422, "对应材料必须已归集在本专项中。")
-                edge(
-                    c,
-                    eid,
-                    other,
-                    "duplicate_of" if old["disposition"] == "duplicate" else "superseded_by",
-                    "重复来源" if old["disposition"] == "duplicate" else "被更正版替代",
-                )
-            for mid in b.get("matter_ids", []):
-                attach_matter_context(c, eid, pid, matter_id=mid, role="source_material")
-        latest = project(c, pid)
-        latest["payload"]["material_register"] = meta
-        _save(c, latest, "核对专项材料目录", detail=f"本次整理 {len(ids)} 份材料，分类与来源关系保留。")
-    return workspace(pid)
+    from .domains.work.records import collect
+
+    body = await request.json()
+    with closing(connect()) as conn, conn:
+        result = collect(conn, pid, body)
+    return workspace(result)
 
 
 @router.post("/special-projects/{pid}/matters")
 async def create_matter(pid: str, request: Request):
-    b = await request.json()
-    title = str(b.get("title", "")).strip()
-    if not title:
-        raise HTTPException(422, "请填写业务事项名称。")
-    with closing(connect()) as c, c:
-        p = project(c, pid, True)
-        payload = {
-            "project_id": pid,
-            "description": str(b.get("description", "")),
-            "original_finding": str(b.get("original_finding", "")),
-            "original_conclusion": str(b.get("original_conclusion", "")),
-            "original_source_note": str(b.get("original_source_note", "")),
-            "subject_org_ids": b.get("subject_org_ids", []),
-            "work_period": b.get("work_period", p["payload"].get("work_period", "")),
-            "review_state": "pending",
-            "review_note": "",
-        }
-        for oid in payload["subject_org_ids"]:
-            _get(c, oid, "organization")
-        m = insert(c, "matter", title, payload["description"], payload, org_id=p["org_id"])
-        edge(c, pid, m["id"], "contains_matter", "纳入业务事项")
-        _save(c, p, "建立专项业务事项", detail=title)
-    return {"entity": m}
+    from .domains.work.records import add_matter
+
+    body = await request.json()
+    with closing(connect()) as conn, conn:
+        result = add_matter(conn, pid, body)
+    return result
 
 
 @router.patch("/special-projects/{pid}/matters/{mid}")
 async def update_matter(pid: str, mid: str, request: Request):
-    b = await request.json()
-    with closing(connect()) as c, c:
-        p = project(c, pid, True)
-        m = _get(c, mid, "matter")
-        if m["payload"].get("project_id") != pid:
-            raise HTTPException(422, "事项归属不匹配。")
-        if b.get("version") and b["version"] != m["version"]:
-            raise HTTPException(409, "事项已有新版本，请刷新。")
-        for key in (
-            "description",
-            "original_finding",
-            "original_conclusion",
-            "original_source_note",
-            "review_note",
-            "review_state",
-        ):
-            if key in b:
-                m["payload"][key] = str(b[key]).strip()
-        if require_context().role not in ("reviewer", "admin") and any(
-            key in b
-            for key in ("description", "original_finding", "original_conclusion", "original_source_note", "title")
-        ):
-            m["payload"].update(review_state="pending", review_note="")
-        if m["payload"].get("review_state") not in ("pending", "needs_more", "checked", "excluded"):
-            raise HTTPException(422, "事项整理状态无效。")
-        if m["payload"].get("review_state") in ("checked", "excluded") and not m["payload"].get("review_note"):
-            raise HTTPException(422, "请填写核对意见或不纳入理由。")
-        if (
-            m["payload"].get("review_state") == "checked"
-            and not c.execute(
-                "SELECT 1 FROM entities WHERE kind='evidence' AND json_extract(payload,'$.matter_id')=? AND json_extract(payload,'$.review_state')='confirmed'",
-                (mid,),
-            ).fetchone()
-        ):
-            raise HTTPException(422, "事项核对完成前至少需要一条经人工确认的依据引用。")
-        if b.get("title"):
-            m["title"] = str(b["title"]).strip()
-        m["summary"] = m["payload"].get("description", "")
-        m["status"] = "approved" if m["payload"]["review_state"] in ("checked", "excluded") else "draft"
-        _save(c, m, "核对专项事项", detail=m["payload"].get("review_note", ""))
-        _save(c, p, "更新事项核对情况", detail=m["title"])
-    return workspace(pid)
+    from .domains.work.records import change_matter
+
+    body = await request.json()
+    with closing(connect()) as conn, conn:
+        result = change_matter(conn, pid, mid, body)
+    return workspace(result)
 
 
 @router.post("/special-projects/{pid}/evidence")
 async def create_evidence(pid: str, request: Request):
-    b = await request.json()
-    with closing(connect()) as c, c:
-        p = project(c, pid, True)
-        state = b.get("review_state", "pending")
-        if state not in ("pending", "confirmed"):
-            raise HTTPException(422, "依据状态无效。")
-        if state == "confirmed" and not str(b.get("note", "")).strip():
-            raise HTTPException(422, "请说明引文在事项中的作用，再确认依据。")
-        e = _evidence(
-            c,
-            pid,
-            str(b.get("matter_id", "")),
-            b.get("source_ref", {}),
-            b.get("stance", "supports"),
-            str(b.get("note", "")),
-            state,
-        )
-        m = _get(c, e["payload"]["matter_id"], "matter")
-        m["payload"].update(review_state="pending", review_note="新增或核对了依据引用，请结合完整依据重新核对事项。")
-        m["status"] = "draft"
-        _save(c, m, "依据变化后重新核对事项", detail=e["title"])
-        _save(c, p, "建立原文依据引用", detail=e["title"])
-    return {"entity": e}
+    from .domains.work.records import add_evidence
+
+    body = await request.json()
+    with closing(connect()) as conn, conn:
+        result = add_evidence(conn, pid, body)
+    return result
 
 
 @router.patch("/special-projects/{pid}/evidence/{eid}")
 async def review_evidence(pid: str, eid: str, request: Request):
-    b = await request.json()
-    state = b.get("review_state")
-    note = str(b.get("note", "")).strip()
-    if state not in ("confirmed", "excluded", "pending") or not note:
-        raise HTTPException(422, "请选择核对结果并填写意见。")
-    with closing(connect()) as c, c:
-        p = project(c, pid, True)
-        e = _get(c, eid, "evidence")
-        if e["payload"].get("project_id") != pid:
-            raise HTTPException(422, "依据不属于本专项。")
-        normalize_ref(c, pid, e["payload"]["source_ref"])
-        e["payload"].update(review_state=state, note=note, reviewed_at=now())
-        e["status"] = "approved" if state == "confirmed" else "archived" if state == "excluded" else "draft"
-        _save(c, e, "复核依据引用", detail=note)
-        c.execute(
-            "UPDATE relations SET status=? WHERE source=? AND target=?",
-            (
-                "confirmed" if state == "confirmed" else "rejected" if state == "excluded" else "candidate",
-                eid,
-                e["payload"]["matter_id"],
-            ),
-        )
-        m = _get(c, e["payload"]["matter_id"], "matter")
-        m["payload"].update(review_state="pending", review_note="依据引用已重新复核，请重新确认事项核对结论。")
-        m["status"] = "draft"
-        _save(c, m, "依据变化后重新核对事项", detail=e["title"])
-        _save(c, p, "复核事项依据", detail=e["title"])
-    return workspace(pid)
+    from .domains.work.records import check_evidence
+
+    body = await request.json()
+    with closing(connect()) as conn, conn:
+        result = check_evidence(conn, pid, eid, body)
+    return workspace(result)
 
 
 def candidate(c, pid, b, mode="manual"):
@@ -706,274 +526,29 @@ def candidate(c, pid, b, mode="manual"):
 
 @router.post("/special-projects/{pid}/candidates")
 async def create_candidate(pid: str, request: Request):
-    b = await request.json()
-    with closing(connect()) as c, c:
-        p = project(c, pid, True)
-        x = candidate(c, pid, {k: v for k, v in b.items() if k != "id"})
-        x["content_author_ids"] = [require_context().user_id]
-        p["payload"].setdefault("asset_candidates", []).append(x)
-        _save(c, p, "人工整理资产候选", detail=x["title"])
-    return x
+    from .domains.work import candidates
+
+    body = await request.json()
+    with closing(connect()) as conn, conn:
+        return candidates.create(conn, pid, body)
 
 
 @router.patch("/special-projects/{pid}/candidates/{cid}")
 async def edit_candidate(pid: str, cid: str, request: Request):
-    b = await request.json()
-    with closing(connect()) as c, c:
-        p = project(c, pid, True)
-        items = p["payload"].get("asset_candidates", [])
-        old = next((x for x in items if x["id"] == cid), None)
-        if not old:
-            raise HTTPException(404, "候选不存在。")
-        if old.get("status") == "adopted":
-            raise HTTPException(409, "已采纳候选请进入对应资产修订，保持稳定资产编号。")
-        x = candidate(c, pid, {**old, **b}, old.get("mode", "manual"))
-        from .domains.reviews import candidate_authors
+    from .domains.work import candidates
 
-        x["content_author_ids"] = candidate_authors(old, actor=require_context().user_id)
-        x["review_history"] = old.get("review_history", []) + [
-            {"at": now(), "action": "人工编辑", "previous_title": old["title"]}
-        ]
-        old.clear()
-        old.update(x)
-        _save(c, p, "编辑专项资产候选", detail=x["title"])
-    return x
+    body = await request.json()
+    with closing(connect()) as conn, conn:
+        return candidates.edit(conn, pid, cid, body)
 
 
 @router.post("/special-projects/{pid}/candidates/{cid}/review")
 async def review_candidate(pid: str, cid: str, request: Request):
-    b = await request.json()
-    act = b.get("action")
-    note = str(b.get("reason", "")).strip()
-    if act not in ("adopt", "reject", "restore", "defer", "merge") or not note:
-        raise HTTPException(422, "请选择处理方式并填写核对意见。")
-    with closing(connect()) as c, c:
-        c.execute("BEGIN IMMEDIATE")
-        p = project(c, pid, True)
-        items = p["payload"].get("asset_candidates", [])
-        x = next((x for x in items if x["id"] == cid), None)
-        if not x:
-            raise HTTPException(404, "候选不存在。")
-        if x.get("status") == "adopted":
-            return {"candidate": x, "entity": _get(c, x["entity_id"]), "already_adopted": True}
-        if act == "adopt":
-            validated = candidate(c, pid, x, x.get("mode", "manual"))
-            refs = validated["source_refs"]
-            existing = str(b.get("existing_asset_id") or x.get("existing_asset_id") or "")
-            if existing:
-                asset = _get(c, existing)
-                if asset["kind"] != x["kind"]:
-                    raise HTTPException(422, "已有资产类型与候选类型不一致。")
-                if asset["payload"].get("active_asset") is False:
-                    raise HTTPException(422, "请选择当前有效资产，历史别名仅用于追溯。")
-                x["adoption_mode"] = "reuse"
-                x["reuse_reason"] = note
-            else:
-                payload = {
-                    "content": x["content"],
-                    "boundary": x.get("boundary", ""),
-                    "questions": x.get("questions", ""),
-                    "source_refs": refs,
-                    "project_id": pid,
-                    "matter_ids": x["matter_ids"],
-                    "candidate_id": cid,
-                    "active_asset": True,
-                    "origin_type": "special_review",
-                    "topic_label": p["title"],
-                    "evidence_status": "基于专项材料整理，已人工核对候选，资产仍待审核发布",
-                }
-                if x["kind"] == "knowledge":
-                    payload.update(
-                        knowledge_form="case_review",
-                        article_sections=[
-                            {
-                                "id": "understanding",
-                                "title": "业务认识与核对方法",
-                                "content": x["content"],
-                                "source_refs": refs,
-                            }
-                        ]
-                        + (
-                            [
-                                {
-                                    "id": "boundary",
-                                    "title": "适用范围与尚待核实事项",
-                                    "content": x.get("boundary", "") + "\n" + x.get("questions", ""),
-                                    "source_refs": refs,
-                                }
-                            ]
-                            if x.get("boundary") or x.get("questions")
-                            else []
-                        ),
-                    )
-                if x["kind"] == "rule":
-                    payload.update(
-                        rule_text=x["content"],
-                        standard_basis="专项材料归纳草稿，规范依据与适用条件须另行审核，不新增法律义务",
-                        applicability=x.get("boundary", ""),
-                    )
-                if x["kind"] == "data":
-                    payload.update(
-                        definition=x["content"],
-                        standard_basis="专项资料反映的字段需求，待业务审核",
-                        maturity="字典增补草稿",
-                    )
-                if x["kind"] == "skill":
-                    payload.update(logic=x["content"], maturity="业务核对逻辑设计草稿，尚未工程实现", executable=False)
-                from .domains.reviews import candidate_authors, record_editor
+    from .domains.work import candidates
 
-                record_editor({"payload": payload}, require_context().user_id, contributors=candidate_authors(x))
-                asset = insert(
-                    c, x["kind"], x["title"], x["summary"], payload, org_id=p["org_id"], source_kind=p["source_kind"]
-                )
-                x["adoption_mode"] = "new"
-            if existing:
-                # Reusing an established asset does not rewrite its provenance or claim it was created here.
-                edge(c, pid, asset["id"], "uses_asset", "引用已有资产", {"candidate_id": cid, "adoption_mode": "reuse"})
-                for mid in x["matter_ids"]:
-                    edge(
-                        c,
-                        mid,
-                        asset["id"],
-                        "uses_asset",
-                        "引用已有资产",
-                        {"candidate_id": cid, "adoption_mode": "reuse"},
-                    )
-            else:
-                attach_context(c, asset["id"], pid, role="produced_asset")
-                for mid in x["matter_ids"]:
-                    attach_matter_context(c, asset["id"], pid, matter_id=mid, role="produced_asset")
-                known = scoped(c, pid, "evidence")
-                for ref in refs:
-                    matching = [
-                        e
-                        for e in known
-                        if e["payload"]["source_ref"]["anchor_id"] == ref["anchor_id"]
-                        and e["payload"]["matter_id"] in x["matter_ids"]
-                        and e["payload"].get("review_state") != "excluded"
-                    ]
-                    if ref.get("evidence_id"):
-                        matching = [e for e in matching if e["id"] == ref["evidence_id"]]
-                        if not matching:
-                            raise HTTPException(422, "候选引用的事项依据已失效，请重新核对。")
-                    if ref.get("matter_id"):
-                        matching = [e for e in matching if e["payload"]["matter_id"] == ref["matter_id"]]
-                    if not matching:
-                        mid = ref.get("matter_id") or (x["matter_ids"][0] if len(x["matter_ids"]) == 1 else "")
-                        if mid:
-                            if mid not in x["matter_ids"]:
-                                raise HTTPException(422, "引文关联事项超出候选范围。")
-                            matching = [
-                                _evidence(
-                                    c,
-                                    pid,
-                                    mid,
-                                    ref,
-                                    ref.get("stance") if ref.get("stance") in STANCES else "supports",
-                                    "候选引文已定位；须另行核对该引文在具体事项中的作用。",
-                                    "pending",
-                                )
-                            ]
-                    for e in matching:
-                        edge(
-                            c,
-                            asset["id"],
-                            e["id"],
-                            "derived_from_evidence",
-                            "提炼依据",
-                            {"candidate_id": cid, "adoption_mode": "new"},
-                        )
-                    edge(
-                        c,
-                        asset["id"],
-                        ref["source_id"],
-                        "derived_from",
-                        "来源引用",
-                        {"candidate_id": cid, "source_ref": ref},
-                    )
-            if asset["kind"] == "knowledge":
-                col = c.execute(
-                    "SELECT * FROM entities WHERE kind='collection' AND json_extract(payload,'$.project_id')=? AND json_extract(payload,'$.collection_type')='knowledge'",
-                    (pid,),
-                ).fetchone()
-                collection = (
-                    entity_json(col)
-                    if col
-                    else insert(
-                        c,
-                        "collection",
-                        p["title"] + " · 知识专栏",
-                        "组织本专项形成的知识资产，草稿与已发布成果分别展示。",
-                        {
-                            "collection_type": "knowledge",
-                            "collection_scope": "project",
-                            "scope": "project",
-                            "project_id": pid,
-                            "active_asset": True,
-                        },
-                        source_kind=p["source_kind"],
-                    )
-                )
-                if not c.execute(
-                    "SELECT 1 FROM relations WHERE source=? AND target=? AND type='includes_knowledge' AND status!='rejected'",
-                    (collection["id"], asset["id"]),
-                ).fetchone():
-                    edge(
-                        c,
-                        collection["id"],
-                        asset["id"],
-                        "includes_knowledge",
-                        "收录知识成果",
-                        {"project_id": pid, "adopted_version": asset["version"], "reason": note, "at": now()},
-                    )
-                    _save(c, collection, "收录专项知识", detail=asset["title"])
-            x.update(status="adopted", entity_id=asset["id"], adopted_at=now())
-        elif act == "merge":
-            target = next((y for y in items if y["id"] == b.get("target_id")), None)
-            if (
-                not target
-                or target["id"] == cid
-                or target.get("status") in ("adopted", "merged")
-                or target["kind"] != x["kind"]
-            ):
-                raise HTTPException(422, "请选择同类、尚未采纳的另一项候选作为合并目标。")
-            merged_content = str(b.get("merged_content", "")).strip()
-            if len(merged_content) < 10:
-                raise HTTPException(422, "请人工确认合并后的完整内容。")
-            target["content"] = merged_content
-            target["source_refs"] = list(
-                {
-                    (r["anchor_id"], r.get("matter_id"), r.get("evidence_id")): r
-                    for r in target["source_refs"] + x["source_refs"]
-                }.values()
-            )
-            target["matter_ids"] = list(dict.fromkeys(target["matter_ids"] + x["matter_ids"]))
-            target.setdefault("merged_from", []).append(cid)
-            x.update(status="merged", merged_into=target["id"])
-        elif act == "defer":
-            owner = str(b.get("followup_owner", "")).strip()
-            if not owner:
-                raise HTTPException(422, "暂缓候选须明确后续跟进责任人。")
-            x.update(status="deferred", followup_owner=owner)
-        else:
-            x["status"] = "rejected" if act == "reject" else "pending"
-        x["review_note"] = note
-        x.setdefault("review_history", []).append({"action": act, "reason": note, "at": now()})
-        latest = project(c, pid)
-        latest["payload"]["asset_candidates"] = items
-        _save(
-            c,
-            latest,
-            {
-                "adopt": "采纳专项资产草稿",
-                "reject": "不采纳专项候选",
-                "restore": "恢复专项候选核对",
-                "defer": "暂缓并明确跟进",
-                "merge": "合并专项资产候选",
-            }[act],
-            detail=x["title"] + "；" + note,
-        )
-    return {"candidate": x, "entity": asset if act == "adopt" else None}
+    body = await request.json()
+    with closing(connect()) as conn, conn:
+        return candidates.decide(conn, pid, cid, body)
 
 
 @router.get("/special-projects/{pid}/source/{sid}")
@@ -1224,6 +799,11 @@ async def run_refinement(pid, jid, matter_ids, material_ids):
                 fingerprints.add(fp)
                 existing.append(x)
                 result["candidate_ids"].append(x["id"])
+            if result["candidate_ids"]:
+                from .domains.work import proposals
+
+                formed = set(result["candidate_ids"])
+                result["changeset_id"] = proposals.create(c, p, [x for x in existing if x["id"] in formed])
             result["phases"].append({"name": "事项跨材料综合", "candidates": len(result["candidate_ids"])})
             _save(
                 c,
@@ -1241,104 +821,22 @@ async def run_refinement(pid, jid, matter_ids, material_ids):
 
 @router.post("/special-projects/{pid}/refinements")
 async def start_refinement(pid: str, request: Request):
-    b = await request.json()
-    mids = list(dict.fromkeys(b.get("matter_ids", [])))
-    sids = list(dict.fromkeys(b.get("material_ids", [])))
-    if not mids or not sids or len(sids) > 40:
-        raise HTTPException(422, "请选择事项和1至40份原文材料；较大专项可按事项分批提炼。")
-    if _refinement_busy(pid):
-        raise HTTPException(409, "本专项已有提炼任务进行中。")
-    from .ai import config
+    from .domains.work.records import queue_refinement
 
-    if not config()["api_key"]:
-        raise HTTPException(422, "请先配置在线模型；也可以人工整理候选，系统不会将本地模板冒充AI结果。")
-    with closing(connect()) as c, c:
-        project(c, pid, True)
-        total = 0
-        from .provenance import ensure_source_version
-
-        for mid in mids:
-            if _get(c, mid, "matter")["payload"].get("project_id") != pid:
-                raise HTTPException(422, "事项不属于本专项。")
-        for sid in sids:
-            _get(c, sid, "material")
-            if not c.execute("SELECT 1 FROM relations WHERE source=? AND target=?", (pid, sid)).fetchone():
-                raise HTTPException(422, "材料不属于本专项。")
-            total += len(ensure_source_version(c, sid)["text"])
-        if total > 160000:
-            raise HTTPException(422, "本轮原文超过16万字，请分批整理；系统不会截断或跳过未处理部分。")
-        jid = uid("SP-RUN")
-        stamp = now()
-        c.execute(
-            "INSERT INTO jobs VALUES(?,?,?,?,?,?,?,?,?)",
-            (
-                jid,
-                "special_refinement",
-                pid,
-                "queued",
-                0,
-                "等待跨材料提炼",
-                jd({"material_ids": sids, "matter_ids": mids, "characters": total}),
-                stamp,
-                stamp,
-            ),
-        )
-        enqueue(jid, "special_refinement", pid, [pid, jid, mids, sids])
-    return {"id": jid, "status": "queued"}
+    body = await request.json()
+    with closing(connect()) as conn, conn:
+        result = queue_refinement(conn, pid, body)
+    return result
 
 
 @router.post("/special-projects/{pid}/deliveries")
 async def create_delivery(pid: str, request: Request):
-    b = await request.json()
-    reviewer = require_context().user_id
-    note = str(b.get("note", "")).strip()
-    if not reviewer or len(note) < 6:
-        raise HTTPException(422, "请填写交付复核人和具体交付说明。")
-    with closing(connect()) as c, c:
-        c.execute("BEGIN IMMEDIATE")
-        init_special_schema(c)
-        p = project(c, pid, True)
-        check = audit(c, p)
-        if not check["ready"]:
-            raise HTTPException(409, "交付前尚需完成：" + "；".join(check["missing"][:5]))
-        outputs = [
-            entity_json(r)
-            for r in c.execute(
-                "SELECT DISTINCT e.* FROM relations r JOIN entities e ON e.id=r.target WHERE r.source=? AND r.type IN ('produces','uses_asset') AND e.kind IN ('data','rule','skill','knowledge')",
-                (pid,),
-            )
-        ]
-        version = c.execute(
-            "SELECT coalesce(max(version),0)+1 FROM special_deliveries WHERE project_id=?", (pid,)
-        ).fetchone()[0]
-        did = uid("SP-DELIVERY")
-        snap = {
-            "project": deepcopy(p),
-            "materials": materials(c, p),
-            "matters": scoped(c, pid, "matter"),
-            "evidence": scoped(c, pid, "evidence"),
-            "candidates": p["payload"].get("asset_candidates", []),
-            "assets": outputs,
-            "audit": check,
-            "delivery_at": now(),
-            "reviewer": reviewer,
-            "note": note,
-            "asset_status_counts": dict(Counter(x["status"] for x in outputs)),
-            "boundary": "本报告记录资产整理工作，不改变原业务工作结论；任务完成及档案归档不等于资产发布。",
-        }
-        record_protection(c, snap)
-        c.execute(
-            "INSERT INTO special_deliveries(id,project_id,version,snapshot,created_at,reviewer,note) VALUES(?,?,?,?,?,?,?)",
-            (did, pid, version, jd(snap), now(), reviewer, note),
-        )
-        p["payload"]["latest_delivery_id"] = did
-        p["payload"]["delivery_version"] = version
-        p["payload"]["progress"] = 100
-        if b.get("archive", True):
-            p["status"] = "archived"
-            p["payload"]["archive_note"] = note
-        _save(c, p, "审定专项整理交付", reviewer, detail=f"交付版本V{version}；" + note)
-    return {"id": did, "version": version, "snapshot": snap}
+    from .domains.work.records import deliver
+
+    body = await request.json()
+    with closing(connect()) as conn, conn:
+        result = deliver(conn, pid, body)
+    return result
 
 
 @router.get("/special-projects/{pid}/deliveries/{did}")

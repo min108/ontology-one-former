@@ -395,6 +395,172 @@
         "title": "ApplicabilityOption",
         "type": "object"
       },
+      "ApplicationCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "delegate_user_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Delegate User Id",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Description",
+            "type": "string"
+          },
+          "expires_days": {
+            "default": 30,
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Expires Days",
+            "type": "integer"
+          },
+          "mapping_ids": {
+            "items": {
+              "maxLength": 191,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Mapping Ids",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "tool_scopes": {
+            "items": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Tool Scopes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "delegate_user_id",
+          "tool_scopes"
+        ],
+        "title": "ApplicationCreate",
+        "type": "object"
+      },
+      "ApplicationPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "mapping_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 191,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Ids"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "tool_scopes": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool Scopes"
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "title": "ApplicationPatch",
+        "type": "object"
+      },
+      "ApplicationRevoke": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_version",
+          "reason"
+        ],
+        "title": "ApplicationRevoke",
+        "type": "object"
+      },
       "ApplyData": {
         "additionalProperties": true,
         "properties": {
@@ -1920,6 +2086,193 @@
         "title": "Candidate",
         "type": "object"
       },
+      "CandidateDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "adopt",
+              "reject",
+              "merge",
+              "defer",
+              "restore"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "candidate_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Candidate Id",
+            "type": "string"
+          },
+          "existing_asset_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Existing Asset Id"
+          },
+          "followup_owner": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Followup Owner",
+            "type": "string"
+          },
+          "merged_content": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Merged Content",
+            "type": "string"
+          },
+          "project_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 12000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project_id",
+          "candidate_id",
+          "version",
+          "action",
+          "reason"
+        ],
+        "title": "CandidateDecision",
+        "type": "object"
+      },
+      "CandidateDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "boundary": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Boundary",
+            "type": "string"
+          },
+          "candidate_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Id"
+          },
+          "content": {
+            "maxLength": 12000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "rule",
+              "knowledge",
+              "skill",
+              "data"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "matter_ids": {
+            "items": {
+              "maxLength": 191,
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+              "type": "string"
+            },
+            "maxItems": 150,
+            "minItems": 1,
+            "title": "Matter Ids",
+            "type": "array"
+          },
+          "project_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "questions": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Questions",
+            "type": "string"
+          },
+          "source_refs": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateSource"
+            },
+            "maxItems": 150,
+            "minItems": 1,
+            "title": "Source Refs",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project_id",
+          "version",
+          "kind",
+          "title",
+          "content",
+          "matter_ids",
+          "source_refs"
+        ],
+        "title": "CandidateDraft",
+        "type": "object"
+      },
       "CandidatePatch": {
         "additionalProperties": false,
         "properties": {
@@ -2052,6 +2405,117 @@
         "title": "CandidatePatch",
         "type": "object"
       },
+      "CandidateSource": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor_id": {
+            "default": "",
+            "maxLength": 191,
+            "title": "Anchor Id",
+            "type": "string"
+          },
+          "chunk_id": {
+            "default": "",
+            "maxLength": 191,
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "column_name": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Column Name",
+            "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Id"
+          },
+          "matter_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matter Id"
+          },
+          "quote": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Quote",
+            "type": "string"
+          },
+          "row_no": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row No"
+          },
+          "source_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_version": {
+            "default": "",
+            "maxLength": 191,
+            "title": "Source Version",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "required": [
+          "source_id"
+        ],
+        "title": "CandidateSource",
+        "type": "object"
+      },
       "Capsule": {
         "additionalProperties": false,
         "properties": {
@@ -2169,6 +2633,51 @@
           "outcome"
         ],
         "title": "Close",
+        "type": "object"
+      },
+      "Collection": {
+        "additionalProperties": false,
+        "properties": {
+          "material_ids": {
+            "items": {
+              "maxLength": 191,
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+              "type": "string"
+            },
+            "maxItems": 150,
+            "minItems": 1,
+            "title": "Material Ids",
+            "type": "array"
+          },
+          "matter_ids": {
+            "items": {
+              "maxLength": 191,
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+              "type": "string"
+            },
+            "maxItems": 150,
+            "title": "Matter Ids",
+            "type": "array"
+          },
+          "project_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "registration": {
+            "$ref": "#/components/schemas/Registration"
+          }
+        },
+        "required": [
+          "project_id",
+          "material_ids",
+          "registration"
+        ],
+        "title": "Collection",
         "type": "object"
       },
       "CollectionCreate": {
@@ -2766,6 +3275,35 @@
         "title": "Core",
         "type": "object"
       },
+      "CredentialRotate": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "expires_days": {
+            "default": 30,
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Expires Days",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_version",
+          "reason"
+        ],
+        "title": "CredentialRotate",
+        "type": "object"
+      },
       "Decide": {
         "additionalProperties": false,
         "properties": {
@@ -2900,6 +3438,41 @@
           "decision"
         ],
         "title": "DecideItems",
+        "type": "object"
+      },
+      "Delivery": {
+        "additionalProperties": false,
+        "properties": {
+          "archive": {
+            "default": true,
+            "title": "Archive",
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 12000,
+            "minLength": 6,
+            "title": "Note",
+            "type": "string"
+          },
+          "project_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project_id",
+          "note",
+          "version"
+        ],
+        "title": "Delivery",
         "type": "object"
       },
       "DemoSettings": {
@@ -3292,6 +3865,41 @@
           "target"
         ],
         "title": "Edge",
+        "type": "object"
+      },
+      "Edition": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Delivery Id",
+            "type": "string"
+          },
+          "format": {
+            "default": "docx",
+            "enum": [
+              "docx",
+              "json",
+              "html"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "project_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "delivery_id"
+        ],
+        "title": "Edition",
         "type": "object"
       },
       "ElementAction": {
@@ -5112,6 +5720,54 @@
         "title": "Evidence",
         "type": "object"
       },
+      "EvidenceDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 12000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "project_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "review_state": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "excluded"
+            ],
+            "title": "Review State",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project_id",
+          "evidence_id",
+          "version",
+          "review_state",
+          "note"
+        ],
+        "title": "EvidenceDecision",
+        "type": "object"
+      },
       "ExportOutput": {
         "additionalProperties": false,
         "properties": {
@@ -5415,6 +6071,42 @@
           "owner_user_id"
         ],
         "title": "Followup",
+        "type": "object"
+      },
+      "Formation": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_ids": {
+            "items": {
+              "maxLength": 191,
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+              "type": "string"
+            },
+            "maxItems": 150,
+            "minItems": 1,
+            "title": "Candidate Ids",
+            "type": "array"
+          },
+          "project_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project_id",
+          "version",
+          "candidate_ids"
+        ],
+        "title": "Formation",
         "type": "object"
       },
       "Forward": {
@@ -6213,6 +6905,42 @@
           "data"
         ],
         "title": "InstanceResult",
+        "type": "object"
+      },
+      "IntegrationChange": {
+        "additionalProperties": false,
+        "properties": {
+          "change": {
+            "discriminator": {
+              "mapping": {
+                "register": "#/components/schemas/backend__capabilities__integrations__Register",
+                "revoke": "#/components/schemas/Revoke",
+                "rotate": "#/components/schemas/Rotate",
+                "update": "#/components/schemas/backend__capabilities__integrations__Update"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/backend__capabilities__integrations__Register"
+              },
+              {
+                "$ref": "#/components/schemas/backend__capabilities__integrations__Update"
+              },
+              {
+                "$ref": "#/components/schemas/Rotate"
+              },
+              {
+                "$ref": "#/components/schemas/Revoke"
+              }
+            ],
+            "title": "Change"
+          }
+        },
+        "required": [
+          "change"
+        ],
+        "title": "IntegrationChange",
         "type": "object"
       },
       "InterviewId": {
@@ -7046,6 +7774,189 @@
           "total"
         ],
         "title": "MaterialSourcePage",
+        "type": "object"
+      },
+      "Matter": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "matter_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matter Id"
+          },
+          "original_conclusion": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Conclusion"
+          },
+          "original_finding": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Finding"
+          },
+          "original_source_note": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Source Note"
+          },
+          "project_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "subject_org_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 191,
+                  "minLength": 1,
+                  "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Org Ids"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "work_period": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Period"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "Matter",
+        "type": "object"
+      },
+      "MatterDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "matter_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Matter Id",
+            "type": "string"
+          },
+          "project_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "review_note": {
+            "maxLength": 12000,
+            "minLength": 1,
+            "title": "Review Note",
+            "type": "string"
+          },
+          "review_state": {
+            "enum": [
+              "pending",
+              "needs_more",
+              "checked",
+              "excluded"
+            ],
+            "title": "Review State",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project_id",
+          "matter_id",
+          "version",
+          "review_state",
+          "review_note"
+        ],
+        "title": "MatterDecision",
         "type": "object"
       },
       "Member": {
@@ -8687,6 +9598,45 @@
         "title": "PathRequest",
         "type": "object"
       },
+      "Period": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "maxLength": 10,
+            "title": "End",
+            "type": "string"
+          },
+          "org_id": {
+            "default": "",
+            "maxLength": 191,
+            "title": "Org Id",
+            "type": "string"
+          },
+          "role": {
+            "maxLength": 12000,
+            "title": "Role",
+            "type": "string"
+          },
+          "start": {
+            "maxLength": 10,
+            "title": "Start",
+            "type": "string"
+          },
+          "subject_label": {
+            "maxLength": 12000,
+            "title": "Subject Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject_label",
+          "role",
+          "start",
+          "end"
+        ],
+        "title": "Period",
+        "type": "object"
+      },
       "PreferenceInput": {
         "additionalProperties": false,
         "properties": {
@@ -8781,6 +9731,23 @@
         "title": "Problem",
         "type": "object"
       },
+      "ProjectKey": {
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "ProjectKey",
+        "type": "object"
+      },
       "Proposal": {
         "additionalProperties": true,
         "properties": {
@@ -8830,6 +9797,17 @@
           "source_text": {
             "title": "Source Text",
             "type": "string"
+          },
+          "special_project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Special Project Id"
           },
           "status": {
             "title": "Status",
@@ -9732,30 +10710,115 @@
         "title": "RecipeStatus",
         "type": "object"
       },
-      "Register": {
+      "Refinement": {
         "additionalProperties": false,
         "properties": {
-          "parts": {
+          "material_ids": {
             "items": {
-              "$ref": "#/components/schemas/Part"
+              "maxLength": 191,
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+              "type": "string"
             },
-            "maxItems": 25,
+            "maxItems": 40,
             "minItems": 1,
-            "title": "Parts",
+            "title": "Material Ids",
             "type": "array"
           },
-          "reason": {
-            "maxLength": 500,
+          "matter_ids": {
+            "items": {
+              "maxLength": 191,
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+              "type": "string"
+            },
+            "maxItems": 150,
+            "minItems": 1,
+            "title": "Matter Ids",
+            "type": "array"
+          },
+          "project_id": {
+            "maxLength": 191,
             "minLength": 1,
-            "title": "Reason",
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Project Id",
             "type": "string"
           }
         },
         "required": [
-          "parts",
-          "reason"
+          "project_id",
+          "material_ids",
+          "matter_ids"
         ],
-        "title": "Register",
+        "title": "Refinement",
+        "type": "object"
+      },
+      "Registration": {
+        "additionalProperties": false,
+        "properties": {
+          "batch": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Batch",
+            "type": "string"
+          },
+          "category": {
+            "default": "other",
+            "enum": [
+              "report",
+              "working_paper",
+              "inquiry",
+              "explanation",
+              "policy",
+              "ledger",
+              "delivery",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "classification_confirmed": {
+            "default": false,
+            "title": "Classification Confirmed",
+            "type": "boolean"
+          },
+          "disposition": {
+            "default": "pending",
+            "enum": [
+              "pending",
+              "usable",
+              "background",
+              "duplicate",
+              "superseded"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "document_stage": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Document Stage",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Note",
+            "type": "string"
+          },
+          "related_material_id": {
+            "default": "",
+            "maxLength": 191,
+            "title": "Related Material Id",
+            "type": "string"
+          },
+          "reviewed": {
+            "default": false,
+            "title": "Reviewed",
+            "type": "boolean"
+          }
+        },
+        "title": "Registration",
         "type": "object"
       },
       "RelationDecision": {
@@ -11471,6 +12534,32 @@
         "title": "ReviewResult",
         "type": "object"
       },
+      "Revoke": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "revoke",
+            "title": "Action",
+            "type": "string"
+          },
+          "application_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Application Id",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ApplicationRevoke"
+          }
+        },
+        "required": [
+          "action",
+          "application_id",
+          "settings"
+        ],
+        "title": "Revoke",
+        "type": "object"
+      },
       "RosterImport": {
         "additionalProperties": false,
         "properties": {
@@ -11514,6 +12603,32 @@
           "content"
         ],
         "title": "RosterImport",
+        "type": "object"
+      },
+      "Rotate": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "rotate",
+            "title": "Action",
+            "type": "string"
+          },
+          "application_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Application Id",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/CredentialRotate"
+          }
+        },
+        "required": [
+          "action",
+          "application_id",
+          "settings"
+        ],
+        "title": "Rotate",
         "type": "object"
       },
       "Rows": {
@@ -11782,6 +12897,169 @@
           "reason"
         ],
         "title": "SaveBody",
+        "type": "object"
+      },
+      "SaveProject": {
+        "additionalProperties": false,
+        "properties": {
+          "objective": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective"
+          },
+          "original_work_conclusion": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Work Conclusion"
+          },
+          "original_work_status": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Work Status"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "role_periods": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Period"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Periods"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "subject_org_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 191,
+                  "minLength": 1,
+                  "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Org Ids"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "work_period": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Period"
+          },
+          "work_type": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Type"
+          }
+        },
+        "title": "SaveProject",
         "type": "object"
       },
       "SaveRequest": {
@@ -12058,6 +13336,33 @@
           "version"
         ],
         "title": "ScenarioVersion",
+        "type": "object"
+      },
+      "Search": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 30,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "search": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Search",
+            "type": "string"
+          }
+        },
+        "title": "Search",
         "type": "object"
       },
       "SearchInput": {
@@ -12780,6 +14085,89 @@
         "title": "SourceList",
         "type": "object"
       },
+      "SourcePosition": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor_id": {
+            "default": "",
+            "maxLength": 191,
+            "title": "Anchor Id",
+            "type": "string"
+          },
+          "chunk_id": {
+            "default": "",
+            "maxLength": 191,
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "column_name": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Column Name",
+            "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "quote": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Quote",
+            "type": "string"
+          },
+          "row_no": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row No"
+          },
+          "source_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_version": {
+            "default": "",
+            "maxLength": 191,
+            "title": "Source Version",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "required": [
+          "source_id"
+        ],
+        "title": "SourcePosition",
+        "type": "object"
+      },
       "Spec": {
         "additionalProperties": false,
         "properties": {
@@ -12897,6 +14285,52 @@
           }
         },
         "title": "Spec",
+        "type": "object"
+      },
+      "SpecialEvidenceDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "matter_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Matter Id",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Note",
+            "type": "string"
+          },
+          "project_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "source_ref": {
+            "$ref": "#/components/schemas/SourcePosition"
+          },
+          "stance": {
+            "enum": [
+              "supports",
+              "explains",
+              "contradicts",
+              "gap"
+            ],
+            "title": "Stance",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "matter_id",
+          "source_ref",
+          "stance"
+        ],
+        "title": "SpecialEvidenceDraft",
         "type": "object"
       },
       "SystemMetadata": {
@@ -13759,72 +15193,6 @@
           "unformed_reason"
         ],
         "title": "UnformedSource",
-        "type": "object"
-      },
-      "Update": {
-        "additionalProperties": false,
-        "properties": {
-          "artifact_id": {
-            "maxLength": 64,
-            "minLength": 1,
-            "title": "Artifact Id",
-            "type": "string"
-          },
-          "block_id": {
-            "maxLength": 64,
-            "minLength": 1,
-            "title": "Block Id",
-            "type": "string"
-          },
-          "citations": {
-            "items": {
-              "maxLength": 64,
-              "minLength": 1,
-              "type": "string"
-            },
-            "maxItems": 50,
-            "minItems": 1,
-            "title": "Citations",
-            "type": "array"
-          },
-          "expected_version": {
-            "minimum": 1.0,
-            "title": "Expected Version",
-            "type": "integer"
-          },
-          "kind": {
-            "default": "paragraph",
-            "enum": [
-              "heading",
-              "paragraph",
-              "key_findings",
-              "callout",
-              "limitations",
-              "rich_text"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "text": {
-            "default": "",
-            "maxLength": 8000,
-            "title": "Text",
-            "type": "string"
-          },
-          "title": {
-            "default": "",
-            "maxLength": 180,
-            "title": "Title",
-            "type": "string"
-          }
-        },
-        "required": [
-          "artifact_id",
-          "expected_version",
-          "citations",
-          "block_id"
-        ],
-        "title": "Update",
         "type": "object"
       },
       "UpgradeBackup": {
@@ -14696,6 +16064,72 @@
         "title": "RunId",
         "type": "object"
       },
+      "backend__capabilities__analysis__Update": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "block_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Block Id",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Citations",
+            "type": "array"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "kind": {
+            "default": "paragraph",
+            "enum": [
+              "heading",
+              "paragraph",
+              "key_findings",
+              "callout",
+              "limitations",
+              "rich_text"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 8000,
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifact_id",
+          "expected_version",
+          "citations",
+          "block_id"
+        ],
+        "title": "Update",
+        "type": "object"
+      },
       "backend__capabilities__construction__RunId": {
         "additionalProperties": false,
         "properties": {
@@ -14752,6 +16186,51 @@
           "text"
         ],
         "title": "Narrative",
+        "type": "object"
+      },
+      "backend__capabilities__integrations__Register": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "register",
+            "title": "Action",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ApplicationCreate"
+          }
+        },
+        "required": [
+          "action",
+          "settings"
+        ],
+        "title": "Register",
+        "type": "object"
+      },
+      "backend__capabilities__integrations__Update": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "update",
+            "title": "Action",
+            "type": "string"
+          },
+          "application_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Application Id",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ApplicationPatch"
+          }
+        },
+        "required": [
+          "action",
+          "application_id",
+          "settings"
+        ],
+        "title": "Update",
         "type": "object"
       },
       "backend__capabilities__object_models__Measure": {
@@ -15008,6 +16487,32 @@
           "name"
         ],
         "title": "Measure",
+        "type": "object"
+      },
+      "backend__domains__federation__model__Register": {
+        "additionalProperties": false,
+        "properties": {
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/Part"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Parts",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parts",
+          "reason"
+        ],
+        "title": "Register",
         "type": "object"
       },
       "backend__skills__Step": {
@@ -15943,7 +17448,7 @@
                     "$ref": "#/components/schemas/ArtifactRender"
                   },
                   {
-                    "$ref": "#/components/schemas/Update"
+                    "$ref": "#/components/schemas/backend__capabilities__analysis__Update"
                   },
                   {
                     "$ref": "#/components/schemas/AttachmentId"
@@ -16093,7 +17598,7 @@
                     "$ref": "#/components/schemas/Find"
                   },
                   {
-                    "$ref": "#/components/schemas/Register"
+                    "$ref": "#/components/schemas/backend__domains__federation__model__Register"
                   },
                   {
                     "$ref": "#/components/schemas/Withdraw"
@@ -16121,6 +17626,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/SemanticTarget"
+                  },
+                  {
+                    "$ref": "#/components/schemas/IntegrationChange"
                   },
                   {
                     "$ref": "#/components/schemas/InterviewVersion"
@@ -16355,6 +17863,48 @@
                   },
                   {
                     "$ref": "#/components/schemas/Upload"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ProjectKey"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Collection"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CandidateDecision"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Delivery"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Edition"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Formation"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Search"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Refinement"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EvidenceDecision"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MatterDecision"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SaveProject"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CandidateDraft"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SpecialEvidenceDraft"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Matter"
                   },
                   {
                     "$ref": "#/components/schemas/Duty"

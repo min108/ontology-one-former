@@ -478,6 +478,26 @@ def list_applications():
         )
         ids = [row["id"] for row in cursor.fetchall()]
         items = [_public(cursor, _app(cursor, ident, principal.tenant_id)) for ident in ids]
+        if items:
+            cursor.execute(
+                "SELECT app,COUNT(*) AS total,SUM(failed) AS failed,MAX(stamp) AS last_call FROM ("
+                "SELECT JSON_UNQUOTE(JSON_EXTRACT(details,'$.application_id')) AS app,request_id,"
+                "MAX(action<>'mcp.finished') AS failed,MAX(created_at) AS stamp FROM sec_audit "
+                "WHERE tenant_id=%s AND created_at>=%s AND action LIKE 'mcp.%%' AND action<>'mcp.started' "
+                "AND JSON_VALID(details) AND JSON_EXTRACT(details,'$.application_id') IS NOT NULL "
+                "GROUP BY app,request_id) completed GROUP BY app",
+                (principal.tenant_id, time.time() - 7 * 86400),
+            )
+            stats = {row["app"]: row for row in cursor.fetchall()}
+            for item in items:
+                recent = stats.get(item["id"], {})
+                item["recent_calls"] = {
+                    "days": 7,
+                    "total": int(recent.get("total", 0)),
+                    "failed": int(recent.get("failed", 0)),
+                    "last_call": store._utc(recent.get("last_call")),
+                }
+
     return {
         "items": items,
         "tools": _tools(),

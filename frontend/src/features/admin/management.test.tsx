@@ -129,6 +129,8 @@ it('readonly backup page retains instructions and user-initiated release link', 
   mocks.role = 'reviewer';
   renderPage(<BackupPage />);
   expect(screen.getByRole('button', { name: terms.labels.admin_export })).toBeDisabled();
+  expect(screen.queryByRole('link', { name: terms.labels.admin_release_link })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText(terms.labels.admin_windows_title, { selector: 'summary strong' }));
   expect(screen.getByRole('link', { name: terms.labels.admin_release_link })).toHaveAttribute(
     'rel',
     'noopener noreferrer',
@@ -173,7 +175,8 @@ it('verification success refreshes the global model status', async () => {
 it('diagnostic failure is explicit and retry actually repeats the request', async () => {
   mocks.invoke.mockRejectedValueOnce(new Error('diagnostic-failure'));
   renderPage(<ModelPage />);
-  expect(await screen.findByText('diagnostic-failure')).toBeInTheDocument();
+  fireEvent.click(await screen.findByText(terms.labels.admin_diagnostics, { selector: 'summary strong' }));
+  expect(await screen.findByText('diagnostic-failure')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: terms.labels.admin_retry }));
   await waitFor(() => expect(mocks.invoke).toHaveBeenCalledTimes(2));
   expect(await screen.findByText('diagnostics')).toBeInTheDocument();

@@ -206,7 +206,10 @@
     "regressions": [
       "tests/r6/test_scenario_flow.py::ScenarioFlow::test_manual_dossier_from_proposition_to_followup",
       "tests/r8/test_guided_flow.py::GuidedConstruction::test_previously_accepted_scene_freezes_reused_object_and_requires_another_reviewer",
-      "tests/r12/test_review_authors.py::ReviewAuthors::test_special_project_candidate_keeps_previous_editor"
+      "tests/r12/test_review_authors.py::ReviewAuthors::test_special_project_candidate_keeps_previous_editor",
+      "tests/r12/test_special_delivery.py::SpecialArchives::test_shared_capabilities_gate_review_and_reuse_original_records",
+      "tests/r12/test_special_delivery.py::SpecialArchives::test_project_proposal_records_multi_source_decision_and_historical_ids",
+      "tests/r12/test_special_delivery.py::SpecialArchives::test_leased_refinement_opens_one_proposal_and_excludes_an_unverified_quote"
     ],
     "entries": [
       "api PATCH /api/projects/{pid}/workspace backend.projects.edit_project",
@@ -262,7 +265,18 @@
       "capability scenario.task_decide state_change backend.capabilities.scenarios.review_task",
       "capability scenario.task_link write_draft backend.capabilities.scenarios.task_link",
       "capability scenario.task_save write_draft backend.capabilities.scenarios.save_task",
-      "capability scenario.usage_save write_draft backend.capabilities.scenarios.usage"
+      "capability scenario.usage_save write_draft backend.capabilities.scenarios.usage",
+      "capability special.collect write_draft backend.capabilities.specials.collect",
+      "capability special.decide_candidate state_change backend.capabilities.specials.decide_candidate",
+      "capability special.deliver state_change backend.capabilities.specials.deliver",
+      "capability special.form_proposal write_draft backend.capabilities.specials.form",
+      "capability special.refine write_draft backend.capabilities.specials.refine",
+      "capability special.review_evidence state_change backend.capabilities.specials.review_evidence",
+      "capability special.review_matter state_change backend.capabilities.specials.check_matter",
+      "capability special.save write_draft backend.capabilities.specials.save",
+      "capability special.save_candidate write_draft backend.capabilities.specials.save_candidate",
+      "capability special.save_evidence write_draft backend.capabilities.specials.add_evidence",
+      "capability special.save_matter write_draft backend.capabilities.specials.matter"
     ]
   },
   "interview": {
@@ -513,14 +527,16 @@
     "impact": "应用凭据独立于个人会话，工具调用受显式机构和数据权限限制。",
     "regressions": [
       "tests/test_applications.py::ApplicationsTest::test_no_session_or_headquarters_authority",
-      "tests/test_applications.py::ApplicationsTest::test_live_version_comparison_and_scope_permissions"
+      "tests/test_applications.py::ApplicationsTest::test_live_version_comparison_and_scope_permissions",
+      "tests/r12/test_integrations.py::IntegrationLifecycle::test_registered_action_one_time_keys_and_scoped_activity"
     ],
     "entries": [
       "api PATCH /api/integrations/applications/{application_id} backend.security.applications.update_application",
       "api POST /api/integrations/applications backend.security.applications.create_application",
       "api POST /api/integrations/applications/{application_id}/credentials backend.security.applications.rotate_credential",
       "api POST /api/integrations/applications/{application_id}/revoke backend.security.applications.revoke_application",
-      "api POST /api/integrations/tools/call backend.integrations.call_tool"
+      "api POST /api/integrations/tools/call backend.integrations.call_tool",
+      "capability integration.manage state_change backend.capabilities.integrations.manage"
     ]
   }
 }

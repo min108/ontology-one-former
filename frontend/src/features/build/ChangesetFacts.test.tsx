@@ -349,7 +349,8 @@ it('applications preserve the edited snapshot, never waive a check, and exclude 
   const { rerender } = render(<GateApplications item={value} disabled={false} onSave={save} />, {
     wrapper: wrap,
   });
-  fireEvent.click(screen.getByRole('button', { name: new RegExp(terms.labels.r4a1_gate_application) }));
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText(terms.labels.r4a1_gate_application, { selector: 'summary strong' }));
   const inputs = screen.getAllByRole('textbox');
   expect(inputs).toHaveLength(2);
   fireEvent.change(inputs[0], { target: { value: 'Explain source limitation' } });

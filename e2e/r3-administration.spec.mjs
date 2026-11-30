@@ -309,7 +309,7 @@ const parents = {
   graph: ["/ontology", "/ontology/graph"],
   applications: ["/apply", "/apply/assistant"],
   maintenance: ["/govern", "/maintenance"],
-  "integration-applications": ["/admin", "/integration-applications"],
+  "integration-applications": ["/admin", "/admin/integrations"],
   "skill-development": ["/build", "/build/skills"],
   skill: ["/build", "/build/skills"],
 };

@@ -101,6 +101,8 @@
     "pages/Knowledge.tsx",
     "pages/Briefing.tsx",
     "components/DemoWorkspace.tsx",
-    "components/demo-workspace.css"
+    "components/demo-workspace.css",
+    "pages/IntegrationApplications.tsx",
+    "pages/integration-applications.css"
   ]
 }

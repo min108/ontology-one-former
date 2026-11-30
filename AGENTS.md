@@ -24,6 +24,9 @@
 
 ## 3 代码地图
 
+- 专项工作台在 `frontend/src/features/build/specials`。原书签与 `special.*` 共用 `backend/domains/work/records.py`、`candidates.py` 和 `proposals.py`。已核验的原文与台账行列写入同一建设方案。后台队列仍使用 `special_refinement`。
+- 集成应用在 `frontend/src/features/admin/integrations`。旧管理书签保留查询与锚点，写操作由 `integration.manage` 调用原控制库服务。近七天调用统计按机构、应用和请求号从 MCP 审计生成。
+
 - 业务汇报旧书签由 `features/showcase/BriefingBookmark` 打开本机构成果或已签入的七章导览。管理区的小样本加载、原件下载、归档和恢复在 `features/admin/demo/SampleWorkspace`。专项交付版本的 Word 生成和历史权限复核在 `backend/domains/work/special_delivery.py`。
 
 - R12 的安全评测从 `python -m backend.agent.evals run --suite security --runtime mock` 启动，按 `evals/security` 的业务问题逐一登录、调用服务并比较持久数据。资产目录、业务档案和专栏由 `frontend/src/features/ontology` 下的 AssetLibraryPage、AssetRecordPage 与 CollectionsPage 承接，原书签和来源实例继续可用。
