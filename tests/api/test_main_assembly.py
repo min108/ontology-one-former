@@ -82,6 +82,7 @@ class AssemblyTests(unittest.TestCase):
                 "relations",
             },
         )
+        self.assertEqual(set(CONTRACT["r12_capacity_functions"]), {"_create_entity", "detail"})
         self.assertEqual(
             actual,
             {
@@ -94,6 +95,7 @@ class AssemblyTests(unittest.TestCase):
                 **CONTRACT["r4bl_functions"],
                 **CONTRACT["r12_functions"],
                 **CONTRACT["r12_work_functions"],
+                **CONTRACT["r12_capacity_functions"],
             },
         )
 

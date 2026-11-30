@@ -2,6 +2,8 @@ import os
 import unittest
 import uuid
 from contextlib import closing
+from unittest.mock import patch
+from urllib.parse import unquote
 
 from fastapi.testclient import TestClient
 from httpx import Response
@@ -81,3 +83,37 @@ class MaterialLibrary(unittest.TestCase):
         with use_context(person), closing(db.connect()) as conn, conn:
             ensure_source_version(conn, mid, text="另一期的签收记录。")
         self.assertEqual(check(), 0)
+
+    def test_versioned_download_reads_only_the_selected_authorized_file(self) -> None:
+        from backend.provenance import ensure_source_version
+
+        admin = self.login("fixture.admin")
+        original = ("核对签收原件。\n" * 600).encode()
+        result = admin.post("/api/materials/upload", files={"file": ("签收.txt", original, "text/plain")})
+        self.assertEqual(result.status_code, 200, result.text)
+        mid = result.json()["id"]
+        url = "/api/materials/" + mid + "/download"
+        actor = store.authenticate_session(admin.cookies.get("ontology_session"), "download-test")[0]
+        with use_context(actor), closing(db.connect()) as conn, conn:
+            original_payload = _get(conn, mid)["payload"]
+            file_version = ensure_source_version(
+                conn,
+                mid,
+                "原件随附签收页",
+                metadata={"stored_name": original_payload["stored_name"], "filename": "归档件.txt"},
+            )
+            text_version = ensure_source_version(conn, mid, "另一版的补充说明。")
+        # An existing physical original can be served with its immutable version and filename alone.
+        with patch("backend.materials.get_source_version", side_effect=AssertionError("download loaded full text")):
+            for params, filename in (({}, "签收.txt"), ({"source_version": file_version["id"]}, "归档件.txt")):
+                with self.subTest(filename=filename):
+                    download = admin.get(url, params=params)
+                    self.assertEqual(download.status_code, 200, download.text[:200])
+                    self.assertEqual(download.content, original)
+                    self.assertIn(filename, unquote(download.headers["content-disposition"]))
+        versioned = admin.get(url, params={"source_version": text_version["id"]})
+        self.assertEqual(versioned.status_code, 200)
+        self.assertEqual(versioned.text, "另一版的补充说明。")
+        other = admin.post("/api/materials/upload", files={"file": ("隔期.txt", b"other", "text/plain")}).json()["id"]
+        denied = admin.get(f"/api/materials/{other}/download", params={"source_version": file_version["id"]})
+        self.assertEqual(denied.status_code, 422, denied.text)

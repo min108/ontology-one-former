@@ -237,18 +237,25 @@ def _create_entity(b):
         guard_generic_entity(c, body=b)
         created = element_kernel.create_draft(c, b)
         eid = created["id"]
-        for parent_key in ["project_id", "case_id", "related_asset_id"]:
+        linked = False
+        for parent_key in ("project_id", "case_id", "related_asset_id"):
             parent = b.get("payload", {}).get(parent_key)
-            if parent and c.execute("SELECT 1 FROM entities WHERE id=?", (parent,)).fetchone():
-                c.execute(
-                    "INSERT INTO relations(id,source,target,type,label,status,payload) VALUES(?,?,?,?,?,?,?)",
-                    ("rel-" + uuid.uuid4().hex, parent, eid, "contains", "组织开展", "confirmed", "{}"),
-                )
-                from ...kernel.modules import record_confirmed_references
+            if not parent:
+                continue
+            require_local_element(c, parent, lock=True)
+            record = entity_json(c.execute("SELECT id,kind,payload FROM entities WHERE id=?", (parent,)).fetchone())
+            authorize_work_record(c, record)
+            c.execute(
+                "INSERT INTO relations(id,source,target,type,label,status,payload) VALUES(?,?,?,?,?,?,?)",
+                ("rel-" + uuid.uuid4().hex, parent, eid, "contains", "组织开展", "confirmed", "{}"),
+            )
+            from ...kernel.modules import record_confirmed_references
 
-                record_confirmed_references(c, parent, [eid])
-        element_kernel.sync_after_write(c, created)
-        c.commit()
+            record_confirmed_references(c, parent, [eid])
+            linked = True
+        if linked:
+            # create_draft already projected the original entity. Refresh after adding its incoming links.
+            element_kernel.sync_after_write(c, created)
     return detail(eid)
 
 
@@ -334,14 +341,14 @@ def detail(eid: str, version: int = 0):
         visible = _RELATION_ENDPOINTS + "WHERE " + allowed + " AND "
         base = "SELECT " + _RELATION_FIELDS + visible
         bound = (*args, eid)
-        d["relations"] = {
-            "outgoing": [dict(r) for r in c.execute(base + "r.source=? ORDER BY r.id LIMIT 120", bound)],
-            "incoming": [dict(r) for r in c.execute(base + "r.target=? ORDER BY r.id LIMIT 120", bound)],
-        }
-        d["relation_counts"] = {
-            "outgoing": c.execute("SELECT count(*)" + visible + "r.source=?", bound).fetchone()[0],
-            "incoming": c.execute("SELECT count(*)" + visible + "r.target=?", bound).fetchone()[0],
-        }
+        d["relations"], d["relation_counts"] = {}, {}
+        for direction, endpoint in (("outgoing", "source"), ("incoming", "target")):
+            match = f"r.{endpoint}=?"
+            rows = [dict(row) for row in c.execute(base + match + " ORDER BY r.id LIMIT 120", bound)]
+            d["relations"][direction] = rows
+            d["relation_counts"][direction] = (
+                len(rows) if len(rows) < 120 else c.execute("SELECT count(*)" + visible + match, bound).fetchone()[0]
+            )
         d["activities"] = [
             dict(r) for r in c.execute("SELECT * FROM activities WHERE entity_id=? ORDER BY id DESC LIMIT 30", (eid,))
         ]

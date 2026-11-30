@@ -925,5 +925,9 @@
     "edit": "35f527fa6d5d90c0455039ff0b34df09acc816d8cbd8ec8d8b1219d4de867ca6",
     "activity": "6cb43afae8f0c8a9bd565da129c29c3d0542732efd05dbcfd04cae6ba1b5c59e",
     "relations": "18d05e40bddfc68381f0712fa88de1c798c694661e8e5daa273ced8c2daf0ed4"
+  },
+  "r12_capacity_functions": {
+    "_create_entity": "38e7110bf4ee6e867e2f1649e0059a872a772caf4810c3b75f2a2ef6226e5d05",
+    "detail": "9146a89ba55607b94792e0ede308d50d035737d03ccc3b9cef313da9800e391b"
   }
 }

@@ -1301,19 +1301,43 @@ def list_materials(
 @router.get("/materials/{material_id}/download")
 def download_material(material_id: str, source_version: str = ""):
     with closing(connect()) as conn, conn:
-        item = material(conn, material_id)
-        payload = item["payload"]
-        source = get_source_version(conn, material_id, source_version or None)
-        if source_version:
-            payload = source["metadata"]
+        allowed, params = local_sensitivity()
+        version = (
+            "?"
+            if source_version
+            else ("(SELECT v.id FROM source_versions v WHERE v.material_id=e.id ORDER BY v.version DESC LIMIT 1)")
+        )
+        file_fields = (
+            "s.metadata"
+            if source_version
+            else """JSON_OBJECT(
+            'stored_name',e.payload->'$.stored_name','filename',e.payload->'$.filename',
+            'source_path',e.payload->'$.source_path','original_filename',e.payload->'$.original_filename',
+            'source_file',e.payload->'$.source_file')"""
+        )
+        item = conn.execute(
+            f"SELECT e.title,s.id AS source_id,{file_fields} AS file_fields FROM entities e "
+            f"LEFT JOIN source_versions s ON s.material_id=e.id AND s.id={version} "
+            f"WHERE e.id=? AND e.kind='material' AND {allowed}",
+            ((source_version,) if source_version else ()) + (material_id, *params),
+        ).fetchone()
+        if not item:
+            raise HTTPException(404, "未找到这份材料")
+        source = None
+        if not item["source_id"]:
+            # Retain validation and initialization behavior for older, unindexed originals.
+            source = get_source_version(conn, material_id, source_version or None)
+        payload = json.loads(item["file_fields"] or "{}")
         stored = payload.get("stored_name")
         if stored:
             path = upload_path(stored, must_exist=True)
-            return download_response(path, payload.get("filename", path.name))
+            return download_response(path, payload.get("filename") or path.name)
         source_path = payload.get("source_path")
         if source_path:
             path = scoped_path(source_path, must_exist=True)
             return download_response(path, payload.get("original_filename") or payload.get("source_file") or path.name)
+        if source is None:
+            source = get_source_version(conn, material_id, item["source_id"])
         if not source["text"]:
             raise HTTPException(404, "这份资料没有可下载的正文")
         from fastapi.responses import Response
