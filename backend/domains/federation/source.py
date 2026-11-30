@@ -110,13 +110,33 @@ def project(
     if release_snapshots.manifest_hash(items) != row["manifest_hash"]:
         raise ApiError("DATA_CHANGED", "机构版本清单校验失败。")
     selected, edges, external, keyset, offered = {}, {}, set(), set(), set()
+    # A published ledger used by a released object is a local input, never a shared
+    # definition. Every federated read still validates the current binding and its source.
+    local_ledgers = {
+        r[0]
+        for r in conn.execute(
+            "SELECT DISTINCT b.source_id FROM "
+            + prefix
+            + "ont_bindings b JOIN "
+            + prefix
+            + "ont_release_items i ON i.entity_id=b.object_type_id "
+            "WHERE b.status='published' AND b.source_kind='dataset' AND i.release_id=? AND i.item_role='member'",
+            (release,),
+        )
+    }
     excluded = hidden_refs = 0
     for record in items:
         data = unpack(record["snapshot"], {})
         levels = {record["sensitivity"], (data.get("meta") or {}).get("sensitivity")}
         if record["kind"] not in KINDS or record["current_status"] != "published" or "restricted" in levels:
             excluded += 1
-            if record["item_role"] == "ref" and record["owner_module"] != module["id"]:
+            local_input = (
+                record["kind"] == "dataset"
+                and record["entity_id"] in local_ledgers
+                and record["current_status"] == "published"
+                and levels <= {"public", "internal"}
+            )
+            if record["item_role"] == "ref" and record["owner_module"] != module["id"] and not local_input:
                 hidden_refs += 1
             continue
         if "sensitive" in levels:
