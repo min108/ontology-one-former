@@ -22,6 +22,9 @@ import time
 import uuid
 
 
+START_WAIT = 35 * 60 + 30
+
+
 class CheckFailure(Exception):
     pass
 
@@ -175,7 +178,7 @@ class Acceptance:
             self.rows.append(row)
             raise
 
-    def command(self, *arguments, success=True, timeout=930):
+    def command(self, *arguments, success=True, timeout=START_WAIT):
         result = subprocess.run(
             [str(self.python), "-I", "-X", "utf8", "-B", str(self.launcher), *arguments, "--json"],
             cwd=self.package,
@@ -569,7 +572,7 @@ class Acceptance:
                 input=b"\r\n",
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
-                timeout=930 if filename == "启动平台.bat" else 90,
+                timeout=START_WAIT if filename == "启动平台.bat" else 90,
             )
             require(result.returncode == 0, "BATCH_ENTRY_FAILED_" + ("START" if filename == "启动平台.bat" else "STOP"))
             require(len(result.stdout) <= 16384 and len(result.stderr) <= 16384, "BATCH_OUTPUT_LIMIT")
@@ -601,7 +604,7 @@ class Acceptance:
             )
             self.record("explicit_utf8_redirected_chinese_json", self.redirected_utf8)
             self.sentinel = subprocess.Popen(
-                [str(self.python), "-I", "-X", "utf8", "-B", "-c", "import time;time.sleep(900)"],
+                [str(self.python), "-I", "-X", "utf8", "-B", "-c", "import time;time.sleep(7200)"],
                 cwd=self.package,
                 env=self.environment,
                 stdin=subprocess.DEVNULL,

@@ -47,8 +47,10 @@ STATE = LOCAL / "runtime-state.json"
 SETTINGS = LOCAL / "installation.json"
 READY = LOCAL / "initialized.json"
 MAX_CONTROL = 8192
-START_TIMEOUT = 900
-MIGRATION_TIMEOUT = 600
+# First installation provisions all 51 independent databases. Slow storage can
+# exceed ten minutes while still committing migrations and reporting progress.
+MIGRATION_TIMEOUT = 30 * 60
+START_TIMEOUT = MIGRATION_TIMEOUT + 5 * 60
 MIGRATION_STALL_TIMEOUT = 180
 # The supervisor validates this wire contract locally. Never import executable
 # migration worker code in the parent process, including during cancellation.

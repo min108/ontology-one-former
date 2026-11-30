@@ -222,10 +222,10 @@ class LauncherTests(unittest.TestCase):
 
         stop = threading.Event()
         watch = launcher.MigrationWatch("a" * 32, stop, reader=read, clock=lambda: current[0])
-        for index in range(6):
+        for index in range(launcher.MIGRATION_TIMEOUT // 100):
             current[0], completed[0] = index * 100, index
             self.assertFalse(watch.cancelled())
-        current[0], completed[0] = 600, 6
+        current[0], completed[0] = launcher.MIGRATION_TIMEOUT, launcher.MIGRATION_TIMEOUT // 100
         self.assertTrue(watch.cancelled())
         self.assertEqual(watch.error, "MIGRATION_TIMEOUT")
         watch = launcher.MigrationWatch("a" * 32, stop, reader=read, clock=lambda: current[0])
