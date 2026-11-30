@@ -15,15 +15,14 @@ import type { HomeScope } from './intake';
 import styles from './Home.module.css';
 
 const copy = terms.labels;
-export function ReaderHome({
-  scope,
-  title = copy.home,
-  children,
-}: {
-  scope: HomeScope;
-  title?: string;
-  children?: ReactNode;
-}) {
+export function ReaderHome({ scope }: { scope: HomeScope }) {
+  return (
+    <PageLayout variant="workbench" header={<PageHeader title={copy.home} />}>
+      <ReaderContent scope={scope} />
+    </PageLayout>
+  );
+}
+export function ReaderContent({ scope, children }: { scope: HomeScope; children?: ReactNode }) {
   const navigate = useNavigate();
   const [text, setText] = useState('');
   const overview = useResource<ElementListResult>('/v2/elements?pillar=asset&status=published&page_size=5');
@@ -56,7 +55,7 @@ export function ReaderHome({
   const href = (id: string, kind: string) =>
     (kind === 'material' ? '/materials/' : '/ontology/elements/') + encodeURIComponent(id);
   return (
-    <PageLayout variant="workbench" header={<PageHeader title={title} />}>
+    <>
       {children}
       <section className={styles.card}>
         <h2>{copy.r4bl_ask_search}</h2>
@@ -122,6 +121,6 @@ export function ReaderHome({
       </section>
       <NextWork />
       <AskInbox />
-    </PageLayout>
+    </>
   );
 }

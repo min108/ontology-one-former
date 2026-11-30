@@ -5,7 +5,8 @@ import Markdown from '@legacy/components/Markdown';
 import { useScopeStore } from '../../state/scope';
 import { useSessionStore } from '../../state/session';
 import { terms } from '../../i18n/zh-CN';
-import { ReaderHome } from '../home/ReaderHome';
+import { ReaderContent } from '../home/ReaderHome';
+import { PageLayout, PageHeader } from '../../ui';
 import styles from '../home/Home.module.css';
 import Showcase from './Showcase';
 
@@ -57,8 +58,10 @@ export default function BriefingBookmark() {
   if (session.demo && !run) return <Showcase />;
   const scope = { userId: session.user.id, tenantId, scopeKey };
   return (
-    <ReaderHome key={JSON.stringify(scope)} scope={scope} title={terms.labels.home_briefing}>
-      {run && <RestoredAnswer key={run} />}
-    </ReaderHome>
+    <PageLayout variant="workbench" header={<PageHeader title={terms.labels.home_briefing} />}>
+      <ReaderContent key={JSON.stringify(scope)} scope={scope}>
+        {run && <RestoredAnswer key={run} />}
+      </ReaderContent>
+    </PageLayout>
   );
 }
