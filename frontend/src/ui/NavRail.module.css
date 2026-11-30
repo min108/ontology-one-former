@@ -88,15 +88,6 @@
   width: var(--zy-nav-collapsed);
 }
 
-/* Keep every primary workspace reachable at the native 125% viewing height. */
-.rail:not(.collapsed) .secondary {
-  max-height: max(
-    var(--zy-nav-item-height),
-    calc(100dvh - var(--zy-topbar-height) - var(--zy-nav-item-height) * 7 - var(--zy-space-8))
-  );
-  overflow-y: auto;
-}
-
 .collapsed .entries {
   overflow: visible;
 }
@@ -130,4 +121,13 @@
 
 .collapsed .child {
   padding-left: var(--zy-gap);
+}
+
+/* Keep every primary workspace reachable at the native 125% viewing height. */
+.rail:not(.collapsed) .secondary {
+  max-height: max(
+    var(--zy-nav-item-height),
+    calc(100dvh - var(--zy-topbar-height) - var(--zy-nav-item-height) * 7 - var(--zy-space-8))
+  );
+  overflow-y: auto;
 }
