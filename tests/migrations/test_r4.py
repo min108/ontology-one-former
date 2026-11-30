@@ -128,7 +128,11 @@ class R4Migrations(unittest.TestCase):
         snap = backup.snapshot_database(names["dept-01"])
         self.assertEqual(TABLE_CLASSIFICATION["entity_meta"], "export")
         recovery_schema.validate_schema(snap, "tenant")
-        self.assertNotIn("group_share", snap["columns"]["entity_meta"])
+        self.assertNotIn("group_share", recovery_schema.trusted_schema("tenant", 7)["columns"]["entity_meta"])
+        self.assertEqual(
+            snap["columns"]["entity_meta"], recovery_schema.trusted_schema("tenant")["columns"]["entity_meta"]
+        )
+        self.assertTrue(all(row["group_share"] == "pending" for row in snap["tables"]["entity_meta"]))
         bad = copy.deepcopy(snap)
         bad["ddl"]["entity_meta"] = bad["ddl"]["entity_meta"].replace("varchar(16)", "varchar(17)", 1)
         with self.assertRaises(ValueError):

@@ -219,8 +219,6 @@ def validate_snapshot(snapshot, tenant_id, allowed=None):
         if not isinstance(rows, list):
             raise RestoreError("备份数据表须为记录列表。")
         for row in rows:
-            if table == "entity_meta" and isinstance(row, dict) and set(row) == allowed[table] - {"group_share"}:
-                row.setdefault("group_share", "pending")
             if not isinstance(row, dict) or set(row) != allowed[table]:
                 raise RestoreError(f"表 {table} 的字段与当前应用结构不一致。")
             if any(not isinstance(v, (str, int, float, bool, type(None))) for v in row.values()):
@@ -313,6 +311,23 @@ def restore_snapshot(snapshot, archive, principal, reason):
     if principal.home_tenant_id != tenant_id and not principal.is_superadmin:
         raise RestoreError("仅本机构管理员或总部平台管理员可恢复此机构。")
     allowed = schema_columns()
+    # Standalone portable restores migrate this one known earlier row shape.
+    # Full-backup verification must keep the source archive byte-for-byte comparable.
+    if isinstance(snapshot, dict) and isinstance(snapshot.get("tables"), dict):
+        source_meta = snapshot["tables"].get("entity_meta")
+        if isinstance(source_meta, list) and "group_share" in allowed.get("entity_meta", set()):
+            snapshot = {
+                **snapshot,
+                "tables": {
+                    **snapshot["tables"],
+                    "entity_meta": [
+                        {**row, "group_share": "pending"}
+                        if isinstance(row, dict) and set(row) == allowed["entity_meta"] - {"group_share"}
+                        else row
+                        for row in source_meta
+                    ],
+                },
+            }
     tables = validate_snapshot(snapshot, tenant_id, allowed)
     validate_archive(archive)
     tenant = store.get_tenant(tenant_id)
