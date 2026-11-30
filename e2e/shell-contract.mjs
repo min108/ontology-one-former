@@ -48,6 +48,7 @@ export function secondaryPaths(workspace, role, permissions) {
       "/build/sources?tab=interviews",
       "/build/skills",
       "/build/scenarios",
+      "/build/specials",
       "/work",
     ],
     "/ontology": [
@@ -64,7 +65,7 @@ export function secondaryPaths(workspace, role, permissions) {
     "/admin": [
       ...(role === "admin" ? ["/admin/users"] : []),
       "/admin/model",
-      ...(role === "admin" ? ["/integration-applications"] : []),
+      ...(role === "admin" ? ["/admin/integrations"] : []),
       "/admin/backup",
       "/admin/demo",
       "/admin/system",

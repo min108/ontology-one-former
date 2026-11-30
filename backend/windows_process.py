@@ -8,6 +8,7 @@ other systems for contract tests, but every native operation fails closed there.
 
 from __future__ import annotations
 
+from contextlib import ExitStack
 import ctypes as C
 from dataclasses import dataclass
 from functools import lru_cache
@@ -240,6 +241,7 @@ def _api():
     signatures = {
         "CloseHandle": (BOOL, [HANDLE]),
         "GetCurrentProcess": (HANDLE, []),
+        "OpenProcess": (HANDLE, [DWORD, BOOL, DWORD]),
         "GetErrorMode": (DWORD, []),
         "SetErrorMode": (DWORD, [DWORD]),
         "CreateJobObjectW": (HANDLE, [LPVOID, C.c_wchar_p]),
@@ -690,9 +692,34 @@ class WindowsProcess:
         return code
 
     def terminate_tree(self):
-        with self._lock:
-            if not self._closed:
+        with self._lock, ExitStack() as owned:
+            if self._closed:
+                return
+            # Job accounting can reach zero before a descendant's process
+            # handle signals. Pin the observed processes before terminating the
+            # Job. A recycled PID must never turn into a wait on another job.
+            handles = []
+            try:
+                for pid in self.process_ids():
+                    if pid == self.pid:
+                        continue
+                    handle = self._kernel.OpenProcess(0x00101000, False, pid)  # SYNCHRONIZE | QUERY_LIMITED_INFORMATION
+                    if not handle:
+                        if pid in self.process_ids():
+                            raise WindowsProcessError("PROCESS_CLEANUP_FAILED")
+                        continue
+                    owned.callback(self._kernel.CloseHandle, handle)
+                    member = BOOL()
+                    _check(self._kernel.IsProcessInJob(handle, self._job, C.byref(member)), "PROCESS_CLEANUP_FAILED")
+                    if member.value:
+                        handles.append(handle)
+            finally:
                 _check(self._kernel.TerminateJobObject(self._job, 0xE0000001), "PROCESS_CLEANUP_FAILED")
+            deadline = time.monotonic() + 5
+            for handle in handles:
+                remaining = max(0, math.ceil((deadline - time.monotonic()) * 1000))
+                if self._kernel.WaitForSingleObject(handle, remaining) != 0:
+                    raise WindowsProcessError("PROCESS_CLEANUP_FAILED")
 
     terminate = terminate_tree
     kill = terminate_tree

@@ -18,7 +18,7 @@ export default function NewProject({ initialMode, close }: { initialMode: string
     domain: c.defaultDomain,
     due: '',
     outputs: '',
-    workType: c.types[0],
+    workType: c.types.delivery,
     period: '',
   });
   const field = (key: keyof typeof form, value: string) => setForm((f) => ({ ...f, [key]: value }));
@@ -111,7 +111,7 @@ export default function NewProject({ initialMode, close }: { initialMode: string
             <Select
               aria-label={c.workType}
               value={form.workType}
-              options={c.types.map((v) => ({ value: v, label: v }))}
+              options={Object.values(c.types).map((v) => ({ value: v, label: v }))}
               onChange={(v) => field('workType', v)}
             />
           </label>

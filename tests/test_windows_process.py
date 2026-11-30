@@ -20,6 +20,7 @@ class Kernel:
     def __init__(self, failure=None):
         self.calls, self.failure, self.counter = [], failure, 200
         self.active = 0
+        self.descendants = ()
         self.info = win._job_limits(
             win.ProcessLimits(memory_bytes=192 * 1024 * 1024, active_processes=1, cpu_time_seconds=5)
         )
@@ -34,6 +35,8 @@ class Kernel:
                 return 1 if args[0] is not None else 0
             if name == "CreateJobObjectW":
                 return 100
+            if name == "OpenProcess":
+                return 1000 + args[2]
             if name == "CreateFileW":
                 self.counter += 1
                 return self.counter
@@ -58,9 +61,11 @@ class Kernel:
                     C.memmove(args[2], C.byref(self.info), C.sizeof(self.info))
                 elif args[1] == 3:
                     header = C.cast(args[2], C.POINTER(win.DWORD))
-                    header[0], header[1] = 2, 2
+                    ids = (103, *self.descendants)
+                    header[0], header[1] = len(ids), len(ids)
                     values = C.cast(C.byref(args[2], 8), C.POINTER(win.SIZE_T))
-                    values[0], values[1] = 101, 102
+                    for index, pid in enumerate(ids):
+                        values[index] = pid
             if name == "IsProcessInJob":
                 C.cast(args[2], C.POINTER(win.BOOL))[0] = True
             return 1
@@ -426,6 +431,19 @@ class WindowsProcessContractTests(unittest.TestCase):
         self.assertTrue(any(name == "TerminateJobObject" for name, _ in kernel.calls))
         process.close()
 
+    def test_descendant_handle_must_signal_before_cancel_returns_even_after_job_accounting_reaches_zero(self):
+        kernel = Kernel()
+        kernel.descendants = (109,)
+        process = win.WindowsProcess(kernel, 100, 101, 103, (None, None, None))
+        with patch.object(kernel, "WaitForSingleObject", return_value=258) as wait:
+            with self.assertRaisesRegex(win.WindowsProcessError, "PROCESS_CLEANUP_FAILED"):
+                process.terminate_tree()
+        self.assertEqual(wait.call_args.args[0], 1109)
+        operations = [name for name, _ in kernel.calls]
+        self.assertLess(operations.index("OpenProcess"), operations.index("TerminateJobObject"))
+        self.assertIn(("CloseHandle", (1109,)), kernel.calls)
+        process.close()
+
     def test_closed_unreaped_process_errors_instead_of_waiting_forever(self):
         kernel = Kernel("TerminateJobObject")
         process = win.WindowsProcess(kernel, 100, 101, 103, (None, None, None))
@@ -457,7 +475,8 @@ class WindowsProcessContractTests(unittest.TestCase):
     def test_process_ids_query_only_owned_job(self):
         kernel = Kernel()
         process = win.WindowsProcess(kernel, 100, 101, 103, (None, None, None))
-        self.assertEqual(process.process_ids(), (101, 102))
+        kernel.descendants = (107,)
+        self.assertEqual(process.process_ids(), (103, 107))
         query = next(args for name, args in kernel.calls if name == "QueryInformationJobObject")
         self.assertEqual(query[:2], (100, 3))
         process.close()

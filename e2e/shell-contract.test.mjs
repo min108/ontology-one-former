@@ -18,10 +18,14 @@ test("group and administration secondary items require their stated authorizatio
       "/group",
     ),
   );
+  assert(secondaryPaths("/admin", "admin", []).includes("/admin/integrations"));
+  for (const role of ["admin", "reviewer", "modeler"]) {
+    assert(secondaryPaths("/build", role, []).includes("/build/specials"));
+  }
   for (const role of ["reviewer", "modeler"]) {
     assert(!secondaryPaths("/admin", role, []).includes("/admin/users"));
     assert(
-      !secondaryPaths("/admin", role, []).includes("/integration-applications"),
+      !secondaryPaths("/admin", role, []).includes("/admin/integrations"),
     );
   }
 });
