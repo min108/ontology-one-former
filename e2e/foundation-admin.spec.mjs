@@ -141,7 +141,7 @@ for (const role of roles) {
       expect(new URL(page.url()).pathname).toBe("/admin/demo");
       expect(new URL(page.url()).hash).toBe("#demo");
       await page.getByText("下载小样本，自己练习上传", { exact: true }).click();
-      const downloads = page.locator(".demo-downloads a");
+      const downloads = page.locator('a[download][href^="/api/demo/files/"]');
       await expect(downloads).toHaveCount(6);
       for (let index = 0; index < 6; index++) {
         await expect(downloads.nth(index)).toHaveAttribute(
@@ -275,6 +275,7 @@ test.describe("administrator operations", () => {
       name: /准备台账查询草稿|检查并补齐查询草稿/,
     });
     expect(status.body.data_standards_published).toBe(true);
+    await page.locator("summary").filter({hasText:"样本操作与核对口径"}).click();
     {
       await button.click();
       await expect(

@@ -34,12 +34,13 @@ export default function SampleWorkspace() {
     <Samples
       key={session.user.id + '/' + session.workspace.tenant_id}
       tenant={session.workspace.name}
+      tenantId={session.workspace.tenant_id}
       canManage={canManage && session.user.home_tenant_id === session.workspace.tenant_id}
     />
   );
 }
 
-function Samples({ tenant, canManage }: { tenant: string; canManage: boolean }) {
+function Samples({ tenant, tenantId, canManage }: { tenant: string; tenantId: string; canManage: boolean }) {
   const query = useResource<Sample>('/demo/status');
   const [confirm, setConfirm] = useState<'load' | 'clear'>();
   const [busy, setBusy] = useState(false),
@@ -167,6 +168,7 @@ function Samples({ tenant, canManage }: { tenant: string; canManage: boolean }) 
           <p key={q}>
             {q}{' '}
             <Button
+              aria-label={c.r12_sample_copy}
               onClick={() => {
                 if (navigator.clipboard)
                   void navigator.clipboard
@@ -191,7 +193,10 @@ function Samples({ tenant, canManage }: { tenant: string; canManage: boolean }) 
         <ul>
           {files.map(([name, title]) => (
             <li key={name}>
-              <a href={'/api/demo/files/' + name} download>
+              <a
+                href={'/api/demo/files/' + name + '?' + new URLSearchParams({ workspace_id: tenantId })}
+                download
+              >
                 {title}
               </a>
             </li>

@@ -441,7 +441,14 @@ test.describe("R1-6 empty institution next step", () => {
     await expect(page).toHaveURL((url) => url.pathname === "/admin/demo");
     await expect(page.getByRole("heading", { name: "演示资料", exact: true })).toBeVisible();
     await page.locator("summary").filter({hasText:"查看原有微型样例"}).click();
-    await expect(page.locator(".demo-workspace")).toBeVisible();
+    const files = page.locator("details").filter({has: page.locator("summary").filter({hasText:"下载小样本，自己练习上传"})}).last();
+    await files.locator("summary").click();
+    await expect(files.getByRole("link")).toHaveCount(6);
+    for (const link of await files.getByRole("link").all()) {
+      const url = new URL(await link.getAttribute("href"), page.url());
+      expect(url.pathname).toMatch(/^\/api\/demo\/files\//);
+      expect(url.searchParams.get("workspace_id")).toBe("sub-01");
+    }
     await expect(
       page.getByRole("heading", { name: "用模拟资料验证效果", exact: true }),
     ).toBeVisible();
