@@ -156,7 +156,7 @@ from .demo import router as demo_router
 app.include_router(demo_router, prefix="/api")
 
 dist = ROOT / "frontend/dist"
-if dist.exists():
+if (dist / "static").is_dir() and (dist / "index.html").is_file():
     app.mount("/static", StaticFiles(directory=dist / "static"), name="static")
 
     app.include_router(spa_router)

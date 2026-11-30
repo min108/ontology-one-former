@@ -40,7 +40,9 @@ def snapshot_source(root: Path, destination: Path) -> None:
             source = root / name
             paths = sorted(source.rglob("*")) if source.is_dir() else [source]
             for path in paths:
-                if path.is_file() and not EXCLUDED.intersection(path.relative_to(root).parts):
+                relative = path.relative_to(root)
+                parts = relative.parts[3:] if relative.parts[:3] == ("backend", "domains", "work") else relative.parts
+                if path.is_file() and not EXCLUDED.intersection(parts):
                     if path.is_symlink():
                         raise ValueError(f"Symlink source cannot enter offline bundle: {path}")
                     archive.add(path, arcname=path.relative_to(root), recursive=False)

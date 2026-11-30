@@ -209,7 +209,6 @@ export function DemoSection({ manage = false }: { manage?: boolean }) {
                   <Space wrap>
                     {data.permitted && item.status === 'ready' && (
                       <Button
-                        type="primary"
                         disabled={Boolean(busy) || (persona === 'group_officer' && item.tenant !== 'demo-hq')}
                         onClick={() => void act(item.tenant, 'enter')}
                       >

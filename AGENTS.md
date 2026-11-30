@@ -24,6 +24,8 @@
 
 ## 3 代码地图
 
+- 业务汇报旧书签由 `features/showcase/BriefingBookmark` 打开本机构成果或已签入的七章导览。管理区的小样本加载、原件下载、归档和恢复在 `features/admin/demo/SampleWorkspace`。专项交付版本的 Word 生成和历史权限复核在 `backend/domains/work/special_delivery.py`。
+
 - R12 的安全评测从 `python -m backend.agent.evals run --suite security --runtime mock` 启动，按 `evals/security` 的业务问题逐一登录、调用服务并比较持久数据。资产目录、业务档案和专栏由 `frontend/src/features/ontology` 下的 AssetLibraryPage、AssetRecordPage 与 CollectionsPage 承接，原书签和来源实例继续可用。
 
 - R12 的企业登录和实名人员迁移在 `backend/security/idp`、`backend/security/idp/roster.py`。站点配置交换由 `backend/infra/deployment_config.py` 和两项命令行入口实现。隔离部署、源码与镜像校验在 `ops/offline`，实物验证在 `scripts/drills/offline_site.py`。控制库迁移 0009 对应恢复定义 v17。实际路径与受验范围见 [R12 记录](docs/blueprint/rounds/R12-REPORT.md)。

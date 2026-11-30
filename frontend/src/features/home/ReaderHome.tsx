@@ -1,6 +1,6 @@
 import { AskInbox } from '../build/scenarios/Guidance';
 import { NextWork } from '../build/sources/SourceDesk';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Input } from 'antd';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQueries } from '@tanstack/react-query';
@@ -15,7 +15,15 @@ import type { HomeScope } from './intake';
 import styles from './Home.module.css';
 
 const copy = terms.labels;
-export function ReaderHome({ scope }: { scope: HomeScope }) {
+export function ReaderHome({
+  scope,
+  title = copy.home,
+  children,
+}: {
+  scope: HomeScope;
+  title?: string;
+  children?: ReactNode;
+}) {
   const navigate = useNavigate();
   const [text, setText] = useState('');
   const overview = useResource<ElementListResult>('/v2/elements?pillar=asset&status=published&page_size=5');
@@ -48,7 +56,8 @@ export function ReaderHome({ scope }: { scope: HomeScope }) {
   const href = (id: string, kind: string) =>
     (kind === 'material' ? '/materials/' : '/ontology/elements/') + encodeURIComponent(id);
   return (
-    <PageLayout variant="workbench" header={<PageHeader title={copy.home} />}>
+    <PageLayout variant="workbench" header={<PageHeader title={title} />}>
+      {children}
       <section className={styles.card}>
         <h2>{copy.r4bl_ask_search}</h2>
         <Input.Search

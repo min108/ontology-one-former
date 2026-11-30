@@ -10,6 +10,7 @@ from urllib.parse import unquote
 from xml.etree import ElementTree as ET
 
 from docx import Document
+from docx.document import Document as WordDocument
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -335,14 +336,7 @@ def xml_text(text: str) -> str:
     return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", "", text)
 
 
-def docx(spec: dict) -> bytes:
-    from backend.domains.artifacts import editions
-
-    current = spec.get("schema") == "report-1"
-    if current:
-        editions.check(spec)
-    else:
-        verify(spec)
+def official_document() -> WordDocument:
     document = Document()
     section = document.sections[0]
     for name, key in (
@@ -355,16 +349,53 @@ def docx(spec: dict) -> bytes:
     ):
         setattr(section, name, Cm(LAYOUT["page"][key]))
 
+    return document
+
+
+def word_paragraph(document: WordDocument, text: str, title: bool = False) -> Paragraph:
+    p = document.add_paragraph()
+    fmt = p.paragraph_format
+    fmt.line_spacing_rule = WD_LINE_SPACING.EXACTLY
+    fmt.line_spacing = Pt(LAYOUT["line_pt"])
+    fmt.space_before = fmt.space_after = Pt(0)
+    fmt.first_line_indent = Pt(0 if title else 32)
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER if title else WD_ALIGN_PARAGRAPH.JUSTIFY
+    _font(p.add_run(xml_text(text)), LAYOUT["title" if title else "body"])
+    return p
+
+
+def word_bytes(document: WordDocument) -> bytes:
+    footer = document.sections[0].footer.paragraphs[0]
+    footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    _font(footer.add_run("— "), LAYOUT["page_number"])
+    field = OxmlElement("w:fldSimple")
+    field.set(qn("w:instr"), "PAGE")
+    footer._p.append(field)
+    _font(footer.add_run(" —"), LAYOUT["page_number"])
+    stream = io.BytesIO()
+    document.save(stream)
+    # Fixed ZIP timestamps make a saved spec reproducible and hash-verifiable.
+    stable = io.BytesIO()
+    with zipfile.ZipFile(stream) as original, zipfile.ZipFile(stable, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name in original.namelist():
+            info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, original.read(name))
+    return stable.getvalue()
+
+
+def docx(spec: dict) -> bytes:
+    from backend.domains.artifacts import editions
+
+    current = spec.get("schema") == "report-1"
+    if current:
+        editions.check(spec)
+    else:
+        verify(spec)
+    document = official_document()
+
     def paragraph(text: str, title: bool = False) -> Paragraph:
-        p = document.add_paragraph()
-        fmt = p.paragraph_format
-        fmt.line_spacing_rule = WD_LINE_SPACING.EXACTLY
-        fmt.line_spacing = Pt(LAYOUT["line_pt"])
-        fmt.space_before = fmt.space_after = Pt(0)
-        fmt.first_line_indent = Pt(0 if title else 32)
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER if title else WD_ALIGN_PARAGRAPH.JUSTIFY
-        _font(p.add_run(xml_text(text)), LAYOUT["title" if title else "body"])
-        return p
+        return word_paragraph(document, text, title)
 
     paragraph(spec["title"], title=True)
     paragraph(spec["source_label"])
@@ -413,20 +444,4 @@ def docx(spec: dict) -> bytes:
         p._p.append(end)
         paragraph(source["quote"])
         paragraph(source["locator"] + " · " + source["path"])
-    footer = section.footer.paragraphs[0]
-    footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    _font(footer.add_run("— "), LAYOUT["page_number"])
-    field = OxmlElement("w:fldSimple")
-    field.set(qn("w:instr"), "PAGE")
-    footer._p.append(field)
-    _font(footer.add_run(" —"), LAYOUT["page_number"])
-    stream = io.BytesIO()
-    document.save(stream)
-    # Fixed ZIP timestamps make a saved spec reproducible and hash-verifiable.
-    stable = io.BytesIO()
-    with zipfile.ZipFile(stream) as original, zipfile.ZipFile(stable, "w", zipfile.ZIP_DEFLATED) as archive:
-        for name in original.namelist():
-            info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
-            info.compress_type = zipfile.ZIP_DEFLATED
-            archive.writestr(info, original.read(name))
-    return stable.getvalue()
+    return word_bytes(document)

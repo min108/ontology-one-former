@@ -6,13 +6,13 @@ import { login, button, c } from './r3-support.mjs';
 test('R11 seven chapters use the signed world, report and source-level statistics', async ({ browser }) => {
   const { context, page } = await login(browser, 'superadmin');
   const capture = async name => page.screenshot({ path: resolve(evidence, 'r11-'+name+'.png'), animations:'disabled' });
-  async function manage(action) {
-    await button(page,action).click();
-    const req=page.waitForResponse(r=>r.url().includes('demo.manage_pack')&&r.request().method()==='POST',{timeout:420000});
-    await button(page.getByRole('dialog'),c.r5_demo_confirm).click();
+  async function manage(action, control = page) {
+    await button(control,action).click();
+    const req=control.waitForResponse(r=>r.url().includes('demo.manage_pack')&&r.request().method()==='POST',{timeout:420000});
+    await button(control.getByRole('dialog'),c.r5_demo_confirm).click();
     const res=await req;
     expect(res.ok(),await res.text()).toBe(true);
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(control.getByRole('dialog')).toHaveCount(0);
   }
   try {
     await page.goto('/admin/demo');
@@ -52,5 +52,11 @@ test('R11 seven chapters use the signed world, report and source-level statistic
     await button(page,c.r11_heading_4).click();
     await button(page,c.r11_report_link).click();
     await expect(page.getByText('【演示】保证金核查报告',{exact:true}).first()).toBeVisible();
+    const formal = await login(browser, 'superadmin');
+    try {
+      await formal.page.goto('/admin/demo');
+      await manage(c.r11_world_clear, formal.page);
+      await expect(button(formal.page, c.r11_world_restore)).toBeVisible();
+    } finally { await formal.context.close(); }
   } finally { await context.close(); }
 });

@@ -19,6 +19,7 @@ import {
 } from './navigation';
 
 const Showcase = lazy(() => import('../features/showcase/Showcase'));
+const Briefing = lazy(() => import('../features/showcase/BriefingBookmark'));
 const SkillDesk = lazy(() =>
   import('../features/build/workbenches/Skills').then((m) => ({ default: m.SkillDesk })),
 );
@@ -70,7 +71,6 @@ const ReportsPage = lazy(() => import('../features/artifacts/ReportsPage'));
 const MaterialDetail = lazy(() => import('@legacy/pages/MaterialDetail'));
 const retained = [
   { path: '/group/links', component: lazy(() => import('@legacy/pages/Group')) },
-  { path: '/briefing', component: lazy(() => import('@legacy/pages/Briefing')) },
   { path: '/experience', component: lazy(() => import('@legacy/pages/Experience')) },
   { path: '/impact', component: lazy(() => import('@legacy/pages/Impact')) },
   { path: '/work', component: lazy(() => import('@legacy/pages/Work')) },
@@ -148,6 +148,7 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
         <Route path="/assets" element={<AssetLibraryPage />} />
         <Route path="/knowledge/collections/:id" element={<CollectionsPage />} />
         <Route path="/showcase" element={<Showcase />} />
+        <Route path="/briefing" element={<Briefing />} />
         <Route path="/demo-space" element={<DemoSpace />} />
         <Route path="/group" element={group} />
         <Route path="/ontology/group" element={group} />

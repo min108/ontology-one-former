@@ -30,7 +30,7 @@ import uuid
 import zipfile
 
 import httpx
-from check_security import Sandbox, Session, expect
+from check_security import Sandbox, Session, expect, transfer_before_access_change
 from check_sources import Sources, environment, private_json
 from check_mcp import application_children
 
@@ -1007,6 +1007,7 @@ json.dump({"memory":memory,"processes":processes},sys.stdout)
                     while runtime.events().get("requests", 0) <= before:
                         assert time.monotonic() < deadline, "Harness request did not reach model"
                         time.sleep(0.05)
+                    transfer_before_access_change(admin, builder, admin, {"is_active": False})
                     admin.ok("PATCH", "/admin/users/" + builder.user["id"], json={"is_active": False})
                     runtime.model_state(mode="normal")
                     response = future.result()

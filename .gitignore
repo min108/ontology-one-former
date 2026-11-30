@@ -8,6 +8,7 @@ data/mysql-workspace.json
 data/uploads/
 data/runtime/
 work/
+!backend/domains/work/
 frontend/dist/
 
 *.tsbuildinfo

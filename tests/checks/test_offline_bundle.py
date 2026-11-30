@@ -31,6 +31,8 @@ class OfflineBundleTests(unittest.TestCase):
                 "migrations/control/0002_identity.py",
                 "migrations/tenant/0005_preferences.py",
                 "migrations/restore/v070.json",
+                "backend/domains/work/special_delivery.py",
+                "backend/domains/work/work/local-notes.txt",
                 "frontend/package-lock.json",
                 "frontend/node_modules/private.txt",
                 "frontend/work/auth.json",
@@ -44,6 +46,8 @@ class OfflineBundleTests(unittest.TestCase):
                 self.assertIn("migrations/control/0002_identity.py", names)
                 self.assertIn("migrations/tenant/0005_preferences.py", names)
                 self.assertIn("migrations/restore/v070.json", names)
+                self.assertIn("backend/domains/work/special_delivery.py", names)
+                self.assertNotIn("backend/domains/work/work/local-notes.txt", names)
                 self.assertNotIn("frontend/node_modules/private.txt", names)
                 self.assertNotIn("frontend/work/auth.json", names)
 

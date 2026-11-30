@@ -2,6 +2,7 @@
 
 from contextlib import closing
 from collections import Counter
+from copy import deepcopy
 import hashlib, html, json, uuid
 from datetime import date
 from fastapi import APIRouter, HTTPException, Request
@@ -10,6 +11,15 @@ from .db import connect, entity_json, now, log
 from .work_context import validate_context, attach_context, attach_matter_context
 from .projects import _save, _get
 
+from .domains.work.special_delivery import (
+    CATEGORIES,
+    DISPOSITIONS,
+    KINDS,
+    STANCES,
+    authorize_snapshot,
+    delivery_word,
+    record_protection,
+)
 from .storage import ScopedActivitySet
 from .security.context import require_context
 
@@ -20,27 +30,6 @@ from .jobs import enqueue, active_for, display_job
 
 def _refinement_busy(pid):
     return pid in _running or active_for("special_refinement", pid)
-
-
-CATEGORIES = {
-    "report": "正式报告",
-    "working_paper": "工作底稿",
-    "inquiry": "访谈记录",
-    "explanation": "单位说明",
-    "policy": "制度依据",
-    "ledger": "原始台账",
-    "delivery": "交付反馈",
-    "other": "其他资料",
-}
-DISPOSITIONS = {
-    "pending": "待核阅",
-    "usable": "纳入提炼",
-    "background": "背景参考",
-    "duplicate": "重复材料",
-    "superseded": "已被更正",
-}
-STANCES = {"supports": "支持陈述", "explains": "合理解释", "contradicts": "存在矛盾", "gap": "材料缺口"}
-KINDS = {"data": "数据资产", "rule": "规则资产", "skill": "技能资产", "knowledge": "知识资产"}
 
 
 def jd(x):
@@ -85,6 +74,9 @@ def validate_scope(c, payload):
 
 
 def project(c, pid, write=False):
+    from .security.visibility import require_local_element
+
+    require_local_element(c, pid, lock=write)
     p = _get(c, pid, "project")
     if p["payload"].get("project_mode") != "special_review":
         raise HTTPException(422, "当前专题不是专项成果整理工作区。")
@@ -1321,7 +1313,7 @@ async def create_delivery(pid: str, request: Request):
         ).fetchone()[0]
         did = uid("SP-DELIVERY")
         snap = {
-            "project": p,
+            "project": deepcopy(p),
             "materials": materials(c, p),
             "matters": scoped(c, pid, "matter"),
             "evidence": scoped(c, pid, "evidence"),
@@ -1334,8 +1326,10 @@ async def create_delivery(pid: str, request: Request):
             "asset_status_counts": dict(Counter(x["status"] for x in outputs)),
             "boundary": "本报告记录资产整理工作，不改变原业务工作结论；任务完成及档案归档不等于资产发布。",
         }
+        record_protection(c, snap)
         c.execute(
-            "INSERT INTO special_deliveries VALUES(?,?,?,?,?,?,?)", (did, pid, version, jd(snap), now(), reviewer, note)
+            "INSERT INTO special_deliveries(id,project_id,version,snapshot,created_at,reviewer,note) VALUES(?,?,?,?,?,?,?)",
+            (did, pid, version, jd(snap), now(), reviewer, note),
         )
         p["payload"]["latest_delivery_id"] = did
         p["payload"]["delivery_version"] = version
@@ -1353,13 +1347,21 @@ def get_delivery(pid: str, did: str):
         row = c.execute("SELECT * FROM special_deliveries WHERE project_id=? AND id=?", (pid, did)).fetchone()
         if not row:
             raise HTTPException(404, "交付版本不存在。")
-        return {**dict(row), "snapshot": json.loads(row["snapshot"])}
+        snapshot = json.loads(row["snapshot"])
+        authorize_snapshot(c, snapshot)
+        return {**dict(row), "snapshot": snapshot}
 
 
 @router.get("/special-projects/{pid}/deliveries/{did}/export")
 def export_delivery(pid: str, did: str, format: str = "html"):
     row = get_delivery(pid, did)
     s = row["snapshot"]
+    if format == "docx":
+        return Response(
+            delivery_word(s, row["version"]),
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={"Content-Disposition": f'attachment; filename="special-delivery-v{row["version"]}.docx"'},
+        )
     if format == "json":
         return Response(
             jd(s),

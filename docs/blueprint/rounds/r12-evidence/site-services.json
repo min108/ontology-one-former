@@ -1,0 +1,17 @@
+{
+  "commit": "8403f8f06e6259cc44d054e547c4892dac121bdc",
+  "disabled": {
+    "table_analysis": false,
+    "scripts": false,
+    "offers_calculation": false,
+    "offers_source_read": true,
+    "ready": true
+  },
+  "restored": {
+    "table_analysis": true,
+    "scripts": true,
+    "offers_calculation": true,
+    "offers_source_read": true,
+    "ready": true
+  }
+}

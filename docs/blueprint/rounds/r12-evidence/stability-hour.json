@@ -1,0 +1,282 @@
+{
+  "elapsed_seconds": 3600,
+  "sessions": 4,
+  "interval_seconds": 4,
+  "requests": {
+    "settings": {
+      "count": 300,
+      "p95_ms": 122.26,
+      "max_ms": 394.75
+    },
+    "directory": {
+      "count": 1200,
+      "p95_ms": 176.87,
+      "max_ms": 703.02
+    },
+    "ready": {
+      "count": 300,
+      "p95_ms": 2190.41,
+      "max_ms": 3399.35
+    },
+    "showcase": {
+      "count": 900,
+      "p95_ms": 957.75,
+      "max_ms": 3443.63
+    },
+    "reports": {
+      "count": 900,
+      "p95_ms": 161.69,
+      "max_ms": 456.38
+    }
+  },
+  "failures": {},
+  "memory": [
+    {
+      "second": 0,
+      "api_process_rss_kib": 540308
+    },
+    {
+      "second": 60,
+      "api_process_rss_kib": 540776
+    },
+    {
+      "second": 120,
+      "api_process_rss_kib": 540840
+    },
+    {
+      "second": 180,
+      "api_process_rss_kib": 540944
+    },
+    {
+      "second": 240,
+      "api_process_rss_kib": 540980
+    },
+    {
+      "second": 300,
+      "api_process_rss_kib": 541364
+    },
+    {
+      "second": 360,
+      "api_process_rss_kib": 540980
+    },
+    {
+      "second": 420,
+      "api_process_rss_kib": 541036
+    },
+    {
+      "second": 480,
+      "api_process_rss_kib": 541336
+    },
+    {
+      "second": 540,
+      "api_process_rss_kib": 541700
+    },
+    {
+      "second": 600,
+      "api_process_rss_kib": 542120
+    },
+    {
+      "second": 660,
+      "api_process_rss_kib": 542200
+    },
+    {
+      "second": 720,
+      "api_process_rss_kib": 542288
+    },
+    {
+      "second": 780,
+      "api_process_rss_kib": 542332
+    },
+    {
+      "second": 840,
+      "api_process_rss_kib": 542316
+    },
+    {
+      "second": 900,
+      "api_process_rss_kib": 542332
+    },
+    {
+      "second": 960,
+      "api_process_rss_kib": 542092
+    },
+    {
+      "second": 1020,
+      "api_process_rss_kib": 542136
+    },
+    {
+      "second": 1080,
+      "api_process_rss_kib": 542184
+    },
+    {
+      "second": 1140,
+      "api_process_rss_kib": 542200
+    },
+    {
+      "second": 1200,
+      "api_process_rss_kib": 542232
+    },
+    {
+      "second": 1260,
+      "api_process_rss_kib": 542296
+    },
+    {
+      "second": 1320,
+      "api_process_rss_kib": 542212
+    },
+    {
+      "second": 1380,
+      "api_process_rss_kib": 542128
+    },
+    {
+      "second": 1440,
+      "api_process_rss_kib": 542080
+    },
+    {
+      "second": 1500,
+      "api_process_rss_kib": 542096
+    },
+    {
+      "second": 1560,
+      "api_process_rss_kib": 542084
+    },
+    {
+      "second": 1620,
+      "api_process_rss_kib": 542004
+    },
+    {
+      "second": 1680,
+      "api_process_rss_kib": 542068
+    },
+    {
+      "second": 1740,
+      "api_process_rss_kib": 542092
+    },
+    {
+      "second": 1800,
+      "api_process_rss_kib": 541960
+    },
+    {
+      "second": 1860,
+      "api_process_rss_kib": 541936
+    },
+    {
+      "second": 1920,
+      "api_process_rss_kib": 538820
+    },
+    {
+      "second": 1980,
+      "api_process_rss_kib": 538912
+    },
+    {
+      "second": 2040,
+      "api_process_rss_kib": 526084
+    },
+    {
+      "second": 2100,
+      "api_process_rss_kib": 526108
+    },
+    {
+      "second": 2160,
+      "api_process_rss_kib": 525916
+    },
+    {
+      "second": 2220,
+      "api_process_rss_kib": 525964
+    },
+    {
+      "second": 2280,
+      "api_process_rss_kib": 525880
+    },
+    {
+      "second": 2340,
+      "api_process_rss_kib": 525860
+    },
+    {
+      "second": 2400,
+      "api_process_rss_kib": 525916
+    },
+    {
+      "second": 2460,
+      "api_process_rss_kib": 525932
+    },
+    {
+      "second": 2520,
+      "api_process_rss_kib": 525488
+    },
+    {
+      "second": 2580,
+      "api_process_rss_kib": 525532
+    },
+    {
+      "second": 2640,
+      "api_process_rss_kib": 525532
+    },
+    {
+      "second": 2700,
+      "api_process_rss_kib": 523984
+    },
+    {
+      "second": 2760,
+      "api_process_rss_kib": 524008
+    },
+    {
+      "second": 2820,
+      "api_process_rss_kib": 524036
+    },
+    {
+      "second": 2880,
+      "api_process_rss_kib": 524032
+    },
+    {
+      "second": 2940,
+      "api_process_rss_kib": 549776
+    },
+    {
+      "second": 3000,
+      "api_process_rss_kib": 524028
+    },
+    {
+      "second": 3060,
+      "api_process_rss_kib": 523860
+    },
+    {
+      "second": 3120,
+      "api_process_rss_kib": 524568
+    },
+    {
+      "second": 3180,
+      "api_process_rss_kib": 524568
+    },
+    {
+      "second": 3240,
+      "api_process_rss_kib": 524532
+    },
+    {
+      "second": 3300,
+      "api_process_rss_kib": 524520
+    },
+    {
+      "second": 3360,
+      "api_process_rss_kib": 523428
+    },
+    {
+      "second": 3420,
+      "api_process_rss_kib": 523388
+    },
+    {
+      "second": 3480,
+      "api_process_rss_kib": 523244
+    },
+    {
+      "second": 3540,
+      "api_process_rss_kib": 523236
+    }
+  ],
+  "source_commit": "ea440a3662da5ec8094465b05a82bf5807d36cd5",
+  "queue_at_end": {
+    "completed": 117,
+    "pending": 0,
+    "running": 0,
+    "failed": 0
+  }
+}

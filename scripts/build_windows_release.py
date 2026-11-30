@@ -201,7 +201,8 @@ def source_files(package):
             if not path.is_file() or path.is_symlink():
                 continue
             relative = path.relative_to(ROOT)
-            if any(part in EXCLUDE for part in relative.parts) or path.suffix in (
+            parts = relative.parts[3:] if relative.parts[:3] == ("backend", "domains", "work") else relative.parts
+            if any(part in EXCLUDE for part in parts) or path.suffix in (
                 ".pyc",
                 ".db",
                 ".log",

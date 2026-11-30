@@ -22,7 +22,7 @@ import httpx
 import httpx2
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
-from check_security import Sandbox, Session, expect
+from check_security import Sandbox, Session, expect, transfer_before_access_change
 from check_sources import Sources, environment, private_json
 
 TOOLS = ["ontology_discover", "ontology_query", "ontology_traverse", "ontology_explain", "ontology_join"]
@@ -369,6 +369,7 @@ async def run_checks(box, external, ui_access=None):
                 ).hexdigest()
         return result
 
+    transfer_before_access_change(admin, builder, admin, {"role": "reviewer"})
     original_business = business_snapshot()
 
     async def all_tools():

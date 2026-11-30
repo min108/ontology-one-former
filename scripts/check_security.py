@@ -64,6 +64,32 @@ def upload_evidence(request, text, *, regulation=True):
     }
 
 
+def transfer_before_access_change(admin, user, successor, change):
+    """Exercise the required, signed handoff before the existing revocation checks."""
+    ident = user.user["id"]
+    path = "/v2/capabilities/user.handoff:invoke"
+    pending = admin.ok("POST", path, json={"action": "list", "user_id": ident}).json()["data"]["items"]
+    if pending:
+        refusal = expect(admin.request("PATCH", "/admin/users/" + ident, json=change), 409)
+        assert "责任交接" in refusal.json()["detail"]
+    while pending:
+        item = pending[0]
+        moved = admin.ok(
+            "POST",
+            path,
+            json={
+                "action": "transfer",
+                "user_id": ident,
+                "successor_id": successor.user["id"],
+                "kind": item["kind"],
+                "item_id": item["id"],
+                "confirm": True,
+            },
+        ).json()["data"]
+        assert moved["transferred"] == item and len(moved["items"]) < len(pending)
+        pending = moved["items"]
+
+
 class Session:
     def __init__(self, sandbox, username="", password=""):
         self.sandbox = sandbox
@@ -438,6 +464,7 @@ def run_checks(box):
     b = box.user(admin, "sub-02", "modeler", "company-b")
     reviewer = box.user(admin, "sub-01", "reviewer", "review-a")
     local_admin = box.user(admin, "sub-01", "admin", "admin-a")
+    successor_b = box.user(admin, "sub-02", "modeler", "successor-b")
     department = box.user(admin, "dept-01", "admin", "department-a")
     department_reviewer = box.user(admin, "dept-01", "reviewer", "department-reviewer")
     other_dept = box.user(admin, "dept-02", "modeler", "department-b")
@@ -706,6 +733,7 @@ def run_checks(box):
         a.ok("POST", f"/materials/{mid}/segment-confirm", json={"preview_id": preview["id"]})
         job = a.ok("POST", f"/materials/{mid}/extract", json={"mode": "local", "retry": False}).json()
         expect(b.request("GET", "/jobs/" + job["id"]), 404)
+        transfer_before_access_change(admin, a, local_admin, {"is_active": False})
         admin.ok("PATCH", "/admin/users/" + a.user["id"], json={"is_active": False})
         expect(a.request("GET", "/entities"), 401)
         before = box.business_snapshot("sub-01")
@@ -724,6 +752,7 @@ def run_checks(box):
     check("same-ID job isolation, account disable and queued-worker pre-execution revocation", jobs_and_revocation)
 
     def downgrade():
+        transfer_before_access_change(admin, b, successor_b, {"role": "reviewer"})
         admin.ok("PATCH", "/admin/users/" + b.user["id"], json={"role": "reviewer"})
         expect(b.request("GET", "/entities"), 401)
         b.login()

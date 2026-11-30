@@ -37,7 +37,8 @@ def create_release(destination: Path):
             if not path.is_file() or path.is_symlink():
                 continue
             relative = path.relative_to(ROOT)
-            if any(part in EXCLUDED for part in relative.parts):
+            parts = relative.parts[3:] if relative.parts[:3] == ("backend", "domains", "work") else relative.parts
+            if any(part in EXCLUDED for part in parts):
                 continue
             if (
                 path.name.startswith(".env")
