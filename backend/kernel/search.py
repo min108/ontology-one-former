@@ -7,12 +7,13 @@ import math
 import re
 from collections import Counter
 from dataclasses import dataclass
-from urllib.parse import quote, urlencode
+from urllib.parse import urlencode
 
 from backend import db
 from backend.ai import _FACET_EQUIVALENTS, _query_facets
 from backend.infra.search_index import EVIDENCE_SEPARATOR, chunk_doc_id, chunk_doc_id_sql
 from backend.kernel import search_cards
+from backend.kernel.kinds import element_href
 from backend.security.visibility import Scope, federation_scope, scope_for, visible_entities
 
 _FACETS = ("kind", "status", "source_kind", "domain")
@@ -394,8 +395,7 @@ def _project(scope: Scope, rows: list, query: Query, *, original: bool, card_byt
         entity_id, doc_id = row["entity_id"], row["doc_id"]
         chunk_id = None if element else chunk_ids.get(doc_id, doc_id.removeprefix("chunk:"))
         ident = entity_id if element else chunk_id
-        route = "/materials/" if not element or row["kind"] == "material" else "/ontology/elements/"
-        href = route + quote(entity_id, safe="")
+        href = element_href(entity_id, row["kind"] if element else "material")
         if not element:
             href += "?" + urlencode({"tab": "source", "chunk": chunk_id})
         item = {

@@ -7,10 +7,10 @@ import uuid
 from contextlib import closing
 from datetime import date, datetime
 from typing import Literal
-from zoneinfo import ZoneInfo
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 from .db import connect, entity_json, log, now
+from .kernel.oxl import BEIJING
 
 router = APIRouter(tags=["变化影响复核"])
 STATUSES = {"confirmed": "已确认", "candidate": "待核实", "source_verified": "来源文本一致", "demo": "演示关联"}
@@ -279,7 +279,7 @@ class ReviewBatch(BaseModel):
 def create_review_tasks(body: ReviewBatch):
     if not body.change_reason.strip() or not body.instruction.strip() or not body.owner.strip():
         raise HTTPException(422, "请填写变化原因、复核要求与负责人")
-    if body.due_date < datetime.now(ZoneInfo("Asia/Shanghai")).date():
+    if body.due_date < datetime.now(BEIJING).date():
         raise HTTPException(422, "复核期限不能早于今天")
     if len({t.id for t in body.targets}) != len(body.targets):
         raise HTTPException(422, "同一批次不能重复选择成果")

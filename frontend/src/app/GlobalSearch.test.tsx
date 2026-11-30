@@ -185,6 +185,19 @@ it('keeps element and chunk identifiers distinct and presents a matching summary
     '/materials/source%2Fwhole',
   ]);
 });
+it.each([
+  ['task', '/tasks/'],
+  ['project', '/projects/'],
+  ['dataset', '/datasets/'],
+  ['person', '/authority?person='],
+  ['collection', '/knowledge/collections/'],
+  ['historic_kind', '/assets/'],
+  ['position', '/ontology/elements/'],
+])('opens %s on its working page with an encoded local identity', (kind, path) => {
+  const [item] = parseSearchItems({ items: [{ kind, id: 'A/B?', href: 'https://invalid.example/' }] });
+  expect(item.href).toBe(path + 'A%2FB%3F');
+});
+
 it('distinguishes a single-character prefix miss from an unsupported longer query', async () => {
   vi.mocked(invokeCapability).mockResolvedValue({ items: [] });
   renderSearch();

@@ -2,6 +2,7 @@
 
 from dataclasses import asdict, dataclass
 from types import MappingProxyType
+from urllib.parse import quote
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,6 +75,21 @@ KINDS = MappingProxyType(
         )
     }
 )
+
+
+def element_href(ident: str, kind: str) -> str:
+    """Open the business surface which can handle this kind's actions."""
+    routes = {
+        "material": "/materials/",
+        "dataset": "/datasets/",
+        "project": "/projects/",
+        "task": "/tasks/",
+        "collection": "/knowledge/collections/",
+        "person": "/authority?person=",
+    }
+    definition = KINDS.get("skill" if kind == "algorithm" else kind)
+    unified = definition is not None and (definition.pillar == "asset" or kind in {"position", "party"})
+    return routes.get(kind, "/ontology/elements/" if unified else "/assets/") + quote(ident, safe="")
 
 
 def get_kind(kind: str) -> KindDefinition:

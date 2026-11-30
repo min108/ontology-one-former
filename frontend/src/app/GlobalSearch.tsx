@@ -10,6 +10,7 @@ import { terms } from '../i18n/zh-CN';
 import { commandsFor, matchingCommands } from '../features/home/commands';
 import { readRecent } from '../features/home/recent';
 import { requestRouteNavigation } from './guardedNavigation';
+import { elementHref } from '../features/ontology/elementHref';
 
 type SearchItem = OmniboxItem & { href: string };
 function object(value: unknown): Record<string, unknown> {
@@ -52,7 +53,7 @@ export function parseSearchItems(value: unknown, query = ''): SearchItem[] {
           : terms.labels.unknown_status
         : '';
     const kind = Object.hasOwn(kinds, item.kind) ? kinds[item.kind] : terms.labels.unknown_kind;
-    let href = '/ontology/elements/' + encodeURIComponent(item.id);
+    let href = elementHref(item.id, item.kind);
     if (item.doc_type === 'chunk') {
       if (
         typeof item.entity_id !== 'string' ||
@@ -63,8 +64,6 @@ export function parseSearchItems(value: unknown, query = ''): SearchItem[] {
         throw new Error(terms.labels.global_search_failed);
       href =
         '/materials/' + encodeURIComponent(item.entity_id) + '?chunk=' + encodeURIComponent(item.chunk_id);
-    } else if (item.kind === 'material') {
-      href = '/materials/' + encodeURIComponent(item.id);
     }
     const description = typeof item.summary === 'string' ? item.summary : undefined;
     const label = typeof item.title === 'string' && item.title.trim() ? item.title : item.id;

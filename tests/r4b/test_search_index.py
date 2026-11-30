@@ -136,6 +136,24 @@ class SearchIndexMySQL(unittest.TestCase):
         chunk = client.get(path + "/chunks").json()["items"][0]
         return client.get(path + "/source", params={"chunk_id": chunk["id"]}).json()["focus"]
 
+    def test_batch_revision_indexes_every_new_title_and_body_on_commit(self) -> None:
+        admin = self.login("fixture.admin")
+        examples = [("借据", "赎回"), ("发票", "质保"), ("报单", "汇兑")]
+        assets = [self.create(admin, "待校对的业务词条" + str(i)) for i in range(len(examples))]
+        with use_context(self.person(admin)), closing(db.connect()) as conn:
+            with conn:
+                for asset, (title, body) in zip(assets, examples, strict=True):
+                    elements.update_draft(conn, asset, {"title": title, "summary": body})
+            for asset, (title, body) in zip(assets, examples, strict=True):
+                with self.subTest(title=title):
+                    scores = conn.execute(
+                        "SELECT MATCH(title,aliases) AGAINST (?) AS by_title, MATCH(body) AGAINST (?) AS by_body "
+                        "FROM search_index WHERE doc_id=?",
+                        (title, body, "el:" + asset["id"]),
+                    ).fetchone()
+                    self.assertGreater(scores["by_title"], 0)
+                    self.assertGreater(scores["by_body"], 0)
+
     def test_save_status_index_failure_rolls_back_business_write_and_reuses_connection(self) -> None:
         admin = self.login("fixture.admin")
         asset = self.create(admin, "签收簿核对", summary="两名接收人分别核对签收。")

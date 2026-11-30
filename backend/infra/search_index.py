@@ -298,12 +298,14 @@ def _chunks(conn: db.Connection, material: dict, *, locking: bool) -> list[tuple
 
 
 def _store_rows(conn: db.Connection, rows: list[tuple]) -> None:
-    for batch in batched(rows, 250):
-        conn.executemany(
-            f"INSERT INTO search_index({_COLUMNS}) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE "
-            + ",".join(f"{name}=VALUES({name})" for name in _COLUMNS.split(",")[1:]),
-            batch,
-        )
+    statement = (
+        f"INSERT INTO search_index({_COLUMNS}) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE "
+        + ",".join(f"{name}=VALUES({name})" for name in _COLUMNS.split(",")[1:])
+    )
+    # PyMySQL combines executemany into a multi-value upsert. InnoDB can then
+    # omit preceding updates from both ngram indexes even after the commit.
+    for row in rows:
+        conn.execute(statement, row).close()
 
 
 def _documents(conn: db.Connection, rows: list, *, locking: bool = False) -> tuple[list[tuple], list[tuple]]:
