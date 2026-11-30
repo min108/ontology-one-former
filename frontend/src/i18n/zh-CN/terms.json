@@ -2745,8 +2745,8 @@
     "r12_sample_details": "样本操作与核对口径",
     "r12_sample_files": "下载小样本，自己练习上传",
     "r12_sample_inventory": "本轮演示资料清单",
-    "r12_sample_guide": "在本机构准备独立审核账号，发布六项演示数据标准与核对说明。运行演示合同付款余额核对的样例，由另一人审核技能和台账查询草稿。",
-    "r12_sample_kind_note": "本批包括 4 份模拟合同、5 笔模拟付款、2 份原文、1 个可测试技能及 6 类工作任务。",
+    "r12_sample_guide": "由独立审核账号发布六项演示数据标准与核对说明。",
+    "r12_sample_kind_note": "4 份模拟合同、5 笔付款、2 份原文、1 个技能和 6 类任务。",
     "r12_sample_prepare": "准备台账查询草稿",
     "r12_sample_fill": "检查并补齐查询草稿",
     "r12_sample_requirement": "六项演示数据标准完成审核发布后可用。",
@@ -2755,7 +2755,7 @@
     "r12_sample_q1": "查找合同金额严格大于十万元的模拟合同，列出编号、金额和待核实事项。",
     "r12_sample_q2": "按合同编号汇总模拟付款明细，与合同台账的累计付款核对，说明口径和缺少的材料。",
     "r12_sample_q3": "根据已发布的演示核对说明，解释附件信息为空时如何核实。",
-    "r12_sample_expected": "严格大于十万元的合同为 DEMO-C002、DEMO-C004。四份合同的已付合计依次为 40000、150000、0、80000 元。附件空值表示待核实。",
+    "r12_sample_expected": "超过十万元的合同为 DEMO-C002、DEMO-C004。",
     "r12_sample_copy": "复制问题",
     "r12_sample_copied": "问题已复制。",
     "r12_sample_copy_manual": "请选中问题文字复制。",
@@ -2774,7 +2774,12 @@
     "r12_sample_contracts_file": "模拟合同台账",
     "r12_sample_payments_file": "模拟付款明细",
     "r12_sample_authority_file": "模拟权责流程",
-    "r12_sample_project_file": "模拟专项时间线"
+    "r12_sample_project_file": "模拟专项时间线",
+    "r12_sample_guide_next": "运行合同付款余额核对样例，再由另一人审核技能和台账查询草稿。",
+    "r12_sample_totals": "四份合同已付合计依次为 40000、150000、0、80000 元。",
+    "r12_sample_missing": "附件空值表示待核实。",
+    "r12_sample_search": "演示",
+    "r12_historical_actor": "智能助手"
   },
   "states": {
     "loading": {

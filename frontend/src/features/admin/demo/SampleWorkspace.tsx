@@ -101,7 +101,9 @@ function Samples({ tenant, canManage }: { tenant: string; canManage: boolean }) 
               </Button>
             )}
             {state.loaded && (
-              <Link to={'/assets?' + new URLSearchParams({ q: '演示' })}>{c.r12_sample_assets}</Link>
+              <Link to={'/assets?' + new URLSearchParams({ q: c.r12_sample_search })}>
+                {c.r12_sample_assets}
+              </Link>
             )}
             {state.loaded && canManage && (
               <Button disabled={busy || !state.can_clear} onClick={() => setConfirm('clear')}>
@@ -116,7 +118,10 @@ function Samples({ tenant, canManage }: { tenant: string; canManage: boolean }) 
           {error && !confirm && <Alert type="error" title={error} />}
           <details>
             <summary>{c.r12_sample_details}</summary>
-            <p>{c.r12_sample_guide}</p>
+            <p>
+              {c.r12_sample_guide}
+              {c.r12_sample_guide_next}
+            </p>
             <Space wrap>
               <Link to="/build/sources">{c.r6_source_center}</Link>
               <Link to="/build/ledgers">{c.r6_ledger_hub}</Link>
@@ -175,7 +180,11 @@ function Samples({ tenant, canManage }: { tenant: string; canManage: boolean }) 
             </Button>
           </p>
         ))}
-        <p>{c.r12_sample_expected}</p>
+        <p>
+          {c.r12_sample_expected}
+          {c.r12_sample_totals}
+          {c.r12_sample_missing}
+        </p>
       </details>
       <details>
         <summary>{c.r12_sample_files}</summary>

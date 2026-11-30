@@ -20,7 +20,9 @@ function RestoredAnswer() {
         question: run.instruction || terms.labels.r3_main_source_check,
         answer: result.answer,
         warning:
-          typeof result.warning === 'string' ? result.warning.replace(/Harness/g, '智能助手') : undefined,
+          typeof result.warning === 'string'
+            ? result.warning.replace(/Harness/g, terms.labels.r12_historical_actor)
+            : undefined,
         citations: Array.isArray(result.citations)
           ? result.citations.filter((row: Source) => row && typeof row === 'object')
           : [],
