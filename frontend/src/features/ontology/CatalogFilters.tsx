@@ -1,5 +1,6 @@
 import { Button, Checkbox, Radio, Select } from 'antd';
 import { terms } from '../../i18n/zh-CN';
+import type { ReactNode } from 'react';
 import { FoldRow } from '../../ui';
 import styles from '../build/Build.module.css';
 
@@ -46,12 +47,13 @@ const valueLabels: Record<string, string> = {
   __empty__: copy.r4bl_unassigned,
 };
 type Props = {
+  children?: ReactNode;
   params: URLSearchParams;
   facets: Record<string, Record<string, number>>;
   change: (values: Record<string, string>) => void;
   canReadDrafts: boolean;
 };
-export function CatalogFilters({ params, facets, change, canReadDrafts }: Props) {
+export function CatalogFilters({ params, facets, change, canReadDrafts, children }: Props) {
   const kind = params.get('kind'),
     basis = kind === 'rule' && params.get('tree') === 'source';
   const axes: Field[] = basis ? ['authority', 'basis'] : ['domain', 'category', 'subcategory'];
@@ -151,6 +153,7 @@ export function CatalogFilters({ params, facets, change, canReadDrafts }: Props)
           {copy.r3_main_catalog_clear}
         </Button>
       )}
+      {children}
     </FoldRow>
   );
 }

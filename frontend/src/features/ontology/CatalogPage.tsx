@@ -200,28 +200,33 @@ function Catalog() {
             ...pillarKinds[pillar].map((value) => ({ value, label: terms.kinds[value] })),
           ]}
         />
-      </div>
-      <CatalogFilters
-        params={params}
-        facets={query.data?.data.facets ?? {}}
-        change={change}
-        canReadDrafts={identity.canRead}
-      />
-      {identity.canRead && (
-        <div className={styles.actions}>
-          <Link to={'/assets' + (kind ? '?kind=' + encodeURIComponent(kind) : '')}>{copy.r4bl_legacy}</Link>
-          <Link to="/ontology/catalog?pillar=event&kind=issue&record_type=analysis_run">
-            {copy.r4bl_historical_analysis}
-          </Link>
-          {identity.canEdit && (kind === 'data' || kind === 'rule' || kind === 'skill') && (
-            <Suspense fallback={null}>
-              <LegacyBlock page={false}>
-                <ImportControl kind={kind} onImported={query.reload} />
-              </LegacyBlock>
-            </Suspense>
-          )}
+        <div className={styles['catalog-refine']}>
+          <CatalogFilters
+            params={params}
+            facets={query.data?.data.facets ?? {}}
+            change={change}
+            canReadDrafts={identity.canRead}
+          >
+            {identity.canRead && (
+              <div className={styles.actions}>
+                <Link to={'/assets' + (kind ? '?kind=' + encodeURIComponent(kind) : '')}>
+                  {copy.r4bl_legacy}
+                </Link>
+                <Link to="/ontology/catalog?pillar=event&kind=issue&record_type=analysis_run">
+                  {copy.r4bl_historical_analysis}
+                </Link>
+                {identity.canEdit && (kind === 'data' || kind === 'rule' || kind === 'skill') && (
+                  <Suspense fallback={null}>
+                    <LegacyBlock page={false}>
+                      <ImportControl kind={kind} onImported={query.reload} />
+                    </LegacyBlock>
+                  </Suspense>
+                )}
+              </div>
+            )}
+          </CatalogFilters>
         </div>
-      )}
+      </div>
       {!query.data ? (
         <ResourceState error={query.error} reload={query.reload} />
       ) : !query.data.data.items.length ? (
