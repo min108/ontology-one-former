@@ -69,6 +69,11 @@ export function DemoSection({ manage = false }: { manage?: boolean }) {
     return <ResourceState error={query.error?.message} reload={() => void query.refetch()} />;
   return (
     <section className={styles.stack}>
+      {manage && (
+        <Button onClick={() => void query.refetch()} loading={query.isFetching}>
+          {terms.actions.identity_refresh + terms.labels.identity_status}
+        </Button>
+      )}
       {error && <Alert type="error" role="alert" title={error} />}
       {!data.enabled ? (
         <Alert type="info" title={c.r5_demo_off} />
