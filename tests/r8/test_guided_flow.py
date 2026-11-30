@@ -288,9 +288,32 @@ class GuidedConstruction(unittest.TestCase):
         self.assertNotEqual(copied["id"], draft["id"])
         self.assertIsNone(copied["last_test"])
 
-    @unittest.skipUnless(os.getenv("ONTOLOGY_SKILL_RUNNER_SOCKET"), "uses the deployment's isolated skill-test service")
     def test_isolated_explanation_and_repair(self) -> None:
+        from backend.skill_execution import runner_status
 
+        if os.name == "posix" and not os.getenv("ONTOLOGY_SKILL_RUNNER_SOCKET"):
+            import tempfile
+            import threading
+            from pathlib import Path
+            from unittest.mock import patch
+
+            from ops.skill_runner import DockerRunner, RunnerServer
+
+            folder = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="r8-skill-")))
+            socket = str(folder / "run.sock")
+            runner = DockerRunner(socket, namespace="guided-test")
+            self.addCleanup(runner.stop.set)
+            if runner.image_id:
+                self.addCleanup(runner.reconcile)
+                server = self.enterContext(RunnerServer(socket, runner))
+                thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
+                thread.start()
+                self.addCleanup(thread.join)
+                self.addCleanup(server.shutdown)
+                self.enterContext(patch.dict(os.environ, {"ONTOLOGY_SKILL_RUNNER_SOCKET": socket}))
+        available = runner_status()["available"]
+        if os.name == "posix" and (os.getenv("GITHUB_ACTIONS") or os.getenv("ONTOLOGY_SKILL_RUNNER_SOCKET")):
+            self.assertTrue(available, "The configured isolated skill runner must be healthy")
         user = self.login("b1.modeler")
         draft = self.business(user, "skill.draft", {"title": "逐笔核对金额", "summary": "校验一笔合成金额"})["data"]
         full = self.receipt(user.get("/api/skills/" + draft["id"]))
@@ -328,8 +351,13 @@ class GuidedConstruction(unittest.TestCase):
 
         ref = {"skill_id": draft["id"], "version": edit(draft["version"], script.replace("+1", "+2"))}
         failed = self.business(user, "skill.test", ref)["data"]
-        self.assertEqual(failed["outcome"], "failed", failed)
         why = self.business(user, "skill.explain_failure", ref)["data"]
+        if not available:
+            self.assertEqual(failed["outcome"], "unavailable", failed)
+            self.assertEqual(why["failures"][0]["code"], "RUNNER_UNAVAILABLE")
+            self.assertGreater(edit(ref["version"], script), ref["version"])
+            return
+        self.assertEqual(failed["outcome"], "failed", failed)
         self.assertEqual(why["failures"][0]["code"], "ASSERTION_FAILED")
         self.assertIn("预期输出", why["failures"][0]["message"])
         ref["version"] = edit(ref["version"], script)
