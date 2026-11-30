@@ -69,6 +69,7 @@ const DemoPage = lazy(() => import('../features/admin/demo/DemoPage'));
 const IntegrationApplicationsPage = lazy(
   () => import('../features/admin/integrations/IntegrationApplicationsPage'),
 );
+const ImpactPage = lazy(() => import('../features/govern/impact/ImpactPage'));
 const GroupPage = lazy(() => import('../features/federation/GroupPage'));
 const GovernFederation = lazy(() => import('../features/federation/GovernPage'));
 const ReportsPage = lazy(() => import('../features/artifacts/ReportsPage'));
@@ -78,7 +79,6 @@ const MaterialDetail = lazy(() => import('@legacy/pages/MaterialDetail'));
 const retained = [
   { path: '/group/links', component: lazy(() => import('@legacy/pages/Group')) },
   { path: '/experience', component: lazy(() => import('@legacy/pages/Experience')) },
-  { path: '/impact', component: lazy(() => import('@legacy/pages/Impact')) },
   { path: '/materials', component: lazy(() => import('@legacy/pages/Materials')) },
   { path: '/authority', component: lazy(() => import('@legacy/pages/Authority')) },
   {
@@ -155,6 +155,7 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
         <Route path="/demo-space" element={<DemoSpace />} />
         <Route path="/group" element={group} />
         <Route path="/ontology/group" element={group} />
+        <Route path="/impact" element={<ImpactPage key={scope} />} />
         <Route path="/govern/federation" element={<GovernFederation />} />
         <Route path="/ontology/graph" element={scope === 'local' ? <GraphPage /> : group} />
         <Route path="/ontology/objects" element={<ObjectWorkspace />} />

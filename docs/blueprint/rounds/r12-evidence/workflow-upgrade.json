@@ -48,5 +48,61 @@
       "media_sha256": "56b6954806ddaa500b52657342fccefab1467b8763e0de96b40b88657056ba22",
       "unchanged_file_digests": true
     }
+  ],
+  "independent_site_upgrades": [
+    {
+      "source_commit": "d3a308effaa874dba6bf5c06ac8d1a6cdb60a4e8",
+      "previous_commit": "c1dfe700b05ab676a34179202bb7a368ba3998c7",
+      "network_internal": true,
+      "api_uid": 10001,
+      "actor": "group.admin",
+      "reloaded_demo_after_upgrade": false,
+      "checks": {
+        "ready": true,
+        "source": "signed_http",
+        "scenes": 7,
+        "steps_per_scene": 5,
+        "counts": {
+          "DEMO14-EQP-rule-approval": {
+            "violate": 2,
+            "needs_review": 6
+          },
+          "DEMO14-CON-rule-refund": {
+            "needs_review": 3,
+            "violate": 8
+          }
+        },
+        "group_statistics": [
+          3,
+          6
+        ],
+        "files": {
+          "html": {
+            "bytes": 9610,
+            "sha256": "1285f5b57209ac581b302a6fdd035f2f612aec811e400920ab5c55306e5076cc"
+          },
+          "docx": {
+            "bytes": 39719,
+            "sha256": "499716983ad1055ca97ff20fce4e6cb03dbe93101b50feb45910a7f499b984f5"
+          },
+          "xlsx": {
+            "bytes": 10858,
+            "sha256": "00827783051d689f5e78440ceb0571c33d74115b5326779a5c7c45894c07eb5f"
+          },
+          "md": {
+            "bytes": 5442,
+            "sha256": "b343316908598a162695a5512960a7e9ec33a8353c2df0a0100e9222463dddb8"
+          }
+        }
+      },
+      "checkpoints": [
+        "upgrade-2026-11-30T230137-430976+0000-40551fe6"
+      ],
+      "media_sha256": "a09b1d20b4d6b7a2f78f5eda86cc19eeb30fffcf9f176cdbad885ddec93fa110",
+      "migrated_workspaces": 58,
+      "compared_before_and_after": true,
+      "site": "ontology-dossier-upgrade-qa",
+      "linux_workflow": "https://github.com/min108/ontology-one-former/actions/runs/46530695606"
+    }
   ]
 }

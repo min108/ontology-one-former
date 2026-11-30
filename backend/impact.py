@@ -11,6 +11,8 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 from .db import connect, entity_json, log, now
 from .kernel.oxl import BEIJING
+from .security import visibility
+from .security.context import require_context
 
 router = APIRouter(tags=["变化影响复核"])
 STATUSES = {"confirmed": "已确认", "candidate": "待核实", "source_verified": "来源文本一致", "demo": "演示关联"}
@@ -56,8 +58,13 @@ def brief(row):
     }
 
 
-def get_source(db, source_id):
-    row = db.execute("SELECT * FROM entities WHERE id=?", (source_id,)).fetchone()
+def get_source(db, source_id, access):
+    allowed, params = access.predicate(history="all")
+    row = db.execute(f"SELECT e.* FROM entities e WHERE e.id=? AND {allowed}", (source_id, *params)).fetchone()
+    return checked_source(row)
+
+
+def checked_source(row):
     if not row or (
         row["kind"] not in ASSETS and not (row["kind"] == "material" and row["source_kind"] == "regulation")
     ):
@@ -65,11 +72,15 @@ def get_source(db, source_id):
     return row
 
 
-def edge_path(row, previous, affected):
+def edge_payload(row):
     try:
-        p = json.loads(row["payload"] or "{}")
+        payload = json.loads(row["payload"] or "{}")
     except (ValueError, TypeError):
-        p = {}
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def edge_path(row, previous, affected, payload):
     return {
         "id": row["id"],
         "source": row["source"],
@@ -85,15 +96,17 @@ def edge_path(row, previous, affected):
         "to_kind": row["tk"] if affected == row["target"] else row["sk"],
         "source_title": row["stitle"],
         "target_title": row["ttitle"],
-        "basis": p.get("basis") or p.get("note") or p.get("locator") or "关系记录所载业务关联",
+        "basis": payload.get("basis") or payload.get("note") or payload.get("locator") or "关系记录所载业务关联",
     }
 
 
-def scope(db, source, depth=2):
+def scope(db, source, access, depth=2):
     root = source["id"]
     current_only = json.loads(source["payload"] or "{}").get("active_asset", True) is not False
     found, frontier, paths = {}, [root], {root: []}
     truncated, scanned = False, 0
+    source_visible, sb = access.predicate("s", history="all")
+    target_visible, tb = access.predicate("t", history="all")
     for level in range(1, depth + 1):
         if not frontier:
             break
@@ -112,18 +125,24 @@ def scope(db, source, depth=2):
         sql = (
             "SELECT r.*,s.kind AS sk,t.kind AS tk,s.title AS stitle,t.title AS ttitle FROM relations r JOIN entities s ON s.id=r.source JOIN entities t ON t.id=r.target WHERE r.status IN ('confirmed','candidate','source_verified','demo') AND ("
             + " OR ".join(clauses)
-            + ") ORDER BY CASE r.status WHEN 'confirmed' THEN 0 WHEN 'source_verified' THEN 1 WHEN 'demo' THEN 2 ELSE 3 END,r.id LIMIT ?"
+            + f") AND ({source_visible}) AND ({target_visible}) "
+            + "ORDER BY CASE r.status WHEN 'confirmed' THEN 0 WHEN 'source_verified' THEN 1 WHEN 'demo' THEN 2 ELSE 3 END,r.id LIMIT ?"
         )
         if current_only:
             sql = sql.replace(
                 "WHERE r.status IN",
                 "WHERE COALESCE(json_extract(s.payload,'$.active_asset'),1)!=0 AND COALESCE(json_extract(t.payload,'$.active_asset'),1)!=0 AND r.status IN",
             )
-        rows = db.execute(sql, [*params, PATH_CAP + 1]).fetchall()
+        rows = db.execute(sql, [*params, *sb, *tb, PATH_CAP + 1]).fetchall()
         if len(rows) > PATH_CAP:
             truncated = True
         next_frontier = []
-        for r in rows[:PATH_CAP]:
+        rows = rows[:PATH_CAP]
+        payloads = [edge_payload(row) for row in rows]
+        check_evidence = bool(visibility.restricted_pointers(db, payloads))
+        for r, payload in zip(rows, payloads, strict=True):
+            if check_evidence and visibility.restricted_pointers(db, [payload]):
+                continue
             scanned += 1
             if r["source"] in frontier and (
                 r["type"] in FORWARD or (r["type"] == "references_skill" and r["sk"] == "rule")
@@ -135,7 +154,7 @@ def scope(db, source, depth=2):
                 target_kind = r["sk"]
             if affected == root or target_kind not in REVIEWABLE:
                 continue
-            path = paths.get(previous, []) + [edge_path(r, previous, affected)]
+            path = paths.get(previous, []) + [edge_path(r, previous, affected, payload)]
             statuses = list(dict.fromkeys(x["status"] for x in path))
             chain_status = (
                 "candidate"
@@ -210,6 +229,9 @@ def sources(
         where += " AND (e.title LIKE ? OR e.id LIKE ?)"
         args += [term, term]
     with closing(connect()) as db:
+        allowed, bound = visibility.scope_for(db).predicate(history="all")
+        where += f" AND ({allowed})"
+        args.extend(bound)
         total = db.execute(f"SELECT COUNT(*) FROM entities e WHERE {where}", args).fetchone()[0]
         rows = db.execute(
             f"SELECT e.* FROM entities e WHERE {where} ORDER BY e.updated_at DESC,e.title,e.id LIMIT ? OFFSET ?",
@@ -228,8 +250,9 @@ def preview(
     relation_status: Literal["all", "confirmed", "candidate", "source_verified", "demo"] = "all",
 ):
     with closing(connect()) as db:
-        source = get_source(db, source_id)
-        items, coverage = scope(db, source, depth)
+        access = visibility.scope_for(db)
+        source = get_source(db, source_id, access)
+        items, coverage = scope(db, source, access, depth)
         counts = {
             "direct": sum(x["level"] == 1 for x in items),
             "indirect": sum(x["level"] > 1 for x in items),
@@ -277,136 +300,159 @@ class ReviewBatch(BaseModel):
 
 @router.post("/impact/review-tasks")
 def create_review_tasks(body: ReviewBatch):
+    with closing(connect()) as db, db:
+        return create_review_tasks_in(db, body)
+
+
+def create_review_tasks_in(db, body: ReviewBatch):
     if not body.change_reason.strip() or not body.instruction.strip() or not body.owner.strip():
         raise HTTPException(422, "请填写变化原因、复核要求与负责人")
     if body.due_date < datetime.now(BEIJING).date():
         raise HTTPException(422, "复核期限不能早于今天")
     if len({t.id for t in body.targets}) != len(body.targets):
         raise HTTPException(422, "同一批次不能重复选择成果")
-    with closing(connect()) as db:
-        try:
-            db.execute("BEGIN IMMEDIATE")
-            source = get_source(db, body.source_id)
-            if source["version"] != body.source_version:
-                raise HTTPException(409, "变化来源已有新版本，请刷新范围后重新确认")
-            available, coverage = scope(db, source, body.depth)
-            candidates = {x["id"]: x for x in available}
-            for t in body.targets:
-                if t.id not in candidates:
-                    raise HTTPException(409, "所选成果已不在当前依赖复核范围，请刷新后选择")
-                if candidates[t.id]["version"] != t.version:
-                    raise HTTPException(409, f"《{candidates[t.id]['title']}》已有新版本，请刷新后重新确认")
-            batch = "IMPACT-" + uuid.uuid4().hex[:12]
-            created, existing = [], []
-            for t in body.targets:
-                item = candidates[t.id]
-                fingerprint = hashlib.sha256(
-                    f"{body.source_id}|{body.source_version}|{t.id}|{t.version}".encode()
-                ).hexdigest()
-                task_id = "TASK-IMPACT-" + fingerprint[:22]
-                old = db.execute("SELECT * FROM entities WHERE id=?", (task_id,)).fetchone()
-                if old:
-                    existing.append(brief(old))
-                    continue
-                payload = {
-                    "task_type": "impact_review",
-                    "batch_id": batch,
-                    "fingerprint": fingerprint,
-                    "source_id": body.source_id,
-                    "source_version": body.source_version,
-                    "source_title": source["title"],
-                    "source_kind": source["source_kind"],
-                    "target_id": t.id,
-                    "target_version": t.version,
-                    "target_title": item["title"],
-                    "source_snapshot": entity_json(source),
-                    "target_snapshot": entity_json(db.execute("SELECT * FROM entities WHERE id=?", (t.id,)).fetchone()),
-                    "change_reason": body.change_reason.strip(),
-                    "instruction": body.instruction.strip(),
-                    "owner": body.owner.strip(),
-                    "responsible": body.owner.strip(),
-                    "due_date": body.due_date.isoformat(),
-                    "priority": "high",
-                    "priority_label": "重要",
-                    "impact_level": item["level"],
-                    "relation_statuses": item["relation_statuses"],
-                    "relation_paths": item["paths"],
-                    "scope_note": "这是建议复核范围，不代表所选成果已失效；请记录核对结论与是否需要修订。",
-                    "checklist": [
-                        {"item": "核对本次变化及引用版本", "done": False},
-                        {"item": "检查适用条件、口径和例外是否受到影响", "done": False},
-                        {"item": "记录复核结论及需修订的具体内容", "done": False},
-                    ],
-                }
-                timestamp = now()
-                title = "变化复核：" + item["title"][:90]
-                summary = f"因《{source['title']}》V{body.source_version}的变化说明，对该成果V{t.version}开展复核。{body.instruction.strip()}"
-                db.execute(
-                    "INSERT INTO entities(id,kind,title,summary,domain,org_id,status,source_kind,payload,created_at,updated_at,version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-                    (
-                        task_id,
-                        "task",
-                        title,
-                        summary,
-                        item["domain"],
-                        item["org_id"],
-                        "draft",
-                        "user",
-                        json.dumps(payload, ensure_ascii=False),
-                        timestamp,
-                        timestamp,
-                        1,
+    access = visibility.scope_for(db)
+    allowed, bound = access.predicate(history="all")
+    identifiers = sorted({body.source_id, *(t.id for t in body.targets)})
+    marks = ",".join("?" for _ in identifiers)
+    locked = db.execute(
+        f"SELECT e.* FROM entities e WHERE e.id IN ({marks}) AND ({allowed}) ORDER BY e.id FOR UPDATE OF e",
+        [*identifiers, *bound],
+    ).fetchall()
+    if len(locked) != len(identifiers):
+        raise HTTPException(404, "未找到当前可核对的来源或成果")
+    selected = {row["id"]: row for row in locked}
+    source = checked_source(selected[body.source_id])
+    if source["version"] != body.source_version:
+        raise HTTPException(409, "变化来源已有新版本，请刷新范围后重新确认")
+    available, _ = scope(db, source, access, body.depth)
+    candidates = {x["id"]: x for x in available}
+    for t in body.targets:
+        if t.id not in candidates:
+            raise HTTPException(409, "所选成果已不在当前依赖复核范围，请刷新后选择")
+        if selected[t.id]["version"] != t.version:
+            raise HTTPException(409, f"《{candidates[t.id]['title']}》已有新版本，请刷新后重新确认")
+    batch = "IMPACT-" + uuid.uuid4().hex[:12]
+    created, existing = [], []
+    for t in body.targets:
+        item = candidates[t.id]
+        fingerprint = hashlib.sha256(f"{body.source_id}|{body.source_version}|{t.id}|{t.version}".encode()).hexdigest()
+        task_id = "TASK-IMPACT-" + fingerprint[:22]
+        old = db.execute("SELECT * FROM entities WHERE id=? FOR UPDATE", (task_id,)).fetchone()
+        if old:
+            from .projects import authorize_work_record
+
+            authorize_work_record(db, entity_json(old))
+            existing.append(brief(old))
+            continue
+        payload = {
+            "task_type": "impact_review",
+            "batch_id": batch,
+            "fingerprint": fingerprint,
+            "source_id": body.source_id,
+            "source_version": body.source_version,
+            "source_title": source["title"],
+            "source_kind": source["source_kind"],
+            "target_id": t.id,
+            "target_version": t.version,
+            "target_title": item["title"],
+            "source_snapshot": entity_json(source),
+            "target_snapshot": entity_json(selected[t.id]),
+            "change_reason": body.change_reason.strip(),
+            "instruction": body.instruction.strip(),
+            "owner": body.owner.strip(),
+            "responsible": body.owner.strip(),
+            "due_date": body.due_date.isoformat(),
+            "priority": "high",
+            "priority_label": "重要",
+            "impact_level": item["level"],
+            "relation_statuses": item["relation_statuses"],
+            "relation_paths": item["paths"],
+            "scope_note": "这是建议复核范围，不代表所选成果已失效；请记录核对结论与是否需要修订。",
+            "checklist": [
+                {"item": "核对本次变化及引用版本", "done": False},
+                {"item": "检查适用条件、口径和例外是否受到影响", "done": False},
+                {"item": "记录复核结论及需修订的具体内容", "done": False},
+            ],
+        }
+        from .domains import reviews
+        from .projects import authorize_work_version
+
+        identifiers = sorted({edge["id"] for path in item["paths"] for edge in path})
+        if identifiers:
+            marks = ",".join("?" for _ in identifiers)
+            edges = db.execute(f"SELECT payload FROM relations WHERE id IN ({marks})", identifiers)
+            pointers = visibility.evidence_pointers(edge_payload(edge) for edge in edges)
+            if pointers:
+                payload["work_evidence"] = pointers
+        work = {"id": task_id, "kind": "task", "payload": payload}
+        authorize_work_version(db, work)
+        reviews.record_editor(work, require_context().user_id)
+        timestamp = now()
+        title = "变化复核：" + item["title"][:90]
+        summary = f"因《{source['title']}》V{body.source_version}的变化说明，对该成果V{t.version}开展复核。{body.instruction.strip()}"
+        db.execute(
+            "INSERT INTO entities(id,kind,title,summary,domain,org_id,status,source_kind,payload,created_at,updated_at,version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                task_id,
+                "task",
+                title,
+                summary,
+                item["domain"],
+                item["org_id"],
+                "draft",
+                "user",
+                json.dumps(payload, ensure_ascii=False),
+                timestamp,
+                timestamp,
+                1,
+            ),
+        )
+        for endpoint, rel_type, label in [
+            (body.source_id, "reviews_change_source", "复核变化来源"),
+            (t.id, "reviews_changed_asset", "复核关联成果"),
+        ]:
+            rid = "REL-IMPACT-" + hashlib.sha256((task_id + rel_type).encode()).hexdigest()[:24]
+            db.execute(
+                "INSERT INTO relations VALUES(?,?,?,?,?,?,?)",
+                (
+                    rid,
+                    task_id,
+                    endpoint,
+                    rel_type,
+                    label,
+                    "confirmed",
+                    json.dumps(
+                        {"batch_id": batch, "source_version": body.source_version, "target_version": t.version},
+                        ensure_ascii=False,
                     ),
-                )
-                for endpoint, rel_type, label in [
-                    (body.source_id, "reviews_change_source", "复核变化来源"),
-                    (t.id, "reviews_changed_asset", "复核关联成果"),
-                ]:
-                    rid = "REL-IMPACT-" + hashlib.sha256((task_id + rel_type).encode()).hexdigest()[:24]
-                    db.execute(
-                        "INSERT INTO relations VALUES(?,?,?,?,?,?,?)",
-                        (
-                            rid,
-                            task_id,
-                            endpoint,
-                            rel_type,
-                            label,
-                            "confirmed",
-                            json.dumps(
-                                {"batch_id": batch, "source_version": body.source_version, "target_version": t.version},
-                                ensure_ascii=False,
-                            ),
-                        ),
-                    )
-                log(db, task_id, "建立变化复核任务", body.change_reason.strip(), body.owner.strip())
-                log(
-                    db,
-                    t.id,
-                    "纳入变化复核",
-                    f"来源 {body.source_id} V{body.source_version}，任务 {task_id}",
-                    body.owner.strip(),
-                )
-                created.append({"id": task_id, "title": title, "status": "draft", "target_id": t.id})
-            if created:
-                log(
-                    db,
-                    body.source_id,
-                    "发起变化影响复核",
-                    f"针对V{body.source_version}建立{len(created)}项复核任务，批次{batch}",
-                    body.owner.strip(),
-                )
-            db.commit()
-            return {
-                "batch_id": batch,
-                "created": created,
-                "existing": existing,
-                "created_count": len(created),
-                "existing_count": len(existing),
-                "message": "相同来源版本与成果版本的任务自动复用，避免重复办理。",
-            }
-        except Exception:
-            db.rollback()
-            raise
+                ),
+            )
+        log(db, task_id, "建立变化复核任务", body.change_reason.strip(), body.owner.strip())
+        log(
+            db,
+            t.id,
+            "纳入变化复核",
+            f"来源 {body.source_id} V{body.source_version}，任务 {task_id}",
+            body.owner.strip(),
+        )
+        created.append({"id": task_id, "title": title, "status": "draft", "target_id": t.id})
+    if created:
+        log(
+            db,
+            body.source_id,
+            "发起变化影响复核",
+            f"针对V{body.source_version}建立{len(created)}项复核任务，批次{batch}",
+            body.owner.strip(),
+        )
+    return {
+        "batch_id": batch,
+        "created": created,
+        "existing": existing,
+        "created_count": len(created),
+        "existing_count": len(existing),
+        "message": "相同来源版本与成果版本的任务自动复用，避免重复办理。",
+    }
 
 
 @router.get("/impact/history")
@@ -417,6 +463,15 @@ def history(source_id: str = "", page: int = Query(1, ge=1), page_size: int = Qu
         where += " AND json_extract(e.payload,'$.source_id')=?"
         args.append(source_id)
     with closing(connect()) as db:
+        from .projects import work_catalog_predicate
+
+        access = visibility.scope_for(db)
+        if source_id:
+            get_source(db, source_id, access)
+        allowed, bound = access.predicate(history="all")
+        work, ids = work_catalog_predicate(db, "task")
+        where += f" AND ({allowed}) AND ({work})"
+        args.extend([*bound, *ids])
         total = db.execute(f"SELECT COUNT(*) FROM entities e WHERE {where}", args).fetchone()[0]
         rows = db.execute(
             f"SELECT e.* FROM entities e WHERE {where} ORDER BY e.created_at DESC,e.id LIMIT ? OFFSET ?",

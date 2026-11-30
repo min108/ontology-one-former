@@ -147,7 +147,7 @@ async function homeCapture(page, testInfo, name) {
   await testInfo.attach(name, { path, contentType: "image/png" });
 }
 function destination(pathname) {
-  if (pathname === "/apply/assistant" || pathname === "/work") return '[data-page-template="workbench"]';
+  if (["/apply/assistant", "/work", "/impact"].includes(pathname)) return '[data-page-template="workbench"]';
   if (/^\/(projects|tasks)\/[^/]+$/.test(pathname)) return '[data-page-template="archive"]';
   if (pathname === "/projects" || pathname === "/assets") return '[data-page-template="list"]';
   return "[data-legacy-page]";

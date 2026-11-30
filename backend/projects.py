@@ -230,6 +230,13 @@ def _recorded_targets(entity):
     for item in records:
         if isinstance(item, dict) and isinstance(ident := item.get("id"), str) and ident:
             targets.add(ident)
+    paths = payload.get("relation_paths")
+    if isinstance(paths, list):
+        for path in paths:
+            if isinstance(path, list):
+                for edge in path:
+                    if isinstance(edge, dict):
+                        targets.update(v for key in ("source", "target") if isinstance(v := edge.get(key), str) and v)
     reference = payload.get("reference_knowledge_id")
     if isinstance(reference, str) and reference:
         targets.add(reference)
@@ -239,12 +246,40 @@ def _recorded_targets(entity):
     return targets
 
 
+def _live_path_proofs(conn, records):
+    """Older work tasks retained relationship ids even before structured evidence was frozen."""
+    from itertools import batched
+
+    edges = {}
+    for row in records:
+        if row["payload"].get("task_type") != "impact_review":
+            continue
+        for path in row["payload"].get("relation_paths") or []:
+            if isinstance(path, list):
+                for edge in path:
+                    if isinstance(edge, dict) and isinstance(ident := edge.get("id"), str):
+                        edges.setdefault(ident, set()).add(row["id"])
+    result = {}
+    for group in batched(sorted(edges), 400):
+        marks = ",".join("?" for _ in group)
+        for relation in conn.execute(f"SELECT id,payload FROM relations WHERE id IN ({marks})", group):
+            try:
+                value = json.loads(relation["payload"] or "{}")
+            except (TypeError, ValueError):
+                continue
+            if isinstance(value, dict):
+                for owner in edges[relation["id"]]:
+                    result.setdefault(owner, []).append(value)
+    return result
+
+
 def _authorize_objects(conn, entity, objects):
     from backend.core.errors import ApiError
     from backend.security.visibility import restricted_ids, restricted_pointers
 
     ids = _recorded_targets(entity) | {obj["target"] for obj in objects}
-    if restricted_ids(conn, ids) or restricted_pointers(conn, [entity["payload"], *objects]):
+    live = _live_path_proofs(conn, [entity]).get(entity["id"], [])
+    if restricted_ids(conn, ids) or restricted_pointers(conn, [entity["payload"], *objects, *live]):
         raise ApiError("NOT_FOUND")
 
 
@@ -382,8 +417,10 @@ def _restricted_work(c, rows):
     targets = {row["id"]: _recorded_targets(row) for row in rows}
     restricted = restricted_ids(c, set().union(*targets.values()))
     hidden.update(ident for ident, ids in targets.items() if ids & restricted)
-    if restricted_pointers(c, [row["payload"] for row in rows]):
-        hidden.update(row["id"] for row in rows if restricted_pointers(c, [row["payload"]]))
+    proofs = _live_path_proofs(c, rows)
+    payloads = {row["id"]: [row["payload"], *proofs.get(row["id"], [])] for row in rows}
+    if restricted_pointers(c, [item for group in payloads.values() for item in group]):
+        hidden.update(ident for ident, items in payloads.items() if restricted_pointers(c, items))
     hidden.update(
         parent
         for row in rows

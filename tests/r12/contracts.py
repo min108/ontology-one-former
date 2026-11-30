@@ -108,6 +108,19 @@ INTRANET["integration.manage"] = (
 _WORK = {"entity_id": "project-task", "version": 1}
 INTRANET.update(
     {
+        "work.impact_assign": (
+            "L3",
+            "review.decide",
+            {
+                "source_id": "source",
+                "source_version": 1,
+                "targets": [{"id": "target", "version": 1}],
+                "change_reason": "原文变化",
+                "instruction": "核对版本和条件",
+                "owner": "责任岗位",
+                "due_date": "2035-09-01",
+            },
+        ),
         "work.project_update": ("L1", "build.edit", {**_WORK, "scope": "本期签收材料"}),
         "work.task_create": (
             "L1",

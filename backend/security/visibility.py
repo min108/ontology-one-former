@@ -239,6 +239,12 @@ def _pointer_groups(objects: Iterable[dict]) -> dict[str, set[str]]:
     return groups
 
 
+def evidence_pointers(objects: Iterable[dict]) -> dict[str, list[str]]:
+    """Keep the identities needed to check a frozen relationship's cited originals later."""
+    fields = {"owner": "entity_ids", "chunk": "chunk_ids", "anchor": "anchor_ids", "version": "revision_ids"}
+    return {fields[group]: sorted(ids) for group, ids in _pointer_groups(objects).items() if ids}
+
+
 _POINTER_TABLES = {
     "owner": "entities e",
     "chunk": "chunks t JOIN entities e ON e.id=t.material_id",

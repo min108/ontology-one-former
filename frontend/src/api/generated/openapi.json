@@ -6825,6 +6825,72 @@
         "title": "IdentityOutput",
         "type": "object"
       },
+      "ImpactBatch": {
+        "additionalProperties": false,
+        "properties": {
+          "change_reason": {
+            "maxLength": 1500,
+            "minLength": 2,
+            "title": "Change Reason",
+            "type": "string"
+          },
+          "depth": {
+            "default": 2,
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "due_date": {
+            "format": "date",
+            "title": "Due Date",
+            "type": "string"
+          },
+          "instruction": {
+            "maxLength": 3000,
+            "minLength": 4,
+            "title": "Instruction",
+            "type": "string"
+          },
+          "owner": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Owner",
+            "type": "string"
+          },
+          "source_id": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_version": {
+            "minimum": 1.0,
+            "title": "Source Version",
+            "type": "integer"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactTarget"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Targets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source_id",
+          "source_version",
+          "targets",
+          "change_reason",
+          "instruction",
+          "owner",
+          "due_date"
+        ],
+        "title": "ImpactBatch",
+        "type": "object"
+      },
       "ImpactResult": {
         "additionalProperties": false,
         "properties": {
@@ -6866,6 +6932,28 @@
           "truncated"
         ],
         "title": "ImpactResult",
+        "type": "object"
+      },
+      "ImpactTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ],
+        "title": "ImpactTarget",
         "type": "object"
       },
       "ImportPackage": {
@@ -18546,6 +18634,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/UserManageInput"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ImpactBatch"
                   },
                   {
                     "$ref": "#/components/schemas/WorkObjectLink"

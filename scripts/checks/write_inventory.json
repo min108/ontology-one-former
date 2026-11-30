@@ -210,7 +210,8 @@
       "tests/r12/test_special_delivery.py::SpecialArchives::test_shared_capabilities_gate_review_and_reuse_original_records",
       "tests/r12/test_special_delivery.py::SpecialArchives::test_project_proposal_records_multi_source_decision_and_historical_ids",
       "tests/r12/test_special_delivery.py::SpecialArchives::test_leased_refinement_opens_one_proposal_and_excludes_an_unverified_quote",
-      "tests/r12/test_work_dossiers.py::WorkDossiers::test_original_authors_remain_independent_from_review_and_close"
+      "tests/r12/test_work_dossiers.py::WorkDossiers::test_original_authors_remain_independent_from_review_and_close",
+      "tests/r12/test_impact_work.py::ImpactWork::test_signed_range_versions_and_frozen_intermediate_visibility"
     ],
     "entries": [
       "api PATCH /api/projects/{pid}/workspace backend.projects.edit_project",
@@ -279,6 +280,7 @@
       "capability special.save_candidate write_draft backend.capabilities.specials.save_candidate",
       "capability special.save_evidence write_draft backend.capabilities.specials.add_evidence",
       "capability special.save_matter write_draft backend.capabilities.specials.matter",
+      "capability work.impact_assign state_change backend.capabilities.work.impact_assign",
       "capability work.object_link write_draft backend.capabilities.work.object_link",
       "capability work.object_update write_draft backend.capabilities.work.object_update",
       "capability work.project_act state_change backend.capabilities.work.project_act",

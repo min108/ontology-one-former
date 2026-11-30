@@ -111,6 +111,8 @@
     "pages/ProjectDetail.tsx",
     "pages/TaskDetail.tsx",
     "pages/project-workspace.tsx",
-    "pages/project-workspace.css"
+    "pages/project-workspace.css",
+    "pages/Impact.tsx",
+    "pages/impact.css"
   ]
 }

@@ -1,0 +1,82 @@
+{
+  "source_commit": "bdb6afebc11942bf6fbe04e4f88da4ada9568a71",
+  "product_version": "2.0.0",
+  "workflow": "https://github.com/min108/ontology-one-former/actions/runs/46524663194",
+  "distribution": "https://github.com/min108/ontology-one-former/actions/runs/46524663194/artifacts/15430494199",
+  "reports": "https://github.com/min108/ontology-one-former/actions/runs/46524663194/artifacts/15430009316",
+  "reports_zip_sha256": "25aa9b02d06c17d00e2871d5a0cd64f1bc16072efa98f663844e8d9457ba4034",
+  "standard_user": true,
+  "passed": true,
+  "native_units": {
+    "ran": 291,
+    "skipped": 10
+  },
+  "fresh": {
+    "passed": 13,
+    "failed": 0,
+    "network_model_calls": 0
+  },
+  "upgrade": {
+    "source_version": "0.7.0",
+    "target_version": "2.0.0",
+    "source_commit": "3831f9096110096912dec8f5c35fa766b0de8d39",
+    "passed": true,
+    "checks": [
+      {
+        "name": "real_0_7_first_start",
+        "status": "passed",
+        "duration_ms": 438922
+      },
+      {
+        "name": "original_account_password_and_asset",
+        "status": "passed",
+        "duration_ms": 922
+      },
+      {
+        "name": "running_source_copy_refused",
+        "status": "passed",
+        "duration_ms": 328
+      },
+      {
+        "name": "old_services_stopped",
+        "status": "passed",
+        "duration_ms": 1625
+      },
+      {
+        "name": "cold_copy_keeps_source_and_credentials",
+        "status": "passed",
+        "duration_ms": 23453
+      },
+      {
+        "name": "new_version_migration_and_shared_broker",
+        "status": "passed",
+        "duration_ms": 375266
+      },
+      {
+        "name": "original_login_role_home_tenant_asset_and_version",
+        "status": "passed",
+        "duration_ms": 578
+      },
+      {
+        "name": "new_version_stop",
+        "status": "passed",
+        "duration_ms": 3406
+      },
+      {
+        "name": "existing_target_not_overwritten",
+        "status": "passed",
+        "duration_ms": 297
+      },
+      {
+        "name": "restart_preserves_copied_account_and_asset",
+        "status": "passed",
+        "duration_ms": 18766
+      },
+      {
+        "name": "upgrade_owned_process_cleanup",
+        "status": "passed",
+        "duration_ms": 1203
+      }
+    ]
+  }
+}

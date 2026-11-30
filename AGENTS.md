@@ -24,6 +24,8 @@
 
 ## 3 代码地图
 
+- 变更复核从 `features/govern/impact`、`work.impact_assign` 和原书签进入。办理快照同时保留来源版本、所经关系及引用原件。历史任务读取复核所有相关原件的当前授权。
+
 - `features/build/projects` 承接普通共建专题目录与个人工作台，保留 `/projects`、`/work` 的历史筛选和选中任务。原专题继续在同一记录上分解任务；专项进入六步工作台。目录和档案使用同一场景成员和审核权限。
 
 - 专项工作台在 `frontend/src/features/build/specials`。原书签与 `special.*` 共用 `backend/domains/work/records.py`、`candidates.py` 和 `proposals.py`。已核验的原文与台账行列写入同一建设方案。后台队列仍使用 `special_refinement`。

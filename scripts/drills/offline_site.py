@@ -21,6 +21,9 @@ def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--username", default="group.admin")
     cli.add_argument("--password-stdin", action="store_true")
+    cli.add_argument(
+        "--existing-world", action="store_true", help="Verify a retained installation without loading any demo records"
+    )
     cli.add_argument("--port", type=int, default=8765)
     args = cli.parse_args()
     password = sys.stdin.readline(131).rstrip("\r\n") if args.password_stdin else getpass.getpass("站点管理员密码 ")
@@ -57,8 +60,9 @@ def main() -> None:
         check(client.get("/api/ready").json() == {"ready": True}, "服务尚未就绪")
         post("/api/auth/login", {"username": args.username, "password": password})
         check(identity()["workspace"]["tenant_id"] == "hq", "需要正式总部管理员")
-        for action in ("load", "connect_construction"):
-            invoke("demo.manage_pack", {"tenant": "world", "action": action, "confirm": True})
+        if not args.existing_world:
+            for action in ("load", "connect_construction"):
+                invoke("demo.manage_pack", {"tenant": "world", "action": action, "confirm": True})
         enter("demo-hq")
         tour = invoke("showcase.read", {})
         check((len(tour["organizations"]), len(tour["scenes"])) == (6, 7), "接入或场景数量不符")

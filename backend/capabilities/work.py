@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from backend import db, projects
+from backend import db, impact, projects
 from backend.capabilities.context import CapabilityContext
 from backend.capabilities.object_models import InstanceResult
 from backend.capabilities.objects import mutation
@@ -147,3 +147,16 @@ def project_act(ctx: CapabilityContext, body: WorkProjectAct) -> InstanceResult:
     project = projects._get(conn, body.entity_id, "project", lock=True)
     projects.apply_project_action(conn, project, body.model_dump())
     return receipt(conn, body.entity_id)
+
+
+class ImpactTarget(impact.SelectedTarget, StrictModel):
+    pass
+
+
+class ImpactBatch(impact.ReviewBatch, StrictModel):
+    targets: list[ImpactTarget] = Field(min_length=1, max_length=30)
+
+
+@mutation("work.impact_assign", "按已核对的版本建立变化复核任务", ImpactBatch, "review.decide", confirm="L3")
+def impact_assign(ctx: CapabilityContext, body: ImpactBatch) -> InstanceResult:
+    return InstanceResult(data=impact.create_review_tasks_in(ctx.require_transaction(), body))
