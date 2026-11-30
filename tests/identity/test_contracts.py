@@ -12,6 +12,7 @@ from tests.r8.contracts import GUIDED
 from tests.r9.contracts import ANALYSIS
 from tests.r10.contracts import GROUP
 from tests.r11.contracts import SHOWCASE
+from tests.r12.contracts import INTRANET
 
 
 class IdentityContracts(unittest.TestCase):
@@ -29,6 +30,7 @@ class IdentityContracts(unittest.TestCase):
                 *ANALYSIS,
                 *GROUP,
                 *SHOWCASE,
+                *INTRANET,
                 "meta.kinds",
                 "session.whoami",
                 "org.tree",

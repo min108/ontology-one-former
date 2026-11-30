@@ -21,3 +21,17 @@ class LoggingTests(unittest.TestCase):
     def test_exception_text_not_logged(self) -> None:
         record = logging.LogRecord("test", logging.ERROR, "", 1, "body", (), (ValueError, ValueError("secret"), None))
         self.assertNotIn("secret", MetadataFormatter().format(record))
+
+    def test_access_record_does_not_serialize_callback_query(self) -> None:
+        record = logging.LogRecord(
+            "uvicorn.access",
+            logging.INFO,
+            "",
+            1,
+            "%s %s %s %s %d",
+            ("local", "GET", "/api/auth/oidc/callback?code=private-auth-code&state=private-state", "HTTP/1.1", 303),
+            None,
+        )
+        data = MetadataFormatter().format(record)
+        self.assertNotIn("private", data)
+        self.assertNotIn("callback", data)

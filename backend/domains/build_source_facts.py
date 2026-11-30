@@ -6,7 +6,7 @@ from collections.abc import Iterator
 from datetime import date
 from itertools import pairwise
 
-FACTS_VERSION = 3
+FACTS_VERSION = 4
 ARTICLE_NUMBER = r"第[一二三四五六七八九十百千零\u3007\d]+条(?:之[一二三四五六七八九十\d]+)?"
 ARTICLE = re.compile(r"^\s*" + ARTICLE_NUMBER + r"\s*")
 AMENDMENT_HEADING = re.compile(
@@ -132,8 +132,33 @@ def date_candidates(sentence: str, start: int, external: bool, quotations: list[
             CURRENT + r"(?:已)?经[^。，；;]{1,60}(?:审议|通过|同意|批准|修订)[，,]\s*(?:定|将)?$",
             ARTICLE.sub("", prefix),
         )
+        # An amendment note or an individually phased article is a candidate for human
+        # selection. Its date must never silently become the default for every rule.
+        amendment_note = bool(
+            re.search(
+                r"(?:修订记录|修订说明|修订条款|修正条款|修订部分|(?:修订后|修正后)(?!的(?:本)?"
+                + POLICY
+                + r")|[（(][^。；;]{0,36}修订)"
+                r"[^。；;]{0,45}$",
+                prefix,
+            )
+        )
+        phased = bool(
+            re.search(r"(?:其中|但|除|[，,])\s*" + ARTICLE_NUMBER + r"(?:规定|条款|部分)?\s*$", prefix)
+            or re.search(ARTICLE_NUMBER + r"(?:规定|条款|部分)\s*$", prefix)
+        )
         bare_provision = found["preposition"] and not ARTICLE.sub("", prefix).strip()
-        if not (subject or elided or continued or cited_title or bare_excerpt or approved or bare_provision):
+        if not (
+            subject
+            or elided
+            or continued
+            or cited_title
+            or bare_excerpt
+            or approved
+            or bare_provision
+            or amendment_note
+            or phased
+        ):
             continue
         try:
             value = date(*(calendar_number(found[k]) for k in ("year", "month", "day"))).isoformat()
@@ -146,7 +171,7 @@ def date_candidates(sentence: str, start: int, external: bool, quotations: list[
             or "首次" in found.group()
             or re.search(r"(?:最初|原定|曾|首次)\s*$", prefix)
         )
-        matches.append((found, value, bool(cited or historical or elided)))
+        matches.append((found, value, bool(cited or historical or elided or amendment_note or phased)))
     # Two dates can share a sentence and its grammatical subject. Split only
     # before the next operative clause so the history between them remains visible.
     cuts = [0]
@@ -264,6 +289,13 @@ def source_exception(quote: str) -> tuple[str, bool]:
         return label.group(1).strip(), False
     unresolved = False
     for part in permitted_phrases(quote):
+        # "不需要审批的事项应当备案" describes a class of matters and a
+        # positive obligation. The negative modifier is not itself an exemption.
+        if re.search(
+            r"(?:不需要|无需|不必|不适用)[^，,；;。]{0,35}的(?:事项|业务|项目|单位|人员|情形)(?:应当|仍应|须|需|必须|应)",
+            part,
+        ):
+            continue
         if EXCEPTION.search(ARTICLE.sub("", part)):
             return part.strip(), False
         unresolved |= bool(SPECIAL_PROCEDURE.search(part))
@@ -312,6 +344,15 @@ def condition_clauses(quote: str) -> Iterator[tuple[str, bool]]:
         if label or introduced:
             yield (label or introduced).group(1).strip(), False
             continue
+        quantitative = re.match(
+            r"([^，,。；;]{0,60}(?:(?:达到|超过|低于|不足|不少于|不超过)[\d.一二三四五六七八九十百千万]+"
+            r"(?:[%％]|万元|元|日|天|笔|人)?|在[\d.一二三四五六七八九十百千万]+(?:[%％]|万元|元|日|天|笔|人)?以[上下])"
+            r"(?:时|的|者))[，,]?(.*)",
+            clause,
+        )
+        if quantitative and OBLIGATION.match(quantitative[2]):
+            yield quantitative[1].strip(), False
+            continue
         temporal = CLOCK.search(clause) or next(
             (m for m in TEMPORAL.finditer(clause) if not m[0].startswith("在") or TEMPORAL_EVENT.search(m[0])), None
         )
@@ -323,7 +364,9 @@ def condition_clauses(quote: str) -> Iterator[tuple[str, bool]]:
         )
         if trigger and PREDICATE.search(trigger.group(1)) and OBLIGATION.match(trigger.group(2)):
             yield trigger.group(1), False
-        elif UNRESOLVED_CONDITION.search(clause):
+        elif UNRESOLVED_CONDITION.search(clause) or re.search(
+            r"(?:^|[，,])[^，,；;。]{1,70}(?:的|者|时)[，,]\s*[^，,。]{0,20}(?:应|须|不得|可以|办理|报送)", clause
+        ):
             yield "", True
 
 

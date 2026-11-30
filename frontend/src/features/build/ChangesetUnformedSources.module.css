@@ -13,7 +13,7 @@
 .sources {
   display: grid;
   gap: var(--zy-space-2);
-  max-height: min(16dvh, calc(var(--zy-fold-height) * 2));
+  max-height: min(40dvh, calc(var(--zy-fold-height) * 6));
   margin: var(--zy-space-2) var(--zy-none) var(--zy-none);
   padding: var(--zy-none) var(--zy-gap) var(--zy-none) var(--zy-none);
   overflow: auto;

@@ -30,6 +30,7 @@ class User(StrictModel):
     must_change_password: Literal[False] = False
     auth_version: int
     tenant_name: str
+    handoff_pending: bool = False
 
 
 class UserManageInput(StrictModel):

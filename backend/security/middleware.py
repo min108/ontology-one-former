@@ -34,6 +34,8 @@ PUBLIC = frozenset(
         ("POST", "/api/auth/login"),
         ("GET", "/api/auth/oidc"),
         ("GET", "/api/auth/oidc/config"),
+        ("GET", "/api/auth/oidc/start"),
+        ("GET", "/api/auth/oidc/callback"),
     }
 )
 log = logging.getLogger(__name__)
@@ -101,8 +103,11 @@ class SecurityMiddleware:
         scope.setdefault("state", {})["request_id"] = request_id
         headers = _headers(scope)
 
+        from ..core.logging import request_completed
+
         async def emit(message):
             if message["type"] == "http.response.start":
+                request_completed(scope, method, message["status"])
                 message = dict(message)
                 response_headers = [
                     (k, v)

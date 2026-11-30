@@ -185,7 +185,9 @@ def evaluate_checks(entity: dict, meta: dict, facts: dict) -> dict:
     if kind == "process":
         evidence = evidence and facts.get("step_evidence", False)
     missing_meaning = []
-    if not isinstance(payload.get("definition"), str) or not payload["definition"].strip():
+    placeholders = {"按原文条款保留，请核对适用范围与例外", "按原文条款保留", "待业务人员确认", "待补充", "待完善"}
+    definition = payload.get("definition")
+    if not isinstance(definition, str) or not definition.strip() or definition.strip().rstrip("。.!！") in placeholders:
         missing_meaning.append("一句话定义")
     if kind in {"metric", "data"}:
         missing_meaning.extend(
@@ -388,7 +390,9 @@ def _relations_pass(
         "skill": {"requires_data", "uses_data", "based_on", "implements_rule", "typed_input"},
         "process": {"performed_by"},
     }.get(kind, set())
-    if any(row["type"] in required and row["status"] == "candidate" for row in rows):
+    if entity["status"] != "published" and any(
+        row["type"] in required and row["status"] == "candidate" for row in rows
+    ):
         return False
     outgoing = [
         row for row in rows if row["source"] == entity["id"] and row["type"] in required and row["status"] in CONFIRMED
@@ -474,9 +478,9 @@ def _fingerprint(entity: dict, meta: dict, conn: db.Connection | None = None) ->
                 for row in conn.execute(
                     "SELECT r.source,r.target,r.type FROM relations r JOIN entities t ON t.id=r.target "
                     "WHERE (r.source=? OR r.target=?) "
-                    "AND r.status IN ('candidate','confirmed','source_verified') "
+                    "AND (r.status IN ('confirmed','source_verified') OR (r.status='candidate' AND ?=0)) "
                     "AND NOT (r.type='requires' AND t.kind='task')",
-                    (entity["id"], entity["id"]),
+                    (entity["id"], entity["id"], entity.get("status") == "published"),
                 )
             }
         )

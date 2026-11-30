@@ -37,6 +37,8 @@ import {
   type UserManageInput,
 } from '../identity/contracts';
 import styles from '../identity/Identity.module.css';
+import { HandoffDialog } from './HandoffDialog';
+import { RosterImport } from './RosterImport';
 import { AdminStatus } from './AdminStatus';
 
 const roles = ['admin', 'modeler', 'reviewer', 'viewer', 'analyst'] as const;
@@ -94,6 +96,13 @@ export default function UsersPage() {
         />
       }
     >
+      {tab === 'users' && (
+        <RosterImport
+          onApplied={() => {
+            void users.refetch();
+          }}
+        />
+      )}
       {grants && <DutyEditor users={users.data?.items || []} />}
       <FilterBar
         value={params.get('q') || ''}
@@ -137,6 +146,7 @@ function Accounts({
   editing: UserEdit | null;
   setEditing: (edit: UserEdit | null) => void;
 }) {
+  const [handoff, setHandoff] = useState<User>();
   const { session } = useSessionStore();
   const viewMode = useUiStore((state) => state.viewMode);
   const narrow = useNarrowEditor();
@@ -175,7 +185,13 @@ function Accounts({
       render: (_, row) => (
         <AdminStatus
           status={row.is_active ? 'active' : 'disabled'}
-          label={row.is_active ? copy.identity_enabled : copy.identity_disabled}
+          label={
+            row.is_active
+              ? copy.identity_enabled
+              : row.handoff_pending
+                ? copy.r12_wait_handoff
+                : copy.identity_disabled
+          }
         />
       ),
     },
@@ -197,6 +213,12 @@ function Accounts({
             trigger={['click']}
             menu={{
               items: [
+                {
+                  key: 'handoff',
+                  label: copy.r12_handoff,
+                  disabled: narrow,
+                  onClick: () => setHandoff(row),
+                },
                 {
                   key: 'password',
                   label: action.identity_reset_password,
@@ -244,6 +266,14 @@ function Accounts({
         />
       </QueryState>
       {orgs.isError && <QueryState query={orgs}>{null}</QueryState>}
+      {handoff && (
+        <HandoffDialog
+          source={handoff}
+          users={users.data?.items || []}
+          onClose={() => setHandoff(undefined)}
+          onApplied={() => void users.refetch()}
+        />
+      )}
       {editing && (
         <UserDialog
           edit={editing}

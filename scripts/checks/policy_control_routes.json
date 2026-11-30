@@ -158,5 +158,15 @@
     "method": "POST",
     "path": "/api/harness/runs{}",
     "reason": "Existing 0.7.0 compatibility catch-all: middleware authorizes concrete business paths only; endpoint rejects unsupported paths."
+  },
+  {
+    "method": "GET",
+    "path": "/api/auth/oidc/start",
+    "reason": "Public registered OIDC sign-in initiator with a browser-bound one-use state."
+  },
+  {
+    "method": "GET",
+    "path": "/api/auth/oidc/callback",
+    "reason": "Public OIDC redirect endpoint verifies the matching browser, single-use state, PKCE and signed ID token before issuing a local session."
   }
 ]

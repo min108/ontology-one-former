@@ -114,6 +114,14 @@ def _open_revision(entity: dict, conn: db.Connection | None) -> dict:
     return meta
 
 
+def candidate_authors(*items: dict, actor: str | None = None) -> tuple[str, ...]:
+    """Only use server-owned history from the locked candidate records."""
+    authors = {ident for item in items for ident in item.get("content_author_ids", []) if isinstance(ident, str)}
+    if actor:
+        authors.add(actor)
+    return tuple(sorted(authors))
+
+
 def record_editor(
     entity: dict, editor_id: str, *, conn: db.Connection | None = None, contributors: Iterable[str] = ()
 ) -> dict:

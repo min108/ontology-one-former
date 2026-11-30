@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Alert, Button, Input } from 'antd';
 import { useSessionStore } from '../../state/session';
 import { brand } from '../../i18n/brand';
@@ -11,6 +11,20 @@ export function LoginPage() {
     [password, setPassword] = useState(''),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
+  const [provider, setProvider] = useState({ enabled: false, local_login: true });
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch('/api/auth/oidc/config', { credentials: 'same-origin', signal: controller.signal })
+      .then(async (response) => {
+        if (response.ok && !controller.signal.aborted) {
+          const result = await response.json();
+          if (!controller.signal.aborted)
+            setProvider({ enabled: result.enabled === true, local_login: result.local_login !== false });
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy || !username.trim() || !password) return;
@@ -44,45 +58,57 @@ export function LoginPage() {
       </div>
       <form className={[styles['login-card'], styles.form].join(' ')} onSubmit={submit}>
         <h1>{copy.identity_login}</h1>
-        <p className={styles.help}>{copy.identity_login_help}</p>
-        <label className={styles.field} htmlFor="identity-login-username">
-          {copy.identity_login_account}
-          <Input
-            id="identity-login-username"
-            autoFocus
-            autoComplete="username"
-            required
-            maxLength={80}
-            value={username}
-            disabled={busy}
-            onChange={(event) => setUsername(event.target.value)}
-          />
-        </label>
-        <label className={styles.field} htmlFor="identity-login-password">
-          {copy.identity_password}
-          <Input.Password
-            id="identity-login-password"
-            autoComplete="current-password"
-            required
-            maxLength={128}
-            value={password}
-            disabled={busy}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </label>
-        {(error || connectionError) && (
-          <Alert type="error" showIcon title={error || copy.identity_login_unavailable} />
+        {provider.enabled && (
+          <Button type="primary" href="/api/auth/oidc/start">
+            {copy.r12_signin}
+          </Button>
         )}
-        <Button
-          autoInsertSpace={false}
-          type="primary"
-          aria-label={action.identity_login}
-          htmlType="submit"
-          loading={busy}
-          disabled={!username.trim() || !password}
-        >
-          {action.identity_login}
-        </Button>
+        {provider.local_login ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1' ||
+        window.location.hostname === '[::1]' ? (
+          <>
+            <p className={styles.help}>{copy.identity_login_help}</p>
+            <label className={styles.field} htmlFor="identity-login-username">
+              {copy.identity_login_account}
+              <Input
+                id="identity-login-username"
+                autoFocus
+                autoComplete="username"
+                required
+                maxLength={80}
+                value={username}
+                disabled={busy}
+                onChange={(event) => setUsername(event.target.value)}
+              />
+            </label>
+            <label className={styles.field} htmlFor="identity-login-password">
+              {copy.identity_password}
+              <Input.Password
+                id="identity-login-password"
+                autoComplete="current-password"
+                required
+                maxLength={128}
+                value={password}
+                disabled={busy}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            </label>
+            {(error || connectionError) && (
+              <Alert type="error" showIcon title={error || copy.identity_login_unavailable} />
+            )}
+            <Button
+              autoInsertSpace={false}
+              type="primary"
+              aria-label={action.identity_login}
+              htmlType="submit"
+              loading={busy}
+              disabled={!username.trim() || !password}
+            >
+              {action.identity_login}
+            </Button>
+          </>
+        ) : null}
         {connectionError && (
           <Button autoInsertSpace={false} onClick={() => void reload()}>
             {action.identity_reconnect}

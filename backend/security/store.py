@@ -760,7 +760,7 @@ def _new_session(cur, user, user_agent, ip, tenant_id=None, *, demo=False):
     return raw
 
 
-def login(username, password, ip, user_agent, request_id=""):
+def login(username, password, ip, user_agent, request_id="", *, emergency_only=False):
     # Account and source rate buckets persist across app workers and restarts.
     username = str(username).strip().lower()[:80]
     buckets = [(token_hash("account:" + username), 5), (token_hash("address:" + ip), 30)]
@@ -791,6 +791,12 @@ def login(username, password, ip, user_agent, request_id=""):
                 tenant = cur.fetchone()
             else:
                 tenant = None
+            if emergency_only and (
+                not user
+                or not user["is_superadmin"]
+                or user["username"] != os.getenv("ONTOLOGY_EMERGENCY_ADMIN", "group.admin")
+            ):
+                valid = False
             if not valid or not user or not user["is_active"] or not tenant or tenant["status"] != "active":
                 for bucket, limit in buckets:
                     cur.execute("SELECT * FROM sec_login_limits WHERE bucket=%s", (bucket,))
@@ -1043,12 +1049,15 @@ def list_users(principal):
             ("", ()) if principal.is_superadmin else (" WHERE u.home_tenant_id=%s", (principal.home_tenant_id,))
         )
         cur.execute(
-            "SELECT u.*,t.name AS tenant_name FROM sec_users u JOIN sec_tenants t ON t.id=u.home_tenant_id"
-            + where
-            + " ORDER BY u.created_at,u.id",
+            "SELECT u.*,t.name AS tenant_name,COALESCE(i.handoff_pending,0) AS handoff_pending "
+            "FROM sec_users u JOIN sec_tenants t ON t.id=u.home_tenant_id LEFT JOIN sec_user_identities i "
+            "ON u.id=i.user_id COLLATE utf8mb4_unicode_ci" + where + " ORDER BY u.created_at,u.id",
             args,
         )
-        return [{**_user_public(row), "tenant_name": row["tenant_name"]} for row in cur.fetchall()]
+        return [
+            {**_user_public(row), "tenant_name": row["tenant_name"], "handoff_pending": bool(row["handoff_pending"])}
+            for row in cur.fetchall()
+        ]
 
 
 def update_user(principal, user_id, changes):
@@ -1085,6 +1094,22 @@ def update_user(principal, user_id, changes):
                 )
                 if cur.fetchone()["n"] == 0:
                     raise HTTPException(409, "不能停用或降级最后一个平台管理员。")
+        offboarding = user["is_active"] and changes.get("is_active") is False
+        downgrade = (
+            changes.get("role", user["role"]) in {"analyst", "viewer", "reviewer"}
+            and changes.get("role", user["role"]) != user["role"]
+        )
+        if offboarding or downgrade:
+            from .idp import handoff
+
+            cur.execute("SELECT id,db_name,is_demo,status FROM sec_tenants WHERE id=%s", (user["home_tenant_id"],))
+            tenant = cur.fetchone()
+            if tenant and not tenant["is_demo"] and tenant["status"] == "active":
+                pending = handoff.responsibilities(cur, tenant, user_id)
+                if pending:
+                    raise HTTPException(409, f"这个账户仍有 {len(pending)} 项在办责任，请打开责任交接并指定接手人。")
+                if offboarding:
+                    handoff.retire_memberships(cur, tenant, user_id)
         values, clauses = [], []
         for field, value in changes.items():
             if field == "reason":

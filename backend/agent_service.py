@@ -23,6 +23,9 @@ from .capabilities.artifact_models import AgentReportRun, ArtifactResult
 
 @asynccontextmanager
 async def _runtime_lifespan(app):
+    from .core.logging import install_metadata_logging
+
+    install_metadata_logging()
     from .legacy_harness_runs import register_operations
 
     register_operations()

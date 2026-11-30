@@ -19,6 +19,7 @@ from tests.r8.contracts import GUIDED
 from tests.r9.contracts import ANALYSIS
 from tests.r10.contracts import GROUP
 from tests.r11.contracts import SHOWCASE
+from tests.r12.contracts import INTRANET
 from tests.security.test_permissions import principal
 
 
@@ -55,6 +56,7 @@ class ManagementTests(unittest.TestCase):
                 *ANALYSIS,
                 *GROUP,
                 *SHOWCASE,
+                *INTRANET,
                 "session.whoami",
                 "meta.kinds",
                 "org.tree",

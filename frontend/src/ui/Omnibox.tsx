@@ -61,6 +61,10 @@ export function Omnibox({
     }
   }, [open, value]);
   const selected = Math.min(active, Math.max(0, items.length - 1));
+  useEffect(() => {
+    if (open && items.length)
+      document.getElementById(`${listId}-${selected}`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [listId, selected, items.length, open]);
   return (
     <Modal
       open={open}

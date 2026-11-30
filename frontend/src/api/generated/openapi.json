@@ -11443,6 +11443,51 @@
         "title": "ReviewResult",
         "type": "object"
       },
+      "RosterImport": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "preview",
+              "apply"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "confirm": {
+            "default": false,
+            "title": "Confirm",
+            "type": "boolean"
+          },
+          "content": {
+            "maxLength": 700000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "csv",
+              "xlsx"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "preview_hash": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Preview Hash",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "format",
+          "content"
+        ],
+        "title": "RosterImport",
+        "type": "object"
+      },
       "Rows": {
         "additionalProperties": false,
         "properties": {
@@ -13910,6 +13955,11 @@
             "title": "Display Name",
             "type": "string"
           },
+          "handoff_pending": {
+            "default": false,
+            "title": "Handoff Pending",
+            "type": "boolean"
+          },
           "home_tenant_id": {
             "title": "Home Tenant Id",
             "type": "string"
@@ -14290,6 +14340,54 @@
           "reason"
         ],
         "title": "Withdrawal",
+        "type": "object"
+      },
+      "WorkforceHandoff": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "list",
+              "transfer"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "confirm": {
+            "default": false,
+            "title": "Confirm",
+            "type": "boolean"
+          },
+          "item_id": {
+            "default": "",
+            "maxLength": 191,
+            "title": "Item Id",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "maxLength": 24,
+            "title": "Kind",
+            "type": "string"
+          },
+          "successor_id": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Successor Id",
+            "type": "string"
+          },
+          "user_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "user_id"
+        ],
+        "title": "WorkforceHandoff",
         "type": "object"
       },
       "backend__api__v2__models__ListResponse_Organization___1": {
@@ -16197,6 +16295,12 @@
                   },
                   {
                     "$ref": "#/components/schemas/Duty"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WorkforceHandoff"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RosterImport"
                   },
                   {
                     "$ref": "#/components/schemas/UserManageInput"

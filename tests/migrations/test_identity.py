@@ -144,7 +144,7 @@ class IdentityMigration(unittest.TestCase):
         names = self.prepare()
         current = backup.snapshot_database(names["control"])
         validate_schema(current, "control")
-        self.assertEqual(migrations.migration_status("control", names["control"])["current"], 8)
+        self.assertEqual(migrations.migration_status("control", names["control"])["current"], 9)
         self.assertEqual(
             [m.name for m in migrations.discover("control")],
             [
@@ -156,6 +156,7 @@ class IdentityMigration(unittest.TestCase):
                 "0006_job_schedule",
                 "0007_demo_persona",
                 "0008_group_ontology",
+                "0009_workforce_identity",
             ],
         )
         self.assertEqual(len(current["columns"]["sec_tenants"]), 16)

@@ -3,6 +3,7 @@
 import json
 
 from backend import db, provenance
+from backend.domains.policy_clauses import heading
 
 
 def preserved_paragraphs(candidates: list[dict]) -> set[tuple[str, str]]:
@@ -35,6 +36,7 @@ def unformed_chunks(material: dict, chunks: list[dict]) -> dict[str, str]:
         coverage = (payload.get("coverage") or {}).get(cid, {})
         if (
             chunk["content"].strip()
+            and not heading(chunk["content"])
             and (cid, chunk["content"]) not in preserved
             and coverage.get("mode") == "online"
             and (coverage.get("discarded_source") or coverage.get("status") == "needs_review" or cid not in represented)
@@ -68,6 +70,7 @@ def proposal_sources(conn: db.Connection, proposal: dict, source: dict, items: l
             if part.get("chunk_id") and part["chunk_id"] not in represented
         }
     sources = provenance.chunk_refs_for_version(conn, ref["material_id"], source, missing)
+    sources = [gap for gap in sources if not heading(gap.get("quote", ""))]
     for gap in sources:
         gap["unformed_reason"] = missing[gap["chunk_id"]]
     return sorted(sources, key=lambda gap: gap["unformed_reason"] != "invalid_quote")

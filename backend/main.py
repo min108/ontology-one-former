@@ -18,6 +18,9 @@ mcp_app = build_mcp_app()
 
 @asynccontextmanager
 async def lifespan(app):
+    from .core.logging import install_metadata_logging
+
+    install_metadata_logging()
     from .infra.migrations import validate_runtime
     from .jobs import worker_loop
     from .maintenance import runtime_guard

@@ -332,6 +332,8 @@ def insert_candidate_item(
     *,
     retained_by: str | None = None,
 ) -> None:
+    from backend.domains import reviews
+
     candidate = enrich_candidate(conn, candidate, source["text"], facts)
     evidence, issues = [], []
     for quote in candidate.get("source_quotes", []):
@@ -348,8 +350,14 @@ def insert_candidate_item(
     if not evidence:
         issues.append("尚未找到可定位的原文，不能采纳。")
     anchor_candidate_fields(candidate, evidence)
+    authors = set(reviews.candidate_authors(candidate, actor=retained_by))
+    for value in candidate.get("field_provenance", {}).values():
+        if value.get("origin") in {"manual", "bulk_confirmation"} and value.get("actor_id"):
+            authors.add(value["actor_id"])
     duplicate = conn.execute(
-        "SELECT id FROM entities WHERE kind=? AND title=? LIMIT 1", (candidate["kind"], candidate["title"])
+        "SELECT id FROM entities WHERE kind=? AND title=? AND status NOT IN ('archived','discarded','withdrawn') "
+        "AND COALESCE(JSON_EXTRACT(payload,'$.active_asset'),1) != 0 LIMIT 1",
+        (candidate["kind"], candidate["title"]),
     ).fetchone()
     local = candidate.get("extraction_mode") != "online"
     complete = not candidate.get("questions") and bool(candidate.get("content"))
@@ -375,7 +383,7 @@ def insert_candidate_item(
                 {
                     "level": "error" if issues else "warn" if local else "ok",
                     "issues": issues,
-                    **({"editor_ids": [retained_by]} if retained_by else {}),
+                    "editor_ids": sorted(authors),
                 }
             ),
             duplicate["id"] if duplicate else None,

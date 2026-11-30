@@ -260,7 +260,9 @@ def _guard_experience_payload(
         raise HTTPException(400, "经验知识的来源、原文引用及经验点由采纳记录确定。")
 
 
-def create_draft(conn: db.Connection, body: dict, *, module_id: str | None = None) -> dict:
+def create_draft(
+    conn: db.Connection, body: dict, *, module_id: str | None = None, contributors: tuple[str, ...] = ()
+) -> dict:
     _writable()
     kind = canonical_kind(body.get("kind", "knowledge"))
     _guard_experience_payload(kind, body.get("payload"))
@@ -293,7 +295,7 @@ def create_draft(conn: db.Connection, body: dict, *, module_id: str | None = Non
     if definition.governed:
         from backend.domains.reviews import record_editor
 
-        identity = record_editor(entity, require_context().user_id)
+        identity = record_editor(entity, require_context().user_id, contributors=contributors)
         identity["changeset_id"] = ""
         identity.pop("submitted_by", None)
         identity.pop("submitted_at", None)

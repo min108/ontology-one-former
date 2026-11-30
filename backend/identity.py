@@ -1,15 +1,14 @@
-"""Password sessions and explicit account/tenant administration API.
-
-OIDC is an extension boundary; no password login is presented as enterprise SSO.
-"""
+"""Password and verified enterprise sign-in, sessions and account administration."""
 
 from __future__ import annotations
 import os
 from typing import Literal
 from fastapi import APIRouter, HTTPException, Query, Request, Response
+from starlette.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 from .security.context import require_context
 from .security import store
+from .security.idp import oidc, workforce
 
 router = APIRouter(tags=["身份与机构权限"])
 
@@ -81,12 +80,20 @@ def _logged_in(raw, request):
 
 @router.post("/auth/login")
 def login(body: Login, request: Request, response: Response):
+    emergency = not oidc.local_login()
+    if emergency and (
+        not oidc.loopback(_ip(request))
+        or not (request.url.hostname == "localhost" or oidc.loopback(request.url.hostname or ""))
+        or any(key == "forwarded" or key == "via" or key.startswith("x-forwarded-") for key in request.headers)
+    ):
+        raise HTTPException(403, "请使用企业单点登录。")
     raw = store.login(
         body.username,
         body.password,
         _ip(request),
         request.headers.get("user-agent", ""),
         getattr(request.state, "request_id", ""),
+        emergency_only=emergency,
     )
     principal = _logged_in(raw, request)
     from .infra.migrations import provision_tenant
@@ -150,22 +157,53 @@ def workspace(body: Workspace, request: Request):
 
 @router.get("/auth/oidc")
 @router.get("/auth/oidc/config")
-def oidc_configuration():
-    configured = bool(os.getenv("ONTOLOGY_OIDC_ISSUER"))
-    return {
-        "enabled": False,
-        "configured": configured,
-        "status": "adapter_not_implemented" if configured else "not_configured",
-        "message": "企业 OIDC 单点登录适配器尚未接入；当前使用平台账号登录。"
-        if configured
-        else "尚未配置企业 OIDC，当前使用平台账号登录。",
-        "required_capabilities": [
-            "issuer discovery and signing-key validation",
-            "authorization code with PKCE",
-            "state and nonce validation",
-            "explicit subject-to-user mapping",
-        ],
-    }
+def oidc_configuration() -> dict:
+    return oidc.descriptor()
+
+
+@router.get("/auth/oidc/start")
+def oidc_start() -> RedirectResponse:
+    url, browser = oidc.begin_login()
+    response = RedirectResponse(
+        url, status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
+    )
+    response.set_cookie(
+        oidc.COOKIE,
+        browser,
+        httponly=True,
+        secure=True,
+        samesite="lax",
+        max_age=oidc.LIFETIME,
+        path="/api/auth/oidc/callback",
+    )
+    return response
+
+
+@router.get("/auth/oidc/callback")
+def oidc_callback(request: Request) -> Response:
+    headers = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
+    try:
+        if any(len(request.query_params.getlist(k)) != 1 for k in ("code", "state")):
+            raise HTTPException(401, "企业登录未完成。")
+        cfg, claims = oidc.complete_login(
+            request.query_params["state"], request.query_params["code"], request.cookies.get(oidc.COOKIE, "")
+        )
+        raw = workforce.issue_session(
+            cfg.issuer,
+            claims,
+            request.headers.get("user-agent", ""),
+            _ip(request),
+            getattr(request.state, "request_id", ""),
+        )
+    except HTTPException as failure:
+        from starlette.responses import PlainTextResponse
+
+        response = PlainTextResponse(str(failure.detail), status_code=failure.status_code, headers=headers)
+    else:
+        response = RedirectResponse("/", status_code=303, headers=headers)
+        _cookie(response, request, raw)
+    response.delete_cookie(oidc.COOKIE, path="/api/auth/oidc/callback", secure=True, httponly=True, samesite="lax")
+    return response
 
 
 @router.get("/admin/tenants")

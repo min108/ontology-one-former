@@ -4,3 +4,5 @@ import importlib
 
 for domain in ("org", "user", "grant", "audit"):
     importlib.import_module("backend.capabilities." + domain)
+
+importlib.import_module("backend.capabilities.user.workforce")

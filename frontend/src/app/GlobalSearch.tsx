@@ -81,7 +81,11 @@ export function parseSearchItems(value: unknown, query = '', reader = false): Se
       description,
       matchTerms,
       excerpt:
-        typeof item.highlight === 'string' && !matchAlreadyShown && !description?.includes(item.highlight)
+        typeof item.highlight === 'string' &&
+        item.highlight !== item.entity_id &&
+        item.highlight !== item.id &&
+        !matchAlreadyShown &&
+        !description?.includes(item.highlight)
           ? item.highlight
           : undefined,
       group: [item.doc_type === 'chunk' ? terms.labels.global_search_source_chunk : kind, status]
@@ -121,6 +125,7 @@ function WorkspaceSearch({
   const selectRoute = (href: string) => {
     if (requestRouteNavigation(href, navigate)) onClose();
   };
+  const canAsk = useSessionStore((state) => state.permission_keys.includes('agent.analyst.use'));
   const canSearchGroup = useSessionStore((state) => state.permission_keys.includes('federation.read'));
   const session = useSessionStore((state) => state.session);
   const reader = isReadingRole(session?.user.role);
@@ -146,12 +151,15 @@ function WorkspaceSearch({
   const query = useQuery(
     {
       queryKey: workspaceQueryKey(tenantId, scopeKey, 'semantic.search', debounced),
-      queryFn: async ({ signal }) =>
-        parseSearchItems(
-          await invokeCapability('semantic.search', { q: debounced }, { signal }),
-          debounced,
-          reader,
-        ),
+      queryFn: async ({ signal }) => {
+        const response = await invokeCapability<{ items: unknown[]; total?: number }>(
+          'semantic.search',
+          { q: debounced },
+          { signal },
+        );
+        const rows = parseSearchItems(response, debounced, reader);
+        return { rows, total: typeof response.total === 'number' ? response.total : rows.length };
+      },
       enabled: ready,
       retry: false,
     },
@@ -159,7 +167,21 @@ function WorkspaceSearch({
   );
   // A cached response can predate another person's edit or archive.
   const confirmed = query.isSuccess && query.isFetchedAfterMount && query.fetchStatus === 'idle';
-  const searchItems = ready && confirmed ? query.data : [];
+  const searchItems = ready && confirmed ? query.data.rows : [];
+  const isQuestion =
+    canAsk &&
+    !commandMode &&
+    /[？?]$|^(?:如何|怎样|是否|为什么|什么|哪些|多少|请问)|(?:怎么|多少|有没有|能否|是否)/u.test(text);
+  const ask = isQuestion
+    ? [
+        {
+          id: 'question-handoff',
+          label: terms.labels.r12_ask_question,
+          description: text,
+          group: terms.labels.r7_analyst,
+        },
+      ]
+    : [];
   const items: OmniboxItem[] = commandMode
     ? commands.map((item) => ({
         id: 'command:' + item.id,
@@ -172,15 +194,23 @@ function WorkspaceSearch({
           label: item.title,
           group: terms.labels.home_recent,
         }))
-      : searchItems;
+      : [...ask, ...searchItems];
   return (
     <Omnibox
       footer={
-        canSearchGroup ? (
-          <Link to="/group" onClick={onClose}>
-            {terms.labels.global_search_group}
-          </Link>
-        ) : undefined
+        <>
+          {ready && confirmed && (
+            <span>
+              {terms.labels.r12_results} {query.data.total} · {terms.labels.r12_results_shown}{' '}
+              {searchItems.length}{' '}
+            </span>
+          )}
+          {canSearchGroup && (
+            <Link to="/group" onClick={onClose}>
+              {terms.labels.global_search_group}
+            </Link>
+          )}
+        </>
       }
       open
       onOpenChange={(next) => {
@@ -203,6 +233,10 @@ function WorkspaceSearch({
         void query.refetch();
       }}
       onSelect={(item) => {
+        if (item.id === 'question-handoff' && isQuestion) {
+          selectRoute('/apply/assistant?' + new URLSearchParams({ q: text }));
+          return;
+        }
         if (commandMode) {
           const command = commands.find((entry) => 'command:' + entry.id === item.id);
           if (command) {

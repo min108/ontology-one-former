@@ -718,6 +718,7 @@ async def create_candidate(pid: str, request: Request):
     with closing(connect()) as c, c:
         p = project(c, pid, True)
         x = candidate(c, pid, {k: v for k, v in b.items() if k != "id"})
+        x["content_author_ids"] = [require_context().user_id]
         p["payload"].setdefault("asset_candidates", []).append(x)
         _save(c, p, "人工整理资产候选", detail=x["title"])
     return x
@@ -735,6 +736,9 @@ async def edit_candidate(pid: str, cid: str, request: Request):
         if old.get("status") == "adopted":
             raise HTTPException(409, "已采纳候选请进入对应资产修订，保持稳定资产编号。")
         x = candidate(c, pid, {**old, **b}, old.get("mode", "manual"))
+        from .domains.reviews import candidate_authors
+
+        x["content_author_ids"] = candidate_authors(old, actor=require_context().user_id)
         x["review_history"] = old.get("review_history", []) + [
             {"at": now(), "action": "人工编辑", "previous_title": old["title"]}
         ]
@@ -824,10 +828,9 @@ async def review_candidate(pid: str, cid: str, request: Request):
                     )
                 if x["kind"] == "skill":
                     payload.update(logic=x["content"], maturity="业务核对逻辑设计草稿，尚未工程实现", executable=False)
-                from .domains.reviews import record_editor
-                from .security.context import require_context
+                from .domains.reviews import candidate_authors, record_editor
 
-                record_editor({"payload": payload}, require_context().user_id)
+                record_editor({"payload": payload}, require_context().user_id, contributors=candidate_authors(x))
                 asset = insert(
                     c, x["kind"], x["title"], x["summary"], payload, org_id=p["org_id"], source_kind=p["source_kind"]
                 )
