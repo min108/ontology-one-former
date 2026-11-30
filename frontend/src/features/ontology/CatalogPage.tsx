@@ -1,32 +1,22 @@
 import { Alert, Button, Input, Select } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { Link, useSearchParams } from 'react-router-dom';
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import { terms } from '../../i18n/zh-CN';
 import { useUiStore } from '../../state/ui';
-import {
-  PageHeader,
-  PageLayout,
-  DataTable,
-  StatusTag,
-  KindTag,
-  StateBlock,
-  LegacyBlock,
-  formatDateTime,
-} from '../../ui';
+import { PageHeader, PageLayout, DataTable, StatusTag, KindTag, StateBlock, formatDateTime } from '../../ui';
 import { ResourceState, useResource } from '../admin/shared';
 import { useBuildIdentity, useLifetime } from '../build/shared';
 import { apiBlob } from '../../api/client';
 import { askHref, sentence } from '../build/model';
 import { CatalogFilters, pillars, pillarKinds, type Pillar } from './CatalogFilters';
+import { AssetImportControl } from './AssetImportControl';
 import { ManualAssetCreate } from './ManualAssetCreate';
 import { elementHref } from './elementHref';
 import styles from '../build/Build.module.css';
 
 const copy = terms.labels;
-const ImportControl = lazy(async () => ({
-  default: (await import('@legacy/pages/Assets')).AssetImportControl,
-}));
+
 export const assetKinds = ['data', 'rule', 'skill', 'knowledge'] as const;
 import type { ElementListItem as Item, ElementListResult } from '../../api/generated/types';
 
@@ -168,7 +158,7 @@ function Catalog() {
             <div className={styles.actions}>
               {identity.canRead && (
                 <Link to={'/assets' + (kind ? '?kind=' + encodeURIComponent(kind) : '')}>
-                  {copy.r4bl_legacy}
+                  {copy.r12_asset_browse}
                 </Link>
               )}
               <ManualAssetCreate kind={kind} catalog />
@@ -222,11 +212,7 @@ function Catalog() {
                   {copy.r4bl_historical_analysis}
                 </Link>
                 {identity.canEdit && (kind === 'data' || kind === 'rule' || kind === 'skill') && (
-                  <Suspense fallback={null}>
-                    <LegacyBlock page={false}>
-                      <ImportControl kind={kind} onImported={query.reload} />
-                    </LegacyBlock>
-                  </Suspense>
+                  <AssetImportControl kind={kind} onImported={query.reload} />
                 )}
               </div>
             )}

@@ -34,6 +34,7 @@ const EventsPage = lazy(() =>
 const DemoSpace = lazy(() => import('../features/admin/demo/DemoSpace'));
 const GraphPage = lazy(() => import('../features/ontology/graph/GraphPage'));
 const ObjectWorkspace = lazy(() => import('../features/ontology/objects/ObjectWorkspace'));
+const AssetLibraryPage = lazy(() => import('../features/ontology/AssetLibraryPage'));
 const CatalogPage = lazy(() => import('../features/ontology/CatalogPage'));
 const ElementPage = lazy(() => import('../features/ontology/ElementPage'));
 const InstitutionPage = lazy(() => import('../features/ontology/InstitutionPage'));
@@ -77,15 +78,10 @@ const retained = [
   { path: '/projects', component: lazy(() => import('@legacy/pages/Projects')) },
   { path: '/projects/:id', component: lazy(() => import('@legacy/pages/ProjectDetail')) },
   { path: '/tasks/:id', component: lazy(() => import('@legacy/pages/TaskDetail')) },
-  { path: '/assets', component: lazy(() => import('@legacy/pages/Assets')) },
   { path: '/authority', component: lazy(() => import('@legacy/pages/Authority')) },
   {
     path: '/authority/:id',
     component: lazy(async () => ({ default: (await import('@legacy/pages/Authority')).AuthorityDetail })),
-  },
-  {
-    path: '/knowledge/collections/:id',
-    component: lazy(async () => ({ default: (await import('@legacy/pages/Knowledge')).KnowledgeCollection })),
   },
   { path: '/datasets', component: lazy(() => import('@legacy/pages/Datasets')) },
   { path: '/datasets/:id', component: lazy(() => import('@legacy/pages/DatasetDetail')) },
@@ -149,6 +145,8 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
     >
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/assets" element={<AssetLibraryPage />} />
+        <Route path="/knowledge/collections/:id" element={<CollectionsPage />} />
         <Route path="/showcase" element={<Showcase />} />
         <Route path="/demo-space" element={<DemoSpace />} />
         <Route path="/group" element={group} />
@@ -242,14 +240,7 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
         <Route path="/integration-applications" element={<IntegrationApplicationsPage />} />
         <Route path="/admin/orgs" element={<Organizations />} />
         <Route path="/admin/audit" element={<Audit />} />
-        <Route
-          path="/assets/:id"
-          element={
-            <LegacyPage>
-              <EntityDossierRoute />
-            </LegacyPage>
-          }
-        />
+        <Route path="/assets/:id" element={<EntityDossierRoute />} />
         {retained.map(({ path, component: Page }) => (
           <Route
             key={path}

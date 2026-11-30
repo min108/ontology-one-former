@@ -2,7 +2,7 @@
 
 ## 1 项目与轮次
 
-建设期按 `docs/blueprint/BUILD-FIRST-PLAN.md` 的八轮路线推进，范围为 `SCOPE-TIERS.md` 的基础项，界面以 `docs/design/UI-BASELINE.md` 为准。R10（1.9.0）的范围见 `docs/blueprint/rounds/R10-KICKOFF.md`。原 `EXECUTION-RULES.md` 的深度核验在打磨期恢复。2026-11-30 起，项目负责人授权同一实施方承担规划、实施和核验。产品内的独立审核继续由具有相应权限的不同账号办理。
+建设期按 `docs/blueprint/BUILD-FIRST-PLAN.md` 的八轮路线推进，范围为 `SCOPE-TIERS.md` 的基础项，界面以 `docs/design/UI-BASELINE.md` 为准。R11 已完成建设期，R12 的范围见 `docs/blueprint/rounds/R12-KICKOFF.md`。原 `EXECUTION-RULES.md` 的深度核验在打磨期恢复。2026-11-30 起，项目负责人授权同一实施方承担规划、实施和核验。产品内的独立审核继续由具有相应权限的不同账号办理。
 
 知元（英文名 Ontology One）是集团本体管理平台。R3（1.2.0）经 R3.1 修复后由 Claude 复验通过（`R3-ACCEPTANCE.md` 第 6 节）。R2（1.1.0）已验收，交接见 `docs/blueprint/rounds/R2-REPORT.md`；CI结论按报告列出的各实际受验提交分别核对；R3原交付两次完整层均失败，修复后按执行守则D1定向补验，不称原交付完整层全绿。R1（1.0.0）已通过独立验收；交付情况见 [STATUS](docs/blueprint/STATUS.md)、[R1 报告](docs/blueprint/rounds/R1-REPORT.md) 与 `docs/blueprint/rounds/R1-PLAN.md` 第 11 节；报告中的规范验证代码提交与最终文档交付提交分别记录。进入任何 worktree 先读 VERSION 并核对起点；默认 main 是旧 demo，不能作为开发基线。
 
@@ -24,7 +24,7 @@
 
 ## 3 代码地图
 
-- R12 的企业登录和实名人员迁移在 `backend/security/idp`、`backend/security/roster.py`。站点配置交换由 `backend/infra/deployment_config.py` 和两项命令行入口实现。隔离部署、源码与镜像校验在 `ops/offline`，实物验证在 `scripts/drills/offline_site.py`。控制库迁移 0009 对应恢复定义 v17。实际路径与受验范围见 [R12 记录](docs/blueprint/rounds/R12-REPORT.md)。
+- R12 的企业登录和实名人员迁移在 `backend/security/idp`、`backend/security/idp/roster.py`。站点配置交换由 `backend/infra/deployment_config.py` 和两项命令行入口实现。隔离部署、源码与镜像校验在 `ops/offline`，实物验证在 `scripts/drills/offline_site.py`。控制库迁移 0009 对应恢复定义 v17。实际路径与受验范围见 [R12 记录](docs/blueprint/rounds/R12-REPORT.md)。
 
 - R11 的演示世界在 `backend/demo_world.py`，原始资料与独立核算在 `demo/packs/group-demo`。实时导览从 `domains/showcase.py` 按签入身份读取批准的发布版本和源台账，页面在 `features/showcase`。清理、恢复与正式机构隔离有 MySQL、浏览器与实物文件覆盖。
 

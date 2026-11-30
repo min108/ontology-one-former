@@ -137,7 +137,6 @@ def _empty_page(
 
 def _candidates(scope: Scope, query: Query, where: str, args: list) -> list:
     columns = _base_columns(scope)
-    extra_join = ""
     params = []
     if scope.metadata_only:
         # Federated and external discovery must not match or rank a hidden
@@ -170,6 +169,11 @@ def _candidates(scope: Scope, query: Query, where: str, args: list) -> list:
                 "THEN json_extract(e.payload,'$.source_refs') END evidence_refs"
             )
             params.extend((EVIDENCE_SEPARATOR, EVIDENCE_SEPARATOR))
+        if scope.drafts and not query.facets and len(query.text) > 1:
+            # A literal in an element name wins before a body match. Its snippet uses
+            # the title, and native weights are evaluated against the original index.
+            body = f"CASE WHEN i.doc_type='element' AND LOCATE(BINARY ?,BINARY e.title)>0 THEN '' ELSE {body} END"
+            params.append(query.original)
         columns += f",i.aliases,{body} body,"
         if scope.drafts:
             columns += f"{title_ft} title_ft,{body_ft} body_ft,"
@@ -179,10 +183,9 @@ def _candidates(scope: Scope, query: Query, where: str, args: list) -> list:
             columns += f"0 title_ft,0 body_ft,({title_ft} OR {body_ft}) native_signal,"
             params.extend((fulltext, fulltext))
         columns += (
-            "(COALESCE(m.subtype,e.source_kind)='regulation' AND COALESCE(e.source_kind,'')!='demo' "
+            "(COALESCE(cm.subtype,e.source_kind)='regulation' AND COALESCE(e.source_kind,'')!='demo' "
             "AND COALESCE(json_extract(e.payload,'$.is_demo'),'false') NOT IN ('1','true')) regulation"
         )
-        extra_join = "LEFT JOIN entity_meta m ON m.entity_id=e.id "
         candidates = f"{title_ft} OR {body_ft} OR i.doc_id IN (?,?,?) OR LOCATE(?,i.title)>0 OR LOCATE(?,i.aliases)>0"
         terms = [
             fulltext,
@@ -193,9 +196,22 @@ def _candidates(scope: Scope, query: Query, where: str, args: list) -> list:
             query.text,
             query.text,
         ]
+        if scope.drafts and not query.facets and len(query.terms) == 1:
+            # Every surviving literal match must contain this unchanged sequence. Full-text
+            # ngrams alone may retrieve thousands of unrelated rows for a numbered item.
+            fragments = re.findall(r"[0-9\u3400-\u9fff]{2,}", query.text)
+            if fragments:
+                part = max(fragments, key=len)
+                candidates = (
+                    "(" + candidates + ") AND (i.doc_id IN (?,?,?) OR "
+                    "LOCATE(?,i.title)>0 OR LOCATE(?,i.aliases)>0 OR LOCATE(?,i.body)>0 OR LOCATE(?,e.summary)>0)"
+                )
+                terms.extend(
+                    ("el:" + query.original, chunk_doc_id(query.original), query.original, part, part, part, part)
+                )
     if len(query.text) == 1:
         candidates, terms = "LEFT(e.title,1)=?", [query.text]
-    sql = f"SELECT {columns}{_FROM}{extra_join}WHERE {where} AND ({candidates})"
+    sql = f"SELECT {columns}{_FROM}WHERE {where} AND ({candidates})"
     rows = scope.connection.execute(sql, (*params, *args, *terms)).fetchall()
     if not scope.drafts and not scope.metadata_only:
         _add_visible_evidence(scope, rows)
@@ -478,6 +494,15 @@ def _page(
     where, args = _filters(scope, filters, history, bool(query.text) and include_chunks, asset_only, exclude_root)
     if not query.text:
         return _empty_page(scope, where, args, offset, limit, original=original, card_bytes=card_bytes)
+    if scope.metadata_only and not limit and not query.facets and len(query.text) > 1:
+        # Federation first counts each institution. A verbatim name match always
+        # qualifies. Rank only the remaining rows, retaining Python's Unicode matching.
+        named = "LOCATE(BINARY ?,BINARY e.title)>0"
+        count = scope.connection.execute(
+            "SELECT COUNT(*)" + _FROM + f"WHERE {where} AND {named}", (*args, query.original)
+        ).fetchone()[0]
+        rest = _ranked(scope, query, f"{where} AND NOT ({named})", [*args, query.original])
+        return {"items": [], "total": count + len(rest)}
     rows = _ranked(scope, query, where, args)
     if card_bytes:
         page_index = offset // limit

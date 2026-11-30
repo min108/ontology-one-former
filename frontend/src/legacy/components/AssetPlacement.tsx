@@ -7,7 +7,15 @@ import { ArrowDown, ArrowRight, ArrowUp, CheckCircle2, ChevronRight, FileSearch,
 import { api, useApi } from '../api';
 import {useAuth} from '../auth';
 import { AiBadge, Empty, FilterTabs, Modal, useToast } from './ui';
-import { AssetEntity, assetRoute, kindLabel, readableStatus, sourceLabel } from '../pages/Assets';
+import { entityHref as assetRoute } from '../domain';
+import { terms } from '../../i18n/zh-CN';
+import type { RecordData } from '../../features/ontology/assetRecord';
+type AssetEntity = Pick<RecordData,'id'|'title'|'kind'> & Partial<Pick<RecordData,'status'|'version'|'domain'|'summary'|'payload'>>;
+const kindLabel = (kind:string) => (terms.kinds as Record<string,string>)[kind] ?? terms.labels.unknown_kind;
+const readableStatus = (value:string) => Object.values(terms.statuses).map(group=>(group as Record<string,string>)[value]).find(Boolean) ?? terms.labels.unknown_status;
+const sources:Record<string,string> = {imported:terms.labels.r4bl_imported,regulation:terms.labels.r4bl_regulation,demo:terms.labels.r4bl_demo,user:terms.labels.r4bl_user};
+const sourceLabel = (value:string) => sources[value] ?? terms.labels.r12_asset_unmarked_source;
+import '../pages/catalog.css';
 
 type Candidate = { id: string; title: string; kind: string; version: number; status: string; source_kind: string; domain: string; excerpt: string; locator?: string; chunk_id?: string; origin: string };
 type Suggestion = { id: string; target_id: string; target_version: number; direction: string; relation_type: string; reason: string; evidence: string; confidence: string; reviewed?: boolean };

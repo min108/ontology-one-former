@@ -49,21 +49,37 @@ def _audience_scope(principal, tenants):
     ]
 
 
-def _sharing_head(conn, person, tenant):
-    from backend.domains.federation.common import wall
-
-    policy = conn.execute("SELECT status FROM fed_org_ontologies WHERE tenant_id=?", (tenant,)).fetchone()
-    modules = list(
-        conn.execute(
-            "SELECT id,active_batch,status,release_id,sharing_level,updated_at FROM fed_modules WHERE tenant_id=? ORDER BY id",
-            (tenant,),
+def _sharing_heads(conn, origin, targets):
+    """Read the same governance snapshot for each target in three set-based queries."""
+    targets = tuple(dict.fromkeys(targets))
+    if not targets:
+        return {}
+    slots = ",".join("?" for _ in targets)
+    limits = {}
+    for row in conn.execute(
+        f"SELECT a_tenant,b_tenant,MIN(max_level) AS ceiling FROM fed_barriers "
+        f"WHERE ((a_tenant=? AND b_tenant IN ({slots})) OR (b_tenant=? AND a_tenant IN ({slots}))) "
+        "AND (valid_to IS NULL OR valid_to>=?) GROUP BY a_tenant,b_tenant",
+        (origin, *targets, origin, *targets, db.now()[:10]),
+    ):
+        target = row["b_tenant"] if row["a_tenant"] == origin else row["a_tenant"]
+        limits[target] = row["ceiling"]
+    policies = {
+        row["tenant_id"]: row["status"]
+        for row in conn.execute(
+            f"SELECT tenant_id,status FROM fed_org_ontologies WHERE tenant_id IN ({slots})", targets
         )
-    )
-    return (
-        wall(conn, person.home_tenant_id, tenant),
-        policy[0] if policy else None,
-        tuple(tuple(row.values()) for row in modules),
-    )
+    }
+    modules = {target: [] for target in targets}
+    for row in conn.execute(
+        "SELECT tenant_id,id,active_batch,status,release_id,sharing_level,updated_at FROM fed_modules "
+        f"WHERE tenant_id IN ({slots}) ORDER BY tenant_id,id",
+        targets,
+    ):
+        modules[row["tenant_id"]].append(
+            tuple(row[key] for key in ("id", "active_batch", "status", "release_id", "sharing_level", "updated_at"))
+        )
+    return {target: (limits.get(target, 3), policies.get(target), tuple(modules[target])) for target in targets}
 
 
 def _assert_scope_current(principal, tenants, connection=None):
@@ -80,7 +96,8 @@ def _assert_scope_current(principal, tenants, connection=None):
     if checked:
         with store.control_connection() as raw:
             control = db.Connection(raw, readonly=True)
-            if any(_sharing_head(control, principal, v["id"]) != v["sharing_head"] for v in checked):
+            heads = _sharing_heads(control, principal.home_tenant_id, (v["id"] for v in checked))
+            if any(heads[v["id"]] != v["sharing_head"] for v in checked):
                 raise HTTPException(403, "机构的共享范围已经变化，请刷新。")
     for tenant in tenants:
         live = current.get(tenant["id"])
@@ -112,9 +129,11 @@ def _scope():
             )
             if cursor.fetchone():
                 control = db.Connection(connection, readonly=True)
+                targets = [tenant["id"] for tenant in tenants if tenant["id"] != principal.home_tenant_id]
+                heads = _sharing_heads(control, principal.home_tenant_id, targets)
                 for tenant in tenants:
-                    if tenant["id"] != principal.home_tenant_id:
-                        head = _sharing_head(control, principal, tenant["id"])
+                    if tenant["id"] in heads:
+                        head = heads[tenant["id"]]
                         tenant.update(sharing_head=head, governed=head[1] is not None)
                 tenants = [v for v in tenants if "sharing_head" not in v or v["sharing_head"][0] > 0]
     for tenant in tenants:

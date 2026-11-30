@@ -38,23 +38,29 @@ def ready():
 
 @router.get("/api/catalog")
 def catalog():
+    visible, bound = local_sensitivity()
     with closing(connect()) as c, c:
         return {
             "domains": [
                 r[0]
                 for r in c.execute(
-                    "SELECT DISTINCT domain FROM entities WHERE domain<>'' AND domain IS NOT NULL ORDER BY domain"
+                    f"SELECT DISTINCT domain FROM entities e WHERE {visible} AND domain<>'' ORDER BY domain", bound
                 )
             ],
-            "statuses": [r[0] for r in c.execute("SELECT DISTINCT status FROM entities")],
+            "statuses": [r[0] for r in c.execute(f"SELECT DISTINCT status FROM entities e WHERE {visible}", bound)],
             "kinds": [
                 dict(r)
                 for r in c.execute(
-                    "SELECT kind,count(*) count FROM entities WHERE COALESCE(json_extract(payload,'$.active_asset'),1)!=0 GROUP BY kind"
+                    f"SELECT kind,count(*) count FROM entities e WHERE {visible} AND "
+                    "COALESCE(json_extract(payload,'$.active_asset'),1)!=0 GROUP BY kind",
+                    bound,
                 )
             ],
             "organizations": [
-                dict(r) for r in c.execute("SELECT id,title FROM entities WHERE kind='organization' ORDER BY id")
+                dict(r)
+                for r in c.execute(
+                    f"SELECT id,title FROM entities e WHERE kind='organization' AND {visible} ORDER BY id", bound
+                )
             ],
         }
 
@@ -273,6 +279,16 @@ def entity_route(eid: str):
         return result
 
 
+_RELATION_FIELDS = "r.*,s.title source_title,t.title target_title,s.kind source_kind,t.kind target_kind"
+_RELATION_ENDPOINTS = " FROM relations r LEFT JOIN entities s ON s.id=r.source LEFT JOIN entities t ON t.id=r.target "
+
+
+def _visible_relation_endpoints():
+    source, source_args = local_sensitivity("s")
+    target, target_args = local_sensitivity("t")
+    return f"({source}) AND ({target})", (*source_args, *target_args)
+
+
 @router.get("/api/entities/{eid}")
 def detail(eid: str, version: int = 0):
     with closing(connect()) as c, c:
@@ -289,18 +305,17 @@ def detail(eid: str, version: int = 0):
             current_version = d["version"]
             d = canonical_entity(json.loads(previous["snapshot"]))
             d["payload"] = {**d.get("payload", {}), "snapshot_readonly": True, "current_version": current_version}
-        base = "SELECT r.*,s.title source_title,t.title target_title,s.kind source_kind,t.kind target_kind FROM relations r LEFT JOIN entities s ON s.id=r.source LEFT JOIN entities t ON t.id=r.target WHERE "
-        allowed_from, source_args = local_sensitivity("s")
-        allowed_to, target_args = local_sensitivity("t")
-        base += f"{allowed_from} AND {allowed_to} AND "
-        bound = (*source_args, *target_args, eid)
+        allowed, args = _visible_relation_endpoints()
+        visible = _RELATION_ENDPOINTS + "WHERE " + allowed + " AND "
+        base = "SELECT " + _RELATION_FIELDS + visible
+        bound = (*args, eid)
         d["relations"] = {
-            "outgoing": [dict(r) for r in c.execute(base + "r.source=? LIMIT 120", bound)],
-            "incoming": [dict(r) for r in c.execute(base + "r.target=? LIMIT 120", bound)],
+            "outgoing": [dict(r) for r in c.execute(base + "r.source=? ORDER BY r.id LIMIT 120", bound)],
+            "incoming": [dict(r) for r in c.execute(base + "r.target=? ORDER BY r.id LIMIT 120", bound)],
         }
         d["relation_counts"] = {
-            "outgoing": c.execute("SELECT count(*) FROM relations WHERE source=?", (eid,)).fetchone()[0],
-            "incoming": c.execute("SELECT count(*) FROM relations WHERE target=?", (eid,)).fetchone()[0],
+            "outgoing": c.execute("SELECT count(*)" + visible + "r.source=?", bound).fetchone()[0],
+            "incoming": c.execute("SELECT count(*)" + visible + "r.target=?", bound).fetchone()[0],
         }
         d["activities"] = [
             dict(r) for r in c.execute("SELECT * FROM activities WHERE entity_id=? ORDER BY id DESC LIMIT 30", (eid,))
@@ -372,6 +387,10 @@ def _edit_entity(eid, b, *, repair_gates=False):
             skills.apply_gate_notes(c, old, b)
         else:
             guard_generic_edit(c, old, b)
+            if not repair_gates and "record_fields" in b:
+                from ...kernel.element_edits import visible_record_changes
+
+                b = visible_record_changes(c, old, b)
             if repair_gates and ("add_alias" in b or "payload_fields" in b):
                 from ...kernel.element_edits import draft_field_changes
 
@@ -594,8 +613,9 @@ def activity(entity_id: str = "", limit: int = 50):
 
 @router.get("/api/relations")
 def relations(node: str = "", status: str = "", q: str = "", page: int = 1, page_size: int = 30):
-    w = []
-    args = []
+    visible, bound = _visible_relation_endpoints()
+    w = [visible]
+    args = list(bound)
     if node:
         w.append("(r.source=? OR r.target=?)")
         args += [node, node]
@@ -607,13 +627,11 @@ def relations(node: str = "", status: str = "", q: str = "", page: int = 1, page
             "(r.label LIKE ? OR r.source LIKE ? OR r.target LIKE ? OR EXISTS (SELECT 1 FROM entities e WHERE e.id IN (r.source,r.target) AND e.title LIKE ?))"
         )
         args += ["%" + q + "%"] * 4
-    filt = " WHERE " + " AND ".join(w) if w else ""
+    filt = _RELATION_ENDPOINTS + "WHERE " + " AND ".join(w)
     with closing(connect()) as c, c:
-        total = c.execute("SELECT count(*) FROM relations r" + filt, args).fetchone()[0]
+        total = c.execute("SELECT count(*)" + filt, args).fetchone()[0]
         items = c.execute(
-            "SELECT r.*,s.title source_title,t.title target_title,s.kind source_kind,t.kind target_kind FROM relations r LEFT JOIN entities s ON s.id=r.source LEFT JOIN entities t ON t.id=r.target"
-            + filt
-            + " LIMIT ? OFFSET ?",
+            "SELECT " + _RELATION_FIELDS + filt + " ORDER BY r.id LIMIT ? OFFSET ?",
             args + [min(page_size, 100), (max(1, page) - 1) * min(page_size, 100)],
         ).fetchall()
         return {"items": [{**dict(r), "work_entry": relation_work_entry(c, r)} for r in items], "total": total}

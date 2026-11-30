@@ -57,6 +57,21 @@ for (const role of roles) {
             await expect(page.locator("[data-page-title]")).toHaveText(
               "集成应用",
             );
+          } else if (["assets","asset","collection"].includes(key)) {
+            await expect(page.locator('[data-page-header]')).toHaveCount(1);
+            if (key === "assets") {
+              await expect(page.getByRole("heading", {name:"业务资产",exact:true})).toBeVisible();
+              await expect(page.getByRole("radiogroup", {name:"资产类型"})).toBeVisible();
+            } else if (key === "asset") {
+              await expect(page.getByRole("button", {name:"修订历史",exact:true})).toBeVisible();
+            } else {
+              await expect(page.getByRole("heading",{name:"阅读目录",exact:true})).toBeVisible();
+            }
+          } else if (key === "group") {
+            await expect(page.locator('[data-page-template="workbench"]')).toBeVisible();
+            await expect(page.locator('[data-page-title]')).toHaveText("集团大本体");
+            await page.locator('a[href="/group/links"]').click();
+            await expect(page.locator("[data-legacy-page]")).toBeVisible();
           } else if (key === "applications") {
             await expect(page).toHaveURL((url) => url.pathname === "/apply/assistant");
             await expect(page.getByRole("heading",{name:"应用助手",exact:true})).toBeVisible();

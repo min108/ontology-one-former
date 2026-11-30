@@ -69,6 +69,7 @@ def invalidate_graph_cache(tenant_id):
 
 def _snapshot():
     from .security.context import require_context
+    from .security.visibility import scope_for
 
     principal = require_context()
     key = (
@@ -83,6 +84,10 @@ def _snapshot():
         lock = _LOCKS.setdefault(principal.tenant_id, RLock())
     with lock, closing(connect()) as db:
         cache = _CACHES.setdefault(key, {"signature": None, "at": 0, "value": None})
+        visible, bound = scope_for(db).predicate(history="all")
+        # A change to a steward or sensitivity grant may leave entity versions untouched.
+        # Bind the cached graph to the exact excluded identities in this read transaction.
+        hidden = frozenset(row[0] for row in db.execute(f"SELECT e.id FROM entities e WHERE NOT ({visible})", bound))
         sig = (
             tuple(
                 db.execute(
@@ -90,7 +95,7 @@ def _snapshot():
                 ).fetchone()
             )
             + tuple(db.execute("SELECT count(*),coalesce(max(id),'') FROM relations").fetchone())
-            + (db.execute("SELECT coalesce(max(id),0) FROM activities").fetchone()[0],)
+            + (db.execute("SELECT coalesce(max(id),0) FROM activities").fetchone()[0], hidden)
         )
         if cache["signature"] == sig and time.monotonic() - cache["at"] < 20:
             return cache["value"]
@@ -103,7 +108,7 @@ def _snapshot():
           json_extract(payload,'$.group') org_group,json_extract(payload,'$.shared') shared,
           json_extract(payload,'$.is_demo') is_demo,json_extract(payload,'$.collection_scope') collection_scope,json_extract(payload,'$.hide_in_graph') hide_in_graph
           FROM entities"""):
-            if row.get("hide_in_graph") in (True, 1, "true", "1"):
+            if row["id"] in hidden or row.get("hide_in_graph") in (True, 1, "true", "1"):
                 continue
             d = row.copy()
             d["label"] = d.pop("title")
@@ -950,10 +955,19 @@ def search_graph(
 
 @router.get("/graph/edge/{relation_id}")
 def relation_detail(relation_id: str, reading: Literal["business", "original"] = "business"):
+    from .security.visibility import scope_for
+
     snap = _snapshot()
     with closing(connect()) as c:
-        row = c.execute("SELECT * FROM relations WHERE id=?", (relation_id,)).fetchone()
-    if not row:
+        scope = scope_for(c)
+        source, source_args = scope.predicate("s", history="all")
+        target, target_args = scope.predicate("t", history="all")
+        row = c.execute(
+            "SELECT r.* FROM relations r JOIN entities s ON s.id=r.source JOIN entities t ON t.id=r.target "
+            f"WHERE r.id=? AND {source} AND {target}",
+            (relation_id, *source_args, *target_args),
+        ).fetchone()
+    if not row or row["source"] not in snap["nodes"] or row["target"] not in snap["nodes"]:
         raise HTTPException(404, "未找到关系记录。")
     d = row.copy()
     try:

@@ -77,7 +77,7 @@ async function blockedFromReview(page, id) {
   await expect(button(page, a.catalog_2_5)).toBeDisabled();
   await expect(
     page
-      .getByText("本次修订的编辑人和提交人需由其他审核人员办理。", {
+      .getByText("你参与过本次修订的编辑或提交。请交由本机构未参与此次修订的其他审核人员办理。", {
         exact: true,
       })
       .first(),
@@ -134,7 +134,7 @@ test("R4-A.2 AC1 adopted rule retains authors through discard, archive, restore 
     await page.goto("/assets/" + id);
     await button(page, "修订历史").click();
     const old = page
-      .locator(".asset-history-entry")
+      .getByRole("listitem")
       .filter({ has: page.getByText("版本 1", { exact: true }) })
       .last();
     await button(old, "还原为新草稿").click();
@@ -335,7 +335,7 @@ test("R4-A.2 AC2 Excel rewrites an existing item and an experience revision upda
     ]);
     const posting = postResponse(author.page, "/asset-import/data");
     await author.page
-      .getByLabel("选择数据资产台账", { exact: true })
+      .getByLabel(c.r12_asset_choose_data, { exact: true })
       .setInputFiles(output);
     const imported = await posting;
     expect(imported.status(), await imported.text()).toBe(200);

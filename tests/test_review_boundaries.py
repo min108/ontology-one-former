@@ -14,7 +14,7 @@ from unittest.mock import patch
 from fastapi import HTTPException
 from backend import federation, main, placement, projects, work_context
 from backend.db import Row
-from backend.security.context import Principal, use_context
+from backend.security.context import Principal, get_context, use_context
 
 
 class FixtureConnection(sqlite3.Connection):
@@ -36,13 +36,17 @@ class ReviewBoundaryTests(unittest.TestCase):
             conn.executescript("""
                 CREATE TABLE entities(id TEXT PRIMARY KEY,kind TEXT,title TEXT,summary TEXT,domain TEXT,org_id TEXT,
                     status TEXT,source_kind TEXT,payload TEXT,created_at TEXT,updated_at TEXT,version INTEGER);
+                CREATE TABLE entity_meta(entity_id TEXT PRIMARY KEY, module_id TEXT, sensitivity TEXT, owner_user_id TEXT);
+                CREATE TABLE source_versions(id TEXT PRIMARY KEY,material_id TEXT);
+                CREATE TABLE source_anchors(id TEXT PRIMARY KEY,material_id TEXT);
+                CREATE TABLE chunks(id TEXT PRIMARY KEY,material_id TEXT);
+                CREATE TABLE ont_modules(id TEXT PRIMARY KEY, owner_user_id TEXT);
                 CREATE TABLE relations(id TEXT PRIMARY KEY,source TEXT,target TEXT,type TEXT,label TEXT,status TEXT,payload TEXT);
                 CREATE TABLE versions(id INTEGER PRIMARY KEY,entity_id TEXT,version INTEGER,snapshot TEXT,created_at TEXT,reason TEXT);
                 CREATE TABLE activities(id INTEGER PRIMARY KEY,entity_id TEXT,action TEXT,detail TEXT,actor TEXT,created_at TEXT);
                 CREATE TABLE jobs(id TEXT PRIMARY KEY,kind TEXT,entity_id TEXT,status TEXT,progress INTEGER,message TEXT,result TEXT,created_at TEXT,updated_at TEXT);
                 CREATE TABLE scn_scenarios(id TEXT PRIMARY KEY,project_id TEXT,process_id TEXT,lifecycle TEXT);
                 CREATE TABLE skill_documents(entity_id TEXT PRIMARY KEY);
-                CREATE TABLE entity_meta(entity_id TEXT PRIMARY KEY,module_id TEXT);
                 CREATE TABLE federation_links(id TEXT PRIMARY KEY,source_tenant_id TEXT,source_entity_id TEXT,
                     target_tenant_id TEXT,target_entity_id TEXT,relation_type TEXT,label TEXT,status TEXT,reason TEXT,
                     created_by TEXT,reviewed_by TEXT,created_at TEXT,updated_at TEXT);
@@ -53,6 +57,17 @@ class ReviewBoundaryTests(unittest.TestCase):
         self.patches += [
             patch.object(module, "log", side_effect=self.record_log) for module in (projects, placement, work_context)
         ]
+
+        # SQLite subjects enter with the test request context. Live session revocation is
+        # exercised against MySQL in the signed graph / placement integration tests.
+        def current(person):
+            self.assertEqual(person, get_context())
+            self.assertEqual(person.tenant_id, self.principal.tenant_id)
+            return person
+
+        self.patches.append(
+            patch("backend.security.visibility.assert_execution_principal_current", side_effect=current)
+        )
         for entry in self.patches:
             entry.start()
         self.context = use_context(self.principal)
@@ -66,6 +81,9 @@ class ReviewBoundaryTests(unittest.TestCase):
 
     def connect(self):
         conn = sqlite3.connect(self.path, factory=FixtureConnection)
+        conn.principal = get_context()
+        conn.readonly = False
+        conn.create_function("DATABASE", 0, lambda: self.principal.database_name)
         conn.row_factory = lambda cur, row: Row(dict(zip([col[0] for col in cur.description], row)))
         return conn
 

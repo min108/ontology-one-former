@@ -1,0 +1,8 @@
+{
+  "commit": "957793103e29b2528e2e7249ad8ccf1a3cf21740",
+  "checkpoint": "upgrade-2026-11-30T175135-424225+0000-8c1d633e",
+  "preference_before": "simple",
+  "changed_after_backup": "pro",
+  "after_restore": "simple",
+  "ready": true
+}

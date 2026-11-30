@@ -14,7 +14,7 @@ from backend.core.errors import ApiError
 from backend.jobs import assert_execution_principal_current
 from backend.security import store
 from backend.security.context import Principal, get_context, require_context
-from backend.security.permissions import permissions_for
+from backend.security.permissions import can_read_drafts as can_read_drafts
 from backend.security.reference_fields import PRIVATE_ID, PRIVATE_KEYS, reference_keys
 
 _METADATA = "e.id,e.kind,e.title,e.summary,e.status,e.domain,e.org_id,e.version,e.source_kind,e.created_at,e.updated_at"
@@ -162,12 +162,6 @@ class Scope:
             permitted, params = self.sensitivity(e)
             terms.append(permitted)
         return " AND ".join(terms), params
-
-
-def can_read_drafts(principal: Principal) -> bool:
-    return (
-        principal.identity_kind == "session" and not principal.readonly and "draft.read" in permissions_for(principal)
-    )
 
 
 def _bound(conn: db.Connection) -> tuple[Principal, str]:

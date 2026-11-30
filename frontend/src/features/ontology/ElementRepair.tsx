@@ -280,7 +280,7 @@ export function ElementRepair({
         >
           {copy.r4a1_legacy_submit}
         </Button>
-        <Link to={'/assets/' + encodeURIComponent(entity.id)}>{copy.r4a1_legacy_old_link}</Link>
+        <Link to={'/assets/' + encodeURIComponent(entity.id)}>{copy.r12_asset_full_record}</Link>
       </div>
     </section>
   );

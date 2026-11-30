@@ -140,10 +140,28 @@ def seed_volume(box, actor, count):
                 )
             )
     with pymysql.connect(**box.settings, database=database, charset="utf8mb4") as conn, conn.cursor() as cursor:
-        cursor.executemany("INSERT INTO entities VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", rows)
-        cursor.executemany("INSERT INTO entity_ownership VALUES(%s,%s,%s,%s,%s,%s)", ownership)
-        cursor.executemany("INSERT INTO relations VALUES(%s,%s,%s,%s,%s,%s,%s)", relations)
+        cursor.executemany(
+            "INSERT INTO entities(id,kind,title,summary,domain,org_id,status,source_kind,payload,created_at,updated_at,version) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+            rows,
+        )
+        cursor.executemany(
+            "INSERT INTO entity_ownership(entity_id,tenant_id,created_by,created_at,updated_by,updated_at) VALUES(%s,%s,%s,%s,%s,%s)",
+            ownership,
+        )
+        cursor.executemany(
+            "INSERT INTO relations(id,source,target,type,label,status,payload) VALUES(%s,%s,%s,%s,%s,%s,%s)", relations
+        )
         conn.commit()
+    # Bulk fixtures bypass the runtime's transaction observer. Build their derived search
+    # projection with the same implementation used by migrations before measuring reads.
+    box.python(
+        "from contextlib import closing\n"
+        "from backend import db\n"
+        "from backend.infra.search_index import rebuild_index\n"
+        f"with closing(db._raw_connection({database!r})) as raw:\n"
+        "    conn = db.Connection(raw)\n"
+        "    with conn: rebuild_index(conn)"
+    )
     content = (f"# LOAD/{actor.workspace}/文件\n" + "项目采购合同数据说明。" * 1500).encode()
     result = actor.ok(
         "POST",

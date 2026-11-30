@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from . import ai
 from .db import connect, entity_json, log, now
 from .security.context import require_context
+from .security.visibility import project_payloads, scope_for, visible_entities
 
 router = APIRouter()
 ASSETS = {"data", "rule", "skill", "knowledge"}
@@ -32,7 +33,7 @@ def dump(value):
 
 
 def entity(c, eid):
-    result = entity_json(c.execute("SELECT * FROM entities WHERE id=?", (eid,)).fetchone())
+    result = visible_entities(c, [eid], history="all").get(eid)
     if not result:
         raise HTTPException(404, "未找到指定的业务对象。")
     return result
@@ -146,7 +147,18 @@ def candidates_for(e, q="", limit=30):
                 if target["id"] not in seen:
                     out.insert(0, candidate(target, origin="名称或编码匹配，须人工核对"))
                     seen.add(target["id"])
-    return out[:limit]
+        permitted = visible_entities(c, (item["id"] for item in out))
+        filtered = []
+        for item in out:
+            safe = permitted.get(item["id"])
+            if not safe:
+                continue
+            # An excerpt may have been drawn from a cached title or narrative in
+            # a source pointer. Recompute it if the reader sees a narrower payload.
+            if item["snapshot"]["payload"] != safe["payload"]:
+                item = candidate(safe, origin=item["origin"])
+            filtered.append(item)
+        return filtered[:limit]
 
 
 def allowed(source, target, relation_type):
@@ -215,6 +227,34 @@ def search_candidates(asset_id: str, q: str = Query(default="", max_length=500))
     }
 
 
+def _proposal_visible(c, result):
+    snapshots = [result.get("asset_snapshot", {})]
+    snapshots.extend(v.get("snapshot", {}) for v in result.get("candidates", []))
+    confirmation = result.get("confirmation") or {}
+    for review in confirmation.get("reviews", []):
+        snapshots.extend(review.get(key, {}) for key in ("source_snapshot", "target_snapshot"))
+    ids = {row["id"] for row in snapshots if row.get("id")}
+    ids.update(v["id"] for v in result.get("candidates", []) if v.get("id"))
+    ids.update(
+        v["reviewed_link"]["target_id"]
+        for v in confirmation.get("reviews", [])
+        if (v.get("reviewed_link") or {}).get("target_id")
+    )
+    ids.update(v["target_id"] for v in result.get("suggestions", []) if v.get("target_id"))
+    if ids - visible_entities(c, ids, history="all").keys():
+        return False
+    records = [row for row in snapshots if isinstance(row.get("payload"), dict)]
+    # Audit authors are validated by the review service and are never needed to
+    # render a recorded suggestion. Older confirmations also stored this internal key.
+    payloads = [{k: v for k, v in row["payload"].items() if k != "r2_review"} for row in records]
+    safe = project_payloads(scope_for(c), payloads)
+    if safe != payloads:
+        return False
+    for row, payload in zip(records, safe, strict=True):
+        row["payload"] = payload
+    return True
+
+
 @router.get("/placement/{asset_id}/history")
 def history(asset_id: str):
     with closing(connect()) as c:
@@ -223,7 +263,12 @@ def history(asset_id: str):
             "SELECT * FROM jobs WHERE kind='asset_placement' AND entity_id=? ORDER BY created_at DESC LIMIT 12",
             (asset_id,),
         ).fetchall()
-    return {"items": [{**dict(row), "result": json.loads(row["result"] or "{}")} for row in rows]}
+        items = []
+        for row in rows:
+            result = json.loads(row["result"] or "{}")
+            if _proposal_visible(c, result):
+                items.append({**dict(row), "result": result})
+        return {"items": items}
 
 
 @router.post("/placement/{asset_id}/suggest")
@@ -335,10 +380,12 @@ async def suggest(asset_id: str, body: SuggestRequest):
     await asyncio.to_thread(assert_execution_principal_current, principal, require_write=True)
     with closing(connect()) as c, c:
         current = source_asset(c, asset_id)
+        if not _proposal_visible(c, result):
+            raise HTTPException(409, "候选内容的可见范围已变化，请重新定位。")
         if current["version"] != e["version"]:
             raise HTTPException(409, "分析期间资产内容已变化，请基于新版本重新定位。")
         c.execute(
-            "INSERT INTO jobs VALUES(?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO jobs(id,kind,entity_id,status,progress,message,result,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)",
             (job_id, "asset_placement", asset_id, "ready", 100, "关联建议待人工审定", dump(result), stamp, stamp),
         )
         log(
@@ -372,6 +419,8 @@ def confirm(asset_id: str, body: ConfirmRequest):
         if not job:
             raise HTTPException(404, "未找到本项资产的关联建议记录。")
         result = json.loads(job["result"])
+        if not _proposal_visible(c, result):
+            raise HTTPException(404, "未找到本项资产的关联建议记录。")
         if result.get("confirmation"):
             if result["confirmation"]["fingerprint"] == fingerprint:
                 return {**result["confirmation"], "idempotent": True}
@@ -392,7 +441,7 @@ def confirm(asset_id: str, body: ConfirmRequest):
             target = entity_json(
                 c.execute("SELECT * FROM entities WHERE id=? FOR UPDATE", (link.target_id,)).fetchone()
             )
-            if not target:
+            if not target or target["id"] not in visible_entities(c, [target["id"]]):
                 raise HTTPException(404, "关联目标不存在。")
             if target["kind"] not in TARGETS or target["status"] in ("archived", "rejected"):
                 raise HTTPException(400, "目标对象不属于可关联的业务资产或来源。")
@@ -440,7 +489,7 @@ def confirm(asset_id: str, body: ConfirmRequest):
             }
             if not prior:
                 c.execute(
-                    "INSERT INTO relations VALUES(?,?,?,?,?,?,?)",
+                    "INSERT INTO relations(id,source,target,type,label,status,payload) VALUES(?,?,?,?,?,?,?)",
                     (
                         rid,
                         start["id"],

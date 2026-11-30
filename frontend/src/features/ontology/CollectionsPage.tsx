@@ -11,7 +11,12 @@ import styles from '../build/Build.module.css';
 
 const copy = terms.labels,
   base = '/ontology/collections';
-const views = { topic: copy.r4bl_topic, project: copy.r4bl_project, experience: copy.r4bl_experience };
+const views = {
+  topic: copy.r4bl_topic,
+  project: copy.r4bl_project,
+  experience: copy.r4bl_experience,
+  all: copy.r12_asset_knowledge_all,
+};
 const states = { published: copy.r4bl_published, working: copy.r4bl_working, all: copy.r4bl_all };
 const href = (id: string) => base + '/' + encodeURIComponent(id);
 export default function CollectionsPage() {
@@ -19,12 +24,15 @@ export default function CollectionsPage() {
     { id = '' } = useParams();
   return <Shelf key={identity.key + id} id={id} />;
 }
-function Shelf({ id }: { id: string }) {
+export function CollectionLibrary() {
+  return <Shelf id="" embedded />;
+}
+function Shelf({ id, embedded = false }: { id: string; embedded?: boolean }) {
   const [params, setParams] = useSearchParams(),
     navigate = useNavigate(),
     life = useLifetime(),
     identity = useBuildIdentity();
-  const view = params.get('view') as keyof typeof views,
+  const view = (params.get('knowledge_view') ?? params.get('view')) as keyof typeof views,
     state = params.get('state') as keyof typeof states;
   const selectedView = Object.hasOwn(views, view) ? view : 'topic',
     selectedState = Object.hasOwn(states, state) ? state : 'published';
@@ -42,7 +50,12 @@ function Shelf({ id }: { id: string }) {
     [message, setMessage] = useState('');
   const index = useResource<ShelfList>(
     '/v2/knowledge/collections?' +
-      new URLSearchParams({ view: selectedView, q: params.get('q') ?? '', page: String(page) }),
+      new URLSearchParams({
+        view: selectedView,
+        q: params.get('q') ?? '',
+        status: params.get('status') ?? '',
+        page: String(page),
+      }),
     !id,
   );
   const detail = useResource<ShelfDetail>(
@@ -134,24 +147,22 @@ function Shelf({ id }: { id: string }) {
       loading={options.refreshing}
     />
   );
-  return (
-    <PageLayout
-      variant="archive"
-      header={
-        <PageHeader
-          title={id ? (shelf?.collection.title ?? copy.r4bl_collections) : copy.r4bl_collections}
-          back={id ? { label: copy.r4bl_collections, href: base } : undefined}
-          primaryAction={
-            identity.canEdit
-              ? {
-                  label: id ? copy.r4bl_member_add : copy.r4bl_collection_new,
-                  onClick: () => open(id ? 'add' : 'create'),
-                }
-              : undefined
-          }
-        />
+  const header = (
+    <PageHeader
+      title={id ? (shelf?.collection.title ?? copy.r4bl_collections) : copy.r4bl_collections}
+      back={id ? { label: copy.r4bl_collections, href: base } : undefined}
+      primaryAction={
+        identity.canEdit
+          ? {
+              label: id ? copy.r4bl_member_add : copy.r4bl_collection_new,
+              onClick: () => open(id ? 'add' : 'create'),
+            }
+          : undefined
       }
-    >
+    />
+  );
+  const contents = (
+    <>
       <div className={styles.stack}>
         {message && <Alert type="success" role="status" title={message} />}
         {!id ? (
@@ -160,10 +171,25 @@ function Shelf({ id }: { id: string }) {
               <Radio.Group
                 aria-label={copy.r4bl_collections}
                 value={selectedView}
-                onChange={(e) => update({ view: e.target.value })}
+                onChange={(e) => update({ view: e.target.value, knowledge_view: '' })}
                 options={Object.entries(views).map(([value, label]) => ({ value, label }))}
               />
+              <Select
+                aria-label={copy.r4bl_status}
+                value={params.get('status') || ''}
+                options={[
+                  '',
+                  ...(identity.canRead
+                    ? ['draft', 'review', 'approved', 'published', 'returned', 'archived']
+                    : ['published']),
+                ].map((value) => ({
+                  value,
+                  label: value ? (terms.statuses.element as Record<string, string>)[value] : copy.r4bl_all,
+                }))}
+                onChange={(value) => update({ status: value })}
+              />
               <Input.Search
+                allowClear
                 aria-label={copy.r4bl_collections}
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
@@ -181,7 +207,7 @@ function Shelf({ id }: { id: string }) {
                       <li key={row.id}>
                         <Link
                           to={
-                            selectedView === 'experience'
+                            selectedView === 'experience' || selectedView === 'all'
                               ? '/ontology/elements/' + encodeURIComponent(row.id)
                               : href(row.id)
                           }
@@ -206,6 +232,10 @@ function Shelf({ id }: { id: string }) {
             <section className={styles.card}>
               <h2>{copy.r4bl_intro}</h2>
               <p className={styles.paragraph}>{shelf.intro || copy.r4bl_not_recorded}</p>
+              <p>
+                {copy.r4bl_sharing} ·{' '}
+                {shelf.sharing === 'headquarters' ? copy.r4bl_headquarters : copy.r4bl_own_institution}
+              </p>
             </section>
             <section className={styles.card}>
               <h2>{copy.r4bl_contents}</h2>
@@ -245,15 +275,36 @@ function Shelf({ id }: { id: string }) {
               )}
               {pages(shelf.total, shelf.page_size)}
             </section>
+            {Boolean(shelf.source_projects?.length) && (
+              <section className={styles.card}>
+                <h2>{copy.r12_asset_project}</h2>
+                {shelf.source_projects?.map((p) => (
+                  <Link key={p.id} to={'/projects/' + encodeURIComponent(p.id)}>
+                    {p.title}
+                  </Link>
+                ))}
+              </section>
+            )}
             {shelf.reading && (
               <article className={styles.card}>
                 <h2>{shelf.reading.title}</h2>
                 <p>
                   {copy.r4bl_membership_version} {shelf.reading.version}
                 </p>
+                {shelf.reading.chapters.length > 0 && (
+                  <nav aria-label={copy.r12_asset_chapters}>
+                    <ol>
+                      {shelf.reading.chapters.map((chapter, i) => (
+                        <li key={i}>
+                          <a href={'#chapter-' + (i + 1)}>{chapter.title}</a>
+                        </li>
+                      ))}
+                    </ol>
+                  </nav>
+                )}
                 {shelf.reading.chapters.length ? (
                   shelf.reading.chapters.map((c, i) => (
-                    <section key={i}>
+                    <section key={i} id={'chapter-' + (i + 1)}>
                       <h3>{c.title}</h3>
                       <p className={styles.paragraph}>{c.content}</p>
                     </section>
@@ -261,17 +312,21 @@ function Shelf({ id }: { id: string }) {
                 ) : (
                   <p className={styles.paragraph}>{shelf.reading.content || shelf.reading.summary}</p>
                 )}
-                <Link to={'/ontology/elements/' + encodeURIComponent(shelf.reading.id)}>
+                <Link
+                  to={
+                    '/ontology/elements/' +
+                    encodeURIComponent(shelf.reading.id) +
+                    '?version=' +
+                    shelf.reading.version +
+                    '&collection=' +
+                    encodeURIComponent(id)
+                  }
+                >
                   {copy.r4bl_view_source_record}
                 </Link>
               </article>
             )}
           </>
-        )}
-        {identity.canRead && (
-          <Link to={id ? '/knowledge/collections/' + encodeURIComponent(id) : '/assets?kind=knowledge'}>
-            {copy.r4bl_old_entry}
-          </Link>
         )}
       </div>
       <Modal
@@ -330,6 +385,21 @@ function Shelf({ id }: { id: string }) {
           />
         </label>
       </Modal>
+    </>
+  );
+  if (embedded)
+    return (
+      <section className={styles.stack}>
+        <div className={styles.actions}>
+          <h2>{copy.r4bl_collections}</h2>
+          {identity.canEdit && <Button onClick={() => open('create')}>{copy.r4bl_collection_new}</Button>}
+        </div>
+        {contents}
+      </section>
+    );
+  return (
+    <PageLayout variant="archive" header={header}>
+      {contents}
     </PageLayout>
   );
 }

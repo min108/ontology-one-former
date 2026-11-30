@@ -28,6 +28,14 @@ B2 已用普通制度原件完成 S1–S12 浏览器演练，核对原始引文�
 | R2 | 1.1.0 | 已验收（R2.1 修复后复验通过；标签待负责人决定） | 2026-11-17 | [R2-REPORT](rounds/R2-REPORT.md)、[R2-ACCEPTANCE](rounds/R2-ACCEPTANCE.md) |
 | R3 | 1.2.0 | 已验收（R3.1 修复后复验通过；标签待负责人决定） | 2026-11-17 | [R3-REPORT](rounds/R3-REPORT.md)、[R3-ACCEPTANCE](rounds/R3-ACCEPTANCE.md)、[R3-PLAN](rounds/R3-PLAN.md) |
 | R4 | 1.3.0 | A.1 复验有条件通过。B 段（上）经规划方验收**有条件通过**。负责人决定功能优先：B 段（下）作为建设第 1 轮启动，未关闭的问题记入待办清单 | — | [R4-PLAN](rounds/R4-PLAN.md)、[R4-REPORT](rounds/R4-REPORT.md)、[R4-ACCEPTANCE](rounds/R4-ACCEPTANCE.md) |
+| R5 | 1.4.0 | 实例、规则试算与图谱 | 2026-11-30 | [R5 记录](rounds/R5-REPORT.md) |
+| R6 | 1.5.0 | 建设与五步场景 | 2026-11-30 | [R6 记录](rounds/R6-REPORT.md) |
+| R7 | 1.6.0 | 持久会话与办理回执 | 2026-11-30 | [R7 记录](rounds/R7-REPORT.md) |
+| R8 | 1.7.0 | 建设助手与三类工作台 | 2026-11-30 | [R8 记录](rounds/R8-REPORT.md) |
+| R9 | 1.8.0 | 应用助手与成果 | 2026-11-30 | [R9 记录](rounds/R9-REPORT.md) |
+| R10 | 1.9.0 | 机构接入与集团共享 | 2026-11-30 | [R10 记录](rounds/R10-REPORT.md) |
+| R11 | 2.0.0 | 七机构演示与导览 | 2026-11-30 | [R11 记录](rounds/R11-REPORT.md) |
+| R12 | 2.0.0 | 内网交付候选，验收进度按实测回执更新 | 2026-11-30 | [R12 记录](rounds/R12-REPORT.md) |
 
 ## 当前基线
 

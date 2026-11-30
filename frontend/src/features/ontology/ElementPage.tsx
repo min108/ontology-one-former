@@ -7,6 +7,8 @@ import { RuleEditor } from './RuleEditor';
 import { RuleTests } from './RuleTests';
 import { ElementRepair } from './ElementRepair';
 import { EvaluationPanel } from './objects/EvaluationPanel';
+import { ElementVersionPage } from './ElementVersionPage';
+import { CollectionMembership } from './CollectionMembership';
 import { ElementEditor } from './ElementEditor';
 import { ElementGovernance } from './ElementGovernance';
 import { aliasesOf, ElementAliases } from './ElementAliases';
@@ -128,6 +130,16 @@ export function BusinessCard({ detail, citingEntityId }: { detail: ElementDetail
 export default function ElementPage() {
   const { id = '' } = useParams(),
     identity = useBuildIdentity();
+  const [params] = useSearchParams();
+  if (params.has('version'))
+    return (
+      <ElementVersionPage
+        key={identity.key + id}
+        id={id}
+        version={Number(params.get('version'))}
+        collection={params.get('collection') ?? ''}
+      />
+    );
   return <Element key={identity.key + id} id={id} />;
 }
 function openRepair() {
@@ -316,6 +328,7 @@ function Element({ id }: { id: string }) {
                 saved={afterSave}
               />
             )}
+            {entity.kind === 'knowledge' && <CollectionMembership assetId={id} />}
             <ElementGovernance
               key={'workflow:' + entity.id + ':' + entity.version}
               detail={detail}
@@ -378,7 +391,7 @@ function Element({ id }: { id: string }) {
               <p>{entity.status === 'published' ? copy.r31_element_next_ask : copy.r3_main_draft_note}</p>
             </>
           )}
-          {!reader && <Link to={'/assets/' + encodeURIComponent(id)}>{copy.r4bl_old_entry}</Link>}
+          {!reader && <Link to={'/assets/' + encodeURIComponent(id)}>{copy.r12_asset_full_record}</Link>}
           {entity.status === 'review' && (
             <>
               <p>{copy.r4a1_legacy_sod}</p>

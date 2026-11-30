@@ -15,7 +15,8 @@ from backend.security import visibility
 
 
 class CollectionQuery(StrictModel):
-    view: Literal["topic", "project", "experience"] = "topic"
+    view: Literal["topic", "project", "experience", "all"] = "topic"
+    status: Literal["", "draft", "review", "approved", "published", "returned", "archived"] = ""
     q: str = Field(default="", max_length=250)
     page: int = Field(default=1, ge=1)
     page_size: int = Field(default=24, ge=1, le=60)
@@ -73,7 +74,14 @@ class ShelfReading(ShelfArticle):
     chapters: list[Chapter]
 
 
+class ShelfProject(StrictModel):
+    id: str
+    title: str
+
+
 class ShelfDetail(StrictModel):
+    sharing: Literal["institution", "headquarters"] = "institution"
+    source_projects: list[ShelfProject] = Field(default_factory=list)
     collection: ShelfEntry
     intro: str
     scope: Literal["topic", "project"]
@@ -102,7 +110,12 @@ def list_shelves(ctx: CapabilityContext, body: CollectionQuery) -> ShelfList:
         where, args = scope.predicate()
         terms = [where]
         bound = list(args)
-        if body.view == "experience":
+        if body.status:
+            terms.append("e.status=?")
+            bound.append(body.status)
+        if body.view == "all":
+            terms.append("e.kind='knowledge'")
+        elif body.view == "experience":
             terms.append("e.kind='knowledge' AND COALESCE(e.payload->>'$.knowledge_form','experience')='experience'")
         else:
             terms.append(
@@ -111,8 +124,8 @@ def list_shelves(ctx: CapabilityContext, body: CollectionQuery) -> ShelfList:
             )
             bound.append(body.view)
         if body.q.strip():
-            terms.append("(LOCATE(?,e.title)>0 OR LOCATE(?,e.summary)>0)")
-            bound.extend([body.q.strip()] * 2)
+            terms.append("(LOCATE(?,e.title)>0 OR LOCATE(?,e.summary)>0 OR LOCATE(?,e.id)>0)")
+            bound.extend([body.q.strip()] * 3)
         condition = " FROM entities e WHERE " + " AND ".join(terms)
         total = conn.execute("SELECT COUNT(*)" + condition, bound).fetchone()[0]
         rows = conn.execute(
@@ -177,7 +190,18 @@ def get_shelf(ctx: CapabilityContext, body: CollectionGet) -> ShelfDetail:
         if body.article_id and not reading:
             raise ApiError("NOT_FOUND")
         offset = (body.page - 1) * body.page_size
+        projects = conn.execute(
+            f"SELECT e.id,e.title FROM entities e WHERE {where} AND e.kind='project' AND "
+            "(e.id=? OR EXISTS (SELECT 1 FROM relations r WHERE r.status NOT IN ('rejected','excluded') AND "
+            "((r.source=? AND r.target=e.id) OR (r.target=? AND r.source=e.id)))) ORDER BY e.title,e.id",
+            (*args, collection["payload"].get("project_id") or "", body.collection_id, body.collection_id),
+        ).fetchall()
+        access = conn.execute(
+            "SELECT visibility FROM entity_access WHERE entity_id=?", (body.collection_id,)
+        ).fetchone()
         return ShelfDetail(
+            sharing=access["visibility"] if access else "institution",
+            source_projects=[ShelfProject(id=p["id"], title=p["title"]) for p in projects],
             collection=_entry(collection),
             intro=collection["payload"].get("intro") or collection["summary"] or "",
             scope=collection["payload"].get("collection_scope", "topic"),

@@ -9,6 +9,7 @@ import { FoldRow, LegacyBlock, StatusTag, TechnicalDetails, formatDateTime } fro
 import { useLifetime } from '../build/shared';
 import { businessText } from '../build/businessText';
 import styles from '../build/Build.module.css';
+import { AssetWorkflow } from './AssetWorkflow';
 import { elementHref } from './elementHref';
 import { fieldName, objectValue } from './DraftField';
 
@@ -48,7 +49,7 @@ const statuses: Record<string, string[]> = {
 };
 type Props = { detail: ElementDetail; disabled: boolean; saved: (message: string) => void };
 
-function Snapshot({ row }: { row: ElementVersion }) {
+export function Snapshot({ row }: { row: ElementVersion }) {
   const snap = row.snapshot;
   if (!snap) return <p>{copy.r4bl_no_snapshot}</p>;
   const payload = objectValue(snap.payload);
@@ -200,6 +201,9 @@ export function ElementGovernance({ detail, disabled, saved }: Props) {
           </Button>
         )}
       </div>
+      {canReview && (e.status === 'approved' || e.status === 'review') && !e.payload.managed_skill && (
+        <AssetWorkflow record={e} reviewOnly onSaved={() => saved(copy.r4bl_editor_done)} />
+      )}
       {detail.can_set_visibility && (
         <div className={styles.actions}>
           <Select

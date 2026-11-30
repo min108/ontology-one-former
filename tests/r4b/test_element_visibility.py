@@ -55,6 +55,29 @@ class PublishedElementDetail(unittest.TestCase):
             {"source": public["id"], "target": ident, "type": "related_to", "reason": "共同签收"},
         )
         self.invoke(admin, "relation.decide", {"relation_id": rel["id"], "status": "confirmed", "reason": "同一业务"})
+        placement = "/api/placement/" + public["id"]
+        candidate = self.get(owner, placement + "/candidates", q=ident)
+        self.assertIn(ident, {item["id"] for item in candidate["items"]})
+        self.assertNotIn(ident, {item["id"] for item in self.get(peer, placement + "/candidates", q=ident)["items"]})
+        snapshot = self.get(owner, "/api/entities/" + public["id"])
+        proposal = self.receipt(
+            owner.post(
+                placement + "/suggest", json={"mode": "local", "query": ident, "expected_version": snapshot["version"]}
+            )
+        )
+        self.assertIn(proposal["job_id"], {j["id"] for j in self.get(owner, placement + "/history")["items"]})
+        self.assertNotIn(proposal["job_id"], {j["id"] for j in self.get(peer, placement + "/history")["items"]})
+        private_relation = rel["id"]
+        for client, expected in ((owner, True), (peer, False)):
+            listing = self.get(client, "/api/relations", node=public["id"], status="confirmed")
+            dossier = self.get(client, "/api/entities/" + public["id"])
+            self.assertEqual(client.get("/api/graph/edge/" + private_relation).status_code, 200 if expected else 404)
+            graph = self.get(client, "/api/graph/search", q=ident)
+            self.assertEqual(ident in {r["id"] for r in graph["items"]}, expected)
+            self.assertEqual(private_relation in {r["id"] for r in listing["items"]}, expected)
+            self.assertEqual(listing["total"], int(expected))
+            self.assertEqual(dossier["relation_counts"]["outgoing"], int(expected))
+            self.assertEqual(private_relation in {r["id"] for r in dossier["relations"]["outgoing"]}, expected)
         self.publish_asset(owner, reviewer, private)
         self.publish_asset(owner, reviewer, self.get(owner, "/api/entities/" + public["id"]))
         for client in (peer, reader):
@@ -201,6 +224,43 @@ class PublishedElementDetail(unittest.TestCase):
         rejected = editor.post(save_path, json={**next_change, "version": latest["version"]})
         self.assertEqual(rejected.status_code, 409, rejected.text)
         self.assertEqual(self.get(editor, raw_path)["version"], latest["version"])
+
+    def test_dossier_changes_only_visible_business_fields_at_the_loaded_version(self) -> None:
+        editor, reviewer, reader = (self.login("b1." + role) for role in ("modeler", "reviewer", "viewer"))
+        source = self.evidence(editor)
+        record = self.create(
+            editor,
+            "knowledge",
+            "卷宗移交手册",
+            {
+                "content": "交接时核对卷宗。",
+                "source_refs": [source],
+                "article_sections": [
+                    {"id": "first", "title": "接收", "content": "签收原件。", "source_refs": [source]}
+                ],
+            },
+        )
+        path = "/api/entities/" + record["id"]
+        version = record["version"]
+        change = {"record_fields": {"content": "保存签收单。"}, "expected_version": version, "reason": "登记交接要求"}
+        self.assertEqual(reader.patch(path, json=change).status_code, 403)
+        self.assertEqual(editor.patch(path, json={**change, "record_fields": {"managed_skill": True}}).status_code, 422)
+        self.assertEqual(editor.patch(path, json={**change, "status": "published"}).status_code, 403)
+        self.assertEqual(
+            editor.patch(path, json={k: v for k, v in change.items() if k != "expected_version"}).status_code, 422
+        )
+        self.receipt(
+            reviewer.post(
+                "/api/entities/" + source["material_id"] + "/action", json={"action": "archive", "reason": "原方式停用"}
+            )
+        )
+        saved = self.receipt(editor.patch(path, json=change))
+        self.assertEqual(saved["payload"]["content"], "保存签收单。")
+        self.assertEqual(editor.patch(path, json=change).status_code, 409)
+        with use_context(self.identity(editor)), closing(db.connect()) as conn:
+            stored = json.loads(conn.execute("SELECT payload FROM entities WHERE id=?", (record["id"],)).fetchone()[0])
+        self.assertEqual(stored["source_refs"], [source])
+        self.assertEqual(stored["article_sections"][0]["source_refs"], [source])
 
     def test_partial_rule_edit_protects_hidden_nested_data_and_keeps_explicit_replacement(self) -> None:
         editor, reviewer = (self.login("b1." + role) for role in ("modeler", "reviewer"))

@@ -155,7 +155,9 @@ export function routeEntry(pathname: string): RouteEntry | undefined {
   if (retained) return retained;
   if (pathname.startsWith('/tasks/')) return entries.build.find((entry) => entry.key === 'work');
   if (pathname.startsWith('/knowledge/collections/'))
-    return entries.ontology.find((entry) => entry.key === 'assets');
+    return entries.ontology.find((entry) => entry.href === '/ontology/collections');
+  if (pathname === '/assets' || pathname.startsWith('/assets/'))
+    return entries.ontology.find((entry) => entry.key === 'catalog');
   return Object.values(entries)
     .flat()
     .find((entry) => pathname === entry.href || pathname.startsWith(entry.href + '/'));

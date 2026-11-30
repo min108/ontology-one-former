@@ -2314,12 +2314,27 @@
             "title": "Q",
             "type": "string"
           },
+          "status": {
+            "default": "",
+            "enum": [
+              "",
+              "draft",
+              "review",
+              "approved",
+              "published",
+              "returned",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
           "view": {
             "default": "topic",
             "enum": [
               "topic",
               "project",
-              "experience"
+              "experience",
+              "all"
             ],
             "title": "View",
             "type": "string"
@@ -12474,6 +12489,22 @@
             "title": "Scope",
             "type": "string"
           },
+          "sharing": {
+            "default": "institution",
+            "enum": [
+              "institution",
+              "headquarters"
+            ],
+            "title": "Sharing",
+            "type": "string"
+          },
+          "source_projects": {
+            "items": {
+              "$ref": "#/components/schemas/ShelfProject"
+            },
+            "title": "Source Projects",
+            "type": "array"
+          },
           "total": {
             "title": "Total",
             "type": "integer"
@@ -12556,6 +12587,25 @@
           "page_size"
         ],
         "title": "ShelfList",
+        "type": "object"
+      },
+      "ShelfProject": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "ShelfProject",
         "type": "object"
       },
       "ShelfReading": {
@@ -17291,9 +17341,29 @@
               "enum": [
                 "topic",
                 "project",
-                "experience"
+                "experience",
+                "all"
               ],
               "title": "View",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "",
+              "enum": [
+                "",
+                "draft",
+                "review",
+                "approved",
+                "published",
+                "returned",
+                "archived"
+              ],
+              "title": "Status",
               "type": "string"
             }
           },

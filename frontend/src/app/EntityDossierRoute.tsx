@@ -9,7 +9,7 @@ import { workspaceQueryKey } from '../api/query';
 import { useScopeStore } from '../state/scope';
 import { terms } from '../i18n/zh-CN';
 
-const AssetDetail = lazy(() => import('@legacy/pages/AssetDetail'));
+const AssetRecordPage = lazy(() => import('../features/ontology/AssetRecordPage'));
 
 export function EntityDossierRoute() {
   const { id = '' } = useParams();
@@ -49,5 +49,5 @@ export function EntityDossierRoute() {
     if (data.kind === 'evidence') params.set('evidence', id);
     return <Navigate replace to={'/projects/' + encodeURIComponent(data.project_id) + '?' + params} />;
   }
-  return <AssetDetail />;
+  return <AssetRecordPage />;
 }

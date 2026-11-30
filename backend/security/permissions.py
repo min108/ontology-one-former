@@ -53,6 +53,15 @@ class PermissionScope:
     restricted_read: bool = False
 
 
+def can_read_drafts(principal: Principal) -> bool:
+    """Draft reading is determined by the current local role, independent of group query grants."""
+    return (
+        principal.identity_kind == "session"
+        and not principal.readonly
+        and principal.role in {"admin", "modeler", "reviewer"}
+    )
+
+
 def permissions_for(principal: Principal, scope: PermissionScope | None = None) -> set[str]:
     if principal.role not in ROLES or principal.identity_kind != "session":
         return set()
@@ -63,7 +72,7 @@ def permissions_for(principal: Principal, scope: PermissionScope | None = None) 
         result.update(BUILD)
     if principal.role in {"admin", "reviewer"}:
         result.add("review.decide")
-    if principal.role in {"admin", "modeler", "reviewer"}:
+    if can_read_drafts(principal):
         result.add("draft.read")
     if principal.role == "admin":
         result.update(ADMIN)

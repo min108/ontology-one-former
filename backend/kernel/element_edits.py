@@ -30,6 +30,70 @@ def _apply_visible_edit(stored: object, visible: object, updated: object) -> obj
     return updated
 
 
+RECORD_FIELDS = frozenset(
+    (
+        "article_sections",
+        "boundary",
+        "business_focus",
+        "checklist",
+        "conclusion",
+        "conditions",
+        "constraints",
+        "content",
+        "context",
+        "counterexample",
+        "definition",
+        "description",
+        "due_date",
+        "editor_review_required",
+        "evidence_status",
+        "exceptions",
+        "expected_outputs",
+        "findings",
+        "format",
+        "inputs",
+        "instruction",
+        "key_points",
+        "knowledge_type",
+        "lessons",
+        "maturity",
+        "method",
+        "negative_example",
+        "next_action",
+        "objective",
+        "outputs",
+        "owner",
+        "positive_example",
+        "review_note",
+        "scenario",
+        "scope",
+        "standard_basis",
+        "steps",
+        "structured_insights",
+    )
+)
+
+
+def visible_record_changes(conn: db.Connection, old: dict, changes: dict) -> dict:
+    """Apply edited business fields to the locked source without dropping hidden references."""
+    if "expected_version" not in changes:
+        raise HTTPException(422, "请先载入要修改的版本。")
+    check_version(old, changes)
+    fields = changes.get("record_fields")
+    if (
+        not isinstance(fields, dict)
+        or fields.keys() - RECORD_FIELDS
+        or changes.keys() - {"record_fields", "expected_version", "title", "summary", "domain", "reason"}
+    ):
+        raise HTTPException(422, "请选择可编辑的业务字段。")
+    stored = old["payload"]
+    (visible,) = visibility.project_payloads(visibility.scope_for(conn), [stored], legacy_notes=True)
+    payload = dict(stored)
+    for key, value in fields.items():
+        payload[key] = _apply_visible_edit(stored.get(key, _MISSING), visible.get(key, _MISSING), value)
+    return {**{k: v for k, v in changes.items() if k != "record_fields"}, "payload": payload}
+
+
 def draft_field_changes(conn: db.Connection, old: dict, changes: dict) -> dict:
     check_version(old, changes)
     if old["status"] not in {"draft", "returned"}:

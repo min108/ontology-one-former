@@ -7,6 +7,7 @@ from contextlib import closing
 from unittest.mock import patch
 
 from backend import db
+from backend.core.errors import ApiError
 from backend.infra import backup, migrations, recovery_schema
 from backend.kernel.metadata import backfill_meta, defaults, get_meta, sync_meta
 from backend.system import TABLE_CLASSIFICATION
@@ -118,8 +119,12 @@ class R4Migrations(unittest.TestCase):
         with closing(db._raw_connection(names["dept-01"])) as raw:
             conn = db.Connection(raw)
             sync_meta(conn, {"id": "R4-A", "kind": "rule", "payload": {}}, {"element_key": "payment"})
-            with self.assertRaises(db.pymysql.IntegrityError):
+            with self.assertRaises(ApiError) as rejected:
                 sync_meta(conn, {"id": "R4-B", "kind": "rule", "payload": {}}, {"element_key": "payment"})
+            self.assertEqual(rejected.exception.code, "PRECONDITION_FAILED")
+            self.assertIsInstance(rejected.exception.__cause__, db.pymysql.IntegrityError)
+            self.assertEqual(rejected.exception.__cause__.args[0], 1062)
+            self.assertEqual(get_meta(conn, "R4-A")["element_key"], "payment")
             self.assertIsNone(get_meta(conn, "R4-B"))
             conn.rollback()
 
