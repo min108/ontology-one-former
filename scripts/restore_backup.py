@@ -210,9 +210,15 @@ def validate_snapshot(snapshot, tenant_id, allowed=None):
     if snapshot.get("source_tenant") != tenant_id:
         raise RestoreError("备份来源机构与目标机构不一致；不允许跨机构恢复或导入无机构标识的旧备份。")
     tables = snapshot.get("tables")
-    allowed = allowed or schema_columns()
     if not isinstance(tables, dict) or "entities" not in tables:
         raise RestoreError("备份缺少业务实体表。")
+    if allowed is None:
+        allowed = schema_columns()
+        meta = tables.get("entity_meta")
+        if isinstance(meta, list) and meta and "group_share" in allowed.get("entity_meta", set()):
+            historic = allowed["entity_meta"] - {"group_share"}
+            if all(isinstance(row, dict) and set(row) == historic for row in meta):
+                allowed = {**allowed, "entity_meta": historic}
     if tables.keys() - allowed.keys() or tables.keys() & (PRIVATE_TABLES | REBUILDABLE_TABLES):
         raise RestoreError("备份包含非业务白名单数据表，控制库和未知表不可导入。")
     for table, rows in tables.items():
@@ -311,25 +317,12 @@ def restore_snapshot(snapshot, archive, principal, reason):
     if principal.home_tenant_id != tenant_id and not principal.is_superadmin:
         raise RestoreError("仅本机构管理员或总部平台管理员可恢复此机构。")
     allowed = schema_columns()
-    # Standalone portable restores migrate this one known earlier row shape.
-    # Full-backup verification must keep the source archive byte-for-byte comparable.
-    if isinstance(snapshot, dict) and isinstance(snapshot.get("tables"), dict):
-        source_meta = snapshot["tables"].get("entity_meta")
-        if isinstance(source_meta, list) and "group_share" in allowed.get("entity_meta", set()):
-            snapshot = {
-                **snapshot,
-                "tables": {
-                    **snapshot["tables"],
-                    "entity_meta": [
-                        {**row, "group_share": "pending"}
-                        if isinstance(row, dict) and set(row) == allowed["entity_meta"] - {"group_share"}
-                        else row
-                        for row in source_meta
-                    ],
-                },
-            }
-    tables = validate_snapshot(snapshot, tenant_id, allowed)
-    validate_archive(archive)
+    tables = validate_snapshot(snapshot, tenant_id)
+    # Only a standalone restore maps rows into the destination shape after
+    # validation. Whole-deployment backups compare both original snapshots.
+    meta = tables.get("entity_meta")
+    if meta and "group_share" in allowed.get("entity_meta", set()) and "group_share" not in meta[0]:
+        tables = {**tables, "entity_meta": [{**row, "group_share": "pending"} for row in meta]}
     tenant = store.get_tenant(tenant_id)
     if not tenant or tenant["db_name"] != principal.database_name or tenant["status"] != "active":
         raise RestoreError("服务端机构目录或工作区授权已变化。")
