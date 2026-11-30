@@ -339,11 +339,11 @@ test.describe("R1-6 Overview A.2 operational parity", () => {
       (url) => url.searchParams.get("domain") === dataItem.domain,
     );
     await page
-      .locator(`a[href^="/assets/${encodeURIComponent(dataItem.id)}"]`)
+      .locator(`a[href^="/ontology/elements/${encodeURIComponent(dataItem.id)}"]`)
       .first()
       .click();
     await expect(page).toHaveURL(
-      (url) => url.pathname === "/assets/" + encodeURIComponent(dataItem.id),
+      (url) => url.pathname === "/ontology/elements/" + encodeURIComponent(dataItem.id),
     );
     await expect(
       page.getByRole("heading", { name: dataItem.title, exact: true }).first(),
@@ -361,11 +361,11 @@ test.describe("R1-6 Overview A.2 operational parity", () => {
         }),
     );
     await page
-      .locator(`a[href^="/assets/${encodeURIComponent(recent.id)}"]`)
+      .locator(`a[href^="/ontology/elements/${encodeURIComponent(recent.id)}"]`)
       .first()
       .click();
     await expect(page).toHaveURL(
-      (url) => url.pathname === "/assets/" + encodeURIComponent(recent.id),
+      (url) => url.pathname === "/ontology/elements/" + encodeURIComponent(recent.id),
     );
     await expect(
       page.getByRole("heading", { name: recent.title, exact: true }).first(),
@@ -432,6 +432,8 @@ test.describe("R1-6 empty institution next step", () => {
       .getByRole("link", { name: "演示资料", exact: true })
       .click();
     await expect(page).toHaveURL((url) => url.pathname === "/admin/demo");
+    await expect(page.getByRole("heading", { name: "演示资料", exact: true })).toBeVisible();
+    await page.locator("summary").filter({hasText:"查看原有微型样例"}).click();
     await expect(page.locator(".demo-workspace")).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "用模拟资料验证效果", exact: true }),
