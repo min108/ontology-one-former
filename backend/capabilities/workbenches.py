@@ -18,6 +18,7 @@ from backend.capabilities.objects import mutation
 from backend.capabilities.read import EmptyInput, read_capability
 from backend.core.errors import ApiError, StrictModel
 from backend.domains import interviews
+from backend.infra.runtime_services import scripts_disabled
 from backend.kernel import bindings, elements, semantic_graph
 from backend.security import visibility
 
@@ -105,6 +106,7 @@ def package_card(full: dict) -> dict:
         "status": entity["status"],
         "version": entity["version"],
         "package_revision": full["package_revision"],
+        "scripts_disabled": scripts_disabled(full["manifest"]),
         "digest": full["digest"],
         "last_test": full["last_test"],
         "validation": full["validation"],

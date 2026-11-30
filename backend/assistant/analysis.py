@@ -9,6 +9,7 @@ from backend.assistant import attachments, crypto, gateway, receipts, store
 from backend.capabilities.context import CapabilityContext
 from backend.core.errors import ApiError
 from backend.domains import analysis_tables as tables
+from backend.infra.runtime_services import require_analysis
 from backend.security import visibility
 from backend.security.context import Principal
 
@@ -215,6 +216,7 @@ def initial(ctx: CapabilityContext, cid: str, receipt: str | None, attachment: s
 
 
 def calculate(ctx: CapabilityContext, cid: str, ident: str, operation: tables.Operation, second: str | None) -> dict:
+    require_analysis()
     with closing(ctx.connection_factory()) as conn:
         first, left = read_handle(conn, ctx.principal, cid, ident)
         origins = [first]

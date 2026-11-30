@@ -14,6 +14,7 @@ from openpyxl import load_workbook
 from pydantic import Field, model_validator
 
 from backend.core.errors import ApiError, StrictModel
+from backend.infra.runtime_services import require_analysis
 
 MAX_ROWS = 10000
 MAX_COLUMNS = 100
@@ -185,6 +186,7 @@ def matches(cell: Scalar, action: Operation) -> bool:
 
 
 def compute(left: dict, action: Operation, right: dict | None = None) -> dict:
+    require_analysis()
     columns, rows = left["columns"], left["rows"]
     requested = set(action.columns) | ({action.column} if action.column else set())
     requested.update(m.column for m in action.measures if m.column)

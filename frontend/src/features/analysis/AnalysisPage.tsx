@@ -251,6 +251,7 @@ function Workspace({ identity }: { identity: string }) {
       }
     >
       {action.feedback}
+      {directory.data?.table_analysis_enabled === false && <Alert type="info" title={c.r12_table_disabled} />}
       {error && <Alert type="error" title={error} />}
       <section className={s.card}>
         <h2>{c.r9_source}</h2>
@@ -436,7 +437,11 @@ function Workspace({ identity }: { identity: string }) {
               <Button
                 onClick={nextOp}
                 loading={action.busy}
-                disabled={(operation === 'join' && !other.data) || (operation === 'select' && !groups.length)}
+                disabled={
+                  directory.data?.table_analysis_enabled === false ||
+                  (operation === 'join' && !other.data) ||
+                  (operation === 'select' && !groups.length)
+                }
               >
                 {c.r9_run}
               </Button>

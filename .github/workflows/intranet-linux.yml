@@ -1,0 +1,51 @@
+name: Intranet Linux distribution
+on:
+  workflow_dispatch:
+  push:
+    branches: ['dev/r12-intranet-ready']
+permissions:
+  contents: read
+concurrency:
+  group: intranet-linux-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  linux:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[LINUX-MEDIA]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Prepare complete deployment images, offline dependencies and locked source
+        run: python3 -B ops/offline/prepare.py --deployment --output "$RUNNER_TEMP/media"
+      - name: Install into an isolated network and exercise signed business operations
+        working-directory: ${{ runner.temp }}
+        run: |
+          umask 077
+          mkdir distribution
+          python3 -c 'import secrets; print(secrets.token_urlsafe(32) + "a7")' > site-password
+          trap 'rm -f site-password' EXIT
+          python3 -B media/deploy.py install --site "$RUNNER_TEMP/site" --project ontology-intranet-ci --port 18867 --isolated --password-stdin < site-password
+          test "$(docker network inspect ontology-intranet-ci_default --format '{{.Internal}}')" = true
+          test "$(docker exec ontology-intranet-ci-api-1 id -u)" = 10001
+          docker exec -i ontology-intranet-ci-api-1 sh -c 'cat > /tmp/business_smoke.py' < "$GITHUB_WORKSPACE/scripts/drills/offline_site.py"
+          docker exec -i ontology-intranet-ci-api-1 python /tmp/business_smoke.py --password-stdin < site-password > distribution/signed-business.json
+          cp media/source.json distribution/source.json
+      - name: Write self-contained media and verify its checksum
+        working-directory: ${{ runner.temp }}
+        run: |
+          version=$(cat "$GITHUB_WORKSPACE/VERSION")
+          name="ontology-one-${version}-linux-x86_64-${GITHUB_SHA:0:7}.tar.gz"
+          tar -C media -czf "distribution/$name" .
+          cd distribution
+          sha256sum "$name" > "$name.sha256"
+          sha256sum -c "$name.sha256"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-deployment-${{ github.sha }}
+          path: ${{ runner.temp }}/distribution/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

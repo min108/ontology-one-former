@@ -16,6 +16,8 @@ import socket
 import stat
 import time
 
+from backend.infra.runtime_services import skill_scripts_enabled
+
 MAX_REQUEST = 3 * 1024 * 1024
 MAX_RESPONSE = 128 * 1024
 _CODES = frozenset(
@@ -116,6 +118,8 @@ def _exchange(method, path, body=None, *, timeout=30, cancelled=None):
 
 
 def runner_status():
+    if not skill_scripts_enabled():
+        return {"available": False, "reason": "站点已关闭技能脚本执行。仍可编辑技能和校验文件格式。"}
     if os.name == "nt":
         from .windows_skill_runner import runner_status as windows_status
 
@@ -182,6 +186,8 @@ def _safe_report(body, cases):
 
 
 def execute_tests(files, entrypoint, test_cases, timeout_seconds=30, cancelled=None):
+    if not skill_scripts_enabled():
+        return _failure(test_cases, "RUNNER_UNAVAILABLE", time.monotonic(), unavailable=True)
     if os.name == "nt":
         from .windows_skill_runner import execute_tests as windows_execute
 
@@ -231,6 +237,8 @@ def execute_readonly_skill(files, entrypoint, input, *, timeout=30, cancelled=No
         "output": None,
         "code": code,
     }
+    if not skill_scripts_enabled():
+        return failed("RUNNER_UNAVAILABLE")
     if _cancelled(cancelled):
         return failed("CANCELLED")
     if type(timeout) not in (int, float) or not 1 <= timeout <= 30:

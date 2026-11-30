@@ -10,6 +10,7 @@ from backend.capabilities.object_models import InstanceResult
 from backend.capabilities.objects import mutation
 from backend.capabilities.read import read_capability
 from backend.core.errors import ApiError, StrictModel
+from backend.infra.runtime_services import scripts_disabled
 from backend.security import visibility
 
 
@@ -82,6 +83,7 @@ def skill(ctx: CapabilityContext, body: Skill) -> InstanceResult:
             "digest": record["digest"],
             "inputs": record["manifest"]["inputs"],
             "outputs": record["manifest"]["outputs"],
+            "scripts_disabled": scripts_disabled(record["manifest"]),
         }
     )
 
@@ -90,7 +92,9 @@ def skill(ctx: CapabilityContext, body: Skill) -> InstanceResult:
 def execute(ctx: CapabilityContext, body: SkillInput) -> InstanceResult:
     from backend.agent_tools import SessionToolBridge
 
-    current_skill(ctx, body.skill_id)
+    record = current_skill(ctx, body.skill_id)
+    if scripts_disabled(record["manifest"]):
+        raise ApiError("SANDBOX_UNAVAILABLE", "站点已关闭技能脚本执行。")
     bridge = SessionToolBridge(ctx.principal, skill_ids=[body.skill_id])
     result = bridge.invoke_local("skill_execute", body.model_dump())
     if result.get("status") == "error":

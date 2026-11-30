@@ -1,0 +1,21 @@
+{
+  "provider": "synthetic_messages_real_sdk",
+  "material": "regulation-plain.txt",
+  "status": "passed",
+  "channel": "browser_ui",
+  "selection": "R12|R4-A.2 AC12|R4-B lower|R3 A17",
+  "repetitions": 1,
+  "consecutive": true,
+  "source_commit": "b0dc2af76ae6558b4f0f0fb565b70fb4e7574d76",
+  "model_name": "synthetic-r2",
+  "services_stopped": true,
+  "databases_removed": true,
+  "model_requests": 6,
+  "fixture_accounts": [
+    "admin",
+    "modeler",
+    "reviewer",
+    "superadmin"
+  ],
+  "passed": 16
+}

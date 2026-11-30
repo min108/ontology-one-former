@@ -9,7 +9,14 @@ import { useBuildIdentity } from '../shared';
 import { c, useWorkAction } from './shared';
 import s from '../Build.module.css';
 
-type Item = { id: string; title: string; summary: string; status: string; version: number };
+type Item = {
+  id: string;
+  title: string;
+  summary: string;
+  status: string;
+  version: number;
+  scripts_disabled?: boolean;
+};
 type Validation = {
   validation: { valid: boolean; errors: { path: string; message: string }[] };
   package_revision: number;
@@ -41,7 +48,7 @@ function Desk({ shelf, id }: { shelf: boolean; id: string }) {
   const validation = useRead<Validation>('skill.validate', params, Boolean(read.data));
   const explanation = useRead<Explanation>('skill.explain_failure', params, Boolean(read.data));
   const download = useRead<{ download: string }>('skill.export', params, Boolean(read.data));
-  const contract = useRead<{ inputs: unknown; outputs: unknown }>(
+  const contract = useRead<{ inputs: unknown; outputs: unknown; scripts_disabled: boolean }>(
     'skill.get',
     { skill_id: picked },
     shelf && Boolean(picked),
@@ -113,6 +120,7 @@ function Desk({ shelf, id }: { shelf: boolean; id: string }) {
               </section>
               <section className={s.card}>
                 <h2>{c.r8_test}</h2>
+                {read.data.scripts_disabled && <Alert type="info" title={c.r12_scripts_disabled} />}
                 <p>{explanation.data?.next}</p>
                 <ul>
                   {explanation.data?.failures.map((v) => (
@@ -124,6 +132,7 @@ function Desk({ shelf, id }: { shelf: boolean; id: string }) {
                 <Button
                   disabled={
                     !canBuild ||
+                    Boolean(read.data.scripts_disabled) ||
                     !validation.data?.validation.valid ||
                     !['draft', 'returned'].includes(read.data.status)
                   }
@@ -202,6 +211,7 @@ function Desk({ shelf, id }: { shelf: boolean; id: string }) {
           {picked && (
             <section className={s.card}>
               <h2>{c.r8_execute}</h2>
+              {contract.data?.scripts_disabled && <Alert type="info" title={c.r12_scripts_disabled} />}
               {contract.data && (
                 <details>
                   <summary>{c.r8_contract}</summary>
@@ -213,7 +223,10 @@ function Desk({ shelf, id }: { shelf: boolean; id: string }) {
                 <Input.TextArea rows={3} value={input} onChange={(e) => setInput(e.target.value)} />
               </label>
               {inputError && <Alert type="error" title={inputError} />}
-              <Button disabled={!contract.data || op.busy} onClick={execute}>
+              <Button
+                disabled={!contract.data || contract.data.scripts_disabled || op.busy}
+                onClick={execute}
+              >
                 {c.r8_execute}
               </Button>
               {reply && <pre>{reply}</pre>}

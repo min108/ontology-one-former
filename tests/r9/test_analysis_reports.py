@@ -3,6 +3,7 @@
 import io
 import os
 import unittest
+from unittest.mock import patch
 
 from docx import Document
 from fastapi.testclient import TestClient
@@ -147,6 +148,14 @@ class ReportWorkflow(unittest.TestCase):
         self.assertEqual(data["C2"].data_type, "n")
         self.assertEqual(data["C5"].value, "=SUBTOTAL(109,C2:C4)")
         self.assertIn("[^c1]:", download("md").decode())
+        with patch.dict(os.environ, {"ONTOLOGY_TABLE_ANALYSIS": "off", "ONTOLOGY_SKILL_SCRIPTS": "off"}):
+            self.assertEqual(call("analysis.inspect", handle)["preview"], table["preview"])
+            self.assertEqual(download("html").decode(), web)
+            denied = analyst.post(
+                "/api/v2/capabilities/analysis.compute:invoke",
+                json=handle | {"operation": {"op": "select", "columns": ["编号"]}},
+            )
+            self.assertEqual((denied.status_code, denied.json()["error"]["code"]), (503, "SANDBOX_UNAVAILABLE"))
         self.assertEqual(other.get(folder + "xlsx").status_code, 404)
         self.assertEqual(call("artifact.finalize", v)["status"], "final")
         self.assertEqual(analyst.post("/api/v2/capabilities/artifact.share:invoke", json=v).status_code, 403)

@@ -2523,6 +2523,8 @@
     "r12_model_composed": "模型整理，待核对原文",
     "r12_current_original": "查看当前版本原文",
     "r12_return_citation": "返回引用要素",
+    "r12_table_disabled": "站点已关闭表格计算。仍可查阅原表及已保存的成果。",
+    "r12_scripts_disabled": "站点已关闭技能脚本执行。仍可编辑技能和校验文件格式。",
     "r12_asset_current_rows": "返回现行标准，查看关联的原表数据",
     "r12_asset_library": "业务资产",
     "r12_asset_browse": "分类浏览",

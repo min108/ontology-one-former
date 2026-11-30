@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
+from backend import skill_execution
 from backend.infra import operations
 from backend.security import store
 from tests.r4b import test_release_actions as fixture
@@ -12,6 +13,30 @@ from tests.r4b import test_release_actions as fixture
 class IntranetOperations(unittest.TestCase):
     setUpClass = classmethod(fixture.ReleaseActionsHTTP.setUpClass.__func__)
     login = fixture.ReleaseActionsHTTP.login
+
+    def test_optional_execution_is_removed_from_tools_and_does_not_contact_runner(self) -> None:
+        analyst = self.login("b1.analyst")
+        for setting, enabled in (("on", True), ("off", False)):
+            with (
+                self.subTest(setting=setting),
+                patch.dict(os.environ, {"ONTOLOGY_SKILL_SCRIPTS": setting, "ONTOLOGY_TABLE_ANALYSIS": setting}),
+            ):
+                response = analyst.get("/api/v2/agent/workspaces/analyst")
+                self.assertEqual(response.status_code, 200, response.text)
+                data = response.json()["data"]
+                self.assertIs(data["table_analysis_enabled"], enabled)
+                names = {tool["id"] for tool in data["tools"]}
+                self.assertIn("analysis.open", names)
+                self.assertIn("analysis.inspect", names)
+                self.assertEqual("analysis.compute" in names, enabled)
+                if not enabled:
+                    with patch.object(skill_execution, "_exchange") as transport:
+                        self.assertFalse(skill_execution.runner_status()["available"])
+                        cases = [{"name": "样例"}]
+                        self.assertEqual(skill_execution.execute_tests({}, "main.py", cases)["outcome"], "unavailable")
+                        result = skill_execution.execute_readonly_skill({}, "main.py", {})
+                        self.assertEqual(result["code"], "RUNNER_UNAVAILABLE")
+                        transport.assert_not_called()
 
     def test_readiness_and_queue_are_bounded_to_an_authorized_institution(self) -> None:
         admin = self.login("r2.other")

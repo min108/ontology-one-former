@@ -20,23 +20,23 @@
   "files": {
     "html": {
       "bytes": 9610,
-      "sha256": "fdc1a0485b87d24a4cc279ac6e99e516c3d8b11b2b5e74d85f61bbc472dde696"
+      "sha256": "12f2030503d88b98de27b6484f4fb1a1b55f1698c66da06f709830409cadd168"
     },
     "docx": {
-      "bytes": 39719,
-      "sha256": "3a4e9ffbbfe79ea9138aaad6240b7dea8a7acc04c245cd171010ee797b4f273a"
+      "bytes": 39717,
+      "sha256": "af73cf3ef937fe7a57a5ac132a70b43306de5fa6d1128139dbe1fe8c08d0ce4d"
     },
     "xlsx": {
-      "bytes": 10859,
-      "sha256": "5b79738c359d962a87184d42955b8e0c94358494b67a4691b6b5030ab614936e"
+      "bytes": 10858,
+      "sha256": "70e0cc0db7a3abf6b7978e70e642e3970b1a9912718d349f1be4ebfd97d38296"
     },
     "md": {
       "bytes": 5442,
-      "sha256": "a0e8c8a3bc0759afe6050e6d9584e309565f5481070f607010245d40922eff68"
+      "sha256": "705528423707d32ded8d53f869adcd2e75777744023bbd053a8c660b73706086"
     }
   },
-  "network_internal": true,
-  "image_commit": "957793103e29b2528e2e7249ad8ccf1a3cf21740",
-  "runtime_uid": "10001",
-  "operation": "fresh"
+  "source_commit": "b0dc2af76ae6558b4f0f0fb565b70fb4e7574d76",
+  "application_version": "2.0.0",
+  "internal_network": true,
+  "api_user_id": 10001
 }

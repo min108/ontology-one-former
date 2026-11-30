@@ -3,6 +3,32 @@ import { test, expect } from './runtime.mjs';
 import { evidence } from './fixture.mjs';
 import { a, button, c, createUser, initialPassword, login, loginCredentials, read, terms, unique } from './r3-support.mjs';
 
+test('R12 内网办理按站点开关显示表格计算与脚本测试', async ({ browser }) => {
+  const { page, context } = await login(browser, 'admin');
+  const enabled = name => ['on', 'true', '1'].includes((process.env[name] ?? 'on').trim().toLowerCase());
+  const tables = enabled('ONTOLOGY_TABLE_ANALYSIS');
+  const scripts = enabled('ONTOLOGY_SKILL_SCRIPTS');
+  try {
+    const directory = (await read(page, '/api/v2/agent/workspaces/analyst')).data;
+    expect(directory.table_analysis_enabled).toBe(tables);
+    expect(directory.tools.some(t => t.id === 'analysis.open')).toBe(true);
+    expect(directory.tools.some(t => t.id === 'analysis.compute')).toBe(tables);
+    await page.goto('/apply/analysis');
+    await expect(page.getByRole('heading').first()).toBeVisible();
+    await expect(page.getByText(c.r12_table_disabled, {exact: true})).toHaveCount(tables ? 0 : 1);
+    const id = 'SKILL-ccd5a705578c4a738e108cdb1f5d5fd2';
+    const card = await invoke(page, 'skill.package_card', {skill_id: id});
+    expect(card.scripts_disabled).toBe(!scripts);
+    await page.goto('/build/skills/' + id);
+    const testButton = button(page, c.r8_run_test);
+    await expect(testButton).toBeVisible();
+    await expect(page.getByText(c.r12_scripts_disabled, {exact: true})).toHaveCount(scripts ? 0 : 1);
+    if (!scripts) await expect(testButton).toBeDisabled();
+  } finally {
+    await context.close();
+  }
+});
+
 async function invoke(page, id, body) {
   const session = await read(page, '/api/auth/session');
   const response = await page.request.post('/api/v2/capabilities/' + id + ':invoke', {

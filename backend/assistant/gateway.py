@@ -8,6 +8,7 @@ from backend import db
 from backend.capabilities.context import CapabilityContext
 from backend.capabilities.registry import Capability, registry
 from backend.core.errors import ApiError
+from backend.infra.runtime_services import analysis_enabled
 from backend.security import visibility
 from backend.security.context import Principal
 from backend.security.permissions import permissions_for
@@ -154,6 +155,8 @@ def catalog(person: Principal, assistant: str, scenario_id: str | None = None) -
         if assistant == "analyst"
         else READS | BUILD_READS | WRITES | {"feedback.convert", "feedback.close", "feedback.list", "event.list"}
     )
+    if not analysis_enabled():
+        allowed = allowed - {"analysis.compute"}
     if assistant == "builder":
         allowed = allowed | SCENE_TOOLS
     if scenario_id:

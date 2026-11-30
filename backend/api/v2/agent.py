@@ -13,6 +13,7 @@ from backend.assistant.models import Assistant, ConversationStart, Decision, Era
 from backend.capabilities.object_models import InstanceResult
 from backend.capabilities.read import ReadinessOutput
 from backend.core.errors import ApiError
+from backend.infra.runtime_services import analysis_enabled
 from backend.security.context import require_context
 
 router = APIRouter(prefix="/agent")
@@ -25,6 +26,7 @@ def workspace(assistant: Assistant, scenario_id: str | None = None) -> InstanceR
         data={
             **store.conversations(p, assistant, scenario_id),
             "tools": gateway.public_tools(p, assistant, scenario_id),
+            "table_analysis_enabled": analysis_enabled(),
         }
     )
 

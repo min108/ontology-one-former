@@ -68,6 +68,7 @@ export interface Detail extends Chat {
   runs: Run[];
 }
 export interface Directory {
+  table_analysis_enabled?: boolean;
   items: Chat[];
   tools: Tool[];
 }
