@@ -19,6 +19,7 @@ export function ReaderHome({ scope }: { scope: HomeScope }) {
   const navigate = useNavigate();
   const [text, setText] = useState('');
   const overview = useResource<ElementListResult>('/v2/elements?pillar=asset&status=published&page_size=5');
+  const reports = useResource<{ data: { items: { id: string; title: string }[] } }>('/v2/artifacts');
   const ids = Array.from(
     new Set(
       readRecent(scope).flatMap((visit) => {
@@ -93,6 +94,23 @@ export function ReaderHome({ scope }: { scope: HomeScope }) {
           )}
         </section>
       </div>
+      <section className={styles.card}>
+        <h2>{copy.r11_reports}</h2>
+        {reports.error || !reports.data ? (
+          <ResourceState error={reports.error} reload={reports.reload} />
+        ) : reports.data.data.items.length ? (
+          <ul className={styles.links}>
+            {reports.data.data.items.slice(0, 5).map((item) => (
+              <li key={item.id}>
+                <Link to={'/apply/artifacts/' + encodeURIComponent(item.id)}>{item.title}</Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>{copy.r11_reports_empty}</p>
+        )}
+        <Link to="/showcase">{copy.r11_tour}</Link>
+      </section>
       <NextWork />
       <AskInbox />
     </PageLayout>

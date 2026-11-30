@@ -139,6 +139,7 @@
   --zy-line-title: 24px; /* 【新增】 */
   --zy-font-heading: 20px; /* 【新增】页面标题、对象页的一句话 */
   --zy-line-heading: 28px; /* 【新增】 */
+  --zy-font-tour: clamp(36px, 4.8vw, 72px); /* 全屏领导导览标题 */
   --zy-font-display: 36px; /* 首屏结论与关键数字 */
   --zy-line-display: 44px; /* 【改值】 */
 

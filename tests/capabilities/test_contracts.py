@@ -10,6 +10,7 @@ from tests.r7.contracts import PLATFORM
 from tests.r8.contracts import GUIDED
 from tests.r9.contracts import ANALYSIS
 from tests.r10.contracts import GROUP
+from tests.r11.contracts import SHOWCASE
 from tests.security.test_permissions import principal
 
 BINDING = {"object_type": "contract", "source_kind": "dataset", "source_id": "ledger", "sheet_name": "records"}
@@ -48,6 +49,7 @@ class ContractTests(unittest.TestCase):
                 *GUIDED,
                 *ANALYSIS,
                 *GROUP,
+                *SHOWCASE,
                 "session.whoami",
                 "meta.kinds",
                 "org.tree",
@@ -117,8 +119,9 @@ class ContractTests(unittest.TestCase):
                 or item.id in GUIDED
                 or item.id in ANALYSIS
                 or item.id in GROUP
+                or item.id in SHOWCASE
             ):
-                level, permission, _ = (CONSTRUCTION | PLATFORM | GUIDED | ANALYSIS | GROUP)[item.id]
+                level, permission, _ = (CONSTRUCTION | PLATFORM | GUIDED | ANALYSIS | GROUP | SHOWCASE)[item.id]
                 self.assertEqual(
                     item.effect,
                     {
@@ -280,7 +283,10 @@ class ContractTests(unittest.TestCase):
                             ctx,
                             {
                                 **INSTANCE_INPUTS,
-                                **{k: v[2] for k, v in (CONSTRUCTION | PLATFORM | GUIDED | ANALYSIS | GROUP).items()},
+                                **{
+                                    k: v[2]
+                                    for k, v in (CONSTRUCTION | PLATFORM | GUIDED | ANALYSIS | GROUP | SHOWCASE).items()
+                                },
                                 "recipe.start": {"material_id": "material"},
                                 "recipe.status": {"run_id": "run"},
                                 "changeset.confirm_facts": {"changeset_id": "proposal", "valid_from": "2026-01-01"},

@@ -197,9 +197,14 @@ async function changeWorkspace(
     }
   }
 }
-export function changeDemoPersona(action: 'enter' | 'exit', tenant: string, persona: string): Promise<void> {
+export function changeDemoPersona(
+  action: 'enter' | 'exit',
+  tenant: string,
+  persona: string,
+  destination = '/ontology/objects',
+): Promise<void> {
   return action === 'enter'
-    ? changeWorkspace('/v2/demo/enter', { tenant, persona }, '/ontology/objects')
+    ? changeWorkspace('/v2/demo/enter', { tenant, persona }, destination)
     : changeWorkspace('/v2/demo/exit', {}, '/');
 }
 export const useSessionStore = create<SessionState>((set) => ({

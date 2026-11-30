@@ -18,6 +18,7 @@ import {
   type NavigationPrincipal,
 } from './navigation';
 
+const Showcase = lazy(() => import('../features/showcase/Showcase'));
 const SkillDesk = lazy(() =>
   import('../features/build/workbenches/Skills').then((m) => ({ default: m.SkillDesk })),
 );
@@ -148,6 +149,7 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
     >
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/showcase" element={<Showcase />} />
         <Route path="/demo-space" element={<DemoSpace />} />
         <Route path="/group" element={group} />
         <Route path="/ontology/group" element={group} />

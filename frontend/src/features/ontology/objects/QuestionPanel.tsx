@@ -8,6 +8,7 @@ import { ResourceState } from '../../admin/shared';
 import { c, display, invoke, useRead } from './model';
 
 type Question = {
+  module_id: string;
   id: string;
   question: string;
   as_of: string;
@@ -37,6 +38,33 @@ export function QuestionPanel({ id, kind }: { id: string; kind: 'rule' | 'metric
     [busy, setBusy] = useState(''),
     [error, setError] = useState('');
   const [runs, setRuns] = useState<Record<string, Run>>({});
+  const [regression, setRegression] = useState('');
+  async function regress(moduleId: string) {
+    const signal = lifetime.current?.signal;
+    setBusy(moduleId);
+    setError('');
+    setRegression('');
+    try {
+      const r = await invoke<{ passed: number; total: number; changed: number }>(
+        'cq.regress',
+        { module_id: moduleId },
+        signal,
+      );
+      if (!signal?.aborted) {
+        setRegression(
+          c.r11_regressed
+            .replace('{passed}', String(r.passed))
+            .replace('{total}', String(r.total))
+            .replace('{changed}', String(r.changed)),
+        );
+        await data.refetch();
+      }
+    } catch (e) {
+      if (!signal?.aborted) setError(e instanceof Error ? e.message : c.r2_failure);
+    } finally {
+      if (!signal?.aborted) setBusy('');
+    }
+  }
   async function execute(item?: Question) {
     if (busy) return;
     const signal = lifetime.current?.signal;
@@ -69,6 +97,12 @@ export function QuestionPanel({ id, kind }: { id: string; kind: 'rule' | 'metric
         ) : (
           <>
             {data.data.items.length === 0 && <p>{c.r5_cq_empty}</p>}
+            {Array.from(new Set(data.data.items.map((q) => q.module_id))).map((m) => (
+              <Button key={m} loading={busy === m} disabled={Boolean(busy)} onClick={() => void regress(m)}>
+                {c.r11_rerun}
+              </Button>
+            ))}
+            {regression && <p role="status">{regression}</p>}
             {data.data.items.map((item) => (
               <article key={item.id} className={styles.card}>
                 <h3>{item.question}</h3>

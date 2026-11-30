@@ -63,6 +63,7 @@ class Problem(ScenarioVersion):
 
 
 class Usage(ScenarioVersion):
+    cq_id: Id | None = None
     usage_id: int | None = Field(default=None, ge=1)
     problem_ids: list[int] = Field(min_length=1, max_length=10)
     question: Note

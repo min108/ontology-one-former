@@ -77,5 +77,73 @@
     "SYN-SH-001",
     "SYN-SH-002",
     "SYN-SH-003"
-  ]
+  ],
+  "PF11": [
+    "SYN-SH-001",
+    "SYN-SH-002",
+    "SYN-SH-003",
+    "SYN-SH-004",
+    "SYN-SH-005",
+    "SYN-SH-006"
+  ],
+  "PF12": {
+    "fact": "PF12",
+    "local": {
+      "org": "eqp",
+      "source": "operating-statistics",
+      "term": "新签合同额",
+      "meaning": "含税万元"
+    },
+    "standard": {
+      "org": "hq",
+      "source": "metric-handbook",
+      "term": "新签合同额",
+      "meaning": "不含税元"
+    }
+  },
+  "PF13": {
+    "fact": "PF13",
+    "local": {
+      "org": "con",
+      "source": "subcontract",
+      "term": "审批门槛",
+      "meaning": "10万元"
+    },
+    "standard": {
+      "org": "hq",
+      "source": "procurement-v2",
+      "term": "审批门槛",
+      "meaning": "20万元"
+    }
+  },
+  "PF14": {
+    "fact": "PF14",
+    "local": {
+      "org": "con",
+      "source": "subcontract",
+      "term": "往来单位",
+      "meaning": "供应主体"
+    },
+    "standard": {
+      "org": "eqp",
+      "source": "supplier-admission",
+      "term": "供应商",
+      "meaning": "供应主体"
+    }
+  },
+  "PF15": {
+    "fact": "PF15",
+    "local": {
+      "org": "fin",
+      "source": "payment-authority",
+      "term": "付款账户",
+      "meaning": "本单位付款银行账户"
+    },
+    "standard": {
+      "org": "eqp",
+      "source": "operating-statistics",
+      "term": "付款账户",
+      "meaning": "收款方账户"
+    }
+  }
 }

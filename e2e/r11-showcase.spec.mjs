@@ -1,0 +1,56 @@
+import { resolve } from 'node:path';
+import { test, expect } from './runtime.mjs';
+import { evidence } from './fixture.mjs';
+import { login, button, c } from './r3-support.mjs';
+
+test('R11 seven chapters use the signed world, report and source-level statistics', async ({ browser }) => {
+  const { context, page } = await login(browser, 'superadmin');
+  const capture = async name => page.screenshot({ path: resolve(evidence, 'r11-'+name+'.png'), animations:'disabled' });
+  async function manage(action) {
+    await button(page,action).click();
+    const req=page.waitForResponse(r=>r.url().includes('demo.manage_pack')&&r.request().method()==='POST',{timeout:420000});
+    await button(page.getByRole('dialog'),c.r5_demo_confirm).click();
+    const res=await req;
+    expect(res.ok(),await res.text()).toBe(true);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+  try {
+    await page.goto('/admin/demo');
+    await manage(c.r11_world_load);
+    await manage(c.r11_world_connect);
+    await page.goto('/showcase');
+    await button(page,c.r11_enter).click();
+    await expect(page.getByRole('heading',{name:c.r11_heading_1})).toBeVisible();
+    const value=(label)=>page.locator('dl div').filter({has:page.getByText(label,{exact:true})}).locator('dd');
+    await expect(value(c.r11_org_count)).toHaveText('6');
+    await expect(value(c.r11_scene_count)).toHaveText('7');
+    await capture('overview');
+    await page.keyboard.press('ArrowRight');
+    await expect(value(c.r11_case_steps)).toHaveText('5');
+    await capture('scenario');
+    await button(page,c.r11_heading_3).click();
+    await expect(value(c.r11_check)).toHaveText('2');
+    await expect(value(c.r11_verify)).toHaveText('6');
+    await capture('approval');
+    await button(page,c.r11_heading_4).click();
+    await expect(value(c.r11_overdue)).toHaveText('8');
+    await expect(value(c.r11_verify)).toHaveText('3');
+    await button(page,c.r11_heading_5).click();
+    await expect(value(c.r11_concentration)).toHaveText('3');
+    await expect(value(c.r11_financing)).toHaveText('6');
+    await capture('group');
+    await button(page,c.r11_scope_view).click();
+    await expect(value(c.r11_financing)).toHaveText(c.r11_withheld);
+    await capture('barrier');
+    await button(page,c.r11_scope_group).click();
+    await expect(value(c.r11_financing)).toHaveText('6');
+    await button(page,c.r11_heading_6).click();
+    await expect(page.getByRole('heading',{name:c.r11_govern})).toBeVisible();
+    await capture('governance');
+    await button(page,c.r11_heading_7).click();
+    await expect(value(c.r11_reuse)).not.toHaveText('0');
+    await button(page,c.r11_heading_4).click();
+    await button(page,c.r11_report_link).click();
+    await expect(page.getByText('【演示】保证金核查报告',{exact:true}).first()).toBeVisible();
+  } finally { await context.close(); }
+});

@@ -241,24 +241,44 @@ def usage(ctx: CapabilityContext, body: m.Usage) -> InstanceResult:
         body.usage_id
         or conn.execute("SELECT id FROM scn_usages WHERE scenario_id=? AND seq=?", (record["id"], seq)).fetchone()[0]
     )
-    cq_id = "CQ-USAGE-" + str(usage_id)
-    conn.execute(
-        "INSERT INTO competency_questions(id,module_id,question,usage_id,"
-        "origin,kind,check_spec,expected,status,created_by,created_at,updated_at) "
-        "VALUES(?,?,?,?,'usage','manual',?,?,'draft',?,?,?) ON DUPLICATE KEY UPDATE "
-        "question=IF(status='draft',VALUES(question),question),expected=IF(status='draft',VALUES(expected),expected),updated_at=VALUES(updated_at)",
-        (
-            cq_id,
-            record["module_id"],
-            body.question,
-            usage_id,
-            service.dump({"evidence_ids": body.evidence_ids}),
-            service.dump({"text": body.acceptance}),
-            ctx.principal.user_id,
-            stamp,
-            stamp,
-        ),
-    )
+    existing = conn.execute("SELECT cq_id FROM scn_usages WHERE id=?", (usage_id,)).fetchone()[0]
+    cq_id = body.cq_id or existing or ("CQ-USAGE-" + str(usage_id))
+    if body.cq_id or not cq_id.startswith("CQ-USAGE-"):
+        target = conn.execute(
+            "SELECT check_spec,usage_id FROM competency_questions WHERE id=? AND module_id=? "
+            "AND status='active' FOR UPDATE",
+            (cq_id, record["module_id"]),
+        ).fetchone()
+        if not target or target["usage_id"] not in (None, usage_id):
+            raise ApiError("VALIDATION_FAILED", "请选择本场景内尚未关联其他用法的必答问题。")
+        visibility.visible_entity(
+            conn,
+            service.read_json(target["check_spec"])["entity_id"],
+            scope=visibility.scope_for(conn, published_only=True),
+        )
+        if existing and existing != cq_id:
+            conn.execute(
+                "UPDATE competency_questions SET usage_id=NULL WHERE id=? AND usage_id=?", (existing, usage_id)
+            )
+        conn.execute("UPDATE competency_questions SET usage_id=? WHERE id=?", (usage_id, cq_id))
+    else:
+        conn.execute(
+            "INSERT INTO competency_questions(id,module_id,question,usage_id,"
+            "origin,kind,check_spec,expected,status,created_by,created_at,updated_at) "
+            "VALUES(?,?,?,?,'usage','manual',?,?,'draft',?,?,?) ON DUPLICATE KEY UPDATE "
+            "question=IF(status='draft',VALUES(question),question),expected=IF(status='draft',VALUES(expected),expected),updated_at=VALUES(updated_at)",
+            (
+                cq_id,
+                record["module_id"],
+                body.question,
+                usage_id,
+                service.dump({"evidence_ids": body.evidence_ids}),
+                service.dump({"text": body.acceptance}),
+                ctx.principal.user_id,
+                stamp,
+                stamp,
+            ),
+        )
     conn.execute("UPDATE scn_usages SET cq_id=? WHERE id=? AND scenario_id=?", (cq_id, usage_id, record["id"]))
     return InstanceResult(data=service.touch(conn, record))
 

@@ -2,9 +2,18 @@
 
 from collections.abc import Iterator
 
-LABELS = {"contracts": "采购合同", "payments": "付款记录", "suppliers": "供应商档案", "deposits": "保证金记录"}
-SHEETS = {"contracts": "合同", "payments": "付款", "suppliers": "单位", "deposits": "保证金"}
+LABELS = {
+    "financing": "融资客户余额",
+    "contracts": "采购合同",
+    "payments": "付款记录",
+    "suppliers": "供应商档案",
+    "deposits": "保证金记录",
+}
+SHEETS = {"financing": "融资", "contracts": "合同", "payments": "付款", "suppliers": "单位", "deposits": "保证金"}
 FIELDS = {
+    "融资编号": ("finance_no", "string", "编号"),
+    "融资余额（元）": ("balance", "decimal", "元"),
+    "观察日期": ("observation", "date", "日"),
     "合同编号": ("contract_no", "string", "编号"),
     "主体编号": ("supplier_no", "string", "编号"),
     "签订日期": ("signed_on", "date", "日"),
@@ -27,6 +36,7 @@ FIELDS = {
     "保证金金额（元）": ("deposit_amount", "decimal", "元"),
 }
 IDENTITIES = {
+    "financing": "finance_no",
     "suppliers": "supplier_no",
     "contracts": "contract_no",
     "payments": "payment_no",
@@ -62,8 +72,21 @@ def asset(org: str, kind: str, key: str, title: str, payload: dict, **meta: str)
         "summary": payload["definition"],
         "source_kind": "demo",
         "domain": "招标采购" if org == "eqp" else "财务资金",
-        "payload": payload,
-        "meta": meta,
+        "payload": ({"schema": "term/1", **payload} if kind == "term" else payload),
+        "meta": {
+            "element_key": (
+                {
+                    "contracts": "contract",
+                    "suppliers": "supplier",
+                    "payments": "payment",
+                    "deposits": "deposit",
+                    "financing": "financing",
+                }.get(key, key)
+                if kind == "object_type"
+                else kind + "_" + key
+            ),
+            **meta,
+        },
     }
 
 
@@ -88,7 +111,7 @@ def definitions(org: str, books: dict) -> Iterator[dict]:
             )
         label = (
             LABELS[name]
-            if org == "eqp" or name == "deposits"
+            if org != "con" or name == "deposits"
             else {"suppliers": "往来单位", "contracts": "施工合同", "payments": "支付记录"}[name]
         )
         yield asset(
@@ -98,12 +121,16 @@ def definitions(org: str, books: dict) -> Iterator[dict]:
             label,
             {
                 "schema": "object_type/1",
-                "definition": "按编号登记的" + label + "。",
+                "definition": "向机构提供货物或服务的外部主体。"
+                if name == "suppliers"
+                else "按编号登记的" + label + "。",
                 "identity": {"properties": [IDENTITIES[name]]},
                 "properties": props,
                 "grain": "每个编号一条记录",
             },
         )
+    if org not in {"con", "eqp"}:
+        return
     links = [
         ("supplies", "suppliers", "contracts", "supplier_no", "签订", "由其签订"),
         ("payments", "contracts", "payments", "contract_no", "产生付款", "对应合同"),

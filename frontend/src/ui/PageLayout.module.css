@@ -44,3 +44,14 @@
     max-width: calc(var(--zy-reading-width) + var(--zy-page-wide-padding) * 2);
   }
 }
+
+.page.presentation {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+.presentation > .content {
+  min-height: 0;
+  overflow: auto;
+  justify-content: space-between;
+}

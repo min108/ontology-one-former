@@ -15,6 +15,7 @@ OBSERVATION = date(2026, 11, 1)
 def expected(root: Path = ROOT) -> dict:
     facts = {}
     shares = {}
+    counterparties = {}
     for org in ("eqp", "con"):
 
         def read(name: str, institution: str = org) -> list[dict]:
@@ -25,6 +26,7 @@ def expected(root: Path = ROOT) -> dict:
         units = 1 if eqp else 10000
         cs = read("contracts")
         suppliers = {r["主体编号"]: r["合成统一社会信用代码"] for r in read("suppliers")}
+        counterparties[org] = set(suppliers.values())
         sums = Counter()
         groups = defaultdict(list)
         for r in read("payments"):
@@ -75,6 +77,19 @@ def expected(root: Path = ROOT) -> dict:
             ]
             facts["PF09"] = [r["保证金编号"] for r in deposits if not r["实退日期"] and not r["合同状态"]]
     facts["PF10"] = sorted(shares["eqp"] & shares["con"])
+    with (root / "datasets" / "fns-financing.csv").open(encoding="utf-8", newline="") as stream:
+        financing = list(csv.DictReader(stream))
+    common = counterparties["eqp"] & counterparties["con"]
+    facts["PF11"] = sorted(common & {r["合成统一社会信用代码"] for r in financing})
+    if len(common) != 18 or len(financing) != 40 or len(facts["PF11"]) != 6:
+        raise ValueError("融资台账与采购主体交集的核对未通过")
+    for entry in json.loads((root / "semantic-baseline.json").read_text(encoding="utf-8")):
+        for side in ("local", "standard"):
+            row = entry[side]
+            raw = (root / "materials" / row["org"] / (row["source"] + ".md")).read_text(encoding="utf-8")
+            if row["term"] not in raw:
+                raise ValueError("语义差异缺少原始条款")
+        facts[entry["fact"]] = entry
     counts = {key: len(facts[key]) for key in ("PF01", "PF02", "PF03", "PF04", "PF05", "PF06", "PF08", "PF09", "PF10")}
     if (
         list(counts.values()) != [4, 3, 5, 2, 6, 2, 8, 3, 3]

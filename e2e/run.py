@@ -120,7 +120,15 @@ class DatabaseScope:
             tenants = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
         owned = database_names(self.namespace, [row["id"] for row in tenants])
         for row in tenants:
-            if row.get("is_demo") and row["id"] in {"demo-eqp", "demo-con"}:
+            if row.get("is_demo") and row["id"] in {
+                "demo-hq",
+                "demo-fin",
+                "demo-risk",
+                "demo-audit",
+                "demo-eqp",
+                "demo-con",
+                "demo-fns",
+            }:
                 digest = hashlib.sha256((self.namespace + "_control" + row["id"]).encode()).hexdigest()
                 expected = self.namespace + "_demo_" + digest[:20]
                 if row["db_name"] == expected:

@@ -76,6 +76,7 @@ export function readerPathAllowed(pathname: string): boolean {
   return (
     pathname === '/' ||
     pathname === '/account/security' ||
+    pathname === '/showcase' ||
     pathname === '/demo-space' ||
     /^\/build\/scenarios(?:\/[^/]+(?:\/(?:tasks\/[^/]+|guide|assistant))?)?$/.test(pathname) ||
     pathname === '/apply' ||

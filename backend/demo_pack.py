@@ -6,11 +6,13 @@ import hashlib
 import io
 import json
 from contextlib import closing
+from contextvars import ContextVar
+from decimal import Decimal
 from pathlib import Path
 
 from fastapi import HTTPException, UploadFile
 
-from backend import datasets, db, demo, materials, storage
+from backend import datasets, db, demo, demo_catalog, materials, storage
 from backend import demo_blueprints as spec
 from backend.api.v1.core import entity_action_in_transaction
 from backend.capabilities.context import CapabilityContext
@@ -23,6 +25,7 @@ from backend.security.permissions import permissions_for
 
 PACK = Path(__file__).resolve().parents[1] / "demo" / "packs" / "group-demo"
 SETTING = "group_demo_installation"
+_PACK_LOCK: ContextVar[tuple[str, str] | None] = ContextVar("demo_pack_lock", default=None)
 
 
 def package(org: str) -> tuple[dict, dict]:
@@ -30,7 +33,7 @@ def package(org: str) -> tuple[dict, dict]:
         raise HTTPException(404, "演示数据包不存在。")
     manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
     books = {}
-    for name in ("suppliers", "contracts", "payments", *(["deposits"] if org == "con" else [])):
+    for name in (path.stem.removeprefix(org + "-") for path in sorted((PACK / "datasets").glob(org + "-*.csv"))):
         for ext in ("csv", "xlsx"):
             rel = "datasets/" + org + "-" + name + "." + ext
             content = (PACK / rel).read_bytes()
@@ -57,31 +60,61 @@ def remember(conn: db.Connection, info: dict) -> None:
     )
 
 
-def _reference(org: str) -> tuple[str, dict]:
-    title, clauses = spec.MATERIALS[org]
-    text = "本文为模拟资料，不具有制度效力。\n" + "【演示】" + title + "\n" + clauses
-    saved = asyncio.run(
-        materials.upload_material(
-            UploadFile(file=io.BytesIO(text.encode()), filename="【演示】" + title + ".md"),
-            org_id="",
-            domain="招标采购" if org == "eqp" else "财务资金",
-            project_id="",
-            task_id="",
-            matter_id="",
-            upload_token="ONTOLOGY-DEMO14-SOURCE-" + org,
+def _reference(org: str, document: str | None = None, *, preserve: bool = False) -> tuple[str, dict]:
+    if document is None and org in spec.MATERIALS:
+        title, clauses = spec.MATERIALS[org]
+        text = "本文为模拟资料，不具有制度效力。\n" + "【演示】" + title + "\n" + clauses
+    else:
+        document = document or demo_catalog.PRIMARY[org]
+        path = PACK / "materials" / org / (document + ".md")
+        raw = path.read_bytes()
+        manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
+        if hashlib.sha256(raw).hexdigest() != manifest["files"][path.relative_to(PACK).as_posix()]["sha256"]:
+            raise HTTPException(409, "演示材料与装载清单不一致。")
+        text = raw.decode("utf-8")
+        title = text.splitlines()[0].removeprefix("【演示】")
+    token = "ONTOLOGY-DEMO14-SOURCE-" + org + ("-" + document if document else "")
+    ident = "material_" + hashlib.sha256(token.encode()).hexdigest()[:24]
+    with closing(db.connect()) as conn:
+        existing = conn.execute("SELECT kind FROM entities WHERE id=?", (ident,)).fetchone()
+    if existing and existing[0] != "material":
+        raise HTTPException(409, "演示材料编号已有其他用途。")
+    keep = bool(existing and preserve)
+    if not keep:
+        saved = asyncio.run(
+            materials.upload_material(
+                UploadFile(file=io.BytesIO(text.encode()), filename="【演示】" + title + ".md"),
+                org_id="",
+                domain="招标采购" if org == "eqp" else "财务资金",
+                project_id="",
+                task_id="",
+                matter_id="",
+                upload_token=token,
+            )
         )
-    )
-    ident = saved["id"]
-    if not materials.get_chunks(ident)["items"]:
+        ident = saved["id"]
+    if not keep and not materials.get_chunks(ident)["items"]:
         preview = asyncio.run(materials.segment_preview(ident, materials.SegmentRequest(mode="default")))
         materials.segment_confirm(ident, materials.SegmentConfirm(preview_id=preview["id"]))
     with closing(db.connect()) as conn, conn:
         material = materials.material(conn, ident)
-        if material["status"] == "archived":
+        if not keep and material["status"] == "archived":
             material = elements.transition(conn, material, "draft", "恢复演示制度原件。")
-        metadata.sync_meta(conn, material, {"subtype": "regulation"})
+        kind = (
+            "interview"
+            if document and document.startswith("interview-")
+            else "workpaper"
+            if document and document.endswith("-paper")
+            else "report"
+            if document in {"inspection-report", "rectification", "group-minutes"}
+            else "regulation"
+        )
+        if not keep and (metadata.get_meta(conn, ident) or {}).get("subtype") != kind:
+            metadata.sync_meta(conn, material, {"subtype": kind})
     chunks = materials.get_chunks(ident)["items"]
     refs = [materials.get_source(ident, chunk_id=c["id"])["focus"] for c in chunks]
+    if not refs:
+        raise HTTPException(409, "演示材料尚无可定位的原文片段，已保留当前阅读版。")
     return ident, {
         "all": refs,
         "overpaid": next((r for r in refs if "累计付款" in r["quote"]), refs[0]),
@@ -90,14 +123,44 @@ def _reference(org: str) -> tuple[str, dict]:
     }
 
 
-def _asset(body: dict, builder: Principal, reviewer: Principal, module_id: str | None = None) -> dict:
+def _asset(
+    body: dict,
+    builder: Principal,
+    reviewer: Principal,
+    module_id: str | None = None,
+    *,
+    preserve: bool = False,
+    upgrade: bool = False,
+) -> dict:
     with use_context(builder), closing(db.connect()) as conn, conn:
         row = conn.execute("SELECT * FROM entities WHERE id=? FOR UPDATE", (body["id"],)).fetchone()
         entity = db.entity_json(row) if row else elements.create_draft(conn, body, module_id=module_id)
+        if row and preserve and not upgrade:
+            return entity
         if entity["source_kind"] != "demo" or entity["title"] != body["title"]:
             raise HTTPException(409, "演示编号已被其他内容占用。")
         if entity["status"] == "published":
-            return entity
+            meta = metadata.get_meta(conn, entity["id"]) or {}
+            if not upgrade or meta.get("element_key") == body["meta"]["element_key"]:
+                return entity
+            entity = entity_action_in_transaction(
+                conn,
+                entity["id"],
+                {
+                    "action": "revise",
+                    "expected_version": entity["version"],
+                    "reason": "升级演示基线的跨机构业务标识。",
+                },
+            )
+            entity = elements.update_draft(
+                conn,
+                entity,
+                {
+                    "expected_version": entity["version"],
+                    "meta": {"element_key": body["meta"]["element_key"]},
+                    "reason": "登记演示数据包中的稳定业务标识。",
+                },
+            )
         if entity["status"] == "archived":
             entity = elements.transition(conn, entity, "draft", "恢复演示基线，重新提交。")
         if entity["status"] == "draft":
@@ -191,7 +254,8 @@ def _book(org: str, name: str, rows: list[dict]) -> str:
 def invoke(person: Principal, cap: str, body: dict) -> dict:
     with use_context(person):
         ctx = CapabilityContext(person, permissions=frozenset(permissions_for(person)))
-        return registry.invoke(cap, ctx, body).model_dump(mode="json")["data"]
+        result = registry.invoke(cap, ctx, body).model_dump(mode="json")
+        return result.get("data", result)
 
 
 def _binding(org: str, name: str, dataset: str, builder: Principal, reviewer: Principal) -> str:
@@ -261,17 +325,15 @@ def _fingerprint(conn: db.Connection, ids: list[str], binding_ids: list[str], qu
     return digest.hexdigest()
 
 
-def _scenarios(org: str, builder: Principal) -> dict:
-    scenes = {"M1": "采购合同付款合规核对"} if org == "eqp" else {"M2": "施工合同支付核对", "M3": "保证金按期退还"}
+def _scenarios(org: str, builder: Principal, *, preserve: bool = False) -> dict:
+    scenes = demo_catalog.SCENES[org]
     with closing(db.connect()) as conn, conn:
-        for key, title in scenes.items():
+        for key, (title, domain) in scenes.items():
             ident = spec.ident(org, "module", key)
             existing = conn.execute("SELECT name,created_by FROM ont_modules WHERE id=?", (ident,)).fetchone()
             if not existing:
-                modules.create_scenario(
-                    conn, builder, ident, key.lower(), "【演示】" + title, "finance" if key == "M3" else "procurement"
-                )
-            elif existing["name"] != "【演示】" + title or existing["created_by"] != builder.user_id:
+                modules.create_scenario(conn, builder, ident, key.lower(), "【演示】" + title, domain)
+            elif not preserve and (existing["name"] != "【演示】" + title or existing["created_by"] != builder.user_id):
                 raise HTTPException(409, "已存在其他来源的同名场景。")
             from backend.domains import scenarios as studio
 
@@ -280,63 +342,104 @@ def _scenarios(org: str, builder: Principal) -> dict:
                     CapabilityContext(builder, transaction=conn),
                     "【演示】" + title,
                     "对照本机构已发布的规则、台账与必答问题，核对" + title + "。",
-                    "finance" if key == "M3" else "procurement",
+                    domain,
                     module={"id": ident},
                 )
                 conn.execute("UPDATE scn_scenarios SET origin='demo_seed' WHERE id=?", (info["scenario_id"],))
     return {key: spec.ident(org, "module", key) for key in scenes}
 
 
-def _questions(org: str, scenes: dict, books: dict, builder: Principal) -> list[str]:
+def _questions(
+    org: str, scenes: dict, books: dict, builder: Principal, *, preserve: bool, upgrade_ids: set[str]
+) -> list[str]:
+    def save(body: dict) -> dict:
+        with closing(db.connect()) as conn:
+            existing = conn.execute(
+                "SELECT id,updated_at FROM competency_questions WHERE module_id=? AND question=? "
+                "AND JSON_UNQUOTE(JSON_EXTRACT(check_spec,'$.entity_id'))=?",
+                (body["module_id"], body["question"], body["entity_id"]),
+            ).fetchone()
+        if existing:
+            if preserve and existing["id"] not in upgrade_ids:
+                return {"id": existing["id"]}
+            body["previous_update"] = existing["updated_at"]
+        return invoke(builder, "cq.save", body)
+
     facts = json.loads((PACK / "expected" / "ledger-facts.json").read_text(encoding="utf-8"))
-    questions = [
-        (
-            "M1" if org == "eqp" else "M2",
-            "object_type",
-            "contracts",
-            "台账中登记了多少份合同？",
-            "pass",
-            len(books["contracts"]),
-        ),
-        (
-            "M1" if org == "eqp" else "M2",
-            "object_type",
-            "payments",
-            "有多少笔付款记录？",
-            "pass",
-            len(books["payments"]),
-        ),
-        (
-            "M1" if org == "eqp" else "M2",
-            "rule",
-            "overpaid",
-            "累计付款超过合同金额的合同有几份？",
-            "violate",
-            len(facts["PF01" if org == "eqp" else "PF02"]),
-        ),
-    ]
-    if org == "eqp":
-        questions.extend(
-            [
-                ("M1", "rule", "approval", "大额合同中明确缺少审批材料的有几份？", "violate", len(facts["PF06"])),
-                ("M1", "rule", "approval", "大额合同中审批材料待核实的有几份？", "needs_review", len(facts["PF05"])),
-            ]
-        )
-    else:
-        questions.extend(
-            [
-                ("M3", "object_type", "deposits", "保证金台账共有几笔？", "pass", len(books["deposits"])),
-                ("M3", "rule", "refund", "逾期未退的履约保证金有几笔？", "violate", len(facts["PF08"])),
-                ("M3", "rule", "refund", "因合同状态缺失需进一步核实的有几笔？", "needs_review", len(facts["PF09"])),
-                ("M3", "rule", "deposit_amount", "保证金金额不大于零的有几笔？", "violate", 0),
-                ("M3", "rule", "deposit_amount", "保证金金额为正的有几笔？", "pass", len(books["deposits"])),
-            ]
+    questions = []
+    if org in {"eqp", "con"}:
+        questions = [
+            (
+                "M1" if org == "eqp" else "M2",
+                "object_type",
+                "contracts",
+                "台账中登记了多少份合同？",
+                "pass",
+                len(books["contracts"]),
+            ),
+            (
+                "M1" if org == "eqp" else "M2",
+                "object_type",
+                "payments",
+                "有多少笔付款记录？",
+                "pass",
+                len(books["payments"]),
+            ),
+            (
+                "M1" if org == "eqp" else "M2",
+                "rule",
+                "overpaid",
+                "累计付款超过合同金额的合同有几份？",
+                "violate",
+                len(facts["PF01" if org == "eqp" else "PF02"]),
+            ),
+        ]
+        if org == "eqp":
+            questions.extend(
+                [
+                    ("M1", "rule", "approval", "大额合同中明确缺少审批材料的有几份？", "violate", len(facts["PF06"])),
+                    (
+                        "M1",
+                        "rule",
+                        "approval",
+                        "大额合同中审批材料待核实的有几份？",
+                        "needs_review",
+                        len(facts["PF05"]),
+                    ),
+                ]
+            )
+        else:
+            questions.extend(
+                [
+                    ("M3", "object_type", "deposits", "保证金台账共有几笔？", "pass", len(books["deposits"])),
+                    ("M3", "rule", "refund", "逾期未退的履约保证金有几笔？", "violate", len(facts["PF08"])),
+                    (
+                        "M3",
+                        "rule",
+                        "refund",
+                        "因合同状态缺失需进一步核实的有几笔？",
+                        "needs_review",
+                        len(facts["PF09"]),
+                    ),
+                    ("M3", "rule", "deposit_amount", "保证金金额不大于零的有几笔？", "violate", 0),
+                    ("M3", "rule", "deposit_amount", "保证金金额为正的有几笔？", "pass", len(books["deposits"])),
+                ]
+            )
+        if org == "con":
+            for book, column, key, title in (
+                ("contracts", "签约金额（万元）", "contract_total", "按元计算的施工合同总额是多少？"),
+                ("payments", "支付金额（万元）", "paid_total", "按元计算的施工支付总额是多少？"),
+            ):
+                questions.append(
+                    ("M2", "metric", key, title, "pass", sum(Decimal(r[column]) for r in books[book]) * 10000)
+                )
+    if org == "fns":
+        questions.append(
+            ("M7", "object_type", "financing", "观察日登记了多少笔融资余额？", "pass", len(books["financing"]))
         )
     output = []
     for scene, kind, key, title, outcome, expected in questions:
-        saved = invoke(
-            builder,
-            "cq.save",
+        saved = save(
             {
                 "question": title,
                 "module_id": scenes[scene],
@@ -344,6 +447,21 @@ def _questions(org: str, scenes: dict, books: dict, builder: Principal) -> list[
                 "outcome": outcome,
                 "as_of": "2026-11-01",
                 "expected": str(expected),
+                "blocking": True,
+            },
+        )
+        output.append(saved["id"])
+    for key, _, _, question, fragment in demo_catalog.CONCEPTS.get(org, []):
+        saved = save(
+            {
+                "module_id": next(iter(scenes.values())),
+                "entity_id": spec.ident(org, "term", key),
+                "question": question,
+                "definition_includes": fragment,
+                "outcome": "pass",
+                "as_of": "2026-11-01",
+                "expected": "1",
+                "blocking": True,
             },
         )
         output.append(saved["id"])
@@ -352,9 +470,30 @@ def _questions(org: str, scenes: dict, books: dict, builder: Principal) -> list[
 
 def run(origin: Principal, tenant: str, action: str) -> dict:
     store.require_admin(origin, superadmin=True)
-    if action not in {"load", "clear"}:
+    scope = (origin.session_id, store._config()["database"])
+    if _PACK_LOCK.get() == scope:
+        return _run(origin, tenant, action)
+    name = "demo-world-" + hashlib.sha256(scope[1].encode()).hexdigest()[:32]
+    with store.control_connection() as guard, guard.cursor() as cur:
+        cur.execute("SELECT GET_LOCK(%s,5) AS acquired", (name,))
+        if cur.fetchone()["acquired"] != 1:
+            raise HTTPException(409, "另一个演示资料操作正在进行。")
+        token = _PACK_LOCK.set(scope)
+        try:
+            return _run(origin, tenant, action)
+        finally:
+            _PACK_LOCK.reset(token)
+            cur.execute("SELECT RELEASE_LOCK(%s)", (name,))
+
+
+def _run(origin: Principal, tenant: str, action: str) -> dict:
+    if tenant == "world":
+        from backend.demo_world import manage_world
+
+        return manage_world(origin, action)
+    if action not in {"load", "restore", "clear"}:
         raise HTTPException(422, "请选择装载或清理。")
-    if action == "load":
+    if action in {"load", "restore"}:
         demo_space.provision(origin, tenant)
     org = tenant.removeprefix("demo-")
     manifest, books = package(org)
@@ -366,10 +505,15 @@ def run(origin: Principal, tenant: str, action: str) -> dict:
         demo._locked(conn),
     ):
         old = installation(conn)
-        if old.get("status") == ("ready" if action == "load" else "archived"):
+        ready = old.get("status") == "ready"
+        upgrade = ready and old["version"] != manifest["version"]
+        if (ready and action == "load" and not upgrade) or (old.get("status") == "archived" and action == "clear"):
             if action == "load":
-                _scenarios(org, builder)
+                _scenarios(org, builder, preserve=True)
             return {k: old[k] for k in ("status", "version", "rows")}
+        changed = ready and _fingerprint(conn, old["entities"], old["bindings"], old["questions"]) != old["fingerprint"]
+        trusted_upgrade = upgrade and not changed and not old.get("retained_edits")
+        existing_assets = set(old.get("entities", []))
         if action == "clear":
             if not old:
                 return {"status": "empty", "rows": {}}
@@ -377,9 +521,11 @@ def run(origin: Principal, tenant: str, action: str) -> dict:
                 ids = old["entities"]
                 for ident in sorted(ids):
                     conn.execute("SELECT id FROM entities WHERE id=? FOR UPDATE", (ident,)).fetchone()
-                if _fingerprint(conn, ids, old["bindings"], old.get("questions", [])) != old[
-                    "fingerprint"
-                ] or demo._external_references(conn, ids):
+                if (
+                    old.get("retained_edits")
+                    or _fingerprint(conn, ids, old["bindings"], old.get("questions", [])) != old["fingerprint"]
+                    or demo._external_references(conn, ids)
+                ):
                     raise HTTPException(409, "演示内容已被修改或被其他内容引用，保留所有资料。")
                 for ident in ids:
                     row = conn.execute("SELECT * FROM entities WHERE id=?", (ident,)).fetchone()
@@ -404,12 +550,13 @@ def run(origin: Principal, tenant: str, action: str) -> dict:
             and _fingerprint(conn, old["entities"], old["bindings"], old.get("questions", [])) != old["fingerprint"]
         ):
             raise HTTPException(409, "归档后的演示内容已发生变化。")
-        scenes = _scenarios(org, builder)
-        with conn:
-            conn.execute(
-                "UPDATE scn_scenarios SET lifecycle='drafting' WHERE origin='demo_seed' AND lifecycle='suspended'"
-            )
-        material, refs = _reference(org)
+        scenes = _scenarios(org, builder, preserve=ready)
+        if old.get("status") == "archived":
+            with conn:
+                conn.execute(
+                    "UPDATE scn_scenarios SET lifecycle='drafting' WHERE origin='demo_seed' AND lifecycle='suspended'"
+                )
+        material, refs = _reference(org, preserve=ready)
         ids = [material]
         for body in spec.definitions(org, books):
             key = body["id"].rsplit("-", 1)[-1]
@@ -418,14 +565,51 @@ def run(origin: Principal, tenant: str, action: str) -> dict:
                 scene = "M1" if org == "eqp" else "M3" if key in {"refund", "deposit_amount", "deposit_total"} else "M2"
                 module_id = scenes[scene]
             body["payload"]["source_refs"] = [refs.get(key, refs["all"][0])]
-            _asset(body, builder, reviewer, module_id)
+            _asset(
+                body,
+                builder,
+                reviewer,
+                module_id,
+                preserve=ready,
+                upgrade=trusted_upgrade and body["id"] in existing_assets,
+            )
+            ids.append(body["id"])
+        for key, title, definition, _, _ in demo_catalog.CONCEPTS.get(org, []):
+            body = spec.asset(org, "term", key, title, {"definition": definition, "source_refs": [refs["all"][0]]})
+            _asset(body, builder, reviewer, next(iter(scenes.values())), preserve=ready)
+            ids.append(body["id"])
+        if org == "hq":
+            body = spec.asset(
+                org,
+                "term",
+                "standard",
+                "集团共享口径",
+                {
+                    "definition": "在各机构保留原始数据的前提下，以发布版本确定集团共同采用的业务定义。",
+                    "source_refs": [refs["all"][0]],
+                },
+            )
+            _asset(body, builder, reviewer, preserve=ready)
             ids.append(body["id"])
         bound = []
         for name, rows in books.items():
-            dataset = _book(org, name, rows)
+            dataset = spec.ident(org, "dataset", name)
+            existing = conn.execute("SELECT id FROM entities WHERE id=?", (dataset,)).fetchone() if ready else None
+            if not existing:
+                dataset = _book(org, name, rows)
             ids.append(dataset)
-            bound.append(_binding(org, name, dataset, builder, reviewer))
-        questions = _questions(org, scenes, books, builder)
+            current = (
+                conn.execute(
+                    "SELECT id FROM ont_bindings WHERE object_type_id=? AND source_id=?",
+                    (spec.ident(org, "object_type", name), dataset),
+                ).fetchone()
+                if ready
+                else None
+            )
+            bound.append(current[0] if current else _binding(org, name, dataset, builder, reviewer))
+        questions = _questions(
+            org, scenes, books, builder, preserve=ready, upgrade_ids=set(old["questions"]) if trusted_upgrade else set()
+        )
         if old.get("status") == "archived":
             with conn:
                 for question in questions:
@@ -442,6 +626,7 @@ def run(origin: Principal, tenant: str, action: str) -> dict:
                 "modules": list(scenes.values()),
                 "bindings": bound,
                 "fingerprint": _fingerprint(conn, ids, bound, questions),
+                "retained_edits": bool(changed or old.get("retained_edits")),
             }
             remember(conn, result)
         store.append_audit(
