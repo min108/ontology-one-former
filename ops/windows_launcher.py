@@ -434,7 +434,7 @@ def application_environment(settings, *, root=False):
     )
     if not root:
         result.pop("ONTOLOGY_RUNTIME_DB_PASSWORD")
-        # Only application services participate in identity federation.
+        # Site identity and execution settings apply to application services.
         for key in (
             "ONTOLOGY_IDP_PROTOCOL",
             "ONTOLOGY_OIDC_ISSUER",
@@ -446,6 +446,8 @@ def application_environment(settings, *, root=False):
             "ONTOLOGY_OIDC_NAME_CLAIM",
             "ONTOLOGY_LOCAL_LOGIN",
             "ONTOLOGY_EMERGENCY_ADMIN",
+            "ONTOLOGY_SKILL_SCRIPTS",
+            "ONTOLOGY_TABLE_ANALYSIS",
             "ONTOLOGY_TRUSTED_ORIGINS",
             "ONTOLOGY_COOKIE_SECURE",
         ):
