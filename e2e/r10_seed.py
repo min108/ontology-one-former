@@ -24,13 +24,19 @@ def seed() -> None:
         tenant = directory.manage(
             admin, OrgManageInput(action="create", name="工程档案核验中心", category="subsidiary", parent_id="hq")
         )
-        for user, org, role in (("owner", tenant, "admin"), ("reviewer", tenant, "reviewer"), ("officer", "hq", "admin")):
+        for user, org, role in (
+            ("owner", tenant, "admin"),
+            ("reviewer", tenant, "reviewer"),
+            ("officer", "hq", "admin"),
+        ):
             uid = store.create_user(
                 admin,
                 username="r10." + user,
                 tenant_id=org,
                 role=role,
-                display_name={"owner": "工程档案负责人", "reviewer": "工程档案审核人", "officer": "集团接入经办人"}[user],
+                display_name={"owner": "工程档案负责人", "reviewer": "工程档案审核人", "officer": "集团接入经办人"}[
+                    user
+                ],
                 password="SyntheticFixture9!",
                 must_change_password=False,
             )
