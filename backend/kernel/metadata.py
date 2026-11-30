@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from datetime import UTC, date, datetime
 
 from backend import db
+from backend.core.errors import ApiError
 from backend.kernel.kinds import persisted_kind
 
 SNAPSHOT_META_FIELDS = ("module_id", "element_key", "valid_from", "valid_to", "sensitivity", "owner_user_id")
@@ -146,17 +147,22 @@ def sync_meta(conn: db.Connection, entity: Mapping, updates: Mapping | None = No
     # A federation sharing decision has its own signed write and must survive unrelated edits.
     encoded.pop("group_share", None)
     columns = tuple(encoded)
-    if current:
-        changed = [name for name in columns if name != "entity_id"]
-        conn.execute(
-            "UPDATE entity_meta SET " + ",".join(name + "=?" for name in changed) + " WHERE entity_id=?",
-            (*(encoded[name] for name in changed), entity["id"]),
-        )
-    else:
-        conn.execute(
-            "INSERT INTO entity_meta(" + ",".join(columns) + ") VALUES(" + ",".join("?" for _ in columns) + ")",
-            tuple(encoded.values()),
-        )
+    try:
+        if current:
+            changed = [name for name in columns if name != "entity_id"]
+            conn.execute(
+                "UPDATE entity_meta SET " + ",".join(name + "=?" for name in changed) + " WHERE entity_id=?",
+                (*(encoded[name] for name in changed), entity["id"]),
+            )
+        else:
+            conn.execute(
+                "INSERT INTO entity_meta(" + ",".join(columns) + ") VALUES(" + ",".join("?" for _ in columns) + ")",
+                tuple(encoded.values()),
+            )
+    except db.pymysql.IntegrityError as exc:
+        if exc.args[0] == 1062 and "uq_meta_module_key" in str(exc):
+            raise ApiError("PRECONDITION_FAILED", "本体中已有相同的业务标识，请换一个标识或打开已有要素。") from exc
+        raise
     return values
 
 

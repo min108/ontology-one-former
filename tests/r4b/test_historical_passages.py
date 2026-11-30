@@ -100,11 +100,28 @@ class HistoricalPassagesHTTP(unittest.TestCase):
         mid = whole["material_id"]
         bound = self.narrow(whole, "办理前须核对交接凭据。")
         asset = self.asset(self.owner, self.reviewer, "交接凭据的复核份数", bound)
+
+        def source(client: TestClient, **citer: str) -> dict:
+            response = client.get(f"/api/v2/materials/{mid}/source", params=self.target(bound, **citer))
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(response.json()["text"], bound["quote"])
+            return response.json()
+
+        citation = source(self.viewer, citing_entity_id=asset["id"])
+        self.assertNotIn("context_before", citation)
+        self.assertNotIn("context_after", citation)
         self.publish_material(mid)
+        current = source(self.viewer)
+        self.assertEqual(
+            (current["context_before"], current["context_after"]), ("旧版留存附注。", "收尾另附人事备注。")
+        )
         self.receipt(self.passage(self.viewer, mid, **self.target(whole)))
         self.new_version(whole)
         for reader in (self.viewer, self.owner):
             self.open_trace_link(reader, {"entity_id": asset["id"]}, bound)
+            historic = source(reader, citing_entity_id=asset["id"])
+            self.assertNotIn("context_before", historic)
+            self.assertNotIn("context_after", historic)
             self.assert_hidden(reader, mid, self.target(bound), bound["quote"])
             self.assert_hidden(reader, mid, self.target(whole, citing_entity_id=asset["id"]), whole["quote"])
             self.assert_hidden(

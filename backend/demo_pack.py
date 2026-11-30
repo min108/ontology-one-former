@@ -290,7 +290,9 @@ def _binding(org: str, name: str, dataset: str, builder: Principal, reviewer: Pr
     return submitted["id"]
 
 
-def _fingerprint(conn: db.Connection, ids: list[str], binding_ids: list[str], questions: list[str]) -> str:
+def _fingerprint(
+    conn: db.Connection, ids: list[str], binding_ids: list[str], questions: list[str], *, historical: bool = False
+) -> str:
     marks = ",".join("?" for _ in ids)
     selects = [
         ("entities", "id"),
@@ -304,14 +306,23 @@ def _fingerprint(conn: db.Connection, ids: list[str], binding_ids: list[str], qu
     ]
     digest = hashlib.sha256()
 
-    def collect(sql: str, args: list) -> None:
-        values = sorted(
-            json.dumps(dict(r), sort_keys=True, ensure_ascii=False, default=str) for r in conn.execute(sql, args)
-        )
-        digest.update(json.dumps(values, ensure_ascii=False).encode())
+    def collect(sql: str, args: list, *, old_meta: bool = False) -> None:
+        values = []
+        for record in conn.execute(sql, args):
+            row = dict(record)
+            # Migration 0013 added this default. An actual sharing decision is a
+            # human change and must still invalidate the previous fingerprint.
+            if old_meta and row.get("group_share") == "pending":
+                del row["group_share"]
+            values.append(json.dumps(row, sort_keys=True, ensure_ascii=False, default=str))
+        digest.update(json.dumps(sorted(values), ensure_ascii=False).encode())
 
     for table, column in selects:
-        collect("SELECT * FROM " + table + " WHERE " + column + " IN (" + marks + ")", ids)
+        collect(
+            "SELECT * FROM " + table + " WHERE " + column + " IN (" + marks + ")",
+            ids,
+            old_meta=historical and table == "entity_meta",
+        )
     collect("SELECT * FROM relations WHERE source IN (" + marks + ") OR target IN (" + marks + ")", ids + ids)
     if binding_ids:
         collect("SELECT * FROM ont_bindings WHERE id IN (" + ",".join("?" for _ in binding_ids) + ")", binding_ids)
@@ -323,6 +334,13 @@ def _fingerprint(conn: db.Connection, ids: list[str], binding_ids: list[str], qu
             questions,
         )
     return digest.hexdigest()
+
+
+def matches_installation(conn: db.Connection, old: dict) -> bool:
+    args = (conn, old["entities"], old["bindings"], old.get("questions", []))
+    return _fingerprint(*args) == old["fingerprint"] or (
+        old["version"] == "1.4.0" and _fingerprint(*args, historical=True) == old["fingerprint"]
+    )
 
 
 def _scenarios(org: str, builder: Principal, *, preserve: bool = False) -> dict:
@@ -511,7 +529,7 @@ def _run(origin: Principal, tenant: str, action: str) -> dict:
             if action == "load":
                 _scenarios(org, builder, preserve=True)
             return {k: old[k] for k in ("status", "version", "rows")}
-        changed = ready and _fingerprint(conn, old["entities"], old["bindings"], old["questions"]) != old["fingerprint"]
+        changed = ready and not matches_installation(conn, old)
         trusted_upgrade = upgrade and not changed and not old.get("retained_edits")
         existing_assets = set(old.get("entities", []))
         if action == "clear":
@@ -523,7 +541,7 @@ def _run(origin: Principal, tenant: str, action: str) -> dict:
                     conn.execute("SELECT id FROM entities WHERE id=? FOR UPDATE", (ident,)).fetchone()
                 if (
                     old.get("retained_edits")
-                    or _fingerprint(conn, ids, old["bindings"], old.get("questions", [])) != old["fingerprint"]
+                    or not matches_installation(conn, old)
                     or demo._external_references(conn, ids)
                 ):
                     raise HTTPException(409, "演示内容已被修改或被其他内容引用，保留所有资料。")
@@ -545,10 +563,7 @@ def _run(origin: Principal, tenant: str, action: str) -> dict:
                 remember(conn, old)
             store.append_audit(origin, "demo_clear", tenant, "success", {"version": old["version"]})
             return {k: old[k] for k in ("status", "version", "rows")}
-        if (
-            old.get("status") == "archived"
-            and _fingerprint(conn, old["entities"], old["bindings"], old.get("questions", [])) != old["fingerprint"]
-        ):
+        if old.get("status") == "archived" and not matches_installation(conn, old):
             raise HTTPException(409, "归档后的演示内容已发生变化。")
         scenes = _scenarios(org, builder, preserve=ready)
         if old.get("status") == "archived":

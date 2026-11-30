@@ -25,7 +25,7 @@ function expression(label: string, value: RecordValue, change: (v: RecordValue) 
         <Input
           aria-label={label + ' · ' + copy.r4_rule_expression}
           value={text(value.oxl)}
-          onChange={(e) => change({ ...value, oxl: e.target.value })}
+          onChange={(e) => change({ ...value, oxl: e.target.value, sentence: '' })}
         />
       </label>
       <label className={styles.field}>

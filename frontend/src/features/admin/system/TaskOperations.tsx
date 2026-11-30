@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, Button, Select, Space, Table, Tag } from 'antd';
 import { api } from '../../../api/client';
+import { formatDateTime } from '../../../ui/dateTime';
 import { copy, ResourceState, useResource } from '../shared';
 import styles from '../Admin.module.css';
 
@@ -144,10 +145,7 @@ export default function TaskOperations() {
               <ul>
                 {result.schedules.map((r) => (
                   <li key={r.job_kind}>
-                    {jobs[r.job_kind] ?? copy.r12_other_job} ·{' '}
-                    {new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short' }).format(
-                      new Date(r.next_due_at),
-                    )}
+                    {jobs[r.job_kind] ?? copy.r12_other_job} · {formatDateTime(r.next_due_at)}
                   </li>
                 ))}
               </ul>

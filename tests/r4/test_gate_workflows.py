@@ -161,12 +161,26 @@ class GateWorkflowsMySQL(unittest.TestCase):
         self.assertEqual({code: item["reason"] for code, item in saved["waivers"].items()}, reasons)
         self.assertTrue(all(item["by"] == self.principal(reviewer).user_id for item in saved["waivers"].values()))
         self.assertTrue(all(any(reason in item["detail"] for item in history) for reason in reasons.values()))
+        peer = self.login("fixture.admin")
+        other = self.invoke(
+            peer, "element.create_draft", {"kind": "data", "title": "待核对的额外清册", "summary": "清册依据"}
+        )
+        self.invoke(
+            peer,
+            "relation.propose",
+            {"source": ident, "target": other["entity"]["id"], "type": "references", "reason": "尚待核对的依据"},
+        )
+        after_proposal = self.check(builder, ident)
+        self.assertTrue(after_proposal["passed"], after_proposal)
+        self.assertEqual(
+            {g["code"]: g["waiver_reason"] for g in after_proposal["checks"] if g["status"] == "waived"}, reasons
+        )
         self.invoke(
             builder,
             "element.start_revision",
             {
                 "entity_id": ident,
-                "version": 5,
+                "version": 6,
                 "reason": "调整适用日期",
             },
         )
@@ -175,14 +189,45 @@ class GateWorkflowsMySQL(unittest.TestCase):
             "element.update_draft",
             {
                 "entity_id": ident,
-                "version": 6,
+                "version": 7,
                 "meta": {"valid_from": "2026-11-19"},
                 "reason": "更新后须重新审查",
             },
         )
         changed = self.check(builder, ident)
         self.assertEqual({c["code"] for c in changed["checks"] if c["status"] == "fail"}, {"QG1", "QG3"})
-        self.assert_blocked(self.action(builder, ident, "submit"), builder, ident, "draft", 7)
+        self.assert_blocked(self.action(builder, ident, "submit"), builder, ident, "draft", 8)
+
+    def test_placeholder_definition_and_discarded_homonym_are_distinct(self) -> None:
+        actor = self.login("fixture.builder")
+
+        def create(definition: str) -> dict:
+            return self.invoke(
+                actor,
+                "element.create_draft",
+                {
+                    "kind": "data",
+                    "title": "采购凭据存档份数",
+                    "payload": {"definition": definition, "unit": "份", "grain": "逐份凭据"},
+                },
+            )["entity"]
+
+        placeholder = create("按原文条款保留，请核对适用范围与例外。")
+        self.assertEqual(
+            next(g for g in self.check(actor, placeholder["id"])["checks"] if g["code"] == "QG2")["status"], "fail"
+        )
+        retained = create("采购移交时清点归档的原始凭据数量。")
+        self.assertEqual(
+            next(g for g in self.check(actor, retained["id"])["checks"] if g["code"] == "QG2")["status"], "fail"
+        )
+        self.invoke(
+            actor,
+            "element.discard_draft",
+            {"entity_id": placeholder["id"], "version": placeholder["version"], "reason": "保留定义明确的清册草稿"},
+        )
+        self.assertEqual(
+            next(g for g in self.check(actor, retained["id"])["checks"] if g["code"] == "QG2")["status"], "pass"
+        )
 
     def test_forbidden_and_blank_waivers_never_persist(self) -> None:
         builder, reviewer = self.login("fixture.builder"), self.login("fixture.reviewer")

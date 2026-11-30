@@ -48,7 +48,7 @@ LEGACY_AUTHOR_ACTIONS = {
     "申请发布检查豁免",
 }
 PUBLICATION_ACTIONS = {"发布成果", "发布技能版本"}
-SEPARATION_MESSAGE = "本次修订的编辑人和提交人需由其他审核人员办理。"
+SEPARATION_MESSAGE = "你参与过本次修订的编辑或提交。请交由本机构另一名未参与此次修订的审核人员办理。"
 MISSING_EXPERIENCE_AUTHOR = (
     "本次经验稿存在已确认的历史改动，尚缺可核对的编辑人记录。"
     "请恢复该次业务记录或签名回执，或由改动后开通账号的其他独立审核人办理。"
@@ -143,6 +143,7 @@ def keep_release_boundary(conn: db.Connection, entity: dict, target: str) -> Non
     meta = entity["payload"].get("r2_review") or {}
     if target == "published":
         meta["cycle_closed"] = True
+        meta["published_revision_id"] = meta.get("revision_id")
     elif target == "archived" and entity["status"] == "published" and "cycle_closed" not in meta:
         # Persist the known boundary before an upgrade-era release loses its
         # published status. Some such records have no publication activity.
@@ -428,6 +429,11 @@ def record_relation_editor(conn: db.Connection, entity: dict, editor_id: str) ->
         if key in previous
     }
     meta = record_editor(entity, editor_id, conn=conn)
+    if entity["status"] == "published":
+        # Preserve the reviewed period while gathering authors for the next revision.
+        meta["published_revision_id"] = previous.get("published_revision_id") or (
+            previous.get("revision_id") if previous.get("cycle_closed") else None
+        )
     if meta["revision_id"] == previous.get("revision_id"):
         meta.update(submission)
     if entity["status"] in {"review", "approved"} and "cycle_closed" not in previous and not meta.get("submitted_by"):

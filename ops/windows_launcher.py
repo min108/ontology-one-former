@@ -432,6 +432,23 @@ def application_environment(settings, *, root=False):
     )
     if not root:
         result.pop("ONTOLOGY_RUNTIME_DB_PASSWORD")
+        # Only application services participate in identity federation.
+        for key in (
+            "ONTOLOGY_IDP_PROTOCOL",
+            "ONTOLOGY_OIDC_ISSUER",
+            "ONTOLOGY_OIDC_CLIENT_ID",
+            "ONTOLOGY_OIDC_CLIENT_SECRET",
+            "ONTOLOGY_OIDC_REDIRECT_URI",
+            "ONTOLOGY_OIDC_EMPLOYEE_CLAIM",
+            "ONTOLOGY_OIDC_TENANT_CLAIM",
+            "ONTOLOGY_OIDC_NAME_CLAIM",
+            "ONTOLOGY_LOCAL_LOGIN",
+            "ONTOLOGY_EMERGENCY_ADMIN",
+            "ONTOLOGY_TRUSTED_ORIGINS",
+            "ONTOLOGY_COOKIE_SECURE",
+        ):
+            if key in os.environ:
+                result[key] = os.environ[key]
     return result
 
 

@@ -25,6 +25,7 @@ from unittest.mock import patch
 import pymysql
 from fastapi import HTTPException, UploadFile
 from backend import ai, db, jobs, materials, system
+from backend.infra import migrations
 from backend.security import store
 from backend.security.context import use_context
 from backend.storage import upload_path, write_bytes, read_bytes
@@ -116,7 +117,7 @@ class JobsMySQLTests(unittest.TestCase):
 
         async def test():
             nonlocal admin
-            __import__("backend.infra.migrations", fromlist=["run_migrations"]).run_migrations()
+            migrations.run_migrations()
             store.bootstrap_superadmin("job-admin", password)
             token = store.login("job-admin", password, "127.0.0.1", "queue-test")
             admin = store.authenticate_session(token, "test")[0]
@@ -124,7 +125,7 @@ class JobsMySQLTests(unittest.TestCase):
             admin = store.authenticate_session(newtoken, "test")[0]
             identities = []
             for i, tid in enumerate(("dept-01", "dept-02")):
-                db.ensure_tenant_schema(tid)
+                migrations.provision_tenant(tid)
                 created.append(store.get_tenant(tid)["db_name"])
                 uid = store.create_user(
                     admin,

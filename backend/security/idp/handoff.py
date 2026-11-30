@@ -54,8 +54,16 @@ _SOURCES = {
 }
 
 
+def has_workspace(cur: DictCursor, database: str) -> bool:
+    # A listed, never-opened tenant may legitimately have no business database.
+    cur.execute("SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=%s", (database,))
+    return cur.fetchone() is not None
+
+
 def responsibilities(cur: DictCursor, tenant: dict, user: str) -> list[dict]:
     database = database_name(tenant["db_name"])
+    if not has_workspace(cur, database):
+        return []
     items = []
     for kind, query in _SOURCES.items():
         sql = query.format(d=f"`{database}`")
@@ -66,6 +74,8 @@ def responsibilities(cur: DictCursor, tenant: dict, user: str) -> list[dict]:
 
 def retire_memberships(cur: DictCursor, tenant: dict, uid: str) -> None:
     database = database_name(tenant["db_name"])
+    if not has_workspace(cur, database):
+        return
     cur.execute(
         f"UPDATE `{database}`.scn_members SET status='left',ended_at=%s "
         "WHERE user_id=%s AND role<>'owner' AND status IN ('active','requested','invited')",

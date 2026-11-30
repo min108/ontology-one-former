@@ -50,7 +50,8 @@
     "impact": "保存条目和文件级事实、批量确认与采纳会影响正式草稿。实名贡献记录随采纳传递。",
     "regressions": [
       "tests/r2/test_build.py::BuildMySQL::test_content_editor_survives_another_person_accepting_and_submitting",
-      "tests/r4a2/test_source_workflow.py::SourceWorkflow::test_selection_rechecks_immutable_quotes_and_survives_bulk_and_adoption"
+      "tests/r4a2/test_source_workflow.py::SourceWorkflow::test_selection_rechecks_immutable_quotes_and_survives_bulk_and_adoption",
+      "tests/r12/test_review_authors.py::ReviewAuthors::test_file_facts_and_bulk_confirmation_protect_prior_author"
     ],
     "entries": [
       "api POST /api/v2/changesets/{id}/facts:confirm backend.api.v2.build.confirm_facts",
@@ -70,7 +71,8 @@
     "impact": "材料、阅读版本、原文锚点和中间候选属于原机构。正式采纳时携带原文与候选贡献者。",
     "regressions": [
       "tests/r4a2/test_source_workflow.py::SourceWorkflow::test_selection_rechecks_immutable_quotes_and_survives_bulk_and_adoption",
-      "tests/r4a2/test_changeset_guards.py::ChangesetWriteGuards::test_foreign_tenant_cannot_confirm_apply_submit_or_discard_a_real_proposal"
+      "tests/r4a2/test_changeset_guards.py::ChangesetWriteGuards::test_foreign_tenant_cannot_confirm_apply_submit_or_discard_a_real_proposal",
+      "tests/r12/test_review_authors.py::ReviewAuthors::test_material_editor_then_other_merger_and_adopter"
     ],
     "entries": [
       "api PATCH /api/materials/{material_id}/candidates/{candidate_id} backend.materials.edit_candidate",
@@ -203,7 +205,8 @@
     "impact": "场景、事项和任务按负责人或成员职责流转，里程碑和已交材料记录提交人。",
     "regressions": [
       "tests/r6/test_scenario_flow.py::ScenarioFlow::test_manual_dossier_from_proposition_to_followup",
-      "tests/r8/test_guided_flow.py::GuidedConstruction::test_previously_accepted_scene_freezes_reused_object_and_requires_another_reviewer"
+      "tests/r8/test_guided_flow.py::GuidedConstruction::test_previously_accepted_scene_freezes_reused_object_and_requires_another_reviewer",
+      "tests/r12/test_review_authors.py::ReviewAuthors::test_special_project_candidate_keeps_previous_editor"
     ],
     "entries": [
       "api PATCH /api/projects/{pid}/workspace backend.projects.edit_project",

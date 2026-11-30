@@ -126,6 +126,17 @@ class LauncherTests(unittest.TestCase):
         self.assertNotIn("ONTOLOGY_RUNTIME_DB_PASSWORD", env)
         self.assertNotIn(settings["root_password"], env.values())
 
+    def test_identity_deployment_settings_only_reach_application_services(self):
+        settings = launcher.get_installation()
+        with patch.dict(
+            os.environ, {"ONTOLOGY_OIDC_EMPLOYEE_CLAIM": "staff", "ONTOLOGY_OIDC_CLIENT_SECRET": "fixture-value"}
+        ):
+            runtime = launcher.application_environment(settings)
+            self.assertEqual(runtime["ONTOLOGY_OIDC_EMPLOYEE_CLAIM"], "staff")
+            self.assertEqual(runtime["ONTOLOGY_OIDC_CLIENT_SECRET"], "fixture-value")
+            self.assertNotIn("ONTOLOGY_OIDC_CLIENT_SECRET", launcher.base_environment())
+            self.assertNotIn("ONTOLOGY_OIDC_CLIENT_SECRET", launcher.application_environment(settings, root=True))
+
     def test_ports_and_runtime_paths_cannot_escape_policy(self):
         for value in (0, 80, 65536, "8765", True):
             with self.assertRaises(launcher.LaunchError):

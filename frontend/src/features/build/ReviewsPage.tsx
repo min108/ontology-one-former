@@ -254,7 +254,19 @@ function Inbox() {
           }}
           options={[
             { value: '', label: copy.r2_all_kinds },
-            ...(['rule', 'data', 'knowledge', 'skill'] as const).map((value) => ({
+            ...(
+              [
+                'rule',
+                'data',
+                'knowledge',
+                'skill',
+                'term',
+                'object_type',
+                'link_type',
+                'metric',
+                'process',
+              ] as const
+            ).map((value) => ({
               value,
               label: terms.kinds[value],
             })),

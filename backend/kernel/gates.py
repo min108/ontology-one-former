@@ -466,7 +466,27 @@ def _fingerprint(entity: dict, meta: dict, conn: db.Connection | None = None) ->
     data = {key: entity.get(key) for key in ("id", "kind", "title", "summary", "domain")}
     data["payload"] = {key: value for key, value in entity.get("payload", {}).items() if key != "r2_review"}
     data["meta"] = {key: meta.get(key) for key in ("valid_from", "valid_to", "module_id", "subtype")}
-    data["revision_id"] = _object(entity.get("payload", {}).get("r2_review")).get("revision_id")
+    review = _object(entity.get("payload", {}).get("r2_review"))
+    revision = review.get("revision_id")
+    if entity.get("status") == "published":
+        revision = review.get("published_revision_id") or revision
+        if (
+            not review.get("cycle_closed")
+            and not review.get("published_revision_id")
+            and conn is not None
+            and _object(meta.get("gates")).get("waivers")
+        ):
+            # Older builds opened the next edit period on a still-published asset.
+            # Its actual publication period is preserved in the version history.
+            saved = conn.execute(
+                "SELECT JSON_UNQUOTE(JSON_EXTRACT(snapshot,'$.payload.r2_review.revision_id')) AS revision "
+                "FROM versions WHERE entity_id=? AND JSON_UNQUOTE(JSON_EXTRACT(snapshot,'$.status'))='published' "
+                "AND JSON_EXTRACT(snapshot,'$.payload.r2_review.cycle_closed')=TRUE ORDER BY version DESC LIMIT 1",
+                (entity["id"],),
+            ).fetchone()
+            if saved and saved["revision"]:
+                revision = saved["revision"]
+    data["revision_id"] = revision
     data["field_sources"] = _object(meta.get("gates")).get("field_sources", {})
     if conn is not None:
         # A candidate's independent confirmation changes approval, not authored

@@ -36,6 +36,7 @@ export function GateChecklist({
   disabled?: boolean;
 }) {
   if (!gates) return null;
+  const applicable = gates.checks.some((check) => check.status !== 'not_applicable');
   const waived = gates.checks.filter((check) => check.status === 'waived');
   const sourceWaived = waived.some((check) => check.code === 'QG1');
   const sourceWaiverProposed = !!waivers?.QG1?.trim();
@@ -55,7 +56,13 @@ export function GateChecklist({
         key={gates.passed ? 'passed' : 'failed'}
         title={copy.r3_main_five_checks}
         summary={
-          gates.passed ? (waived.length ? copy.r4_gates_waived : copy.r4_gates_pass) : copy.r4_gates_fail
+          !applicable
+            ? copy.r4_gate_not_applicable
+            : gates.passed
+              ? waived.length
+                ? copy.r4_gates_waived
+                : copy.r4_gates_pass
+              : copy.r4_gates_fail
         }
         defaultOpen={professional || !gates.passed}
       >

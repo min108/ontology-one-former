@@ -230,11 +230,18 @@ def verify_upgrade_backup(path: Path) -> tuple[dict, dict]:
         directory = {}
         for tenant in catalog:
             ident = tenant["id"]
-            expected_database = (
-                control.removesuffix("_control")[:32]
-                + "_t_"
-                + hashlib.sha256((control + ":" + ident).encode()).hexdigest()[:24]
-            )
+            if tenant.get("is_demo"):
+                from backend.security.demo_space import database_name as mirror_database
+
+                # The installer owns a separate namespace for its seven allowed mirrors.
+                # Derive the complete name from the verified control database and tenant.
+                expected_database = mirror_database(control, ident)
+            else:
+                expected_database = (
+                    control.removesuffix("_control")[:32]
+                    + "_t_"
+                    + hashlib.sha256((control + ":" + ident).encode()).hexdigest()[:24]
+                )
             if ident in directory or tenant["db_name"] != expected_database:
                 raise BackupError("备份机构数据库不符合完整目录派生规则。")
             directory[ident] = expected_database

@@ -1,0 +1,41 @@
+{
+  "ready": true,
+  "source": "signed_http",
+  "scenes": 7,
+  "steps_per_scene": 5,
+  "counts": {
+    "DEMO14-EQP-rule-approval": {
+      "violate": 2,
+      "needs_review": 6
+    },
+    "DEMO14-CON-rule-refund": {
+      "needs_review": 3,
+      "violate": 8
+    }
+  },
+  "group_statistics": [
+    3,
+    6
+  ],
+  "files": {
+    "html": {
+      "bytes": 9610,
+      "sha256": "76711cc551dcc5014f823d664ca2c4a0c598c5fc5b16828f64b2cdf04a38ead3"
+    },
+    "docx": {
+      "bytes": 39721,
+      "sha256": "9645f2d771c40aba45b8d9f0dd76a56d3822919f3b10731ddebd344dc05ddd98"
+    },
+    "xlsx": {
+      "bytes": 10857,
+      "sha256": "e16cfcf914cb0f4989648b2c0177f509e1b926363d491a4e1446a0bc06752ce7"
+    },
+    "md": {
+      "bytes": 5442,
+      "sha256": "641a1518a402d633d5095308df9b36e8c3115d09473dc500d8faddeded58b011"
+    }
+  },
+  "image_commit": "7b86366d93556364043db6d8d17ac3097fed8ccb",
+  "network": "Docker internal",
+  "installer": "runtime tested with input isolation change"
+}

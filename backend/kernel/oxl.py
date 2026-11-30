@@ -134,8 +134,13 @@ def _tokens(text: str) -> str:
     except (tokenize.TokenError, IndentationError) as error:
         raise OXLError("syntax", "判定式或计算式的写法不正确。") from error
     previous_string = False
+    parentheses = 0
     rewritten = []
     for token in tokens:
+        if token.type == tokenize.OP and token.string in {"(", ")"}:
+            parentheses += 1 if token.string == "(" else -1
+            if parentheses > MAX_DEPTH:
+                raise OXLError("depth", "判定式或计算式的嵌套不能超过 12 层。")
         if token.type == tokenize.COMMENT or (token.type == tokenize.NAME and token.string == "_oxl_if"):
             # Unknown function calls get the same whitelist error as any other function.
             if token.type == tokenize.NAME:
@@ -174,8 +179,8 @@ def parse(
         if isinstance(error, OXLError):
             raise
         raise OXLError("syntax", "判定式或计算式的写法不正确。") from error
-    # Count all parser nodes, including operators and load contexts. Depth starts
-    # with Expression at 1 and likewise includes every node, not just operands.
+    # Count every node. A left-associated flat sum is one level of arithmetic.
+    # Parenthesis depth is independently bounded during tokenization.
     stack = [(tree, 1)]
     count = 0
     while stack:
@@ -185,7 +190,15 @@ def parse(
             raise OXLError("nodes", "判定式或计算式过于复杂，请拆分后再试。")
         if depth > MAX_DEPTH:
             raise OXLError("depth", "判定式或计算式的嵌套不能超过 12 层。")
-        stack.extend((child, depth + 1) for child in ast.iter_child_nodes(node))
+        for child in ast.iter_child_nodes(node):
+            same_sum = (
+                isinstance(node, ast.BinOp)
+                and isinstance(node.op, ast.Add)
+                and child is node.left
+                and isinstance(child, ast.BinOp)
+                and isinstance(child.op, ast.Add)
+            )
+            stack.append((child, depth if same_sum else depth + 1))
     declared = property_map(properties)
     links = {key: property_map(value) for key, value in (relations or {}).items()}
     references: set[str] = set()

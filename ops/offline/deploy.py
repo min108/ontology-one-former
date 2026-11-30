@@ -15,7 +15,8 @@ import sys
 import time
 from pathlib import Path
 
-from bundle import verify_manifest
+sys.dont_write_bytecode = True  # The transferred release is a read-only, hash-checked artifact.
+from bundle import verify_manifest  # noqa: E402
 
 BUNDLE = Path(__file__).resolve().parent
 SERVICES = ("api", "agent", "worker")
@@ -47,7 +48,13 @@ def private_write(path: Path, contents: str, *, replace: bool = False) -> None:
 
 def run(args: list[str], *, capture: bool = False, payload: str | None = None, env: dict | None = None) -> str:
     result = subprocess.run(
-        args, check=True, text=True, input=payload, stdout=subprocess.PIPE if capture else None, env=env
+        args,
+        check=True,
+        text=True,
+        input=payload,
+        stdin=subprocess.DEVNULL if payload is None else None,
+        stdout=subprocess.PIPE if capture else None,
+        env=env,
     )
     return (result.stdout or "").strip()
 
@@ -70,6 +77,15 @@ def main() -> None:
     site = args.site.expanduser().resolve()
     if site == BUNDLE or site.is_relative_to(BUNDLE) or any(c in str(site) for c in "\n\r'"):
         parser.error("请为持久部署指定发行包以外的独立目录。")
+    password = None
+    if args.command == "install":
+        password = (
+            sys.stdin.readline(131).rstrip("\r\n") if args.password_stdin else getpass.getpass("总部初始管理员密码 ")
+        )
+        if not 12 <= len(password) <= 128 or not re.search("[A-Za-z]", password) or not re.search("[0-9]", password):
+            parser.error("密码需要 12 至 128 个字符、英文字母和数字。")
+        if not args.password_stdin and password != getpass.getpass("再次输入密码 "):
+            parser.error("两次密码不一致。")
     manifest = verify_manifest(BUNDLE)
     images = manifest["images"]
     source = json.loads((BUNDLE / "source.json").read_text())
@@ -223,11 +239,6 @@ def main() -> None:
         return
     dc(*job, "python", "ops/provision.py")
     if args.command == "install":
-        password = (
-            sys.stdin.readline(131).rstrip("\r\n") if args.password_stdin else getpass.getpass("总部初始管理员密码 ")
-        )
-        if not args.password_stdin and password != getpass.getpass("再次输入密码 "):
-            parser.error("两次密码不一致。")
         dc(
             *job,
             "python",

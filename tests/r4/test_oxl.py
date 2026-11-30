@@ -190,6 +190,13 @@ class ExpressionSecurityRegressions(unittest.TestCase):
         with self.assertRaises(AssertionError):
             self.assertNotIsInstance(ast.parse("1"), ast.AST)
 
+    def test_flat_sum_preserves_order_and_nested_parentheses_remain_bounded(self) -> None:
+        expression = oxl.parse("+".join(["2"] * 40))
+        self.assertEqual(oxl.evaluate(expression, {}), 80)
+        with self.assertRaises(oxl.OXLError) as raised:
+            oxl.parse("(" * 13 + "2+3" + ")" * 13)
+        self.assertEqual(raised.exception.code, "depth")
+
     def test_beijing_default_and_explicit_date(self) -> None:
         with patch.object(oxl, "_now", return_value=datetime(2026, 11, 17, 16, 30, tzinfo=UTC)):
             self.assertEqual(oxl.evaluate("today()", {}), "2026-11-18")
