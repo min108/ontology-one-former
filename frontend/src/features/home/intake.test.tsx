@@ -37,13 +37,18 @@ beforeEach(() => {
   });
 });
 afterEach(() => clearTransfers());
-function Receiver() {
+function Receiver({ route = '/materials' }: { route?: string }) {
   const [files, setFiles] = useState<File[]>([]);
   useWorkspaceGuard(files.length > 0);
-  useIncomingFiles('materials', (incoming) => {
-    setFiles((old) => [...old, ...incoming]);
-    return true;
-  });
+  useIncomingFiles(
+    'materials',
+    (incoming) => {
+      setFiles((old) => [...old, ...incoming]);
+      return true;
+    },
+    true,
+    route,
+  );
   return (
     <ul data-testid="received">
       {files.map((file, i) => (
@@ -164,12 +169,12 @@ it('does not carry an unchosen file batch into another scope', async () => {
 it('defers a late receiver while confirming and resumes once only after explicit retry', async () => {
   const id = stageFiles(scope, 'materials', [new File(['a'], 'waiting.md')]);
   setWorkspaceTransition('confirming');
-  window.history.replaceState(null, '', '/materials?upload=1&intake=' + id);
+  window.history.replaceState(null, '', '/build/sources?upload=1&intake=' + id);
   render(
     <StrictMode>
       <MemoryRouter initialEntries={[window.location.pathname + window.location.search]}>
         <HomeIntake />
-        <Receiver />
+        <Receiver route="/build/sources" />
       </MemoryRouter>
     </StrictMode>,
   );

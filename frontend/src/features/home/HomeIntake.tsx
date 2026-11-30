@@ -73,10 +73,7 @@ function WorkspaceIntake() {
       setFiles(remaining);
       setOpen(false);
       setError('');
-      requestRouteNavigation(
-        transferPath(target, recipe, id),
-        navigate,
-      );
+      requestRouteNavigation(transferPath(target, recipe, id), navigate);
     } catch {
       setError(terms.labels.home_transfer_unavailable);
       setFiles([...selected, ...remaining]);
