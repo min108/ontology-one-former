@@ -227,7 +227,7 @@ def add_world(root: Path, files: dict, workbook) -> None:
     for ext in (".csv", ".xlsx"):
         register(stem.with_suffix(ext), rows=len(rows))
     for org, key, title, topic, rule, evidence in DOCUMENTS:
-        folder = root / "materials" / org
+        folder = root / "materials" / ("demo-" + org)
         folder.mkdir(parents=True, exist_ok=True)
         lines = document_text(title, topic, rule, evidence)
         md = folder / (key + ".md")

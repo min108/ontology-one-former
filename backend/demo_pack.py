@@ -66,7 +66,7 @@ def _reference(org: str, document: str | None = None, *, preserve: bool = False)
         text = "本文为模拟资料，不具有制度效力。\n" + "【演示】" + title + "\n" + clauses
     else:
         document = document or demo_catalog.PRIMARY[org]
-        path = PACK / "materials" / org / (document + ".md")
+        path = PACK / "materials" / ("demo-" + org) / (document + ".md")
         raw = path.read_bytes()
         manifest = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
         if hashlib.sha256(raw).hexdigest() != manifest["files"][path.relative_to(PACK).as_posix()]["sha256"]:

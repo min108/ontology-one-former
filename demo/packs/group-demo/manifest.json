@@ -76,147 +76,147 @@
       "sha256": "75d5131638be33ca10d054c0eb2a56b743d92a2363ff6cd89368481c6206793a",
       "rows": 40
     },
-    "materials/hq/procurement-v1.md": {
+    "materials/demo-hq/procurement-v1.md": {
       "sha256": "a6557cde5575580127cf4e73dc4d0fb04047b94601cf95d1473216943ec27d8c",
       "characters": 926
     },
-    "materials/hq/procurement-v1.docx": {
+    "materials/demo-hq/procurement-v1.docx": {
       "sha256": "8ec6eeca0236045063a36d118402b781946a4e7b8b243f59366f73e02bda8541",
       "characters": 926
     },
-    "materials/hq/procurement-v2.md": {
+    "materials/demo-hq/procurement-v2.md": {
       "sha256": "714b92739943b655c366b42dc68a3e4fcf7a76ec3202f3f9579defff5454949f",
       "characters": 946
     },
-    "materials/hq/procurement-v2.docx": {
+    "materials/demo-hq/procurement-v2.docx": {
       "sha256": "ac940e144474595d81f98795451520a7e2bfa34578a1dd6851486848567d1306",
       "characters": 946
     },
-    "materials/hq/metric-handbook.md": {
+    "materials/demo-hq/metric-handbook.md": {
       "sha256": "248bdd7068b4cd2c6d6e8d3be1f32f9a8e616ce07fd2dc8befc057d149b00559",
       "characters": 940
     },
-    "materials/hq/metric-handbook.docx": {
+    "materials/demo-hq/metric-handbook.docx": {
       "sha256": "62d396de7c7b2d3c9afe671b204fadb571db7fd5d9cce7b94eab16c984206647",
       "characters": 940
     },
-    "materials/fin/payment-authority.md": {
+    "materials/demo-fin/payment-authority.md": {
       "sha256": "3bf3b9e8c8e99979bd81ae06b357e9165cde28fc55720c14f90de0c67e9e904b",
       "characters": 944
     },
-    "materials/fin/payment-authority.docx": {
+    "materials/demo-fin/payment-authority.docx": {
       "sha256": "ca6aba85f70265554736436f4096824c1562d9fbf78a2785a260aef300ca015d",
       "characters": 944
     },
-    "materials/risk/contract-review.md": {
+    "materials/demo-risk/contract-review.md": {
       "sha256": "d2b94891f9c25240e9f3edd1652b36495458caea216e8f3c3eaa95d1ea0778c4",
       "characters": 929
     },
-    "materials/risk/contract-review.docx": {
+    "materials/demo-risk/contract-review.docx": {
       "sha256": "12929565d31e7b2eb39a181f195d76ce721707642c4cfca2bca09eb7890ff5b5",
       "characters": 929
     },
-    "materials/audit/rectification.md": {
+    "materials/demo-audit/rectification.md": {
       "sha256": "755ea5b52918aca263e0b500825cf23318ea93b686a2d0a9127718c73553b674",
       "characters": 934
     },
-    "materials/audit/rectification.docx": {
+    "materials/demo-audit/rectification.docx": {
       "sha256": "fb812f716b5b89d962b2a912744d4e6d82a0c906b3a53e33a8f2c5ff8088e98a",
       "characters": 934
     },
-    "materials/eqp/procurement.md": {
+    "materials/demo-eqp/procurement.md": {
       "sha256": "eae145926782196c505e1e7a0ab671cf9a73a4fdfc98bdb2ac8adcfa40739e0f",
       "characters": 960
     },
-    "materials/eqp/procurement.docx": {
+    "materials/demo-eqp/procurement.docx": {
       "sha256": "160adb44bf3d47e5a6efb194057acbf72edffe8480d11f8c860828145d56f3a3",
       "characters": 960
     },
-    "materials/con/subcontract.md": {
+    "materials/demo-con/subcontract.md": {
       "sha256": "f135c7ca05be3ca5f84826f451e5d8a4b6bccad8f0dd5590911eb444f680f921",
       "characters": 950
     },
-    "materials/con/subcontract.docx": {
+    "materials/demo-con/subcontract.docx": {
       "sha256": "e9fdde930d34748f68457e642a17a09c3538af665caa6455dfa8df2fddeb9530",
       "characters": 950
     },
-    "materials/con/deposits.md": {
+    "materials/demo-con/deposits.md": {
       "sha256": "b2d6b0369fd2f82ff2c0e58ae76d9c580c853cfd892e52900cf81218f555853f",
       "characters": 962
     },
-    "materials/con/deposits.docx": {
+    "materials/demo-con/deposits.docx": {
       "sha256": "2bdd19302eb85c22a7c23038179fc95145f3311c91c4f035b9ca1fe2f9b1766d",
       "characters": 962
     },
-    "materials/eqp/supplier-admission.md": {
+    "materials/demo-eqp/supplier-admission.md": {
       "sha256": "40ec1d86149cc8a466d33efeb04a79844ae88367622e1246ec40b93eb0c37770",
       "characters": 940
     },
-    "materials/eqp/supplier-admission.docx": {
+    "materials/demo-eqp/supplier-admission.docx": {
       "sha256": "62411416105ea29491460b3b94ef469e740ea63c88c15610550b0d224509508f",
       "characters": 940
     },
-    "materials/eqp/operating-statistics.md": {
+    "materials/demo-eqp/operating-statistics.md": {
       "sha256": "f95e40dcc0f9ed3e9a1036d86e1c94b372344ca3acb15790d7336e3756909e9d",
       "characters": 948
     },
-    "materials/eqp/operating-statistics.docx": {
+    "materials/demo-eqp/operating-statistics.docx": {
       "sha256": "6cd5576647d8e9d927a27473d2d8f838e97166244bdc357e0b1c7cd4ddd93a2d",
       "characters": 948
     },
-    "materials/fin/interview-pay.md": {
+    "materials/demo-fin/interview-pay.md": {
       "sha256": "44e8ec77a6cbb1ffd7bc87f0d9bfaf510a92ca4b9a132676c76f565943346e91",
       "characters": 927
     },
-    "materials/fin/interview-pay.docx": {
+    "materials/demo-fin/interview-pay.docx": {
       "sha256": "6f664f8309ec286b8113e3e5acda175079e435c2f218e43ee665909feb725251",
       "characters": 927
     },
-    "materials/eqp/interview-bid.md": {
+    "materials/demo-eqp/interview-bid.md": {
       "sha256": "3af5c37e5ddbeba55a2b401d98361eb7c0b40738a8286676b58152eee929223b",
       "characters": 934
     },
-    "materials/eqp/interview-bid.docx": {
+    "materials/demo-eqp/interview-bid.docx": {
       "sha256": "a05208ed884a776103442c3498aed181a250a7a9caecf882de17067994328a0e",
       "characters": 934
     },
-    "materials/con/interview-refund.md": {
+    "materials/demo-con/interview-refund.md": {
       "sha256": "451f12ad9dd7ac40f3fb14e9c563ff4b9251ddb8b7cd9a35b3382ece9d689491",
       "characters": 938
     },
-    "materials/con/interview-refund.docx": {
+    "materials/demo-con/interview-refund.docx": {
       "sha256": "11fc91210c5520ab7b9272907f9dc5dc2d6dfeb2c641addefca3ea012c498f30",
       "characters": 938
     },
-    "materials/audit/inspection-report.md": {
+    "materials/demo-audit/inspection-report.md": {
       "sha256": "41783385dcb391372777a1e4b2889d5b00e98c0053ef7f17ea349eb123ea6aa0",
       "characters": 929
     },
-    "materials/audit/inspection-report.docx": {
+    "materials/demo-audit/inspection-report.docx": {
       "sha256": "4b0b9993d87f78608718463c863547bbc64c50630e11b21f8a4dd3d45fb514ea",
       "characters": 929
     },
-    "materials/audit/audit-paper.md": {
+    "materials/demo-audit/audit-paper.md": {
       "sha256": "6ccd0a8844391f1d38a9463886ac9bf1b9967613ba98bbb38acea5b47b8bec1c",
       "characters": 924
     },
-    "materials/audit/audit-paper.docx": {
+    "materials/demo-audit/audit-paper.docx": {
       "sha256": "ef89ef8c9e37974989e2b0e4429da8b4c141958d75030653c46971f7eac7eee6",
       "characters": 924
     },
-    "materials/fns/funding-paper.md": {
+    "materials/demo-fns/funding-paper.md": {
       "sha256": "7f6ff96383a1c51d0019196711e52e90654fc98a74daf4a9ca8a6d0ebde252a3",
       "characters": 943
     },
-    "materials/fns/funding-paper.docx": {
+    "materials/demo-fns/funding-paper.docx": {
       "sha256": "0a51fda7c44b034f2c7248f3515a88ae70d3e732e36f877e13c9c4f8fbf9c39e",
       "characters": 943
     },
-    "materials/hq/group-minutes.md": {
+    "materials/demo-hq/group-minutes.md": {
       "sha256": "ef606b55d022a5545371b7b717228f878602c18eb96923e3d9f1610dfde420f2",
       "characters": 946
     },
-    "materials/hq/group-minutes.docx": {
+    "materials/demo-hq/group-minutes.docx": {
       "sha256": "d468912a8201811f545af17aab45e0191920f5381a700322c87f2475aed31569",
       "characters": 946
     },
