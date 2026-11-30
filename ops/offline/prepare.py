@@ -50,6 +50,8 @@ def main() -> int:
             "scripts",
             "ops",
             "migrations",
+            "demo/packs/group-demo",
+            "terms",
             "VERSION",
             "requirements.txt",
         ]

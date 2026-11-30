@@ -3,14 +3,28 @@
 import unittest
 from unittest.mock import patch
 
-from ops.offline.container_smoke import migrated_schema_inventory, require_migrated_schema
+from ops.offline.container_smoke import installation_schema, migrated_schema_inventory, require_migrated_schema
 
-TABLES = ("entity_meta", "ont_modules", "ont_module_deps", "ont_releases", "ont_release_items", "search_index")
-EXPECTATIONS = (("control", 6, ("job_schedule_state",)), ("tenant", 6, TABLES))
+CONTROL_VERSION, CONTROL_TABLES = installation_schema("control")
+TENANT_VERSION, TABLES = installation_schema("tenant")
+EXPECTATIONS = (("control", CONTROL_VERSION, CONTROL_TABLES), ("tenant", TENANT_VERSION, TABLES))
 
 
 class OfflineSchemaTests(unittest.TestCase):
     def test_current_control_and_tenant_tables_pass(self) -> None:
+        self.assertTrue({"job_schedule_state", "sec_grants"} <= set(CONTROL_TABLES))
+        self.assertTrue(
+            {
+                "entity_meta",
+                "ont_modules",
+                "ont_module_deps",
+                "ont_releases",
+                "ont_release_items",
+                "search_index",
+                "scn_asks",
+            }
+            <= set(TABLES)
+        )
         for kind, version, tables in EXPECTATIONS:
             with self.subTest(kind=kind):
                 self.assertEqual(
@@ -33,7 +47,7 @@ class OfflineSchemaTests(unittest.TestCase):
 
     def test_pending_migration_cannot_certify_offline_install(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "migration"):
-            require_migrated_schema("tenant", {"current": 6, "pending": ["0007_future"], "tables": TABLES})
+            require_migrated_schema("tenant", {"current": TENANT_VERSION, "pending": ["9999_future"], "tables": TABLES})
 
     def test_empty_directory_cannot_pass_without_tenant_checks(self) -> None:
         with (
@@ -45,9 +59,9 @@ class OfflineSchemaTests(unittest.TestCase):
     def test_every_directory_tenant_must_have_the_new_table(self) -> None:
         directory = [{"id": "first", "db_name": "first_db"}, {"id": "second", "db_name": "second_db"}]
         statuses = {
-            "control_db": {"current": 6, "pending": [], "tables": ["job_schedule_state"]},
-            "first_db": {"current": 6, "pending": [], "tables": TABLES},
-            "second_db": {"current": 6, "pending": [], "tables": []},
+            "control_db": {"current": CONTROL_VERSION, "pending": [], "tables": CONTROL_TABLES},
+            "first_db": {"current": TENANT_VERSION, "pending": [], "tables": TABLES},
+            "second_db": {"current": TENANT_VERSION, "pending": [], "tables": []},
         }
         with (
             patch("backend.security.store._config", return_value={"database": "control_db"}),
