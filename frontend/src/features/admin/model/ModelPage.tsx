@@ -243,6 +243,7 @@ export function ModelForm({ initial }: { initial: ModelStatus }) {
         {message && <p role="status">{message}</p>}
         {error && (
           <StateBlock
+            headingLevel={2}
             state="error"
             description={error}
             action={{ label: copy.admin_retry_action, onClick: () => void run(lastAction), disabled: busy }}
@@ -250,6 +251,7 @@ export function ModelForm({ initial }: { initial: ModelStatus }) {
         )}
         {!status.configured && (
           <StateBlock
+            headingLevel={2}
             state="unconfigured"
             action={{
               label: copy.admin_back,

@@ -11,9 +11,19 @@ export interface StateBlockProps {
   action: Action;
   requestId?: string;
   phase?: string;
+  headingLevel?: 2 | 3;
   title?: string;
 }
-export function StateBlock({ state, description, action, requestId, phase, title }: StateBlockProps) {
+export function StateBlock({
+  state,
+  description,
+  action,
+  requestId,
+  phase,
+  title,
+  headingLevel = 3,
+}: StateBlockProps) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
     if (state !== 'loading') return;
@@ -48,7 +58,7 @@ export function StateBlock({ state, description, action, requestId, phase, title
       ) : (
         <Icon className={styles.icon} aria-hidden="true" />
       )}
-      <h3>{title ?? copy.title}</h3>
+      <Heading className={styles.heading}>{title ?? copy.title}</Heading>
       <p>
         {state === 'loading' && elapsed >= 3000
           ? (phase ?? copy.description)

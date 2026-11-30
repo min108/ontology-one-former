@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import statusStyles from '../../../ui/StatusTag.module.css';
 import { CheckCircle2, CircleX } from 'lucide-react';
 import { Alert, Button, Select, Space, Table, Tag } from 'antd';
 import { api } from '../../../api/client';
@@ -81,7 +82,9 @@ export default function TaskOperations() {
           {(Object.keys(result.checks) as (keyof typeof checks)[]).map((key) => (
             <Tag
               key={key}
-              color={result.checks[key] ? 'success' : 'error'}
+              className={
+                statusStyles.tag + ' ' + (result.checks[key] ? statusStyles.success : statusStyles.danger)
+              }
               icon={
                 result.checks[key] ? (
                   <CheckCircle2 aria-hidden="true" size={14} />

@@ -47,7 +47,7 @@ export function LoginPage() {
     }
   }
   return (
-    <section className={styles.login} aria-label={copy.identity_login} aria-busy={busy}>
+    <main className={styles.login} aria-label={copy.identity_login} aria-busy={busy}>
       <div className={styles.brand}>
         <img src="/citic-mark.svg" alt="" />
         <h2>
@@ -119,6 +119,6 @@ export function LoginPage() {
           {brand.product_name} {APP_VERSION}
         </span>
       </form>
-    </section>
+    </main>
   );
 }
