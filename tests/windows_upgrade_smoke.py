@@ -1,4 +1,4 @@
-"""Published 0.6.0 Windows distribution -> current distribution, standard-user upgrade.
+"""Immutable published Windows distribution -> current distribution, standard-user upgrade.
 
 The baseline archive is SHA256-checked by CI before extraction. Credentials and
 asset bodies stay in process memory; the report contains fixed checks only.
@@ -18,7 +18,10 @@ import time
 from backend.version import APP_VERSION
 from tests.windows_portable_smoke import Acceptance, CheckFailure, require
 
-BASELINE_COMMIT = "7743ac75eb7f27cbc647a4f1630fe13276ebb321"
+BASELINE_COMMITS = {
+    "0.6.0": "7743ac75eb7f27cbc647a4f1630fe13276ebb321",
+    "0.7.0": "3831f9096110096912dec8f5c35fa766b0de8d39",
+}
 
 
 def tree_digest(root):
@@ -34,8 +37,9 @@ def tree_digest(root):
 def run(package, baseline, report):
     require(os.name == "nt" and not ctypes.windll.shell32.IsUserAnAdmin(), "STANDARD_WINDOWS_USER_REQUIRED")
     manifest = json.loads((baseline / "runtime/manifest.json").read_text(encoding="utf-8"))
+    source_version = manifest["application_version"]
     require(
-        manifest["application_version"] == "0.6.0" and manifest["source_commit"] == BASELINE_COMMIT,
+        source_version in BASELINE_COMMITS and manifest["source_commit"] == BASELINE_COMMITS[source_version],
         "PINNED_REAL_BASELINE_REQUIRED",
     )
     require(not (baseline / "data").exists(), "FRESH_BASELINE_REQUIRED")
@@ -109,7 +113,7 @@ def run(package, baseline, report):
 
     before = None
     try:
-        check("real_0_6_first_start", old.start)
+        check("real_0_7_first_start" if source_version == "0.7.0" else "real_0_6_first_start", old.start)
         check("original_account_password_and_asset", old.account_and_crud)
         check("running_source_copy_refused", reject_running_source)
         check("old_services_stopped", old.stopped)
@@ -128,8 +132,8 @@ def run(package, baseline, report):
         report.write_text(
             json.dumps(
                 {
-                    "source_version": "0.6.0",
-                    "source_commit": BASELINE_COMMIT,
+                    "source_version": source_version,
+                    "source_commit": manifest["source_commit"],
                     "target_version": APP_VERSION,
                     "standard_user": True,
                     "network_model_calls": 0,

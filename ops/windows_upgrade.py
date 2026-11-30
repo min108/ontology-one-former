@@ -1,4 +1,4 @@
-"""Stopped-instance 0.5/0.6/0.7 -> 1.0 copy. Never modify or run the old installation.
+"""Offline upgrade from an explicitly supported installed version. Never modify or run the old installation.
 
 The caller owns the new installation's command gate. The old launcher command
 and lifetime locks remain held until a complete private copy is promoted. The

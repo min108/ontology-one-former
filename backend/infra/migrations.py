@@ -9,6 +9,7 @@ import json
 import os
 import re
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
@@ -303,10 +304,31 @@ def run_migrations(
             tenants = store.list_tenants()
             selected = [t for t in tenants if provision_all or table_names(t["db_name"])]
             report("tenants", 0, len(selected))
-            for index, tenant in enumerate(selected, 1):
-                if migrate_database("tenant", tenant["db_name"], tenant_id=tenant["id"]):
-                    migrated.append(tenant["db_name"])
-                report("tenants", index, len(selected))
+            # Each institution owns its schema, database connection and migration lock.
+            # Keep the deployment-wide lease until every in-flight write has finished.
+            if provision_all and len(selected) > 1:
+                with ThreadPoolExecutor(max_workers=4) as pool:
+                    futures = {
+                        pool.submit(migrate_database, "tenant", tenant["db_name"], tenant_id=tenant["id"]): tenant[
+                            "db_name"
+                        ]
+                        for tenant in selected
+                    }
+                    changed = set()
+                    try:
+                        for index, future in enumerate(as_completed(futures), 1):
+                            if future.result():
+                                changed.add(futures[future])
+                            report("tenants", index, len(selected))
+                    finally:
+                        for future in futures:
+                            future.cancel()
+                    migrated.extend(tenant["db_name"] for tenant in selected if tenant["db_name"] in changed)
+            else:
+                for index, tenant in enumerate(selected, 1):
+                    if migrate_database("tenant", tenant["db_name"], tenant_id=tenant["id"]):
+                        migrated.append(tenant["db_name"])
+                    report("tenants", index, len(selected))
             if finalize:
                 finalize()
             state_path().unlink()

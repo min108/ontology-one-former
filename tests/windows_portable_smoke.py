@@ -278,6 +278,14 @@ class Acceptance:
         )
         require(result.get("ready") is True and result.get("api_port") == self.api_port, "START_NOT_READY")
         manifest = json.loads((self.package / "runtime/manifest.json").read_text(encoding="utf-8"))
+        import httpx
+
+        with httpx.Client(trust_env=False, timeout=10) as client:
+            response = client.get(f"http://127.0.0.1:{self.api_port}/api/health")
+            require(
+                response.status_code == 200 and response.json().get("version") == manifest["application_version"],
+                "INSTALLED_HEALTH_VERSION_MISMATCH",
+            )
         if manifest["application_version"] != "0.5.0":
             require(result.get("processes", {}).get("agent", {}).get("alive") is True, "SHARED_AGENT_NOT_RUNNING")
         return result
@@ -393,6 +401,11 @@ class Acceptance:
                 success=False,
             )
             require(result.get("error") == "MIGRATION_FAILED", "COMMITTED_BOOTSTRAP_FAILURE_NOT_REPORTED")
+            progress = self.package / "data/local/migration-progress.json"
+            require(
+                progress.is_file() and json.loads(progress.read_text(encoding="ascii")).get("phase") == "completed",
+                "BOOTSTRAP_COMMIT_CHECKPOINT_NOT_REACHED",
+            )
             require(
                 not (self.package / "data" / "local" / "initialized.json").exists(), "FAILED_BOOTSTRAP_MARKED_READY"
             )

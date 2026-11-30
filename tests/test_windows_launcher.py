@@ -380,6 +380,29 @@ class LauncherTests(unittest.TestCase):
                 ({"ready": True, "service": "other", "version": launcher.APP_VERSION}, False),
                 ({"ready": True, "service": "ontology-agent", "version": "0.5.0"}, False),
                 ({"ready": False, "service": "ontology-agent", "version": launcher.APP_VERSION}, False),
+                ({"ready": 1, "service": "ontology-agent", "version": launcher.APP_VERSION}, False),
+                (
+                    {
+                        "ready": True,
+                        "service": "ontology-agent",
+                        "version": launcher.APP_VERSION,
+                        "durable_worker": True,
+                    },
+                    True,
+                ),
+                (
+                    {
+                        "ready": True,
+                        "service": "ontology-agent",
+                        "version": launcher.APP_VERSION,
+                        "durable_worker": False,
+                    },
+                    False,
+                ),
+                (
+                    {"ready": True, "service": "ontology-agent", "version": launcher.APP_VERSION, "durable_worker": 1},
+                    False,
+                ),
             ):
                 response.read.return_value = json.dumps(value).encode()
                 self.assertEqual(launcher.agent_health("http://127.0.0.1:18000"), expected)

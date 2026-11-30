@@ -38,6 +38,9 @@ from backend.platform_io import (
     secure_open,
 )
 from backend.version import APP_VERSION
+from ops.windows_upgrade import FROM_VERSIONS
+
+UPGRADE_SOURCES = "、".join(FROM_VERSIONS)
 
 LOCAL = ROOT / "data" / "local"
 STATE = LOCAL / "runtime-state.json"
@@ -81,9 +84,9 @@ _ERRORS = {
     "LOCAL_STATE_INVALID": "本安装实例的私有配置不完整或无效；为保护现有数据，未重置数据库凭据。",
     "UPGRADE_SOURCE_BUSY": "请先关闭旧版平台，再重试升级。升级期间旧版不得启动。",
     "UPGRADE_TARGET_NOT_EMPTY": "新版目录已存在 data，未覆盖任何数据。请使用重新解压的完整新版运行包。",
-    "UPGRADE_SOURCE_INVALID": "旧版目录或私有数据校验未通过；未修改旧版数据。请选择已完成初始化的0.5.0、0.6.0或0.7.0运行包目录。",
+    "UPGRADE_SOURCE_INVALID": f"请选择已完成初始化并关闭的旧版运行包目录。支持的来源版本为 {UPGRADE_SOURCES}。",
     "UPGRADE_SOURCE_CHANGED": "复制期间旧版数据发生变化；本次升级已中止，旧版数据保留。",
-    "UPGRADE_UNSUPPORTED": "此升级入口支持0.5.0、0.6.0或0.7.0到1.0.0，并要求两版使用相同固定MySQL运行时。",
+    "UPGRADE_UNSUPPORTED": f"升级到 {APP_VERSION} 需要两版使用相同的 MySQL 运行时。支持的来源版本为 {UPGRADE_SOURCES}。",
     "INTERNAL_ERROR": "启动器未能完成操作；未终止其他程序，也未删除已有数据。",
 }
 
@@ -458,7 +461,13 @@ def agent_health(url):
             if response.status != 200:
                 return False
             data = json.loads(response.read(1025))
-            return data == {"ready": True, "service": "ontology-agent", "version": APP_VERSION}
+            return (
+                isinstance(data, dict)
+                and data.get("ready") is True
+                and data.get("service") == "ontology-agent"
+                and data.get("version") == APP_VERSION
+                and data.get("durable_worker", True) is True
+            )
     except (OSError, ValueError):
         return False
 
@@ -1259,7 +1268,11 @@ def main():
 
                         source = args.source
                         if source is None and not args.non_interactive:
-                            source = Path(input("请粘贴已关闭的0.5.0、0.6.0或0.7.0运行包目录：").strip().strip('"'))
+                            source = Path(
+                                input(f"请输入已关闭的旧版安装目录（{UPGRADE_SOURCES} → {APP_VERSION}） ")
+                                .strip()
+                                .strip('"')
+                            )
                         if source is None:
                             raise LaunchError("UPGRADE_SOURCE_INVALID")
                         try:
