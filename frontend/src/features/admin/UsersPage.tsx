@@ -38,7 +38,7 @@ import {
 import styles from '../identity/Identity.module.css';
 import { AdminStatus } from './AdminStatus';
 
-const roles = ['admin', 'modeler', 'reviewer'] as const;
+const roles = ['admin', 'modeler', 'reviewer', 'viewer', 'analyst'] as const;
 type UserMode = 'create' | 'edit' | 'password' | 'status';
 type UserEdit = { mode: UserMode; target?: User };
 type IdentityQuery<T> = ReturnType<typeof useIdentityQuery<List<T>>>;
@@ -344,7 +344,7 @@ function UserDialog({
               ? { is_active: !target!.is_active }
               : {
                   display_name: form.display_name.trim(),
-                  ...(!own && selectedRole ? { role: selectedRole } : {}),
+                  ...(!own && selectedRole && selectedRole !== target?.role ? { role: selectedRole } : {}),
                 }),
           ...(form.reason.trim() ? { reason: form.reason.trim() } : {}),
         },

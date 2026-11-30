@@ -2,7 +2,7 @@
 
 ## 1 项目与轮次
 
-R4（1.3.0）语义内核补齐，分 A、B 两段交付与验收：范围、裁决 D1–D10 与 A 段动作清单见 `docs/blueprint/rounds/R4-PLAN.md`，任务书为蓝图 §14.4（只做 `SCOPE-TIERS.md` 的基础部分）。界面上位依据仍为 `docs/design/UI-BASELINE.md` 与 `docs/design/benchmarks/`；执行按 `docs/blueprint/EXECUTION-RULES.md` v3（质量第一；交付前独立对抗审查；动作清单逐条断言结果并用反例证明断言能失败；快速层每次推送都运行、不可跳过；真实模型经界面连续 3 次），经验见 `docs/blueprint/LESSONS.md`。门禁接入后汇报主线必须照常走通（R4-PLAN D2）。R4-A 首次验收不通过，A.1 修复后复验有条件通过（`R4-ACCEPTANCE.md` 第 8 节）。B 段（上）（A.2 遗留、机构本体与发布版本、检索）经验收有条件通过（`R4-ACCEPTANCE.md` 第 9 节）。**负责人 2026-11-19 决定功能优先**：先把目标功能全部做出来，再集中测试、修缺陷和打磨。建设期的规矩、路线与交付要求以 `docs/blueprint/BUILD-FIRST-PLAN.md` 为准，与本文件或 `EXECUTION-RULES.md` 冲突处从它；已知问题集中记在 `docs/blueprint/BACKLOG.md`，除挡路或顺手的以外不在建设期修。当前任务是**建设第 1 轮（R4-B 段（下））**：统一要素页、本体目录补齐、知识专栏、新种类草稿编辑、机构本体页与发布版本界面、可见范围与敏感级别、查阅者与分析者账户、承接块、入口切换；启动提示见 `docs/blueprint/rounds/R4-BL-KICKOFF.md`，裁决 D25–D29 见 R4-PLAN。修复包 R4-BU.1 已取消单独成轮，`R4-BU1-KICKOFF.md` 作废。三个旧页面保留为“旧版入口”，本轮不删除。验收材料在 `docs/blueprint/rounds/r4a1-materials/` 与 `r4b-materials/`（不得改写）；守则 §2 第 22–25 条为近两轮新增（新写入口对照既有守卫；改共用测试助手先查调用方；批量与单条两条路都要验；旧数据夹具用真实形状）。Windows 原生流水线已摸底（结果见 STATUS“Windows 原生摸底”）；原生流水线由规划方验收时执行，实施方仍不改该流水线、不建 PR。旧页面操作清单 `R4-B-LEGACY-CHECKLIST.md` 本轮只作参考。真实模型验证由规划方执行（D22）。所有人默认简洁视图。环境模型仅在 `ONTOLOGY_MODEL_FROM_ENV=1` 时覆盖机构配置，只限演示或单机构部署；数字核验规则不放宽。
+建设期按 `docs/blueprint/BUILD-FIRST-PLAN.md` 的八轮路线推进，范围为 `SCOPE-TIERS.md` 的基础项，界面以 `docs/design/UI-BASELINE.md` 为准。R4（1.3.0）的现行任务是 `docs/blueprint/rounds/R4-BL-KICKOFF.md`。原 `EXECUTION-RULES.md` 的深度核验在打磨期恢复。2026-11-30 起，项目负责人授权同一实施方承担规划、实施和核验。产品内的独立审核继续由具有相应权限的不同账号办理。
 
 知元（英文名 Ontology One）是集团本体管理平台。R3（1.2.0）经 R3.1 修复后由 Claude 复验通过（`R3-ACCEPTANCE.md` 第 6 节）。R2（1.1.0）已验收，交接见 `docs/blueprint/rounds/R2-REPORT.md`；CI结论按报告列出的各实际受验提交分别核对；R3原交付两次完整层均失败，修复后按执行守则D1定向补验，不称原交付完整层全绿。R1（1.0.0）已通过独立验收；交付情况见 [STATUS](docs/blueprint/STATUS.md)、[R1 报告](docs/blueprint/rounds/R1-REPORT.md) 与 `docs/blueprint/rounds/R1-PLAN.md` 第 11 节；报告中的规范验证代码提交与最终文档交付提交分别记录。进入任何 worktree 先读 VERSION 并核对起点；默认 main 是旧 demo，不能作为开发基线。
 
@@ -24,10 +24,13 @@ R4（1.3.0）语义内核补齐，分 A、B 两段交付与验收：范围、裁
 
 ## 3 代码地图
 
+- R4-B 下的目录与要素页由 `frontend/src/features/ontology` 承接。目录、要素及专栏在 `backend/capabilities/elements.py`、`collections.py` 读取，编辑走 `element.update_draft`。专栏复用 `backend/asset_catalog.py` 的收录理由与历史版本。发布版本界面为 `InstitutionPage.tsx`。租户迁移 0007 和可信恢复定义 v10 同步维护。
+- 查阅工作台为 `frontend/src/features/home/ReaderHome.tsx`。敏感级别判定见 `backend/security/visibility.py`。已发布要素只开放与该要素实际绑定、经不可变原件核对的引用，进入整份材料仍经材料自己的授权。浏览器主路径见 `e2e/r4b-catalog-library.spec.mjs`。
+
 - R4-B1 的机构归属、提升与依赖由 `backend/kernel/modules.py` 管理。`releases.py` 调用 `release_snapshots.py` 生成差异和冻结条目，独立审核通过后在同一事务更新当前版本。后台批准保存在 `backend/infra/release_snapshot.py`。机构库 0005 对应可信恢复定义 v8。 [办理与恢复实测](docs/blueprint/rounds/R4-B-UPPER-EVIDENCE.md#b1-动作反例和恢复)
 - R4-B2 的可见范围由 `backend/security/visibility.py` 判定。顶部搜索、旧搜索与工具共用 `backend/kernel/search.py`。要素及原文片段在业务事务提交时写入机构自己的检索索引。重建任务与 0006 迁移都使用 `backend/infra/search_index.py`。可信恢复定义 v9 从原始业务数据重建索引。查阅人员的材料页通过同一项 `evidence.trace` 读取分页正文，历史引文按可见引用主体复核。 [检索与语义服务演练](docs/blueprint/rounds/R4-DEMO.md#从原制度检索)
 
-- 已发布规则和原文材料各自授权。卡片、关联、门禁字段和依据追溯按同一权限范围读取，两份材料只公开一份时只能展示那一份的引文。专题和项目从搜索结果归集原件使用材料编号，直接阅读时则使用片段编号和版本。
+- 上半段的历史实现按 D20 分别授权规则和原文材料。下半段引用阅读遵循 D28。卡片、关联、门禁字段和依据追溯按同一权限范围读取，两份材料只公开一份时只能展示那一份的引文。专题和项目从搜索结果归集原件使用材料编号，直接阅读时则使用片段编号和版本。
 
 - R4-A.2 用 `domains/reviews.py` 统一累计上次发布以来的编辑与提交人。核对、旧页、Excel 和经验修订对已存在的内容调用相同的工作面守卫。`domains/build_source_facts.py` 维护系统识别与模型原句的归属，`domains/build_sources.py` 按方案当时的阅读版列出未成条段落。新增写入口的角色、机构、独立审核及专用工作面反例见 [上半段核验附录](docs/blueprint/rounds/R4-B-UPPER-EVIDENCE.md)。
 

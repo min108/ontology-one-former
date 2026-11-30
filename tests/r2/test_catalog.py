@@ -86,4 +86,16 @@ class CatalogMySQL(unittest.TestCase):
         with closing(db.Connection(db._raw_connection(self.names["dept-01"]))) as conn, conn:
             conn.execute("UPDATE entities SET payload=json_set(payload,'$.active_asset',0) WHERE id=?", (ident,))
         self.assertEqual(builder.get("/api/v2/elements/" + ident).status_code, 404)
-        self.assertEqual(builder.get("/api/v2/elements", params={"kind": "material"}).status_code, 422)
+        for params in (
+            {"kind": "material"},
+            {"kind": "material", "pillar": "source", "include_facets": True, "page_size": 1},
+        ):
+            response = builder.get("/api/v2/elements", params=params)
+            self.assertEqual(response.status_code, 200, response.text)
+            items = response.json()["data"]["items"]
+            self.assertTrue(items)
+            self.assertTrue(all(item["kind"] == "material" for item in items))
+            if params.get("include_facets"):
+                catalog = response.json()["data"]
+                self.assertEqual(sum(catalog["facets"]["sensitivity"].values()), catalog["total"])
+        self.assertEqual(builder.get("/api/v2/elements", params={"kind": "unknown"}).status_code, 422)

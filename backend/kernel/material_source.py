@@ -1,6 +1,6 @@
 """Bounded pages of the saved original, scoped separately from its citations and cards."""
 
-from backend import db
+from backend import db, provenance
 from backend.core.errors import ApiError
 from backend.security.context import require_context
 from backend.security.visibility import Scope
@@ -51,6 +51,10 @@ def read_page(
         f"SELECT e.id,e.title,e.status FROM entities e WHERE {where} AND e.id=? AND e.kind='material'",
         (*params, material_id),
     ).fetchone()
+    if not material and citing_entity_id and (anchor_id or chunk_id):
+        from backend.kernel.semantic_evidence import citation_materials
+
+        material = citation_materials(conn, scope, {material_id}).get(material_id)
     if not material:
         raise ApiError("NOT_FOUND")
     if chunk_id or anchor_id or citing_entity_id or citing_relation_id:
@@ -69,7 +73,7 @@ def read_page(
         page = {
             "source_version": anchor["source_version"],
             "version": anchor["version"],
-            "locator": anchor["locator"],
+            "locator": provenance.business_locator(anchor["locator"], anchor["quote"], anchor["position"]),
             "text": anchor["quote"][offset : offset + PAGE_CHARACTERS],
             "total": anchor["end"] - anchor["start"],
         }

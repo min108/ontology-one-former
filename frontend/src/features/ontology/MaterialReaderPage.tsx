@@ -80,10 +80,10 @@ export function MaterialReading({
     >
       <p>
         {page.locator}
-        {(page.version !== null || page.source_version) && (
+        {page.version !== null && (
           <>
             {' '}
-            · {copy.r3_ui_source_version} {page.version ?? page.source_version}
+            · {copy.r3_ui_source_version} {page.version}
           </>
         )}
       </p>

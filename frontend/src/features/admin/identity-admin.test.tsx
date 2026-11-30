@@ -122,7 +122,7 @@ describe('identity administration pages', () => {
     const row = await screen.findByRole('row', { name: /Other/ });
     fireEvent.click(within(row).getByRole('button', { name: terms.actions.identity_edit_user }));
     expect(screen.getByLabelText(terms.labels.identity_role)).toHaveTextContent(terms.roles.viewer);
-    expect(screen.queryByRole('option', { name: terms.roles.viewer })).toBeNull();
+    expect(screen.getByRole('option', { name: terms.roles.viewer })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(terms.labels.identity_name), { target: { value: 'Updated' } });
     fireEvent.click(screen.getByRole('button', { name: terms.actions.identity_review }));
     fireEvent.click(screen.getByRole('button', { name: terms.actions.identity_confirm }));
@@ -153,7 +153,8 @@ describe('identity administration pages', () => {
     fireEvent.change(screen.getByLabelText(terms.labels.filter), { target: { value: 'other' } });
     expect(readWorkspaceGuards().dirtyCount).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: terms.actions.identity_create_user }));
-    expect(screen.queryByRole('option', { name: terms.roles.viewer })).not.toBeInTheDocument();
+    expect(screen.getByRole('option', { name: terms.roles.viewer })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: terms.roles.analyst })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(terms.labels.identity_username), { target: { value: 'ab' } });
     expect(readWorkspaceGuards().dirtyCount).toBe(1);
     expect(screen.getByRole('button', { name: terms.actions.identity_review })).toBeDisabled();

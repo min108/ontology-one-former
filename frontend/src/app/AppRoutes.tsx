@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Route, Routes, useNavigate } from 'react-router-dom';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Loading } from '@legacy/components/ui';
 import { LegacyBlock } from '../ui/LegacyBlock';
 import { StateBlock } from '../ui/StateBlock';
@@ -8,11 +8,19 @@ import { LegacyPage } from './LegacyPage';
 import { EntityDossierRoute } from './EntityDossierRoute';
 import { LegacyRedirect } from './LegacyRedirect';
 import { WorkspaceLanding } from './WorkspaceLanding';
-import { primaryNavigation, secondaryNavigation, type NavigationPrincipal } from './navigation';
+import {
+  isReadingRole,
+  primaryNavigation,
+  readerPathAllowed,
+  secondaryNavigation,
+  type NavigationPrincipal,
+} from './navigation';
 
 const IntakePage = lazy(() => import('../features/build/IntakePage'));
 const CatalogPage = lazy(() => import('../features/ontology/CatalogPage'));
 const ElementPage = lazy(() => import('../features/ontology/ElementPage'));
+const InstitutionPage = lazy(() => import('../features/ontology/InstitutionPage'));
+const CollectionsPage = lazy(() => import('../features/ontology/CollectionsPage'));
 const MaterialReaderPage = lazy(() => import('../features/ontology/MaterialReaderPage'));
 const ChangesetPage = lazy(() => import('../features/build/ChangesetPage'));
 const ReviewsPage = lazy(() => import('../features/build/ReviewsPage'));
@@ -74,12 +82,14 @@ export const completedAdministration = new Set([
 
 export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const forbidden = (
     <StateBlock
       state="forbidden"
       action={{ label: terms.actions.shell_back_home, onClick: () => navigate('/') }}
     />
   );
+  if (isReadingRole(principal.role) && !readerPathAllowed(pathname)) return forbidden;
   return (
     <Suspense
       fallback={
@@ -91,6 +101,10 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/ontology/catalog" element={<CatalogPage />} />
+        <Route path="/ontology/institution" element={<InstitutionPage />} />
+        <Route path="/ontology/institution/common" element={<InstitutionPage publicPart />} />
+        <Route path="/ontology/collections" element={<CollectionsPage />} />
+        <Route path="/ontology/collections/:id" element={<CollectionsPage />} />
         <Route path="/ontology/elements/:id" element={<ElementPage />} />
         <Route
           path="/materials/:id"

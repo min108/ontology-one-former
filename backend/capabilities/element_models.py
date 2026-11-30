@@ -36,6 +36,7 @@ class ElementListData(TypedDict):
     total: int
     page: NotRequired[int]
     page_size: NotRequired[int]
+    facets: NotRequired[dict[str, dict[str, int]]]
 
 
 class ElementListResult(StrictModel):
@@ -60,6 +61,10 @@ class ElementEntity(TypedDict):
     status: str
     version: int
     domain: str | None
+    summary: NotRequired[str | None]
+    _meta: NotRequired[dict[str, JsonValue]]
+    relations: NotRequired[dict[str, list[dict[str, JsonValue]]]]
+    restricted_count: NotRequired[int]
     payload: Annotated[dict[str, JsonValue], BeforeValidator(legacy_payload)]
     activities: list[ElementActivity]
 
@@ -72,6 +77,7 @@ class ElementVersion(TypedDict):
     created_at: str
     reason: NotRequired[str | None]
     change_note: NotRequired[str | None]
+    snapshot: NotRequired[dict[str, JsonValue]]
 
 
 class ElementCard(TypedDict):
@@ -102,6 +108,9 @@ class ElementDetail(TypedDict):
     can_edit: bool
     gates: NotRequired[GateResult]
     applicability_options: NotRequired[list[ApplicabilityOption]]
+    draft_properties: NotRequired[dict[str, dict[str, JsonValue]]]
+    sharing: NotRequired[str]
+    can_set_visibility: NotRequired[bool]
 
 
 class ElementDetailResult(StrictModel):

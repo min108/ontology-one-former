@@ -140,5 +140,5 @@ it('hides headings and pagination for an empty catalog and can clear the search'
   expect(screen.queryByRole('table')).not.toBeInTheDocument();
   expect(screen.queryByRole('columnheader')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: terms.labels.r3_main_catalog_clear }));
-  expect(screen.getByTestId('catalog-location')).toHaveTextContent('/ontology/catalog?q=&kind=&page=1');
+  expect(screen.getByTestId('catalog-location').textContent).toBe('/ontology/catalog');
 });

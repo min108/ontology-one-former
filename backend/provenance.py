@@ -6,6 +6,7 @@ new reading revisions never delete them or redirect historical references.
 
 from __future__ import annotations
 import hashlib, json, uuid
+import re
 from .db import now
 from fastapi import HTTPException
 
@@ -193,6 +194,20 @@ def _ref(anchor, chunk_id=None, extra=None):
     return value
 
 
+def business_locator(locator, quote, position=None):
+    parts = [
+        part.strip()
+        for part in re.split(r"[·；]", locator or "")
+        if part.strip() and not re.fullmatch(r"原文第\s*\d+\s*[–—-]\s*\d+\s*字|阅读版\s*\d+", part.strip())
+    ]
+    if parts:
+        return " · ".join(parts)
+    clause = re.match(r"\s*(第[零〇一二三四五六七八九十百千万两\d]+条(?:之[零一二三四五六七八九十\d]+)?)", quote or "")
+    if clause:
+        return clause[1]
+    return f"第 {position} 段" if isinstance(position, int) and position > 0 else "所引原句"
+
+
 def chunk_refs_for_version(conn, material_id, source, chunk_ids):
     """Read confirmed whole-chunk anchors without creating or relocating history."""
     selected = set(chunk_ids)
@@ -200,7 +215,7 @@ def chunk_refs_for_version(conn, material_id, source, chunk_ids):
         return []
     refs = []
     for row in conn.execute(
-        "SELECT a.*, c.chunk_id FROM source_anchors a JOIN chunk_anchors c ON c.anchor_id=a.id "
+        "SELECT a.*, c.chunk_id,ch.position FROM source_anchors a JOIN chunk_anchors c ON c.anchor_id=a.id "
         "JOIN chunks ch ON ch.id=c.chunk_id WHERE a.material_id=? AND a.source_version=? AND ch.material_id=? "
         "ORDER BY a.start,a.end,c.chunk_id",
         (material_id, source["id"], material_id),
@@ -208,7 +223,12 @@ def chunk_refs_for_version(conn, material_id, source, chunk_ids):
         if row["chunk_id"] in selected:
             quote = source["text"][row["start"] : row["end"]]
             if quote.strip():
-                refs.append(_ref({**dict(row), "quote": quote}, row["chunk_id"]))
+                anchor = {
+                    **dict(row),
+                    "quote": quote,
+                    "locator": business_locator(row["locator"], quote, row["position"]),
+                }
+                refs.append(_ref(anchor, row["chunk_id"]))
     return refs
 
 

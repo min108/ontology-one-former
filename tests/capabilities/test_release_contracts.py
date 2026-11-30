@@ -23,6 +23,7 @@ ACTIONS = {
     "module.move_elements": {"source_module_id": "MOD-S", "target_module_id": "MOD-DEFAULT", "entity_ids": ["asset"]},
     "release.create_draft": {"module_id": "MOD-DEFAULT"},
     "release.submit": {"release_id": "RLS-A"},
+    "release.discard_draft": {"release_id": "RLS-A"},
     "release.publish": {"release_id": "RLS-A"},
     "release.withdraw": {"release_id": "RLS-A"},
 }
@@ -57,7 +58,13 @@ class ReleaseContracts(unittest.TestCase):
         )
 
     def test_only_stored_target_owner_receives_scoped_permission(self) -> None:
-        for ident in ("module.save", "module.move_elements", "release.create_draft", "release.submit"):
+        for ident in (
+            "module.save",
+            "module.move_elements",
+            "release.create_draft",
+            "release.submit",
+            "release.discard_draft",
+        ):
             with (
                 self.subTest(ident=ident),
                 patch("backend.capabilities.registry.check_all", side_effect=RuntimeError("admitted")),

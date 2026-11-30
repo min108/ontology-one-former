@@ -45,6 +45,11 @@ class ContractTests(unittest.TestCase):
                 "element.start_revision",
                 "element.restore_version",
                 "element.discard_draft",
+                "element.archive",
+                "collection.list",
+                "collection.get",
+                "collection.create",
+                "collection.manage_member",
                 "relation.propose",
                 "relation.decide",
                 "semantic.describe",
@@ -55,6 +60,7 @@ class ContractTests(unittest.TestCase):
                 "module.move_elements",
                 "release.create_draft",
                 "release.submit",
+                "release.discard_draft",
                 "release.publish",
                 "release.withdraw",
                 "model.configure",
@@ -102,7 +108,17 @@ class ContractTests(unittest.TestCase):
             self.assertEqual(
                 item.effect,
                 "state_change"
-                if mutation or item.id in {"element.submit_draft", "module.move_elements", "release.submit"}
+                if mutation
+                or item.id
+                in {
+                    "collection.create",
+                    "collection.manage_member",
+                    "element.submit_draft",
+                    "element.archive",
+                    "module.move_elements",
+                    "release.submit",
+                    "release.discard_draft",
+                }
                 else "write_draft"
                 if draft
                 else "propose"
@@ -114,7 +130,16 @@ class ContractTests(unittest.TestCase):
                 if mutation or item.id == "backup.export"
                 else "L2"
                 if item.id
-                in {"changeset.apply_and_submit", "element.submit_draft", "module.move_elements", "release.submit"}
+                in {
+                    "changeset.apply_and_submit",
+                    "element.archive",
+                    "collection.create",
+                    "collection.manage_member",
+                    "element.submit_draft",
+                    "module.move_elements",
+                    "release.submit",
+                    "release.discard_draft",
+                }
                 else "L1"
                 if draft or proposal
                 else "L0"
@@ -132,6 +157,11 @@ class ContractTests(unittest.TestCase):
             "element.start_revision": ("build.edit",),
             "element.restore_version": ("build.edit",),
             "element.discard_draft": ("build.edit",),
+            "element.archive": ("review.decide",),
+            "collection.list": (),
+            "collection.get": (),
+            "collection.create": ("build.edit",),
+            "collection.manage_member": ("build.edit",),
             "relation.propose": ("build.edit",),
             "relation.decide": ("review.decide",),
             "semantic.describe": (),
@@ -147,6 +177,7 @@ class ContractTests(unittest.TestCase):
             "module.move_elements": ("module.manage",),
             "release.create_draft": ("module.manage",),
             "release.submit": ("module.manage",),
+            "release.discard_draft": ("module.manage",),
             "release.publish": ("review.decide",),
             "release.withdraw": ("review.decide",),
         }
@@ -209,6 +240,14 @@ class ContractTests(unittest.TestCase):
                                     "reason": "Restore",
                                 },
                                 "element.discard_draft": {"entity_id": "entity", "version": 1, "reason": "Discard"},
+                                "collection.get": {"collection_id": "shelf"},
+                                "collection.create": {"title": "Sample"},
+                                "collection.manage_member": {
+                                    "collection_id": "shelf",
+                                    "asset_id": "article",
+                                    "reason": "Included",
+                                },
+                                "element.archive": {"entity_id": "entity", "version": 1, "reason": "Archive"},
                                 "relation.propose": {
                                     "source": "source",
                                     "target": "target",
@@ -241,6 +280,7 @@ class ContractTests(unittest.TestCase):
                                 },
                                 "release.create_draft": {"module_id": "MOD-DEFAULT"},
                                 "release.submit": {"release_id": "RLS-a1234567"},
+                                "release.discard_draft": {"release_id": "RLS-a1234567"},
                                 "release.publish": {"release_id": "RLS-a1234567"},
                                 "release.withdraw": {"release_id": "RLS-a1234567"},
                                 "model.configure": {"base_url": "https://model.test/anthropic", "model": "test"},

@@ -21,7 +21,7 @@ export function commandsFor(access: CommandAccess): HomeCommand[] {
       href: '/datasets?upload=1',
       allowed: access.canEdit,
     },
-    { id: 'assets', label: terms.labels.home_command_assets, href: '/assets' },
+    { id: 'assets', label: terms.labels.r2_catalog_title, href: '/ontology/catalog' },
     { id: 'methods', label: terms.labels.home_command_methods, href: '/applications' },
     { id: 'work', label: terms.labels.home_command_work, href: '/work?status=active' },
     { id: 'projects', label: terms.labels.home_command_projects, href: '/projects' },

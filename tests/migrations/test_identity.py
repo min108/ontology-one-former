@@ -331,7 +331,7 @@ class IdentityMigration(unittest.TestCase):
         data = store.session_payload(p, raw)
         self.assertEqual(set(data["permissions"]), {"manage_users", "manage_grants", "can_edit", "can_review"})
         self.assertTrue(all(type(value) is bool for value in data["permissions"].values()))
-        self.assertEqual({r["id"] for r in data["roles"]}, {"admin", "modeler", "reviewer"})
+        self.assertEqual({r["id"] for r in data["roles"]}, {"admin", "modeler", "reviewer", "viewer", "analyst"})
         self.assertIn("admin.org", data["permission_keys"])
 
     def test_audit_new_hq_only_old_local_behavior_preserved(self) -> None:
@@ -346,17 +346,22 @@ class IdentityMigration(unittest.TestCase):
         for row in result["items"]:
             self.assertEqual((row["actor_id"], row["action"], row["outcome"]), (p.user_id, "login", "success"))
 
-    def test_new_roles_rejected_by_store_create_and_update(self) -> None:
+    def test_reader_accounts_can_log_in_after_creation_and_role_change(self) -> None:
         self.prepare()
-        p, _ = self.login()
-        target, _ = self.login("fixture.admin")
+        admin, _ = self.login()
         for role in ("viewer", "analyst"):
-            with self.subTest(role=role), self.assertRaises(HTTPException):
-                store.create_user(
-                    p, username="forbidden", display_name="", tenant_id="hq", role=role, password="ForbiddenPassword9!"
-                )
-            with self.subTest(role=role), self.assertRaises(HTTPException):
-                store.update_user(p, target.user_id, {"role": role})
+            name = "reader." + role
+            ident = store.create_user(
+                admin, username=name, display_name=name, tenant_id="hq", role=role, password="ReaderPassword9!"
+            )
+            person, token = self.login(name, "ReaderPassword9!")
+            self.assertEqual(person.role, role)
+            self.assertNotIn("draft.read", store.session_payload(person, token)["permission_keys"])
+            store.update_user(admin, ident, {"role": "analyst" if role == "viewer" else "viewer"})
+            updated, _ = self.login(name, "ReaderPassword9!")
+            self.assertNotEqual(person.role, updated.role)
+            with self.assertRaises(HTTPException):
+                store.update_user(admin, ident, {"role": "unknown"})
 
     def test_readonly_pref_write_is_denied(self) -> None:
         self.prepare()

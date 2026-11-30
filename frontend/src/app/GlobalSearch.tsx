@@ -11,6 +11,7 @@ import { commandsFor, matchingCommands } from '../features/home/commands';
 import { readRecent } from '../features/home/recent';
 import { requestRouteNavigation } from './guardedNavigation';
 import { elementHref } from '../features/ontology/elementHref';
+import { isReadingRole, readerPathAllowed } from './navigation';
 
 type SearchItem = OmniboxItem & { href: string };
 function object(value: unknown): Record<string, unknown> {
@@ -19,7 +20,7 @@ function object(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 /** Validate search rows and construct local destinations from their identifiers. */
-export function parseSearchItems(value: unknown, query = ''): SearchItem[] {
+export function parseSearchItems(value: unknown, query = '', reader = false): SearchItem[] {
   const rows = object(value).items;
   if (!Array.isArray(rows)) throw new Error(terms.labels.global_search_failed);
   const seen = new Set<string>();
@@ -53,7 +54,7 @@ export function parseSearchItems(value: unknown, query = ''): SearchItem[] {
           : terms.labels.unknown_status
         : '';
     const kind = Object.hasOwn(kinds, item.kind) ? kinds[item.kind] : terms.labels.unknown_kind;
-    let href = elementHref(item.id, item.kind);
+    let href = elementHref(item.id, item.kind, reader);
     if (item.doc_type === 'chunk') {
       if (
         typeof item.entity_id !== 'string' ||
@@ -120,6 +121,7 @@ function WorkspaceSearch({
   };
   const canSearchGroup = useSessionStore((state) => state.permission_keys.includes('federation.read'));
   const session = useSessionStore((state) => state.session);
+  const reader = isReadingRole(session?.user.role);
   const [value, setValue] = useState(initialValue);
   const [debounced, setDebounced] = useState('');
   const text = value.trim();
@@ -135,15 +137,19 @@ function WorkspaceSearch({
       canReview: !!session?.permissions.can_review && !session.workspace.readonly,
       manageUsers: !!session?.permissions.manage_users,
       federation: canSearchGroup,
-    }),
+    }).filter((command) => !reader || readerPathAllowed(command.href.split('?')[0])),
     text,
   );
-  const recent = session ? readRecent({ userId: session.user.id, tenantId, scopeKey }) : [];
+  const recent = session && !reader ? readRecent({ userId: session.user.id, tenantId, scopeKey }) : [];
   const query = useQuery(
     {
       queryKey: workspaceQueryKey(tenantId, scopeKey, 'semantic.search', debounced),
       queryFn: async ({ signal }) =>
-        parseSearchItems(await invokeCapability('semantic.search', { q: debounced }, { signal }), debounced),
+        parseSearchItems(
+          await invokeCapability('semantic.search', { q: debounced }, { signal }),
+          debounced,
+          reader,
+        ),
       enabled: ready,
       retry: false,
     },

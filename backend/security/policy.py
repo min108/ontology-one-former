@@ -245,6 +245,8 @@ V2_RULES = (
     ("GET", "/api/v2/modules/{module_id}/releases", ()),
     ("GET", "/api/v2/releases/{release_id}", ()),
     ("GET", "/api/v2/elements", ()),
+    ("GET", "/api/v2/knowledge/collections", ()),
+    ("GET", "/api/v2/knowledge/collections/{collection_id}", ()),
     ("GET", "/api/v2/elements/{id}", ()),
     ("GET", "/api/v2/elements/{id}/passage", ()),
     ("GET", "/api/v2/materials/{id}/source", ()),

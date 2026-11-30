@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 import os
+import shutil
 import unittest
 import zipfile
 from contextlib import closing
@@ -183,7 +184,7 @@ class SearchMigration(unittest.TestCase):
             _, checked = backup.verify_upgrade_backup(archive)
             persisted = checked[database]
             self.assertEqual(
-                recovery_schema.validate_schema(persisted, "tenant"), recovery_schema.trusted_schema("tenant", 9)
+                recovery_schema.validate_schema(persisted, "tenant"), recovery_schema.trusted_schema("tenant")
             )
             self.assertEqual(persisted["tables"]["search_index"], [])
             self.assertIn("内部报告保密文字", backup.canonical(persisted["tables"]["artifacts"]))
@@ -252,9 +253,18 @@ class SearchMigration(unittest.TestCase):
         database = names["dept-01"]
         v8 = backup.snapshot_database(database)
         self.assertEqual(recovery_schema.validate_schema(v8, "tenant"), recovery_schema.trusted_schema("tenant", 8))
-        migrations.run_migrations()
+        migration = next((migrations.ROOT / "tenant").glob("0006_*.py"))
+        shutil.copy2(migration, prefix / "tenant" / migration.name)
+        with patch.object(migrations, "ROOT", prefix):
+            migrations.run_migrations()
         v9 = backup.snapshot_database(database)
         self.assertEqual(recovery_schema.validate_schema(v9, "tenant"), recovery_schema.trusted_schema("tenant", 9))
+        migrations.run_migrations()
+        current = backup.snapshot_database(database)
+        self.assertEqual(recovery_schema.validate_schema(current, "tenant"), recovery_schema.trusted_schema("tenant"))
+        current["ddl"]["ont_releases"] = v9["ddl"]["ont_releases"]
+        with self.assertRaises(ValueError):
+            recovery_schema.validate_schema(current, "tenant")
         for field in ("tables", "ddl", "columns"):
             v8[field]["search_index"] = v9[field]["search_index"]
         with self.assertRaises(ValueError):

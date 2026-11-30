@@ -146,7 +146,7 @@ class MaterialReaderHTTP(unittest.TestCase):
         self.assertEqual(
             (selected["text"], selected["offset"], selected["total"]), (anchor["quote"][3:], 3, len(anchor["quote"]))
         )
-        self.assertEqual(selected["locator"], anchor["locator"])
+        self.assertEqual(selected["locator"], "第 1 段")
         self.rejected(reader.get(path, params={**selectors, "source_version": "wrong"}), 404)
         self.rejected(reader.get(path, params={**selectors, "offset": len(anchor["quote"]) + 1}), 422)
 

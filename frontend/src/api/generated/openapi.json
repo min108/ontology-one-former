@@ -1100,6 +1100,182 @@
         "title": "ChangesetGet",
         "type": "object"
       },
+      "Chapter": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "content"
+        ],
+        "title": "Chapter",
+        "type": "object"
+      },
+      "CollectionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "intro": {
+            "default": "",
+            "maxLength": 5000,
+            "title": "Intro",
+            "type": "string"
+          },
+          "project_id": {
+            "default": "",
+            "maxLength": 191,
+            "title": "Project Id",
+            "type": "string"
+          },
+          "scope": {
+            "default": "topic",
+            "enum": [
+              "topic",
+              "project"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "CollectionCreate",
+        "type": "object"
+      },
+      "CollectionGet": {
+        "additionalProperties": false,
+        "properties": {
+          "article_id": {
+            "default": "",
+            "maxLength": 191,
+            "title": "Article Id",
+            "type": "string"
+          },
+          "collection_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Collection Id",
+            "type": "string"
+          },
+          "page": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "default": 24,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "state": {
+            "default": "published",
+            "enum": [
+              "published",
+              "working",
+              "all"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection_id"
+        ],
+        "title": "CollectionGet",
+        "type": "object"
+      },
+      "CollectionMember": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "default": "add",
+            "enum": [
+              "add",
+              "remove"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "asset_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "collection_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Collection Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection_id",
+          "asset_id",
+          "reason"
+        ],
+        "title": "CollectionMember",
+        "type": "object"
+      },
+      "CollectionQuery": {
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "default": 24,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "q": {
+            "default": "",
+            "maxLength": 250,
+            "title": "Q",
+            "type": "string"
+          },
+          "view": {
+            "default": "topic",
+            "enum": [
+              "topic",
+              "project",
+              "experience"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "title": "CollectionQuery",
+        "type": "object"
+      },
       "ConfirmFacts": {
         "additionalProperties": false,
         "properties": {
@@ -1643,14 +1819,32 @@
             "title": "Can Edit",
             "type": "boolean"
           },
+          "can_set_visibility": {
+            "title": "Can Set Visibility",
+            "type": "boolean"
+          },
           "card": {
             "$ref": "#/components/schemas/ElementCard"
+          },
+          "draft_properties": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "title": "Draft Properties",
+            "type": "object"
           },
           "entity": {
             "$ref": "#/components/schemas/ElementEntity"
           },
           "gates": {
             "$ref": "#/components/schemas/GateResult"
+          },
+          "sharing": {
+            "title": "Sharing",
+            "type": "string"
           },
           "versions": {
             "items": {
@@ -1685,6 +1879,13 @@
       "ElementEntity": {
         "additionalProperties": true,
         "properties": {
+          "_meta": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Meta",
+            "type": "object"
+          },
           "activities": {
             "items": {
               "$ref": "#/components/schemas/ElementActivity"
@@ -1718,9 +1919,37 @@
             "title": "Payload",
             "type": "object"
           },
+          "relations": {
+            "additionalProperties": {
+              "items": {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "title": "Relations",
+            "type": "object"
+          },
+          "restricted_count": {
+            "title": "Restricted Count",
+            "type": "integer"
+          },
           "status": {
             "title": "Status",
             "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
           },
           "title": {
             "title": "Title",
@@ -1763,21 +1992,66 @@
       "ElementList": {
         "additionalProperties": false,
         "properties": {
+          "asset_source": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Asset Source",
+            "type": "string"
+          },
+          "authority": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Authority",
+            "type": "string"
+          },
+          "basis": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Basis",
+            "type": "string"
+          },
+          "category": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Category",
+            "type": "string"
+          },
+          "domain": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Domain",
+            "type": "string"
+          },
+          "history": {
+            "default": "current",
+            "enum": [
+              "current",
+              "all"
+            ],
+            "title": "History",
+            "type": "string"
+          },
+          "include_facets": {
+            "default": false,
+            "title": "Include Facets",
+            "type": "boolean"
+          },
           "kind": {
             "default": "",
-            "enum": [
-              "",
-              "data",
-              "rule",
-              "skill",
-              "knowledge",
-              "term",
-              "object_type",
-              "link_type",
-              "metric",
-              "process"
-            ],
+            "maxLength": 64,
             "title": "Kind",
+            "type": "string"
+          },
+          "module_id": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Module Id",
+            "type": "string"
+          },
+          "ownership": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Ownership",
             "type": "string"
           },
           "page": {
@@ -1793,10 +2067,80 @@
             "title": "Page Size",
             "type": "integer"
           },
+          "pillar": {
+            "anyOf": [
+              {
+                "enum": [
+                  "asset",
+                  "identity",
+                  "source",
+                  "event",
+                  "aux",
+                  "all"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pillar"
+          },
           "q": {
             "default": "",
             "maxLength": 300,
             "title": "Q",
+            "type": "string"
+          },
+          "record_type": {
+            "default": "",
+            "enum": [
+              "",
+              "analysis_run"
+            ],
+            "title": "Record Type",
+            "type": "string"
+          },
+          "rule_type": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Rule Type",
+            "type": "string"
+          },
+          "sensitivity": {
+            "default": "",
+            "enum": [
+              "",
+              "public",
+              "internal",
+              "sensitive",
+              "restricted"
+            ],
+            "title": "Sensitivity",
+            "type": "string"
+          },
+          "skill_type": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Skill Type",
+            "type": "string"
+          },
+          "source_kind": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "status": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Status",
+            "type": "string"
+          },
+          "subcategory": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Subcategory",
             "type": "string"
           }
         },
@@ -1806,6 +2150,16 @@
       "ElementListData": {
         "additionalProperties": true,
         "properties": {
+          "facets": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "title": "Facets",
+            "type": "object"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/ElementListItem"
@@ -1933,6 +2287,23 @@
             ],
             "title": "Provider Note"
           },
+          "sensitivity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "public",
+                  "internal",
+                  "sensitive",
+                  "restricted"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sensitivity"
+          },
           "valid_from": {
             "anyOf": [
               {
@@ -1964,6 +2335,34 @@
       "ElementPayloadFields": {
         "additionalProperties": false,
         "properties": {
+          "aggregations": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aggregations"
+          },
+          "aliases": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aliases"
+          },
           "applies_to_id": {
             "anyOf": [
               {
@@ -1975,6 +2374,34 @@
             ],
             "title": "Applies To Id"
           },
+          "article_sections": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Article Sections"
+          },
+          "authority_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Note"
+          },
           "boundary": {
             "anyOf": [
               {
@@ -1985,6 +2412,28 @@
               }
             ],
             "title": "Boundary"
+          },
+          "cardinality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cardinality"
+          },
+          "caveats": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caveats"
           },
           "conditions": {
             "anyOf": [
@@ -2000,6 +2449,50 @@
             ],
             "title": "Conditions"
           },
+          "constraints": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Constraints"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "datatype": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datatype"
+          },
+          "default_aggregation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Aggregation"
+          },
           "definition": {
             "anyOf": [
               {
@@ -2011,7 +2504,21 @@
             ],
             "title": "Definition"
           },
-          "exceptions": {
+          "dimensions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dimensions"
+          },
+          "domain_code": {
             "anyOf": [
               {
                 "type": "string"
@@ -2020,7 +2527,77 @@
                 "type": "null"
               }
             ],
+            "title": "Domain Code"
+          },
+          "duties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duties"
+          },
+          "end_result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Result"
+          },
+          "examples": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Examples"
+          },
+          "exceptions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Exceptions"
+          },
+          "extends": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extends"
           },
           "formula": {
             "anyOf": [
@@ -2047,6 +2624,59 @@
             ],
             "title": "Grain"
           },
+          "identity": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Identity"
+          },
+          "implements": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Implements"
+          },
+          "inverse_verb": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inverse Verb"
+          },
+          "join": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Join"
+          },
           "judgement": {
             "anyOf": [
               {
@@ -2061,7 +2691,24 @@
             ],
             "title": "Judgement"
           },
-          "scope": {
+          "not_to_confuse": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not To Confuse"
+          },
+          "object_type": {
             "anyOf": [
               {
                 "type": "string"
@@ -2070,7 +2717,172 @@
                 "type": "null"
               }
             ],
+            "title": "Object Type"
+          },
+          "obligation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Obligation"
+          },
+          "org_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id"
+          },
+          "party_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Type"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Properties"
+          },
+          "refers_to": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refers To"
+          },
+          "reports_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reports To"
+          },
+          "roles": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roles"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Scope"
+          },
+          "source_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Type"
+          },
+          "stages": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stages"
+          },
+          "steps": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steps"
+          },
+          "target_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Type"
           },
           "test_cases": {
             "anyOf": [
@@ -2088,6 +2900,39 @@
               }
             ],
             "title": "Test Cases"
+          },
+          "title_property": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Property"
+          },
+          "trigger": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger"
+          },
+          "unified_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unified Code"
           },
           "unit": {
             "anyOf": [
@@ -2110,6 +2955,17 @@
               }
             ],
             "title": "Usage Conditions"
+          },
+          "verb": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verb"
           }
         },
         "title": "ElementPayloadFields",
@@ -2369,6 +3225,13 @@
               }
             ],
             "title": "Reason"
+          },
+          "snapshot": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Snapshot",
+            "type": "object"
           },
           "version": {
             "title": "Version",
@@ -5188,7 +6051,8 @@
               "draft",
               "candidate",
               "published",
-              "withdrawn"
+              "withdrawn",
+              "discarded"
             ],
             "title": "Status",
             "type": "string"
@@ -5539,7 +6403,8 @@
               "draft",
               "candidate",
               "published",
-              "withdrawn"
+              "withdrawn",
+              "discarded"
             ],
             "title": "Status",
             "type": "string"
@@ -5778,7 +6643,8 @@
               "draft",
               "candidate",
               "published",
-              "withdrawn"
+              "withdrawn",
+              "discarded"
             ],
             "title": "Status",
             "type": "string"
@@ -6731,6 +7597,260 @@
         "title": "SemanticTarget",
         "type": "object"
       },
+      "ShelfArticle": {
+        "additionalProperties": false,
+        "properties": {
+          "current_version": {
+            "title": "Current Version",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "status",
+          "version",
+          "current_version",
+          "reason"
+        ],
+        "title": "ShelfArticle",
+        "type": "object"
+      },
+      "ShelfChange": {
+        "additionalProperties": false,
+        "properties": {
+          "collection_id": {
+            "title": "Collection Id",
+            "type": "string"
+          },
+          "unchanged": {
+            "default": false,
+            "title": "Unchanged",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "collection_id"
+        ],
+        "title": "ShelfChange",
+        "type": "object"
+      },
+      "ShelfDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "collection": {
+            "$ref": "#/components/schemas/ShelfEntry"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "intro": {
+            "title": "Intro",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShelfArticle"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShelfReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "enum": [
+              "topic",
+              "project"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "collection",
+          "intro",
+          "scope",
+          "counts",
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "ShelfDetail",
+        "type": "object"
+      },
+      "ShelfEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "status",
+          "version"
+        ],
+        "title": "ShelfEntry",
+        "type": "object"
+      },
+      "ShelfList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShelfEntry"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "ShelfList",
+        "type": "object"
+      },
+      "ShelfReading": {
+        "additionalProperties": false,
+        "properties": {
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/Chapter"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "current_version": {
+            "title": "Current Version",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "status",
+          "version",
+          "current_version",
+          "reason",
+          "content",
+          "chapters"
+        ],
+        "title": "ShelfReading",
+        "type": "object"
+      },
       "SystemMetadata": {
         "additionalProperties": false,
         "properties": {
@@ -7229,7 +8349,9 @@
             "enum": [
               "admin",
               "modeler",
-              "reviewer"
+              "reviewer",
+              "viewer",
+              "analyst"
             ],
             "title": "Role",
             "type": "string"
@@ -7359,7 +8481,9 @@
                 "enum": [
                   "admin",
                   "modeler",
-                  "reviewer"
+                  "reviewer",
+                  "viewer",
+                  "analyst"
                 ],
                 "type": "string"
               },
@@ -8144,10 +9268,22 @@
                     "$ref": "#/components/schemas/ReleaseSubmit"
                   },
                   {
+                    "$ref": "#/components/schemas/ReleaseTarget"
+                  },
+                  {
                     "$ref": "#/components/schemas/ReleasePublish"
                   },
                   {
-                    "$ref": "#/components/schemas/ReleaseTarget"
+                    "$ref": "#/components/schemas/CollectionQuery"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CollectionGet"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CollectionCreate"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CollectionMember"
                   }
                 ],
                 "title": "Body"
@@ -8233,6 +9369,15 @@
                     },
                     {
                       "$ref": "#/components/schemas/ReleasePublication"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ShelfList"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ShelfDetail"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ShelfChange"
                     }
                   ],
                   "title": "Response Invoke Api V2 Capabilities  Id  Invoke Post"
@@ -8589,6 +9734,7 @@
             "required": false,
             "schema": {
               "default": "",
+              "maxLength": 300,
               "title": "Q",
               "type": "string"
             }
@@ -8599,8 +9745,220 @@
             "required": false,
             "schema": {
               "default": "",
+              "maxLength": 64,
               "title": "Kind",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pillar",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "asset",
+                    "identity",
+                    "source",
+                    "event",
+                    "aux",
+                    "all"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pillar"
+            }
+          },
+          {
+            "in": "query",
+            "name": "module_id",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 64,
+              "title": "Module Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "history",
+            "required": false,
+            "schema": {
+              "default": "current",
+              "enum": [
+                "current",
+                "all"
+              ],
+              "title": "History",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 64,
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source_kind",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 64,
+              "title": "Source Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "domain",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 255,
+              "title": "Domain",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "record_type",
+            "required": false,
+            "schema": {
+              "default": "",
+              "enum": [
+                "",
+                "analysis_run"
+              ],
+              "title": "Record Type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 255,
+              "title": "Category",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subcategory",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 255,
+              "title": "Subcategory",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "authority",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 255,
+              "title": "Authority",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "basis",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 500,
+              "title": "Basis",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "asset_source",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 255,
+              "title": "Asset Source",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ownership",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 255,
+              "title": "Ownership",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "rule_type",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 255,
+              "title": "Rule Type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skill_type",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 255,
+              "title": "Skill Type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sensitivity",
+            "required": false,
+            "schema": {
+              "default": "",
+              "enum": [
+                "",
+                "public",
+                "internal",
+                "sensitive",
+                "restricted"
+              ],
+              "title": "Sensitivity",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_facets",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Facets",
+              "type": "boolean"
             }
           },
           {
@@ -8609,6 +9967,7 @@
             "required": false,
             "schema": {
               "default": 1,
+              "minimum": 1,
               "title": "Page",
               "type": "integer"
             }
@@ -8619,6 +9978,8 @@
             "required": false,
             "schema": {
               "default": 25,
+              "maximum": 100,
+              "minimum": 1,
               "title": "Page Size",
               "type": "integer"
             }
@@ -8823,6 +10184,169 @@
           }
         },
         "summary": "Grants"
+      }
+    },
+    "/api/v2/knowledge/collections": {
+      "get": {
+        "operationId": "collections_api_v2_knowledge_collections_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "default": "topic",
+              "enum": [
+                "topic",
+                "project",
+                "experience"
+              ],
+              "title": "View",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 250,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 60,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShelfList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Collections"
+      }
+    },
+    "/api/v2/knowledge/collections/{collection_id}": {
+      "get": {
+        "operationId": "collection_api_v2_knowledge_collections__collection_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collection_id",
+            "required": true,
+            "schema": {
+              "title": "Collection Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "published",
+              "enum": [
+                "published",
+                "working",
+                "all"
+              ],
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "article_id",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Article Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShelfDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Collection"
       }
     },
     "/api/v2/materials/{id}/source": {

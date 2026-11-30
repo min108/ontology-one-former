@@ -116,7 +116,7 @@ function useCatalogSnapshot(params:URLSearchParams,kind:string,revision:number){
 }
 function CatalogInitial(){return <div className="catalog-initial" aria-busy="true"><aside><strong>分类目录</strong>{Array.from({length:8},(_,i)=><div className="catalog-skeleton" key={i}/>)}</aside><div><Loading variant="inline" label="正在载入资产目录…"/><div className="catalog-skeleton title"/><div className="catalog-skeleton"/><div className="catalog-group-grid">{Array.from({length:6},(_,i)=><div className="catalog-skeleton cards" key={i}/>)}</div></div></div>}
 type ImportResult={message:string;total:number;created:number;updated:number;filename:string;material_id:string};
-function AssetImportControl({kind,onImported}:{kind:'data'|'rule'|'skill';onImported:()=>void}){
+export function AssetImportControl({kind,onImported}:{kind:'data'|'rule'|'skill';onImported:()=>void}){
  const canEdit=useAuth().session?.permissions.can_edit;
  const input=useRef<HTMLInputElement>(null),[busy,setBusy]=useState(false),[open,setOpen]=useState(false),[error,setError]=useState(''),[result,setResult]=useState<ImportResult|null>(null);
  const name=assetKinds.find(x=>x.kind===kind)!.name;

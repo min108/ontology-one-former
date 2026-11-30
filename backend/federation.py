@@ -146,8 +146,15 @@ def _scope_view(principal, tenants):
 
 
 def _predicate(tenant, alias="e", access_alias="a", *, q="", kind="", status="", entity_id=None):
+    from .security.visibility import sensitivity_predicate
+
+    person = require_context()
+    sensitivity, bound = sensitivity_predicate(
+        alias, person, external=tenant["id"] != person.home_tenant_id or tenant.get("visibility") != "private"
+    )
     terms = [f"COALESCE(json_extract({alias}.payload,'$.active_asset'),1)!=0"]
-    args = []
+    terms.append(sensitivity)
+    args = list(bound)
     if tenant.get("visibility") != "private":
         terms.extend(
             [
@@ -740,6 +747,9 @@ def set_visibility(tenant_id: str, entity_id: str, body: VisibilityRequest):
         raise HTTPException(403, "仅本机构总部部门的建模员或管理员可以设置成果共享范围。")
     with closing(db.connect()) as connection, connection:
         entity = connection.execute("SELECT id,kind FROM entities WHERE id=? FOR UPDATE", (entity_id,)).fetchone()
+        from .security.visibility import require_local_element
+
+        require_local_element(connection, entity_id)
         if not entity or entity["kind"] not in ASSETS:
             raise HTTPException(404, "仅业务资产可以设置共享范围。")
         connection.execute(

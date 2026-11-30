@@ -146,7 +146,7 @@ class InstitutionMigration(unittest.TestCase):
         self.assertIsNone(row["current_release_id"])
         for table in ADDITIONS - {"ont_modules"}:
             self.assertEqual(snapshot["tables"][table], [])
-        self.assertEqual(migrations.migration_status("tenant", tenant["db_name"])["current"], 6)
+        self.assertEqual(migrations.migration_status("tenant", tenant["db_name"])["current"], 7)
         migrations.provision_tenant(ident)
         self.assertEqual(backup.snapshot_database(tenant["db_name"])["hashes"], snapshot["hashes"])
 
@@ -300,7 +300,10 @@ class InstitutionMigration(unittest.TestCase):
         self.assertEqual(after["columns"], before["columns"])
         with patch.object(migrations, "ROOT", prefix):
             migrations.validate_runtime()
-        self.assertEqual(migrations.migration_status("tenant", database)["pending"], ["0006_search_index"])
+        self.assertEqual(
+            migrations.migration_status("tenant", database)["pending"],
+            ["0006_search_index", "0007_release_draft_reservations"],
+        )
 
     def test_original_v070_portable_archive_restores_its_rows_originals_and_default_ownership(self) -> None:
         names = self.upgrade()

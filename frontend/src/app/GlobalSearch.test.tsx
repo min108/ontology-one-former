@@ -190,7 +190,7 @@ it.each([
   ['project', '/projects/'],
   ['dataset', '/datasets/'],
   ['person', '/authority?person='],
-  ['collection', '/knowledge/collections/'],
+  ['collection', '/ontology/collections/'],
   ['historic_kind', '/assets/'],
   ['position', '/ontology/elements/'],
 ])('opens %s on its working page with an encoded local identity', (kind, path) => {

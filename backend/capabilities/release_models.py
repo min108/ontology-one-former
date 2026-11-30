@@ -82,7 +82,7 @@ class ReleaseSummary(StrictModel):
     id: str
     module_id: str
     version: str
-    status: Literal["draft", "candidate", "published", "withdrawn"]
+    status: Literal["draft", "candidate", "published", "withdrawn", "discarded"]
     bump: Literal["major", "minor", "patch"]
     changelog: str
     manifest_hash: str

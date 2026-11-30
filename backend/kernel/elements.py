@@ -18,7 +18,7 @@ from backend.kernel.metadata import SNAPSHOT_META_FIELDS, get_meta, sync_meta
 from backend.kernel.schemas import validate_payload
 from backend.security.context import require_context
 
-PUBLIC_META_FIELDS = frozenset({"valid_from", "valid_to", "element_key", "provider_note"})
+PUBLIC_META_FIELDS = frozenset({"valid_from", "valid_to", "element_key", "provider_note", "sensitivity"})
 STATUS_LABELS = {
     "review": "提交审核",
     "approved": "审核通过",
@@ -59,6 +59,9 @@ def _meta_updates(body: dict) -> dict:
 def _target(conn: db.Connection, ident: object, kinds: set[str] | None = None) -> dict:
     if not isinstance(ident, str) or not ident:
         raise HTTPException(422, "请填写有效的关联对象。")
+    from backend.security.visibility import require_local_element
+
+    require_local_element(conn, ident)
     target = db.entity_json(conn.execute("SELECT * FROM entities WHERE id=? FOR UPDATE", (ident,)).fetchone())
     if not target or target["status"] == "archived" or target["payload"].get("active_asset") in (False, 0):
         raise HTTPException(422, "关联对象不存在或已成为历史内容。")
@@ -287,7 +290,7 @@ def create_draft(conn: db.Connection, body: dict) -> dict:
         identity["changeset_id"] = ""
         identity.pop("submitted_by", None)
         identity.pop("submitted_at", None)
-    updates = _meta_updates(body)
+    updates = {**_meta_updates(body), "owner_user_id": require_context().user_id}
     conn.execute(
         "INSERT INTO entities(id,kind,title,summary,domain,org_id,status,source_kind,payload,"
         "created_at,updated_at,version) "
@@ -309,6 +312,8 @@ def update_draft(conn: db.Connection, old: dict, changes: dict, *, restoring: bo
     check_version(old, changes)
     reason = _reason(changes.get("reason"), "内容修订")
     updates = _meta_updates(changes)
+    if "sensitivity" in updates and old["status"] not in {"draft", "returned"}:
+        raise HTTPException(409, "请先发起修订，再更改敏感级别。")
     from backend.domains.reviews import record_editor
     from backend.kernel.gate_fields import field_values, record_editor_changes
 

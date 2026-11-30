@@ -304,7 +304,10 @@ def review_info(conn: db.Connection, entity: dict) -> dict:
 
 
 def get(ident: str) -> dict:
+    from backend.security.visibility import require_local_element
+
     with closing(db.connect()) as conn:
+        require_local_element(conn, ident)
         entity = db.entity_json(conn.execute("SELECT * FROM entities WHERE id=?", (ident,)).fetchone())
         if not entity or entity["kind"] not in ASSETS:
             raise ApiError("NOT_FOUND")
@@ -316,16 +319,19 @@ def legacy_approved(entity: dict) -> bool:
 
 
 def inbox(kind: str = "") -> dict:
+    from backend.security.visibility import local_sensitivity
+
     if kind and kind not in ASSETS:
         raise ApiError("VALIDATION_FAILED")
     with closing(db.connect()) as conn:
+        allowed, bound = local_sensitivity()
         rows = conn.execute(
-            "SELECT * FROM entities WHERE (status='review' OR "
+            f"SELECT e.* FROM entities e WHERE {allowed} AND (status='review' OR "
             "(status='approved' AND JSON_EXTRACT(payload,'$.r2_review.cycle_closed') IS NULL)) "
             f"AND kind IN ({','.join('?' for _ in ASSETS)}) "
             + ("AND kind=? " if kind else "")
             + "ORDER BY updated_at DESC LIMIT 200",
-            (*ASSETS, kind) if kind else ASSETS,
+            (*bound, *ASSETS, *((kind,) if kind else ())),
         )
         items = [review_info(conn, db.entity_json(row)) for row in rows]
         return {"items": items, "total": len(items)}
@@ -341,11 +347,13 @@ def decide(
     waiver_denials: dict | None = None,
 ) -> dict:
     from backend.api.v1.core import entity_action_in_transaction
+    from backend.security.visibility import require_local_element
 
     with closing(db.connect()) as conn, conn:
         entity = db.entity_json(conn.execute("SELECT * FROM entities WHERE id=? FOR UPDATE", (ident,)).fetchone())
         if not entity or entity["kind"] not in ASSETS:
             raise ApiError("NOT_FOUND")
+        require_local_element(conn, ident)
         approved = legacy_approved(entity)
         if entity["version"] != version or not (
             entity["status"] == "review" or (approved and decision == "approve_publish")
@@ -387,7 +395,9 @@ def decide(
                     "expected_version": version,
                 },
             )
-    return get(ident)
+        # Finalize the receipt within the same authorized review transaction.
+        decided = db.entity_json(conn.execute("SELECT * FROM entities WHERE id=?", (ident,)).fetchone())
+        return review_info(conn, decided)
 
 
 def record_relation_editor(conn: db.Connection, entity: dict, editor_id: str) -> None:

@@ -6,6 +6,8 @@ import { invokeCapability } from '../../api/client';
 import { RuleEditor } from './RuleEditor';
 import { RuleTests } from './RuleTests';
 import { ElementRepair } from './ElementRepair';
+import { ElementEditor } from './ElementEditor';
+import { ElementGovernance } from './ElementGovernance';
 import { aliasesOf, ElementAliases } from './ElementAliases';
 import { GovernanceFacts } from '../build/GovernanceFacts';
 import { useUiStore } from '../../state/ui';
@@ -162,8 +164,24 @@ function Element({ id }: { id: string }) {
   const detail = query.data.data,
     entity = detail.entity,
     professional = viewMode === 'professional';
-  const citingEntityId =
-    entity.status === 'published' && (role === 'viewer' || role === 'analyst') ? entity.id : undefined;
+  const reader = role === 'viewer' || role === 'analyst';
+  const citingEntityId = entity.status === 'published' && reader ? entity.id : undefined;
+  const writable =
+    detail.can_edit &&
+    ['draft', 'returned'].includes(entity.status) &&
+    !entity.payload.managed_skill &&
+    !entity.payload.authority_spec;
+  const afterSave = (message: string) => {
+    setNotice(message);
+    query.reload();
+  };
+  function openEditor() {
+    const editor = document.getElementById('element-content-editor');
+    if (editor) {
+      editor.scrollIntoView({ block: 'start' });
+      editor.focus({ preventScroll: true });
+    } else if (canRepair) openRepair();
+  }
   const fields = Object.entries(fieldLabels).flatMap(([key, label]) => {
     const text = businessText(entity.payload[key]);
     return text ? [{ key, label, children: <span className={styles.paragraph}>{text}</span> }] : [];
@@ -202,12 +220,12 @@ function Element({ id }: { id: string }) {
             />
           }
           primaryAction={
-            entity.status === 'published'
+            entity.status === 'published' && !reader
               ? { label: copy.r3_main_ask, onClick: () => navigate(askHref(id)) }
-              : detail.can_edit
+              : writable || canRepair
                 ? {
                     label: copy.r3_main_edit_draft,
-                    onClick: canRepair ? openRepair : () => navigate('/assets/' + encodeURIComponent(id)),
+                    onClick: repairRequested && canRepair ? openRepair : openEditor,
                   }
                 : undefined
           }
@@ -239,23 +257,6 @@ function Element({ id }: { id: string }) {
                   <ul>
                     {detail.card.relations.map((relation, i) => (
                       <li key={i}>{relation}</li>
-                    ))}
-                  </ul>
-                </div>
-              </FoldRow>
-            )}
-            {detail.versions.length > 0 && (
-              <FoldRow
-                title={copy.r2_card_versions}
-                summary={sentence(copy.r3_main_version_summary, { count: detail.versions.length })}
-              >
-                <div role="region" aria-label={copy.r2_card_versions}>
-                  <ul>
-                    {detail.versions.map((version) => (
-                      <li key={version.id}>
-                        v{version.version} · {formatDateTime(version.created_at)} ·{' '}
-                        {version.reason || version.change_note}
-                      </li>
                     ))}
                   </ul>
                 </div>
@@ -298,6 +299,20 @@ function Element({ id }: { id: string }) {
               professional={professional}
               onRepair={canRepair ? openRepair : undefined}
             />
+            {writable && (
+              <ElementEditor
+                key={'editor:' + entity.id + ':' + entity.version}
+                detail={detail}
+                disabled={!!query.refreshing || !!query.error}
+                saved={afterSave}
+              />
+            )}
+            <ElementGovernance
+              key={'workflow:' + entity.id + ':' + entity.version}
+              detail={detail}
+              disabled={!!query.refreshing || !!query.error}
+              saved={afterSave}
+            />
             {canRepair && (
               <ElementRepair
                 key={`repair:${entity.id}:${entity.version}`}
@@ -309,7 +324,7 @@ function Element({ id }: { id: string }) {
                 }}
               />
             )}
-            {professional && ['rule', 'metric'].includes(entity.kind) && (
+            {professional && !reader && ['rule', 'metric'].includes(entity.kind) && (
               <RuleTests
                 key={`tests:${entity.id}:${entity.version}`}
                 id={id}
@@ -348,15 +363,13 @@ function Element({ id }: { id: string }) {
         <aside className={`${styles.card} ${styles.stack}`}>
           <h2>{copy.r2_card_usage}</h2>
           <p>{detail.card.usage}</p>
-          {!fromChangeset && (
+          {!fromChangeset && !reader && (
             <>
               <h2>{copy.r3_main_next}</h2>
               <p>{entity.status === 'published' ? copy.r31_element_next_ask : copy.r3_main_draft_note}</p>
             </>
           )}
-          {detail.can_edit && entity.status === 'published' && (
-            <Link to={'/assets/' + encodeURIComponent(id)}>{terms.actions.r2_card_edit}</Link>
-          )}
+          {!reader && <Link to={'/assets/' + encodeURIComponent(id)}>{copy.r4bl_old_entry}</Link>}
           {entity.status === 'review' && (
             <>
               <p>{copy.r4a1_legacy_sod}</p>

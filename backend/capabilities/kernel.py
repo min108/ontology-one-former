@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from contextlib import closing
+from typing import Literal
 
 from pydantic import Field, JsonValue
 
@@ -15,9 +16,11 @@ from backend.capabilities.read import read_capability
 from backend.capabilities.registry import capability
 from backend.core.errors import ApiError, StrictModel
 from backend.kernel import gates
+from backend.kernel.kinds import requires_quality_gates
 
 
 class ElementMetadata(StrictModel):
+    sensitivity: Literal["public", "internal", "sensitive", "restricted"] | None = None
     valid_from: str | None = Field(default=None, max_length=40)
     valid_to: str | None = Field(default=None, max_length=40)
     element_key: str | None = Field(default=None, max_length=191, pattern=r"^[a-z][a-z0-9_]*$")
@@ -34,12 +37,49 @@ class ElementCreate(StrictModel):
 
 
 class ElementPayloadFields(StrictModel):
+    content: str | None = None
+    article_sections: list[dict[str, JsonValue]] | None = None
+    aliases: list[str] | None = None
+    not_to_confuse: list[dict[str, JsonValue]] | None = None
+    refers_to: list[str] | None = None
+    domain_code: str | None = None
+    identity: dict[str, JsonValue] | None = None
+    properties: list[dict[str, JsonValue]] | None = None
+    title_property: str | None = None
+    implements: list[str] | None = None
+    extends: str | None = None
+    examples: list[dict[str, JsonValue]] | None = None
+    source_type: str | None = None
+    target_type: str | None = None
+    verb: str | None = None
+    inverse_verb: str | None = None
+    cardinality: str | None = None
+    join: dict[str, JsonValue] | None = None
+    object_type: str | None = None
+    datatype: str | None = None
+    aggregations: list[str] | None = None
+    default_aggregation: str | None = None
+    dimensions: list[str] | None = None
+    caveats: str | None = None
+    org_id: str | None = None
+    duties: str | None = None
+    authority_note: str | None = None
+    reports_to: str | None = None
+    party_type: str | None = None
+    unified_code: str | None = None
+    roles: list[dict[str, JsonValue]] | None = None
+    trigger: str | None = None
+    end_result: str | None = None
+    stages: list[dict[str, JsonValue]] | None = None
+    steps: list[dict[str, JsonValue]] | None = None
+    obligation: str | None = None
+    constraints: str | None = None
     definition: str | None = None
     unit: str | None = None
     grain: str | None = None
-    scope: str | None = None
+    scope: str | dict[str, JsonValue] | None = None
     conditions: list[str] | None = None
-    exceptions: str | None = None
+    exceptions: str | list[dict[str, JsonValue]] | None = None
     usage_conditions: str | None = None
     boundary: str | None = None
     applies_to_id: str | None = None
@@ -120,8 +160,8 @@ def mutation(
         summary=title + "，保留权限、版本与办理记录。",
         domain=ident.split(".")[0],
         intent="build",
-        effect="state_change" if ident == "element.submit_draft" else "write_draft",
-        confirm="L2" if ident == "element.submit_draft" else "L1",
+        effect="state_change" if ident in {"element.submit_draft", "element.archive"} else "write_draft",
+        confirm="L2" if ident in {"element.submit_draft", "element.archive"} else "L1",
         permissions=[permission],
         assistants=["builder"],
         mcp=False,
@@ -150,15 +190,18 @@ def update_draft(ctx: CapabilityContext, body: ElementUpdate) -> ElementDetailRe
 
 
 def _action(body: ElementAction, action: str, allowed: set[str]) -> None:
+    from backend.security.visibility import require_local_element
+
     with closing(db.connect()) as conn, conn:
         entity = db.entity_json(
             conn.execute("SELECT * FROM entities WHERE id=? FOR UPDATE", (body.entity_id,)).fetchone()
         )
         if not entity:
             raise ApiError("NOT_FOUND")
+        require_local_element(conn, body.entity_id)
         if entity["version"] != body.version:
             raise ApiError("VERSION_CONFLICT")
-        if entity["status"] not in allowed or entity["kind"] not in gates.ASSETS:
+        if entity["status"] not in allowed or not requires_quality_gates(entity["kind"]):
             raise ApiError("PRECONDITION_FAILED", "当前状态不能执行此操作。")
         core.entity_action_in_transaction(
             conn, body.entity_id, {"action": action, "reason": body.reason, "expected_version": body.version}
@@ -191,6 +234,12 @@ def restore_version(ctx: CapabilityContext, body: ElementRestore) -> ElementDeta
 @mutation("element.discard_draft", "放弃要素草稿", ElementAction)
 def discard_draft(ctx: CapabilityContext, body: ElementAction) -> ElementDetailResult:
     _action(body, "archive", {"draft", "returned"})
+    return get_element(ctx, ElementGet(entity_id=body.entity_id))
+
+
+@mutation("element.archive", "归档要素", ElementAction, permission="review.decide")
+def archive_element(ctx: CapabilityContext, body: ElementAction) -> ElementDetailResult:
+    _action(body, "archive", {"published", "approved"})
     return get_element(ctx, ElementGet(entity_id=body.entity_id))
 
 

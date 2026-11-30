@@ -205,7 +205,7 @@ class BusinessCards(unittest.TestCase):
         card = self.card(
             "rule", {"source_refs": [{"material_title": "采购办法", "source_version": 2, "locator": "原文第 12-30 字"}]}
         )
-        self.contains(card["sources"], "《采购办法》第 2 版 · 原文第 12-30 字")
+        self.contains(card["sources"], "《采购办法》第 2 版 · 所引原句")
 
     def test_dataset_source_sheet_column(self) -> None:
         card = self.card(

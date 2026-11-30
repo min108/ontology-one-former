@@ -1,5 +1,7 @@
 import { Alert, Drawer } from 'antd';
 import { useEffect, useState } from 'react';
+import { isReadingRole } from '../../app/navigation';
+import { ReaderHome } from './ReaderHome';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { activityHref } from '@legacy/components/HarnessActivity';
@@ -31,6 +33,13 @@ export default function Home() {
   const session = useSessionStore((state) => state.session);
   const { tenantId, scopeKey } = useScopeStore();
   if (!session || !tenantId || tenantId !== session.workspace.tenant_id) return null;
+  if (isReadingRole(session.user.role))
+    return (
+      <ReaderHome
+        key={JSON.stringify([session.user.id, tenantId, scopeKey])}
+        scope={{ userId: session.user.id, tenantId, scopeKey }}
+      />
+    );
   return (
     <Workbench
       key={JSON.stringify([session.user.id, tenantId, scopeKey])}

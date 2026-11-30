@@ -14,6 +14,8 @@ from backend.capabilities.read import read_capability, search_restrictions
 from backend.core.errors import ApiError, StrictModel
 from backend.kernel import element_reads
 from backend.kernel.cards import build_card
+from backend.kernel.kinds import KINDS
+from backend.kernel.schemas import draft_properties
 from backend.security import visibility
 
 APPLICABILITY_OPTION_LIMIT = 500
@@ -21,9 +23,24 @@ APPLICABILITY_OPTION_LIMIT = 500
 
 class ElementList(StrictModel):
     q: str = Field(default="", max_length=300)
-    kind: Literal["", "data", "rule", "skill", "knowledge", "term", "object_type", "link_type", "metric", "process"] = (
-        ""
-    )
+    kind: str = Field(default="", max_length=64)
+    pillar: Literal["asset", "identity", "source", "event", "aux", "all"] | None = None
+    module_id: str = Field(default="", max_length=64)
+    history: Literal["current", "all"] = "current"
+    status: str = Field(default="", max_length=64)
+    source_kind: str = Field(default="", max_length=64)
+    domain: str = Field(default="", max_length=255)
+    record_type: Literal["", "analysis_run"] = ""
+    category: str = Field(default="", max_length=255)
+    subcategory: str = Field(default="", max_length=255)
+    authority: str = Field(default="", max_length=255)
+    basis: str = Field(default="", max_length=500)
+    asset_source: str = Field(default="", max_length=255)
+    ownership: str = Field(default="", max_length=255)
+    rule_type: str = Field(default="", max_length=255)
+    skill_type: str = Field(default="", max_length=255)
+    sensitivity: Literal["", "public", "internal", "sensitive", "restricted"] = ""
+    include_facets: bool = False
     page: int = Field(default=1, ge=1)
     page_size: int = Field(default=25, ge=1, le=100)
 
@@ -33,6 +50,9 @@ class ElementGet(StrictModel):
 
 
 def _catalog_page(ctx: CapabilityContext, body: ElementList) -> dict:
+    from backend.kernel.search import CATALOG_FIELDS
+
+    pillar = body.pillar or (KINDS[body.kind].pillar if body.kind else "asset")
     with closing(ctx.connection_factory()) as conn:
         return ranked_entities(
             conn,
@@ -40,7 +60,12 @@ def _catalog_page(ctx: CapabilityContext, body: ElementList) -> dict:
             kind=body.kind,
             page=body.page,
             page_size=body.page_size,
-            asset_only=True,
+            pillar="" if pillar == "all" else pillar,
+            module_id=body.module_id,
+            history=body.history,
+            include_chunks=False,
+            include_facets=body.include_facets,
+            catalog_filters={key: getattr(body, key) for key in CATALOG_FIELDS},
             **search_restrictions(ctx),
         )
 
@@ -60,8 +85,17 @@ def _material_ids(refs: object, tenant_id: str) -> list[str]:
 
 @read_capability("element.list", "查看本体目录", ElementList, ElementListResult, assistants=["builder", "analyst"])
 def list_elements(ctx: CapabilityContext, body: ElementList) -> ElementListResult:
-    if ctx.principal.readonly:
-        result = federation.search(**body.model_dump(), status="published", tenant_id=ctx.principal.tenant_id)
+    if body.kind and body.kind not in KINDS:
+        raise ApiError("VALIDATION_FAILED")
+    if ctx.principal.readonly and not body.model_fields_set.difference({"q", "kind", "page", "page_size"}):
+        result = federation.search(
+            q=body.q,
+            kind=body.kind,
+            page=body.page,
+            page_size=body.page_size,
+            status="published",
+            tenant_id=ctx.principal.tenant_id,
+        )
         if result["partial"]:
             raise ApiError("RUNTIME_UNAVAILABLE")
         # Cross-institution sources stay behind the published-only gateway. Its
@@ -125,6 +159,7 @@ def get_element(ctx: CapabilityContext, body: ElementGet) -> ElementDetailResult
     with closing(ctx.connection_factory()) as conn:
         scope = visibility.scope_for(conn, **search_restrictions(ctx))
         entity, gate_result, history = element_reads.details(scope, body.entity_id)
+        sharing = conn.execute("SELECT visibility FROM entity_access WHERE entity_id=?", (body.entity_id,)).fetchone()
         if federated:
             # Keep authorized gateway metadata. Its cached payload can contain sources
             # outside the narrower published-only scope of an element-detail request.
@@ -132,6 +167,12 @@ def get_element(ctx: CapabilityContext, body: ElementGet) -> ElementDetailResult
             entity["relations"] = element_reads.published_federated_relations(federated["relations"])
             entity.pop("_meta", None)
     can_edit = scope.drafts and not scope.metadata_only and "build.edit" in ctx.permissions
+    can_share = False
+    if can_edit and entity["kind"] in federation.ASSETS:
+        from backend.security import store
+
+        grant = store.can_read_tenant(ctx.principal, ctx.principal.tenant_id)
+        can_share = grant is not None and grant.get("category") == "headquarters_department"
     options = []
     if can_edit:
         authority = entity["payload"].get("authority_spec")
@@ -169,5 +210,8 @@ def get_element(ctx: CapabilityContext, body: ElementGet) -> ElementDetailResult
             "can_edit": can_edit,
             "gates": gate_result,
             "applicability_options": options,
+            "draft_properties": draft_properties(entity["kind"]) if can_edit else {},
+            "sharing": sharing["visibility"] if sharing else "institution",
+            "can_set_visibility": can_share,
         }
     )

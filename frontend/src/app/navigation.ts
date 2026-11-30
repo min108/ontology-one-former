@@ -34,7 +34,8 @@ const entries: Record<Workspace, RouteEntry[]> = {
   ],
   ontology: [
     { key: 'catalog', label: terms.labels.r2_catalog_title, href: '/ontology/catalog' },
-    { key: 'assets', label: terms.labels.shell_assets, href: '/assets' },
+    { key: 'institution', label: terms.labels.r4bl_institution, href: '/ontology/institution' },
+    { key: 'collections', label: terms.labels.r4bl_collections, href: '/ontology/collections' },
     { key: 'authority', label: terms.labels.shell_authority, href: '/authority' },
     { key: 'graph', label: terms.labels.shell_graph, href: '/graph' },
     { key: 'group', label: terms.labels.shell_group, href: '/group' },
@@ -60,9 +61,27 @@ const entries: Record<Workspace, RouteEntry[]> = {
   ],
 };
 
+export function isReadingRole(role?: string): boolean {
+  return role === 'viewer' || role === 'analyst';
+}
+
+export function readerPathAllowed(pathname: string): boolean {
+  return (
+    pathname === '/' ||
+    pathname === '/account/security' ||
+    pathname === '/apply' ||
+    pathname === '/apply/artifacts' ||
+    pathname === '/ontology' ||
+    /^\/ontology\/(?:catalog|institution(?:\/common)?|collections(?:\/[^/]+)?|elements\/[^/]+)$/.test(
+      pathname,
+    ) ||
+    /^\/materials\/[^/]+$/.test(pathname)
+  );
+}
+
 export function primaryNavigation(role: string): (RouteEntry & { key: Workspace })[] {
   if (['admin', 'modeler', 'reviewer'].includes(role)) return workspaces;
-  if (['viewer', 'analyst'].includes(role)) {
+  if (isReadingRole(role)) {
     return workspaces.filter((item) => ['home', 'ontology', 'apply'].includes(item.key));
   }
   return [];
@@ -75,6 +94,7 @@ export function secondaryNavigation(
 ): RouteEntry[] {
   if (!primaryNavigation(principal.role).some((item) => item.key === workspace)) return [];
   return entries[workspace].filter((entry) => {
+    if (isReadingRole(principal.role)) return readerPathAllowed(entry.href);
     if (entry.href.startsWith('/admin/') && !completed.has(entry.href)) return false;
     if (entry.key === 'group') return principal.permissions.includes('federation.read');
     if (entry.key === 'users')

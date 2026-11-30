@@ -30,6 +30,55 @@ class PublishedElementDetail(unittest.TestCase):
     business = semantic.SemanticActionsHTTP.business
     get = semantic.SemanticActionsHTTP.get
 
+    def test_restricted_member_and_cited_file_stay_scoped_across_real_roles(self) -> None:
+        owner, peer, reviewer, reader = (
+            self.login("b1." + role) for role in ("modeler", "nonowner", "reviewer", "viewer")
+        )
+        admin = self.login("r2.other")
+        source = self.evidence(owner)
+        base = {"definition": "以交接单的签收数量为准", "unit": "份", "grain": "每次交接", "source_refs": [source]}
+        private = self.invoke(
+            owner,
+            "element.create_draft",
+            {"kind": "data", "title": "受限核验交接份数", "payload": base, "meta": {"sensitivity": "restricted"}},
+        )["entity"]
+        ident = private["id"]
+        path = "/api/v2/elements/" + ident
+        self.assertEqual(private["_meta"]["owner_user_id"], self.identity(owner).user_id)
+        self.assertEqual(admin.get(path).status_code, 200)
+        self.assertEqual(peer.get(path).status_code, 404)
+        self.assertEqual(peer.get("/api/entities/" + ident).status_code, 404)
+        public = self.create(owner, "data", "目录公开的签收份数", base)
+        rel = self.invoke(
+            owner,
+            "relation.propose",
+            {"source": public["id"], "target": ident, "type": "related_to", "reason": "共同签收"},
+        )
+        self.invoke(admin, "relation.decide", {"relation_id": rel["id"], "status": "confirmed", "reason": "同一业务"})
+        self.publish_asset(owner, reviewer, private)
+        self.publish_asset(owner, reviewer, self.get(owner, "/api/entities/" + public["id"]))
+        for client in (peer, reader):
+            res = self.get(client, "/api/v2/elements", kind="data", q=private["title"], include_facets=True)["data"]
+            self.assertEqual(res["total"], 0)
+            self.assertEqual(client.get(path).status_code, 404)
+            card = self.get(client, "/api/v2/elements/" + public["id"])["data"]["entity"]
+            self.assertEqual(card["restricted_count"], 1)
+            self.assertNotIn(private["title"], json.dumps(card, ensure_ascii=False))
+            self.assertNotIn(ident, json.dumps(card["relations"]))
+        # The owner can revise the label. A pending downgrade cannot grant a peer draft access.
+        current = self.get(owner, path)["data"]["entity"]
+        draft = self.invoke(
+            owner,
+            "element.start_revision",
+            {"entity_id": ident, "version": current["version"], "reason": "重新核定范围"},
+        )["entity"]
+        self.invoke(
+            owner,
+            "element.update_draft",
+            {"entity_id": ident, "version": draft["version"], "meta": {"sensitivity": "internal"}},
+        )
+        self.assertEqual(peer.get(path).status_code, 404)
+
     def test_register_alias_keeps_an_archived_source_through_independent_publication(self) -> None:
         editor, reviewer, viewer = (self.login("b1." + role) for role in ("modeler", "reviewer", "viewer"))
         current = self.evidence(editor)
@@ -275,7 +324,10 @@ class PublishedElementDetail(unittest.TestCase):
             self.assertEqual(self.get(client, "/api/v2/elements", q=rule["id"])["data"]["items"][0]["source_title"], "")
             from_card = self.get(client, detail)["data"]
             self.assertEqual(self.invoke(client, "element.get", {"entity_id": rule["id"]}), from_card)
-            self.assertFalse(from_card["card"]["sources"])
+            self.assertTrue(any(source["title"] in label for label in from_card["card"]["sources"]))
+            self.assertNotIn(anchor["source_version"], from_card["card"]["text"])
+            (cited,) = from_card["entity"]["payload"]["source_refs"]
+            self.assertEqual((cited["quote"], cited["title"]), (anchor["quote"], source["title"]))
             self.assertFalse(from_card["can_edit"])
             self.assertEqual(from_card["gates"], self.invoke(client, "quality.check_gates", {"entity_id": rule["id"]}))
             fields = {field["key"]: field for field in from_card["gates"]["fields"]}
@@ -300,8 +352,9 @@ class PublishedElementDetail(unittest.TestCase):
                 ],
                 ensure_ascii=False,
             )
-            for value in [*secret_values, misquoted, review_note]:
+            for value in [misquoted, review_note]:
                 self.assertNotIn(value, view)
+            self.assertEqual(client.get("/api/v2/materials/" + source["id"] + "/source").status_code, 404)
         private = self.get(owner, detail)["data"]
         self.assertTrue(
             any(ref["anchor_id"] == anchor["anchor_id"] for ref in private["entity"]["payload"]["source_refs"])

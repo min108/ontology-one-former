@@ -10,6 +10,7 @@ from backend.kernel import gate_fields, gates
 from backend.kernel.kinds import KINDS
 from backend.kernel.metadata import get_meta
 from backend.kernel.semantic_evidence import saved_anchor
+from backend.provenance import business_locator
 from backend.security import visibility
 
 PUBLIC_RELATIONS = (*sorted(gates.CONFIRMED), "demo")
@@ -57,7 +58,7 @@ def display_payload(scope: visibility.Scope, payload: dict) -> dict:
                 **ref,
                 "quote": anchor["quote"],
                 "excerpt": anchor["quote"],
-                "locator": anchor["locator"],
+                "locator": business_locator(anchor["locator"], anchor["quote"], anchor["position"]),
                 "anchor_id": anchor["id"],
                 "source_version": anchor["source_version"],
             }
@@ -81,6 +82,39 @@ def detail_entity(scope: visibility.Scope, ident: str) -> tuple[dict, dict]:
         (payload,) = visibility.project_payloads(scope, [card_payload(raw)], legacy_notes=True)
     else:
         payload = display_payload(scope, card_payload(raw))
+        if (
+            raw["status"] == "published"
+            and not scope.metadata_only
+            and not scope.external_tool
+            and raw["payload"].get("source_refs")
+        ):
+            from backend.kernel.semantic_evidence import trace
+
+            verified = trace(scope.connection, scope, entity_id=ident)["sources"]
+            other = [
+                ref
+                for ref in payload.get("source_refs", [])
+                if isinstance(ref, dict) and not any(k in ref for k in ("anchor_id", "span_id", "chunk_id"))
+            ]
+            payload["source_refs"] = [
+                *other,
+                *(
+                    {
+                        key: ref[key]
+                        for key in (
+                            "material_id",
+                            "source_version",
+                            "anchor_id",
+                            "quote",
+                            "start",
+                            "end",
+                            "title",
+                            "locator",
+                        )
+                    }
+                    for ref in verified
+                ),
+            ]
     return {**raw, "payload": payload}, raw
 
 
@@ -178,7 +212,12 @@ def published_fields(scope: visibility.Scope, entity: dict, meta: dict, fields: 
             ):
                 anchored[key] = record
         published.append(field)
-    allowed = visibility.visible_entities(scope.connection, [r["material_id"] for r in anchored.values()], scope=scope)
+    material_ids = {r["material_id"] for r in anchored.values()}
+    allowed = visibility.visible_entities(scope.connection, material_ids, scope=scope)
+    if entity["status"] == "published":
+        from backend.kernel.semantic_evidence import citation_materials
+
+        allowed.update(citation_materials(scope.connection, scope, material_ids - allowed.keys()))
     for field in published:
         record = anchored.get(field["key"])
         if not record or allowed.get(record["material_id"], {}).get("kind") != "material":
@@ -194,6 +233,18 @@ def details(scope: visibility.Scope, ident: str) -> tuple[dict, dict, list]:
     entity, raw = detail_entity(scope, ident)
     entity["relations"], counts = relations(scope, ident)
     conn = scope.connection
+    if not scope.external_tool and not scope.metadata_only:
+        normal, params = scope.predicate("peer", sensitivity=False)
+        allowed, args = scope.sensitivity("peer")
+        statuses = "" if scope.drafts else " AND r.status IN (" + ",".join("?" for _ in PUBLIC_RELATIONS) + ")"
+        hidden = conn.execute(
+            "SELECT DISTINCT peer.id FROM relations r JOIN entities peer "
+            "ON peer.id=IF(r.source=?,r.target,r.source) WHERE (r.source=? OR r.target=?) "
+            f"AND {normal} AND NOT ({allowed})" + statuses,
+            (ident, ident, ident, *params, *args, *(() if scope.drafts else PUBLIC_RELATIONS)),
+        ).fetchall()
+        cited = visibility.restricted_pointers(conn, [raw["payload"]])
+        entity["restricted_count"] = len(cited | {row["id"] for row in hidden})
     history, entity["activities"] = [], []
     if scope.drafts and not scope.metadata_only:
         entity["relation_counts"] = counts

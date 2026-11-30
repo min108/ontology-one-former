@@ -12,7 +12,7 @@ export function recentHref(value: string): string | null {
   }
   if (
     url.origin !== window.location.origin ||
-    !/^\/(?:assets|materials|datasets|projects|tasks|authority|skill-development)\/[^/]+$|^\/knowledge\/collections\/[^/]+$/.test(
+    !/^\/(?:ontology\/elements|assets|materials|datasets|projects|tasks|authority|skill-development)\/[^/]+$|^\/knowledge\/collections\/[^/]+$/.test(
       url.pathname,
     )
   )

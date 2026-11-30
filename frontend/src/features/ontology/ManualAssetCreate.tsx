@@ -1,4 +1,4 @@
-import { Alert, Button, Input, Modal } from 'antd';
+import { Alert, Button, Input, Modal, Select } from 'antd';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { invokeCapability } from '../../api/client';
@@ -8,7 +8,9 @@ import { useBuildIdentity, useLifetime } from '../build/shared';
 import styles from '../build/Build.module.css';
 
 const copy = terms.labels;
-export function ManualAssetCreate({ kind }: { kind: string }) {
+const newKinds = ['term', 'object_type', 'link_type', 'metric', 'process', 'position', 'party'] as const;
+const manualKinds = ['data', 'rule', 'knowledge', 'skill', ...newKinds] as const;
+export function ManualAssetCreate({ kind, catalog = false }: { kind: string; catalog?: boolean }) {
   const identity = useBuildIdentity(),
     lifetime = useLifetime(),
     navigate = useNavigate();
@@ -17,7 +19,9 @@ export function ManualAssetCreate({ kind }: { kind: string }) {
     [content, setContent] = useState('');
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('');
-  if (!identity.canEdit || !['data', 'rule', 'knowledge'].includes(kind)) return null;
+  const [chosen, setChosen] = useState<string>(manualKinds.find((k) => k === kind) ?? 'data');
+  const target = catalog ? chosen : kind;
+  if (!identity.canEdit || (!catalog && !['data', 'rule', 'knowledge'].includes(kind))) return null;
   async function create() {
     const signal = lifetime.current?.signal;
     if (busy || !title.trim() || !content.trim() || signal?.aborted) return;
@@ -27,14 +31,17 @@ export function ManualAssetCreate({ kind }: { kind: string }) {
       const result = await invokeCapability<ElementDetailResult>(
         'element.create_draft',
         {
-          kind,
+          kind: target,
           title: title.trim(),
           summary: content.trim(),
-          payload: { content: content.trim() },
+          payload: newKinds.some((k) => k === target)
+            ? { schema: target + '/1', definition: content.trim() }
+            : { content: content.trim() },
         } satisfies ElementCreate,
         { signal },
       );
-      if (!signal?.aborted) navigate('/assets/' + encodeURIComponent(result.data.entity.id));
+      if (!signal?.aborted)
+        navigate((catalog ? '/ontology/elements/' : '/assets/') + encodeURIComponent(result.data.entity.id));
     } catch (failure) {
       if (!signal?.aborted) setError(failure instanceof Error ? failure.message : copy.r2_failure);
     } finally {
@@ -43,8 +50,14 @@ export function ManualAssetCreate({ kind }: { kind: string }) {
   }
   return (
     <>
-      <Button autoInsertSpace={false} onClick={() => setOpen(true)}>
-        {copy.r4a1_legacy_create}
+      <Button
+        autoInsertSpace={false}
+        onClick={() => {
+          setChosen(manualKinds.find((k) => k === kind) ?? 'data');
+          setOpen(true);
+        }}
+      >
+        {catalog ? copy.r4bl_new_element : copy.r4a1_legacy_create}
       </Button>
       <Modal
         cancelButtonProps={{ autoInsertSpace: false }}
@@ -59,6 +72,17 @@ export function ManualAssetCreate({ kind }: { kind: string }) {
       >
         <p>{copy.r4a1_legacy_create_note}</p>
         {error && <Alert type="error" role="alert" title={error} />}
+        {catalog && (
+          <label className={styles.field}>
+            {copy.r4bl_new_kind}
+            <Select
+              aria-label={copy.r4bl_new_kind}
+              value={chosen}
+              onChange={setChosen}
+              options={manualKinds.map((k) => ({ value: k, label: terms.kinds[k] }))}
+            />
+          </label>
+        )}
         <label className={styles.field}>
           {copy.r4a1_legacy_name}
           <Input

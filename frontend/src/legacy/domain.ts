@@ -3,11 +3,12 @@ export const MODULES={overview:'机构总览',group:'集团成果',security:'账
 export function entityHref(id:string,kind?:string):string{
  const encoded=encodeURIComponent(id);
  if(kind==='person'||id.startsWith('PERSON-AUTH-'))return '/authority?person='+encoded;
- if(kind==='collection'||/^COL-K-/.test(id))return '/knowledge/collections/'+encoded;
+ if(kind==='collection'||/^COL-K-/.test(id))return '/ontology/collections/'+encoded;
  if(kind==='material'||/^(L-[NP]\d-|MAT-)/.test(id))return '/materials/'+encoded;
  if(kind==='dataset'||/^DS-/.test(id))return '/datasets/'+encoded;
  if(kind==='project'||/^PRJ-/.test(id))return '/projects/'+encoded;
  if(kind==='task'||/^TASK-/.test(id))return '/tasks/'+encoded;
+ if(kind&&['data','rule','skill','algorithm','knowledge','term','object_type','link_type','metric','process','party','position'].includes(kind))return '/ontology/elements/'+encoded;
  return '/assets/'+encoded;
 }
 export const OBJECT_NAMES:Record<string,string>={data:'数据资产',rule:'规则资产',skill:'技能资产',knowledge:'知识资产',material:'素材',dataset:'数据台账',project:'专题',task:'任务',collection:'知识专栏',matter:'业务事项',evidence:'依据引用',organization:'组织单位',person:'任职人员',case:'案例',issue:'核对事项'};

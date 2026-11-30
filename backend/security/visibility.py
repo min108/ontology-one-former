@@ -11,7 +11,7 @@ from backend import db
 from backend.core.errors import ApiError
 from backend.jobs import assert_execution_principal_current
 from backend.security import store
-from backend.security.context import Principal, require_context
+from backend.security.context import Principal, get_context, require_context
 from backend.security.permissions import permissions_for
 from backend.security.reference_fields import PRIVATE_ID, PRIVATE_KEYS, reference_keys
 
@@ -24,14 +24,77 @@ def _checked_alias(alias: str) -> str:
     return alias
 
 
+def sensitivity_predicate(
+    alias: str, person: Principal | None = None, *, external: bool = False, frozen_restricted: bool = False
+) -> tuple[str, tuple]:
+    e = _checked_alias(alias)
+    if external or person is None or person.identity_kind != "session":
+        if frozen_restricted:
+            return "0=1", ()
+        return (
+            f"NOT EXISTS (SELECT 1 FROM entity_meta sm WHERE sm.entity_id={e}.id "
+            "AND sm.sensitivity IN ('sensitive','restricted'))",
+            (),
+        )
+    if person.role == "admin" and not person.readonly:
+        return "1=1", ()
+    # A working revision retains the protection of its last published version until
+    # an independent reviewer accepts a lower level. Historical snapshots stay immutable.
+    restricted = (
+        f"(sm.sensitivity='restricted' OR ({e}.status IN ('draft','review','returned','approved') AND "
+        f"(SELECT h.snapshot->>'$._meta.sensitivity' FROM versions h WHERE h.entity_id={e}.id AND "
+        "JSON_VALID(h.snapshot) AND h.snapshot->>'$.status' IN ('published','archived','withdrawn','discarded') "
+        "ORDER BY h.version DESC,h.id DESC LIMIT 1)='restricted'))"
+    )
+    if frozen_restricted:
+        restricted = "1=1"
+    sql = (
+        f"NOT EXISTS (SELECT 1 FROM entity_meta sm LEFT JOIN ont_modules part ON "
+        f"part.id=COALESCE(sm.module_id,'MOD-DEFAULT') WHERE sm.entity_id={e}.id AND {restricted} "
+        f"AND COALESCE(sm.owner_user_id,'')<>? AND COALESCE(part.owner_user_id,'')<>? "
+        f"AND NOT (?=1 AND {e}.status='review'))"
+    )
+    return sql, (person.user_id, person.user_id, int(person.role == "reviewer" and not person.readonly))
+
+
 def mcp_published_predicate(alias: str = "e") -> str:
     """The fixed metadata projection used by the longstanding external tools."""
     e = _checked_alias(alias)
     return (
         f"{e}.status='published' AND {e}.kind IN ('data','rule','skill','knowledge','organization') "
         f"AND COALESCE(json_extract({e}.payload,'$.active_asset'),1)!=0 "
-        f"AND COALESCE(CAST(json_extract({e}.payload,'$.hide_in_graph') AS CHAR),'false') NOT IN ('1','true')"
+        f"AND COALESCE(CAST(json_extract({e}.payload,'$.hide_in_graph') AS CHAR),'false') NOT IN ('1','true') "
+        f"AND {sensitivity_predicate(e, external=True)[0]}"
     )
+
+
+def local_sensitivity(alias: str = "e") -> tuple[str, tuple]:
+    person = get_context()
+    external = person is None or person.tenant_id != person.home_tenant_id
+    return sensitivity_predicate(alias, person, external=external)
+
+
+def require_local_element(conn: db.Connection, ident: str, *, lock: bool = False) -> None:
+    predicate, bound = local_sensitivity()
+    query = f"SELECT 1 FROM entities e WHERE e.id=? AND {predicate}" + (" FOR UPDATE OF e" if lock else "")
+    if not conn.execute(query, (ident, *bound)).fetchone():
+        raise ApiError("NOT_FOUND")
+
+
+def restricted_ids(conn: db.Connection, ids: Iterable[str], *, frozen: Iterable[str] = ()) -> set[str]:
+    """Check live grants for a set of references, including the protection of a frozen edition."""
+    person = require_context()
+    external = person.tenant_id != person.home_tenant_id
+    hidden = set()
+    for group, frozen_restricted in ((set(ids), False), (set(frozen), True)):
+        condition, params = sensitivity_predicate("e", person, external=external, frozen_restricted=frozen_restricted)
+        for batch in batched(sorted(group), 400):
+            marks = ",".join("?" for _ in batch)
+            rows = conn.execute(
+                f"SELECT e.id FROM entities e WHERE e.id IN ({marks}) AND {condition}", (*batch, *params)
+            )
+            hidden.update(set(batch) - {row["id"] for row in rows})
+    return hidden
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,7 +107,14 @@ class Scope:
     principal: Principal
     connection: db.Connection
 
-    def predicate(self, alias: str = "e", *, history: str = "current") -> tuple[str, tuple]:
+    def sensitivity(self, alias: str = "e") -> tuple[str, tuple]:
+        return sensitivity_predicate(
+            alias,
+            self.principal,
+            external=self.metadata_only or self.external_tool or self.tenant_id != self.principal.home_tenant_id,
+        )
+
+    def predicate(self, alias: str = "e", *, history: str = "current", sensitivity: bool = True) -> tuple[str, tuple]:
         e = _checked_alias(alias)
         terms = [f"{e}.kind NOT IN ('artifact','report')"]
         if self.external_tool:
@@ -66,7 +136,11 @@ class Scope:
                     "AND va.visibility='headquarters')",
                 )
             )
-        return " AND ".join(terms), ()
+        params = ()
+        if sensitivity and not self.external_tool:
+            permitted, params = self.sensitivity(e)
+            terms.append(permitted)
+        return " AND ".join(terms), params
 
 
 def can_read_drafts(principal: Principal) -> bool:
@@ -128,20 +202,53 @@ def _records(value: object, in_sources: bool = False) -> Iterator[tuple[dict, bo
             yield from _records(child, in_sources)
 
 
-def _visible_pointer_ids(scope: Scope, objects: Iterable[dict]) -> dict[str, set[str]]:
+def _pointer_groups(objects: Iterable[dict]) -> dict[str, set[str]]:
     groups = {"owner": set(), "chunk": set(), "anchor": set(), "version": set()}
     for obj in objects:
         for record, in_sources in _records(obj):
             for _, kind, ident in reference_keys(record, in_sources):
                 groups[kind].add(ident)
+    return groups
+
+
+_POINTER_TABLES = {
+    "owner": "entities e",
+    "chunk": "chunks t JOIN entities e ON e.id=t.material_id",
+    "anchor": "source_anchors t JOIN entities e ON e.id=t.material_id",
+    "version": "source_versions t JOIN entities e ON e.id=t.material_id",
+}
+
+
+def restricted_pointers(conn: db.Connection, objects: Iterable[dict]) -> set[str]:
+    condition, params = local_sensitivity()
+    if condition == "1=1":
+        return set()
+    groups = _pointer_groups(objects)
+    owners = set()
+    for group, source in _POINTER_TABLES.items():
+        column = "e.id" if group == "owner" else "t.id"
+        for ids in batched(groups[group], 400):
+            marks = ",".join("?" for _ in ids)
+            rows = conn.execute(
+                f"SELECT DISTINCT e.id FROM {source} WHERE {column} IN ({marks}) AND NOT ({condition})", (*ids, *params)
+            )
+            owners.update(row["id"] for row in rows)
+    return owners
+
+
+def redact_local_payloads(conn: db.Connection, records: list[dict]) -> None:
+    payloads = [record.get("payload") or {} for record in records]
+    if restricted_pointers(conn, payloads):
+        projected = project_payloads(scope_for(conn), payloads, legacy_notes=True)
+        for record, safe in zip(records, projected, strict=True):
+            record["payload"] = safe
+
+
+def _visible_pointer_ids(scope: Scope, objects: Iterable[dict]) -> dict[str, set[str]]:
+    groups = _pointer_groups(objects)
     where, params = scope.predicate()
     permitted = {}
-    for group, source in {
-        "owner": "entities e",
-        "chunk": "chunks t JOIN entities e ON e.id=t.material_id",
-        "anchor": "source_anchors t JOIN entities e ON e.id=t.material_id",
-        "version": "source_versions t JOIN entities e ON e.id=t.material_id",
-    }.items():
+    for group, source in _POINTER_TABLES.items():
         permitted[group] = set()
         column = "e.id" if group == "owner" else "t.id"
         for ids in batched(groups[group], 400):

@@ -36,7 +36,7 @@ class UserCreate(StrictModel):
     username: str = Field(min_length=3, max_length=80)
     display_name: str = Field(default="", max_length=120)
     tenant_id: str = Field(min_length=1, max_length=64)
-    role: Literal["admin", "modeler", "reviewer"]
+    role: Literal["admin", "modeler", "reviewer", "viewer", "analyst"]
     password: str = Field(min_length=12, max_length=128)
     must_change_password: bool = True
 
@@ -44,7 +44,7 @@ class UserCreate(StrictModel):
 class UserUpdate(StrictModel):
     reason: str | None = Field(default=None, min_length=2, max_length=500)
     display_name: str | None = Field(default=None, min_length=1, max_length=120)
-    role: Literal["admin", "modeler", "reviewer"] | None = None
+    role: Literal["admin", "modeler", "reviewer", "viewer", "analyst"] | None = None
     is_active: bool | None = None
     password: str | None = Field(default=None, min_length=12, max_length=128)
 

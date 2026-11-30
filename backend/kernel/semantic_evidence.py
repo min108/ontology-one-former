@@ -8,7 +8,7 @@ from urllib.parse import quote, urlencode
 
 from fastapi import HTTPException
 
-from backend import db, sources
+from backend import db, provenance, sources
 from backend.core.errors import ApiError
 from backend.infra.search_index import chunk_doc_id_sql
 from backend.kernel.semantic_graph import visible_relation
@@ -122,7 +122,13 @@ def saved_anchor(conn: db.Connection, material_id: str, ref: dict) -> dict | Non
     }
     if any(k in ref and ref[k] != value for k, value in expected.items()):
         return None
-    return dict(row)
+    segment = conn.execute(
+        "SELECT c.position FROM chunks c JOIN chunk_anchors ca ON ca.chunk_id=c.id "
+        "JOIN source_anchors a ON a.id=ca.anchor_id WHERE a.material_id=? AND a.source_version=? "
+        "AND a.start<=? AND a.end>=? AND (? IS NULL OR c.id=?) ORDER BY a.end-a.start,c.position,c.id LIMIT 1",
+        (material_id, row["source_version"], row["start"], row["end"], chunk, chunk),
+    ).fetchone()
+    return {**dict(row), "position": segment["position"] if segment else None}
 
 
 def _field_refs(conn: db.Connection, scope: visibility.Scope, ident: str) -> list[dict]:
@@ -174,6 +180,28 @@ def _saved_citation(conn: db.Connection, material_id: str, ref: dict) -> dict | 
     return None
 
 
+def citation_materials(conn: db.Connection, scope: visibility.Scope, ids: set[str]) -> dict[str, dict]:
+    """File names for a published citation, without granting access to the file's contents."""
+    if (
+        not ids
+        or scope.metadata_only
+        or scope.external_tool
+        or scope.principal.readonly
+        or scope.tenant_id != scope.principal.home_tenant_id
+    ):
+        return {}
+    where, args = scope.sensitivity()
+    marks = ",".join("?" for _ in ids)
+    return {
+        row["id"]: dict(row)
+        for row in conn.execute(
+            f"SELECT e.id,e.kind,e.title,e.status,e.version FROM entities e WHERE e.kind='material' "
+            f"AND {where} AND e.id IN ({marks})",
+            (*args, *ids),
+        )
+    }
+
+
 def readable_anchor(
     conn: db.Connection,
     scope: visibility.Scope,
@@ -188,8 +216,11 @@ def readable_anchor(
     """Authorize the current confirmed passage, or this exact saved citation on a visible subject."""
     if scope.metadata_only or scope.external_tool or (citing_entity_id is not None and citing_relation_id is not None):
         raise ApiError("NOT_FOUND")
-    material = visibility.visible_entity(conn, material_id, scope=scope)
-    if material["kind"] != "material":
+    material = visibility.visible_entities(conn, [material_id], scope=scope).get(material_id)
+    citation_only = material is None
+    if citation_only and citing_entity_id is not None:
+        material = citation_materials(conn, scope, {material_id}).get(material_id)
+    if not material or material["kind"] != "material":
         raise ApiError("NOT_FOUND")
     location = {"chunk_id": chunk_id, "anchor_id": anchor_id, "source_version": source_version}
     anchor = saved_anchor(conn, material_id, {key: value for key, value in location.items() if value is not None})
@@ -201,6 +232,8 @@ def readable_anchor(
         raise ApiError("NOT_FOUND")
 
     def matches(ref: dict) -> bool:
+        if citation_only and ref.get("quote") != anchor["quote"]:
+            return False
         saved_chunk = ref.get("chunk_id") or ref.get("source_chunk_id")
         if ref.get("material_id") != material_id or (chunk_id and saved_chunk and saved_chunk != chunk_id):
             return False
@@ -214,6 +247,8 @@ def readable_anchor(
         refs = _relation_refs(conn, scope, edge)
     else:
         subject = visibility.visible_entity(conn, citing_entity_id, scope=scope)
+        if citation_only and subject["status"] != "published":
+            raise ApiError("NOT_FOUND")
         refs = _visible_refs(conn, scope, subject)
     if any(matches(ref) for ref in refs):
         return anchor
@@ -271,7 +306,11 @@ def trace(
         linked_from["citing_relation_id"] = subject
         last = _step("relation", subject, "登记关联依据")
     else:
-        entity = visibility.visible_entity(conn, entity_id, scope=scope)
+        entity = visibility.visible_entities(conn, [entity_id], scope=scope).get(entity_id)
+        if not entity and citing_entity_id and (chunk_id or anchor_id):
+            entity = citation_materials(conn, scope, {entity_id}).get(entity_id)
+        if not entity:
+            raise ApiError("NOT_FOUND")
         subject, kind, version = entity["id"], "entity", entity["version"]
         last = _step("entity", subject, entity["title"])
         if chunk_id or anchor_id:
@@ -299,17 +338,22 @@ def trace(
     result = {"subject_id": subject, "subject_type": kind, "entity_version": version, "sources": [], "truncated": False}
     if scope.metadata_only or not refs:
         return result
-    materials = visibility.visible_entities(
-        conn, {ref["material_id"] for ref in refs if isinstance(ref.get("material_id"), str)}, scope=scope
-    )
+    ids = {ref["material_id"] for ref in refs if isinstance(ref.get("material_id"), str)}
+    materials = visibility.visible_entities(conn, ids, scope=scope)
+    limited = {}
+    if kind == "entity" and (entity["status"] == "published" or focused):
+        limited = citation_materials(conn, scope, ids - materials.keys())
     exposure = _extraction(conn, subject, scope.tenant_id) if scope.drafts and kind == "entity" else {}
     seen = set()
     for ref in refs:
-        material = materials.get(ref.get("material_id")) if isinstance(ref.get("material_id"), str) else None
+        mid = ref.get("material_id")
+        material = (materials.get(mid) or limited.get(mid)) if isinstance(mid, str) else None
         if not material or material["kind"] != "material":
             continue
         anchor = focused or _saved_citation(conn, material["id"], ref)
         if not anchor or anchor["id"] in seen:
+            continue
+        if mid in limited and not focused and ref.get("quote") != anchor["quote"]:
             continue
         if len(seen) >= MAX_PASSAGES:
             result["truncated"] = True
@@ -317,16 +361,22 @@ def trace(
         seen.add(anchor["id"])
         key = (material["id"], anchor["source_version"], anchor["id"])
         steps = exposure.get(key, [])
-        if not steps and kind == "entity" and scope.drafts and (candidate := entity["payload"].get("candidate_id")):
-            candidates = material["payload"].get("candidates") or []
+        if (
+            not steps
+            and kind == "entity"
+            and scope.drafts
+            and (candidate := entity.get("payload", {}).get("candidate_id"))
+        ):
+            candidates = material.get("payload", {}).get("candidates") or []
             if any(
                 isinstance(c, dict) and c.get("id") == candidate and c.get("entity_id") == subject for c in candidates
             ):
                 steps = [_step("candidate", candidate, "采纳材料候选")]
+        locator = provenance.business_locator(anchor["locator"], anchor["quote"], anchor.get("position"))
         path = [
             _step("material", material["id"], material["title"]),
             _step("source_version", anchor["source_version"], f"原文第 {anchor['version']} 版"),
-            _step("anchor", anchor["id"], anchor["locator"] or "原文引文"),
+            _step("anchor", anchor["id"], locator),
             *steps,
             last,
         ]
@@ -340,7 +390,7 @@ def trace(
                 "start": anchor["start"],
                 "end": anchor["end"],
                 "quote": anchor["quote"],
-                "locator": anchor["locator"],
+                "locator": locator,
                 "href": "/materials/"
                 + quote(material["id"], safe="")
                 + "?"

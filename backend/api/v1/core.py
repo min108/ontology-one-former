@@ -7,6 +7,7 @@ from ...db import initialize, entity_json, log, now, ROOT, current_org_id
 from ...asset_kinds import canonical_entity, canonical_kind
 from ...version import APP_VERSION
 from .compat import connect
+from ...security.visibility import local_sensitivity, redact_local_payloads, require_local_element
 
 router = APIRouter()
 
@@ -82,8 +83,9 @@ def entities(
                 history=history,
                 asset_only=asset_only,
             )
-    where = []
-    args = []
+    sensitive, bound = local_sensitivity()
+    where = [sensitive]
+    args = list(bound)
     if history != "all":
         where.append("COALESCE(json_extract(payload,'$.active_asset'),1)!=0")
     if asset_only:
@@ -105,12 +107,14 @@ def entities(
             args += vals
     filt = " WHERE " + " AND ".join(where) if where else ""
     with closing(connect()) as c, c:
-        total = c.execute("SELECT COUNT(*) FROM entities" + filt, args).fetchone()[0]
+        total = c.execute("SELECT COUNT(*) FROM entities e" + filt, args).fetchone()[0]
         rows = c.execute(
-            "SELECT * FROM entities" + filt + " ORDER BY updated_at DESC,id LIMIT ? OFFSET ?",
+            "SELECT e.* FROM entities e" + filt + " ORDER BY updated_at DESC,id LIMIT ? OFFSET ?",
             args + [page_size, (page - 1) * page_size],
         ).fetchall()
-        return {"items": [entity_json(r) for r in rows], "total": total, "page": page, "page_size": page_size}
+        items = [entity_json(r) for r in rows]
+        redact_local_payloads(c, items)
+        return {"items": items, "total": total, "page": page, "page_size": page_size}
 
 
 @router.get("/api/search")
@@ -228,20 +232,24 @@ def _create_entity(b):
 @router.get("/api/entities/{eid}/versions")
 def versions(eid: str):
     with closing(connect()) as c, c:
+        require_local_element(c, eid)
         rows = [
             dict(r) for r in c.execute("SELECT * FROM versions WHERE entity_id=? ORDER BY version DESC,id DESC", (eid,))
         ]
         for r in rows:
             try:
                 r["snapshot"] = canonical_entity(json.loads(r["snapshot"]))
-            except:
-                pass
+            except (TypeError, ValueError):
+                r["snapshot"] = None
+            else:
+                redact_local_payloads(c, [r["snapshot"]])
         return {"items": rows}
 
 
 @router.get("/api/entities/{eid}/route")
 def entity_route(eid: str):
     with closing(connect()) as c:
+        require_local_element(c, eid)
         row = c.execute("SELECT id,kind,title,status,payload FROM entities WHERE id=?", (eid,)).fetchone()
         if not row:
             raise HTTPException(404, "未找到这项内容。")
@@ -255,6 +263,7 @@ def entity_route(eid: str):
 @router.get("/api/entities/{eid}")
 def detail(eid: str, version: int = 0):
     with closing(connect()) as c, c:
+        require_local_element(c, eid)
         d = entity_json(c.execute("SELECT * FROM entities WHERE id=?", (eid,)).fetchone())
         if not d:
             raise HTTPException(404, "未找到这项内容。")
@@ -268,9 +277,13 @@ def detail(eid: str, version: int = 0):
             d = canonical_entity(json.loads(previous["snapshot"]))
             d["payload"] = {**d.get("payload", {}), "snapshot_readonly": True, "current_version": current_version}
         base = "SELECT r.*,s.title source_title,t.title target_title,s.kind source_kind,t.kind target_kind FROM relations r LEFT JOIN entities s ON s.id=r.source LEFT JOIN entities t ON t.id=r.target WHERE "
+        allowed_from, source_args = local_sensitivity("s")
+        allowed_to, target_args = local_sensitivity("t")
+        base += f"{allowed_from} AND {allowed_to} AND "
+        bound = (*source_args, *target_args, eid)
         d["relations"] = {
-            "outgoing": [dict(r) for r in c.execute(base + "r.source=? LIMIT 120", (eid,))],
-            "incoming": [dict(r) for r in c.execute(base + "r.target=? LIMIT 120", (eid,))],
+            "outgoing": [dict(r) for r in c.execute(base + "r.source=? LIMIT 120", bound)],
+            "incoming": [dict(r) for r in c.execute(base + "r.target=? LIMIT 120", bound)],
         }
         d["relation_counts"] = {
             "outgoing": c.execute("SELECT count(*) FROM relations WHERE source=?", (eid,)).fetchone()[0],
@@ -279,6 +292,7 @@ def detail(eid: str, version: int = 0):
         d["activities"] = [
             dict(r) for r in c.execute("SELECT * FROM activities WHERE entity_id=? ORDER BY id DESC LIMIT 30", (eid,))
         ]
+        redact_local_payloads(c, [d])
         return d
 
 
@@ -334,6 +348,7 @@ def _edit_entity(eid, b, *, repair_gates=False):
 
     with closing(connect()) as c, c:
         old = entity_json(c.execute("SELECT * FROM entities WHERE id=? FOR UPDATE", (eid,)).fetchone())
+        require_local_element(c, eid)
         if not old:
             raise HTTPException(404, "未找到内容。")
         if repair_gates and old["payload"].get("authority_spec"):
@@ -388,7 +403,12 @@ def _entity_action(eid, b):
     if act not in targets:
         raise HTTPException(400, "不支持此操作。")
     with closing(connect()) as c, c:
-        entity_action_in_transaction(c, eid, b)
+        from ...security.visibility import restricted_ids
+
+        require_local_element(c, eid, lock=True)
+        updated = entity_action_in_transaction(c, eid, b)
+        if restricted_ids(c, [eid]):
+            return {key: updated[key] for key in ("id", "kind", "title", "status", "version")}
     return detail(eid)
 
 

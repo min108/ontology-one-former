@@ -36,7 +36,7 @@ export function EntityDossierRoute() {
       data.kind === 'project'
         ? '/projects/'
         : data.kind === 'collection'
-          ? '/knowledge/collections/'
+          ? '/ontology/collections/'
           : '/tasks/';
     return <Navigate replace to={prefix + encodeURIComponent(id) + location.search + location.hash} />;
   }

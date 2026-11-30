@@ -23,7 +23,7 @@ from pymysql.cursors import DictCursor
 from fastapi import HTTPException
 from .context import Principal
 
-ROLES = {"admin": "管理员", "modeler": "本体建模师", "reviewer": "审核官"}
+ROLES = {"admin": "管理员", "modeler": "本体建模师", "reviewer": "审核官", "viewer": "查阅者", "analyst": "应用人员"}
 ACCESS = {"read_published", "read_private", "write"}
 COOKIE_NAME = "ontology_session"
 SESSION_TTL = 8 * 60 * 60

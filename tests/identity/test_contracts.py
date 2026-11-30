@@ -49,6 +49,11 @@ class IdentityContracts(unittest.TestCase):
                 "element.start_revision",
                 "element.restore_version",
                 "element.discard_draft",
+                "element.archive",
+                "collection.list",
+                "collection.get",
+                "collection.create",
+                "collection.manage_member",
                 "relation.propose",
                 "relation.decide",
                 "semantic.describe",
@@ -61,6 +66,7 @@ class IdentityContracts(unittest.TestCase):
                 "release.submit",
                 "release.publish",
                 "release.withdraw",
+                "release.discard_draft",
                 "org.manage",
                 "user.manage",
                 "grant.manage",
@@ -86,15 +92,19 @@ class IdentityContracts(unittest.TestCase):
         with self.assertRaises(ValidationError):
             OrgManageInput(action="delete", org_id="hq")
 
-    def test_user_create_never_accepts_new_roles(self) -> None:
+    def test_user_create_accepts_published_readers_and_rejects_unknown_roles(self) -> None:
         from backend.api.v2.users import UserManageInput
 
+        def create(role: str) -> UserManageInput:
+            return UserManageInput(
+                action="create",
+                create={"username": "sample", "tenant_id": "hq", "role": role, "password": "SyntheticPassword9!"},
+            )
+
         for role in ("viewer", "analyst"):
-            with self.subTest(role=role), self.assertRaises(ValidationError):
-                UserManageInput(
-                    action="create",
-                    create={"username": "sample", "tenant_id": "hq", "role": role, "password": "SyntheticPassword9!"},
-                )
+            self.assertEqual(create(role).create.role, role)
+        with self.assertRaises(ValidationError):
+            create("unknown")
 
     def test_user_duties_not_mutable(self) -> None:
         from backend.api.v2.users import UserManageInput

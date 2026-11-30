@@ -84,7 +84,7 @@ def element_href(ident: str, kind: str) -> str:
         "dataset": "/datasets/",
         "project": "/projects/",
         "task": "/tasks/",
-        "collection": "/knowledge/collections/",
+        "collection": "/ontology/collections/",
         "person": "/authority?person=",
     }
     definition = KINDS.get("skill" if kind == "algorithm" else kind)

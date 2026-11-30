@@ -9,6 +9,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 
 from backend import db
+from backend.asset_kinds import canonical_entity
 from backend.core.errors import ApiError
 from backend.kernel import gates
 from backend.kernel.kinds import KINDS
@@ -278,7 +279,31 @@ def _bindings(conn: db.Connection, members: dict) -> dict[str, list[dict]]:
     return result
 
 
-def collect(conn: db.Connection, module_id: str, promoted: set[str]) -> tuple[list[dict], list[dict], list[str]]:
+def _revising_members(conn: db.Connection, module_id: str) -> dict[str, dict]:
+    """Only a real publication surviving the most recent archive can represent a working revision."""
+    kinds = ",".join("?" for _ in ASSET_KINDS)
+    rows = conn.execute(
+        "SELECT e.id,v.snapshot FROM entities e JOIN versions v ON v.id=("
+        "SELECT h.id FROM versions h WHERE h.entity_id=e.id AND JSON_VALID(h.snapshot) "
+        "AND h.snapshot->>'$.status' IN ('published','archived','discarded','withdrawn') "
+        "ORDER BY h.version DESC,h.id DESC LIMIT 1) "
+        "LEFT JOIN entity_meta m ON m.entity_id=e.id "
+        f"WHERE e.kind IN ({kinds}) AND e.status IN ('draft','review','approved','returned') "
+        "AND COALESCE(m.module_id,'MOD-DEFAULT')=? AND COALESCE(e.payload->'$.active_asset',1)<>0",
+        (*ASSET_KINDS, module_id),
+    )
+    result = {}
+    for row in rows:
+        saved = canonical_entity(decode(row["snapshot"]))
+        meta = saved.get("_meta") or {}
+        if saved.get("id") == row["id"] and saved.get("status") == "published" and saved.get("kind") in ASSET_KINDS:
+            result[row["id"]] = {**saved, **{key: meta.get(key) for key in META_FIELDS}}
+    return result
+
+
+def collect(
+    conn: db.Connection, module_id: str, promoted: set[str], previous_items: list[dict], previous_gates: dict
+) -> tuple[list[dict], list[dict], list[str]]:
     """Read one consistent tenant snapshot; callers serialize the release head."""
     kind_params = ",".join("?" for _ in ASSET_KINDS)
     rows = conn.execute(
@@ -290,7 +315,30 @@ def collect(conn: db.Connection, module_id: str, promoted: set[str]) -> tuple[li
         (*ASSET_KINDS, module_id),
     ).fetchall()
     members = {row["id"]: db.entity_json(row) for row in rows}
+    revising = _revising_members(conn, module_id)
+    members.update(revising)
+    frozen = {
+        item["entity_id"]: item
+        for item in previous_items
+        if item["item_role"] == "member"
+        and item["entity_id"] in revising
+        and revising[item["entity_id"]]["version"] == item["entity_version"]
+    }
     edges, external = _relations(conn, members)
+    if revising:
+        # Draft edits may already have changed the live graph. Use only previously
+        # frozen edges for an endpoint in revision, including on its opposite member.
+        for ident, linked in edges.items():
+            edges[ident] = [
+                edge for edge in linked if edge["source"] not in revising and edge["target"] not in revising
+            ]
+        historical_edges = {edge["id"]: edge for item in frozen.values() for edge in item["snapshot"]["relations"]}
+        for edge in historical_edges.values():
+            for ident in {edge["source"], edge["target"]} & members.keys():
+                edges[ident].append(edge)
+        external = {
+            endpoint for linked in edges.values() for edge in linked for endpoint in (edge["source"], edge["target"])
+        } - members.keys()
     external.update(promoted - members.keys())
     bindings = _bindings(conn, members)
     items, checks, private_refs = [], [], []
@@ -314,12 +362,22 @@ def collect(conn: db.Connection, module_id: str, promoted: set[str]) -> tuple[li
                 private_refs.append(row["id"])
     valid = members.keys() | refs.keys()
     for ident, entity in members.items():
+        if ident in frozen and ident in previous_gates:
+            item = frozen[ident]
+            items.append(
+                {
+                    key: item[key]
+                    for key in ("entity_id", "entity_version", "kind", "item_role", "snapshot", "content_hash")
+                }
+            )
+            checks.append(dict(previous_gates[ident]))
+            continue
         snapshot = {key: entity[key] for key in ENTITY_FIELDS}
         snapshot.update(
             meta={key: entity.get(key) for key in META_FIELDS},
             payload=_semantic_payload(entity),
             relations=[edge for edge in edges[ident] if edge["source"] in valid and edge["target"] in valid],
-            bindings=bindings[ident],
+            bindings=[] if ident in revising else bindings[ident],
         )
         if entity["kind"] == "skill" and entity["payload"].get("managed_skill"):
             # The package remains on the controlled skill surface. Its immutable
@@ -328,7 +386,7 @@ def collect(conn: db.Connection, module_id: str, promoted: set[str]) -> tuple[li
             if package:
                 snapshot["package_digest"] = package["digest"]
         items.append(make_item(snapshot, "member"))
-        result = gates.check_entity(conn, entity)
+        result = gates.check_entity(conn, entity, meta_updates=entity.get("_meta"))
         checks.append(
             {
                 "entity_id": ident,

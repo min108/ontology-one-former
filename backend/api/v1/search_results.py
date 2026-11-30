@@ -33,4 +33,4 @@ def ranked_entities(conn: db.Connection, query: str, **filters: object) -> dict:
 
     result = search(conn, query, legacy_payload=True, **filters)
     rows = [{key: item[key] for key in ENTITY_FIELDS if key in item} for item in result["items"]]
-    return {"items": rows, "total": result["total"], "page": result["page"], "page_size": result["page_size"]}
+    return {**{key: result[key] for key in ("total", "page", "page_size", "facets") if key in result}, "items": rows}

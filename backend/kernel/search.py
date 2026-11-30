@@ -25,8 +25,23 @@ _FIELDS = {
     "domain": "e.domain",
     "org_id": "e.org_id",
     "source_kind": "e.source_kind",
+    "sensitivity": "COALESCE(cm.sensitivity,'internal')",
+    **{
+        key: f"COALESCE(e.payload->>'$.{key}','')"
+        for key in (
+            "category",
+            "subcategory",
+            "authority",
+            "basis",
+            "asset_source",
+            "rule_type",
+            "skill_type",
+            "ownership",
+            "record_type",
+        )
+    },
 }
-_FROM = " FROM search_index i JOIN entities e ON e.id=i.entity_id "
+_FROM = " FROM search_index i JOIN entities e ON e.id=i.entity_id LEFT JOIN entity_meta cm ON cm.entity_id=e.id "
 _ENTITY_FIELDS = (
     "e.id,e.kind,e.title,e.summary,e.domain,e.org_id,e.status,e.source_kind,e.created_at,e.updated_at,e.version"
 )
@@ -74,7 +89,9 @@ def _filters(
     for field, values in filters.items():
         if not values:
             continue
-        words = list(dict.fromkeys(value.strip() for value in values.split(",")))
+        exact = field in CATALOG_FIELDS and field not in {"status", "source_kind", "domain"}
+        words = [values] if exact else list(dict.fromkeys(value.strip() for value in values.split(",")))
+        words = ["" if word == "__empty__" else word for word in words]
         clauses.append(f"{_FIELDS[field]} IN ({','.join('?' for _ in words)})")
         params.extend(words)
     return " AND ".join(clauses), params
@@ -474,6 +491,45 @@ def _page(
     }
 
 
+CATALOG_FIELDS = (
+    "status",
+    "source_kind",
+    "asset_source",
+    "ownership",
+    "rule_type",
+    "skill_type",
+    "sensitivity",
+    "domain",
+    "category",
+    "subcategory",
+    "authority",
+    "basis",
+    "record_type",
+)
+
+
+def catalog_facets(scope: Scope, q: str, filters: dict, history: str) -> dict[str, dict[str, int]]:
+    """Count only visible element documents, over the whole selection before pagination."""
+    from itertools import batched
+
+    fields = ("status", "source_kind", "domain") if scope.metadata_only else CATALOG_FIELDS
+    where, args = _filters(scope, filters, history, False, False)
+    columns = ",".join(f"{_FIELDS[key]} AS `{key}`" for key in fields)
+    groups = ",".join(_FIELDS[key] for key in fields)
+    counts = {key: Counter() for key in fields}
+    query = Query.parse(q)
+    batches = batched((row["doc_id"] for row in _ranked(scope, query, where, args)), 400) if query.text else [()]
+    for ids in batches:
+        selected = " AND i.doc_id IN (" + ",".join("?" for _ in ids) + ")" if ids else ""
+        for row in scope.connection.execute(
+            f"SELECT {columns},COUNT(*) AS n" + _FROM + "WHERE " + where + selected + " GROUP BY " + groups,
+            (*args, *ids),
+        ):
+            for key in fields:
+                counts[key][row[key] or "__empty__"] += row["n"]
+    return {key: dict(sorted(choices.items())) for key, choices in counts.items()}
+
+
 def search(
     conn: db.Connection,
     q: str = "",
@@ -495,6 +551,8 @@ def search(
     card_bytes: int = 0,
     published_only: bool = False,
     metadata_only: bool = False,
+    catalog_filters: dict[str, str] | None = None,
+    include_facets: bool = False,
 ) -> dict:
     scope = scope_for(conn, published_only=published_only, metadata_only=metadata_only)
     page, page_size = max(1, page), max(1, min(200, page_size))
@@ -506,7 +564,12 @@ def search(
         "domain": domain,
         "org_id": org_id,
         "source_kind": source_kind,
+        **{key: value for key, value in (catalog_filters or {}).items() if key in CATALOG_FIELDS},
     }
+    if scope.metadata_only and any(
+        filters.get(key) for key in CATALOG_FIELDS if key not in {"status", "domain", "source_kind"}
+    ):
+        return {"page": page, "page_size": page_size, "items": [], "total": 0, "facets": {}}
     result = _page(
         scope,
         q,
@@ -520,6 +583,8 @@ def search(
         card_bytes=card_bytes,
         names_only=names_only,
     )
+    if include_facets:
+        result["facets"] = catalog_facets(scope, q, filters, history)
     return {"page": page, "page_size": page_size, **result}
 
 

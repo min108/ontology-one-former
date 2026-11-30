@@ -27,6 +27,7 @@ WRITERS = {
     "module.move_elements",
     "release.create_draft",
     "release.submit",
+    "release.discard_draft",
     "release.publish",
     "release.withdraw",
 }
@@ -50,21 +51,15 @@ class ReleaseActionsHTTP(ReleaseWorkerActions, unittest.TestCase):
             ("b1.analyst", "analyst"),
             ("b1.viewer", "viewer"),
         ):
-            legacy_account = role in {"analyst", "viewer"}
-            ident = store.create_user(
+            store.create_user(
                 admin,
                 username=name,
                 display_name=name,
                 tenant_id="sub-01",
-                role="modeler" if legacy_account else role,
+                role=role,
                 password="SyntheticFixture9!",
                 must_change_password=False,
             )
-            if legacy_account:
-                # Account administration still offers three roles. These two control
-                # fixtures represent pre-provisioned accounts, before their first login.
-                with store.control_connection() as conn, conn.cursor() as cursor:
-                    cursor.execute("UPDATE sec_users SET role=%s WHERE id=%s", (role, ident))
 
     def identity(self, client: TestClient) -> Principal:
         return store.authenticate_session(client.cookies.get(store.COOKIE_NAME), "b1-action")[0]
@@ -225,6 +220,11 @@ class ReleaseActionsHTTP(ReleaseWorkerActions, unittest.TestCase):
             "element.update_draft",
             {"entity_id": asset["id"], "version": revision["version"], "summary": "按签收后的交接清册登记。"},
         )["entity"]
+        during_revision = self.business(owner, "release.create_draft", {"module_id": COMMON})
+        self.assertTrue(during_revision["no_changes"])
+        original = next(item for item in during_revision["items"] if item["entity_id"] == asset["id"])
+        self.assertEqual(original["snapshot"]["summary"], asset["summary"])
+        self.assertEqual(original["entity_version"], asset["version"])
         self.publish_asset(owner, reviewer, changed)
         patch = self.business(owner, "release.create_draft", {"module_id": COMMON})
         self.assertEqual(
@@ -548,6 +548,7 @@ class ReleaseActionsHTTP(ReleaseWorkerActions, unittest.TestCase):
                     visible = self.get(clients[role], f"/api/v2/modules/{COMMON}/releases")["items"]
                     self.assertNotIn(draft["id"], [row["id"] for row in visible])
                 check_denials("release.submit", authorized, release_input)
+                check_denials("release.discard_draft", authorized, release_input)
                 self.assertEqual(self.detail(admin, draft["id"])["status"], "draft")
             candidate = self.business(clients[creator], "release.submit", release_input)
             self.assertEqual(candidate["submitted_by"], self.identity(clients[creator]).user_id)
@@ -576,6 +577,7 @@ class ReleaseActionsHTTP(ReleaseWorkerActions, unittest.TestCase):
             "module.move_elements": move,
             "release.create_draft": {"module_id": scene},
             "release.submit": target,
+            "release.discard_draft": target,
             "release.publish": target,
             "release.withdraw": target,
         }

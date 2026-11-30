@@ -16,6 +16,17 @@ def _validator(kind: str) -> Draft202012Validator:
     return Draft202012Validator(schema)
 
 
+def draft_properties(kind: str) -> dict:
+    """The form and write validator share exactly the same field shapes for new kinds."""
+    if not persisted_kind(kind).payload_schema:
+        return {}
+    return {
+        key: value
+        for key, value in _validator(kind).schema["properties"].items()
+        if key not in {"schema", "source_refs", "is_interface", "formula", "test_cases"}
+    }
+
+
 def _unique(items: list[dict], field: str, label: str) -> set[str]:
     values = [item[field] for item in items]
     if any(not value.strip() for value in values) or len(values) != len(set(values)):

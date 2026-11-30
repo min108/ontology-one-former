@@ -174,9 +174,12 @@ def _sources(payload: dict) -> list[str]:
         elif kind == "anchor":
             title = plain(ref.get("material_title") or ref.get("title"))
             text = "《" + title + "》" if title else "原文材料"
-            if ref.get("source_version"):
-                text += "第 " + plain(ref["source_version"]) + " 版"
-            locator = plain(ref.get("locator"))
+            version = ref.get("version", ref.get("source_version"))
+            if version is not None and plain(version).isdecimal():
+                text += "第 " + plain(version) + " 版"
+            from backend.provenance import business_locator
+
+            locator = business_locator(plain(ref.get("locator")), plain(ref.get("quote")))
             if locator:
                 text += " · " + locator
         elif kind == "external":

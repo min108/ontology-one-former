@@ -7,6 +7,7 @@ import json
 import uuid
 from fastapi import APIRouter, HTTPException, Request
 from .db import connect, entity_json, now, log
+from .security.visibility import local_sensitivity, redact_local_payloads, require_local_element
 
 router = APIRouter()
 ASSET_KINDS = ("data", "rule", "skill", "knowledge")
@@ -61,8 +62,9 @@ def collected_article(c, row):
 def predicate(kind, params, omit=""):
     if kind not in ASSET_KINDS:
         raise HTTPException(422, "请选择数据、规则、技能或知识资产。")
-    terms = ["kind=?"]
-    args = [kind]
+    allowed, params_bound = local_sensitivity()
+    terms = ["kind=?", allowed]
+    args = [kind, *params_bound]
     if params.get("history") != "all":
         terms.append(CURRENT)
     for field, expression in FIELDS.items():
@@ -97,7 +99,7 @@ def classification_tree(request: Request, kind: str = "data", view: str = "busin
     columns = ",".join(FIELDS[f] + " AS " + f for f in axes)
     with closing(connect()) as c:
         rows = c.execute(
-            f"SELECT {columns},count(*) n FROM entities WHERE {where} GROUP BY "
+            f"SELECT {columns},count(*) n FROM entities e WHERE {where} GROUP BY "
             + ",".join(FIELDS[f] for f in axes)
             + " ORDER BY "
             + ",".join(FIELDS[f] for f in axes),
@@ -141,16 +143,17 @@ def catalog_items(request: Request, kind: str = "data", page: int = 1, page_size
     page = max(page, 1)
     page_size = min(max(page_size, 1), 60)
     with closing(connect()) as c:
-        total = c.execute("SELECT count(*) FROM entities WHERE " + where, args).fetchone()[0]
+        total = c.execute("SELECT count(*) FROM entities e WHERE " + where, args).fetchone()[0]
         items = [
             entity_json(r)
             for r in c.execute(
-                "SELECT * FROM entities WHERE "
+                "SELECT e.* FROM entities e WHERE "
                 + where
                 + " ORDER BY CASE status WHEN 'published' THEN 0 ELSE 1 END,title,id LIMIT ? OFFSET ?",
                 args + [page_size, (page - 1) * page_size],
             )
         ]
+        redact_local_payloads(c, items)
         facets = {}
         for field in (
             "status",
@@ -166,12 +169,15 @@ def catalog_items(request: Request, kind: str = "data", page: int = 1, page_size
             facets[field] = {
                 r["value"] or "__empty__": r["n"]
                 for r in c.execute(
-                    f"SELECT {FIELDS[field]} value,count(*) n FROM entities WHERE {fw} GROUP BY {FIELDS[field]}", fa
+                    f"SELECT {FIELDS[field]} value,count(*) n FROM entities e WHERE {fw} GROUP BY {FIELDS[field]}", fa
                 )
             }
-        current = c.execute("SELECT count(*) FROM entities WHERE kind=? AND " + CURRENT, (kind,)).fetchone()[0]
+        allowed, bounds = local_sensitivity()
+        current = c.execute(
+            f"SELECT count(*) FROM entities e WHERE {allowed} AND kind=? AND " + CURRENT, (*bounds, kind)
+        ).fetchone()[0]
         historical = c.execute(
-            "SELECT count(*) FROM entities WHERE kind=? AND NOT (" + CURRENT + ")", (kind,)
+            f"SELECT count(*) FROM entities e WHERE {allowed} AND kind=? AND NOT (" + CURRENT + ")", (*bounds, kind)
         ).fetchone()[0]
     return {
         "items": items,
@@ -186,8 +192,9 @@ def catalog_items(request: Request, kind: str = "data", page: int = 1, page_size
 
 @router.get("/knowledge/collections")
 def knowledge_collections(scope: str = "topic", q: str = "", page: int = 1, page_size: int = 24):
-    terms = ["kind='collection'", "json_extract(payload,'$.collection_type')='knowledge'"]
-    args = []
+    allowed, bound = local_sensitivity()
+    terms = ["kind='collection'", "json_extract(payload,'$.collection_type')='knowledge'", allowed]
+    args = list(bound)
     if scope:
         terms.append("json_extract(payload,'$.collection_scope')=?")
         args.append(scope)
@@ -198,11 +205,11 @@ def knowledge_collections(scope: str = "topic", q: str = "", page: int = 1, page
     page = max(page, 1)
     page_size = max(1, min(page_size, 60))
     with closing(connect()) as c:
-        total = c.execute("SELECT count(*) FROM entities WHERE " + where, args).fetchone()[0]
+        total = c.execute("SELECT count(*) FROM entities e WHERE " + where, args).fetchone()[0]
         items = [
             entity_json(r)
             for r in c.execute(
-                "SELECT * FROM entities WHERE " + where + " ORDER BY title,id LIMIT ? OFFSET ?",
+                "SELECT e.* FROM entities e WHERE " + where + " ORDER BY title,id LIMIT ? OFFSET ?",
                 args + [page_size, (page - 1) * page_size],
             )
         ]
@@ -210,8 +217,10 @@ def knowledge_collections(scope: str = "topic", q: str = "", page: int = 1, page
             children = [
                 collected_article(c, r)
                 for r in c.execute(
-                    "SELECT e.*,r.payload membership_payload FROM relations r JOIN entities e ON e.id=r.target WHERE r.source=? AND r.type='includes_knowledge' AND r.status!='rejected' AND COALESCE(json_extract(e.payload,'$.active_asset'),1)!=0 ORDER BY e.title",
-                    (item["id"],),
+                    "SELECT e.*,r.payload membership_payload FROM relations r JOIN entities e ON e.id=r.target WHERE r.source=? AND r.type='includes_knowledge' AND r.status!='rejected' AND COALESCE(json_extract(e.payload,'$.active_asset'),1)!=0 AND "
+                    + allowed
+                    + " ORDER BY e.title",
+                    (item["id"], *bound),
                 )
             ]
             item["article_count"] = len(children)
@@ -224,15 +233,20 @@ def knowledge_collections(scope: str = "topic", q: str = "", page: int = 1, page
 
 @router.get("/knowledge/collections/{cid}")
 def collection_detail(cid: str, state: str = "published"):
+    allowed, bound = local_sensitivity()
     with closing(connect()) as c:
+        require_local_element(c, cid)
         item = entity_json(c.execute("SELECT * FROM entities WHERE id=? AND kind='collection'", (cid,)).fetchone())
         if not item:
             raise HTTPException(404, "未找到知识专栏。")
         rows = c.execute(
-            "SELECT e.*,r.id membership_id,r.payload membership_payload FROM relations r JOIN entities e ON e.id=r.target WHERE r.source=? AND r.type='includes_knowledge' AND r.status!='rejected' AND COALESCE(json_extract(e.payload,'$.active_asset'),1)!=0 ORDER BY e.title",
-            (cid,),
+            "SELECT e.*,r.id membership_id,r.payload membership_payload FROM relations r JOIN entities e ON e.id=r.target WHERE r.source=? AND r.type='includes_knowledge' AND r.status!='rejected' AND COALESCE(json_extract(e.payload,'$.active_asset'),1)!=0 AND "
+            + allowed
+            + " ORDER BY e.title",
+            (cid, *bound),
         ).fetchall()
         all_items = [collected_article(c, row) for row in rows]
+        redact_local_payloads(c, all_items)
         item["counts"] = {
             "all": len(all_items),
             "published": sum(x["status"] == "published" for x in all_items),
@@ -263,13 +277,17 @@ def collection_detail(cid: str, state: str = "published"):
 
 @router.get("/knowledge/memberships/{aid}")
 def knowledge_memberships(aid: str):
+    allowed, bound = local_sensitivity()
     with closing(connect()) as c:
+        require_local_element(c, aid)
         return {
             "items": [
                 dict(r)
                 for r in c.execute(
-                    "SELECT e.id,e.title,e.version,e.status FROM entities e JOIN relations r ON r.source=e.id WHERE r.target=? AND r.type='includes_knowledge' AND r.status!='rejected' AND e.kind='collection' ORDER BY e.title",
-                    (aid,),
+                    "SELECT e.id,e.title,e.version,e.status FROM entities e JOIN relations r ON r.source=e.id WHERE r.target=? AND r.type='includes_knowledge' AND r.status!='rejected' AND e.kind='collection' AND "
+                    + allowed
+                    + " ORDER BY e.title",
+                    (aid, *bound),
                 )
             ]
         }
@@ -277,7 +295,13 @@ def knowledge_memberships(aid: str):
 
 @router.post("/knowledge/collections")
 async def create_collection(request: Request):
-    b = await request.json()
+    body = await request.json()
+    with closing(connect()) as conn, conn:
+        cid = create_knowledge_collection(conn, body)
+    return collection_detail(cid)
+
+
+def create_knowledge_collection(c, b):
     title = str(b.get("title", "")).strip()
     scope = b.get("scope", "topic")
     if not title or len(title) > 80:
@@ -292,95 +316,104 @@ async def create_collection(request: Request):
         "intro": str(b.get("intro", ""))[:5000],
         "project_id": b.get("project_id", ""),
     }
-    with closing(connect()) as c, c:
-        if (
-            scope == "project"
-            and not c.execute(
-                "SELECT 1 FROM entities WHERE id=? AND kind='project'", (payload["project_id"],)
-            ).fetchone()
-        ):
-            raise HTTPException(422, "请指定已存在的专题。")
-        c.execute(
-            "INSERT INTO entities VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-            (
-                cid,
-                "collection",
-                title,
-                payload["intro"],
-                b.get("domain", "综合管理"),
-                None,
-                "published",
-                "user",
-                json.dumps(payload, ensure_ascii=False),
-                stamp,
-                stamp,
-                1,
-            ),
-        )
-        log(c, cid, "创建知识专栏", title)
-    return collection_detail(cid)
+    if (
+        scope == "project"
+        and not c.execute("SELECT 1 FROM entities WHERE id=? AND kind='project'", (payload["project_id"],)).fetchone()
+    ):
+        raise HTTPException(422, "请指定已存在的专题。")
+    c.execute(
+        "INSERT INTO entities VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            cid,
+            "collection",
+            title,
+            payload["intro"],
+            b.get("domain", "综合管理"),
+            None,
+            "published",
+            "user",
+            json.dumps(payload, ensure_ascii=False),
+            stamp,
+            stamp,
+            1,
+        ),
+    )
+    log(c, cid, "创建知识专栏", title)
+    from backend.kernel.elements import sync_after_write
+
+    entity = entity_json(c.execute("SELECT * FROM entities WHERE id=?", (cid,)).fetchone())
+    sync_after_write(c, entity)
+    return cid
 
 
 @router.post("/knowledge/collections/{cid}/members")
 async def manage_member(cid: str, request: Request):
-    b = await request.json()
+    body = await request.json()
+    with closing(connect()) as conn, conn:
+        return change_knowledge_member(conn, cid, body)
+
+
+def change_knowledge_member(c, cid, b):
     aid = str(b.get("asset_id", ""))
     action = b.get("action", "add")
     reason = str(b.get("reason", "")).strip()
     if action not in ("add", "remove") or not reason:
         raise HTTPException(422, "请填写收录或移除的理由。")
-    with closing(connect()) as c, c:
-        collection = entity_json(
-            c.execute("SELECT * FROM entities WHERE id=? AND kind='collection'", (cid,)).fetchone()
-        )
-        asset = entity_json(
-            c.execute("SELECT * FROM entities WHERE id=? AND kind='knowledge' AND " + CURRENT, (aid,)).fetchone()
-        )
-        if not collection or not asset:
-            raise HTTPException(404, "专栏或当前知识条目不存在。")
-        old = c.execute(
-            "SELECT * FROM relations WHERE source=? AND target=? AND type='includes_knowledge'", (cid, aid)
-        ).fetchone()
-        if action == "remove" and not old:
-            raise HTTPException(404, "这篇知识尚未收录。")
-        new_status = "confirmed" if action == "add" else "rejected"
-        stamp = now()
-        if (
-            old
-            and old["status"] == new_status
-            and json.loads(old["payload"] or "{}").get("adopted_version", asset["version"]) == asset["version"]
-        ):
-            return {"ok": True, "unchanged": True}
+    require_local_element(c, cid)
+    require_local_element(c, aid)
+    collection = entity_json(
+        c.execute("SELECT * FROM entities WHERE id=? AND kind='collection' FOR UPDATE", (cid,)).fetchone()
+    )
+    asset = entity_json(
         c.execute(
-            "INSERT INTO versions(entity_id,version,snapshot,created_at,reason) VALUES(?,?,?,?,?)",
-            (cid, collection["version"], json.dumps(collection, ensure_ascii=False), stamp, reason),
+            "SELECT * FROM entities WHERE id=? AND kind='knowledge' AND " + CURRENT + " FOR UPDATE", (aid,)
+        ).fetchone()
+    )
+    if not collection or not asset:
+        raise HTTPException(404, "专栏或当前知识条目不存在。")
+    old = c.execute(
+        "SELECT * FROM relations WHERE source=? AND target=? AND type='includes_knowledge'", (cid, aid)
+    ).fetchone()
+    if action == "remove" and not old:
+        raise HTTPException(404, "这篇知识尚未收录。")
+    new_status = "confirmed" if action == "add" else "rejected"
+    stamp = now()
+    if (
+        old
+        and old["status"] == new_status
+        and json.loads(old["payload"] or "{}").get("adopted_version", asset["version"]) == asset["version"]
+    ):
+        return {"ok": True, "unchanged": True}
+    c.execute(
+        "INSERT INTO versions(entity_id,version,snapshot,created_at,reason) VALUES(?,?,?,?,?)",
+        (cid, collection["version"], json.dumps(collection, ensure_ascii=False), stamp, reason),
+    )
+    relation_payload = {"reason": reason, "adopted_version": asset["version"], "at": stamp}
+    if old:
+        prev = json.loads(old["payload"] or "{}")
+        relation_payload["history"] = [
+            *prev.get("history", []),
+            {"status": old["status"], "reason": prev.get("reason", ""), "version": prev.get("adopted_version")},
+        ]
+        c.execute(
+            "UPDATE relations SET status=?,payload=? WHERE id=?",
+            (new_status, json.dumps(relation_payload, ensure_ascii=False), old["id"]),
         )
-        relation_payload = {"reason": reason, "adopted_version": asset["version"], "at": stamp}
-        if old:
-            prev = json.loads(old["payload"] or "{}")
-            relation_payload["history"] = [
-                *prev.get("history", []),
-                {"status": old["status"], "reason": prev.get("reason", ""), "version": prev.get("adopted_version")},
-            ]
-            c.execute(
-                "UPDATE relations SET status=?,payload=? WHERE id=?",
-                (new_status, json.dumps(relation_payload, ensure_ascii=False), old["id"]),
-            )
-        else:
-            c.execute(
-                "INSERT INTO relations VALUES(?,?,?,?,?,?,?)",
-                (
-                    "rel-col-" + uuid.uuid4().hex,
-                    cid,
-                    aid,
-                    "includes_knowledge",
-                    "收录知识",
-                    new_status,
-                    json.dumps(relation_payload, ensure_ascii=False),
-                ),
-            )
-        c.execute("UPDATE entities SET version=version+1,updated_at=? WHERE id=?", (stamp, cid))
-        log(c, cid, "收录知识" if action == "add" else "移除专栏收录", asset["title"] + "；" + reason)
+    else:
+        c.execute(
+            "INSERT INTO relations VALUES(?,?,?,?,?,?,?)",
+            (
+                "rel-col-" + uuid.uuid4().hex,
+                cid,
+                aid,
+                "includes_knowledge",
+                "收录知识",
+                new_status,
+                json.dumps(relation_payload, ensure_ascii=False),
+            ),
+        )
+    c.execute("UPDATE entities SET version=version+1,updated_at=? WHERE id=?", (stamp, cid))
+    log(c, cid, "收录知识" if action == "add" else "移除专栏收录", asset["title"] + "；" + reason)
     return {"ok": True}
 
 

@@ -1,16 +1,31 @@
 import { Input, Select } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { terms } from '../../i18n/zh-CN';
 import { useUiStore } from '../../state/ui';
-import { PageHeader, PageLayout, DataTable, StatusTag, KindTag, StateBlock, formatDateTime } from '../../ui';
+import {
+  PageHeader,
+  PageLayout,
+  DataTable,
+  StatusTag,
+  KindTag,
+  StateBlock,
+  LegacyBlock,
+  formatDateTime,
+} from '../../ui';
 import { ResourceState, useResource } from '../admin/shared';
 import { useBuildIdentity } from '../build/shared';
 import { askHref, sentence } from '../build/model';
+import { CatalogFilters, pillars, pillarKinds, type Pillar } from './CatalogFilters';
+import { ManualAssetCreate } from './ManualAssetCreate';
+import { elementHref } from './elementHref';
 import styles from '../build/Build.module.css';
 
 const copy = terms.labels;
+const ImportControl = lazy(async () => ({
+  default: (await import('@legacy/pages/Assets')).AssetImportControl,
+}));
 export const assetKinds = ['data', 'rule', 'skill', 'knowledge'] as const;
 import type { ElementListItem as Item, ElementListResult } from '../../api/generated/types';
 
@@ -20,21 +35,58 @@ export default function CatalogPage() {
 }
 function Catalog() {
   const [params, setParams] = useSearchParams();
+  const identity = useBuildIdentity();
   const professional = useUiStore((state) => state.viewMode === 'professional');
   const [text, setText] = useState(params.get('q') || '');
   const kind = params.get('kind') || '',
     page = Math.max(1, Number(params.get('page')) || 1);
-  const query = useResource<ElementListResult>(
-    '/v2/elements?' + new URLSearchParams({ q: params.get('q') || '', kind, page: String(page) }),
-  );
+  const pillar = Object.hasOwn(pillars, params.get('pillar') ?? '')
+    ? (params.get('pillar') as Pillar)
+    : 'asset';
+  const filters = new URLSearchParams();
+  for (const key of [
+    'q',
+    'kind',
+    'module_id',
+    'history',
+    'status',
+    'source_kind',
+    'domain',
+    'category',
+    'subcategory',
+    'authority',
+    'basis',
+    'asset_source',
+    'ownership',
+    'rule_type',
+    'skill_type',
+    'sensitivity',
+    'record_type',
+  ]) {
+    const value = params.get(key);
+    if (value) filters.set(key, value);
+  }
+  filters.set('pillar', pillar);
+  filters.set('include_facets', 'true');
+  filters.set('page', String(page));
+  const query = useResource<ElementListResult>('/v2/elements?' + filters);
+  function change(values: Record<string, string>) {
+    const next = new URLSearchParams(params);
+    next.delete('page');
+    for (const [key, value] of Object.entries(values)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    setParams(next);
+  }
   function filter(q: string, value: string, nextPage = 1) {
-    setParams(new URLSearchParams({ q, kind: value, page: String(nextPage) }));
+    change({ q, kind: value, page: String(nextPage) });
   }
   const columns: TableColumnsType<Item> = [
     {
       key: 'name',
       title: copy.r3_main_catalog_name,
-      render: (_, item) => <Link to={'/ontology/elements/' + encodeURIComponent(item.id)}>{item.title}</Link>,
+      render: (_, item) => <Link to={elementHref(item.id, item.kind, !identity.canRead)}>{item.title}</Link>,
     },
     {
       key: 'kind',
@@ -68,8 +120,10 @@ function Catalog() {
       className: styles['action-column'],
       render: (_, item) => (
         <div className={styles.actions}>
-          <Link to={'/ontology/elements/' + encodeURIComponent(item.id)}>{copy.r3_main_catalog_open}</Link>
-          {item.status === 'published' && <Link to={askHref(item.id)}>{copy.r3_main_ask}</Link>}
+          <Link to={elementHref(item.id, item.kind, !identity.canRead)}>{copy.r3_main_catalog_open}</Link>
+          {identity.canRead && item.status === 'published' && (
+            <Link to={askHref(item.id)}>{copy.r3_main_ask}</Link>
+          )}
         </div>
       ),
     },
@@ -86,6 +140,7 @@ function Catalog() {
       header={
         <PageHeader
           title={copy.r2_catalog_title}
+          extra={<ManualAssetCreate kind={kind} catalog />}
           lead={
             query.data ? sentence(copy.r3_main_catalog_total, { count: query.data.data.total }) : undefined
           }
@@ -93,6 +148,14 @@ function Catalog() {
       }
     >
       <div className={styles.toolbar}>
+        <Select
+          aria-label={copy.r4bl_pillar}
+          value={pillar}
+          options={Object.entries(pillars).map(([value, label]) => ({ value, label }))}
+          onChange={(value) =>
+            setParams({ pillar: value, ...(params.get('q') ? { q: params.get('q')! } : {}) })
+          }
+        />
         <Input.Search
           className={styles.search}
           aria-label={copy.r2_catalog_search}
@@ -104,13 +167,36 @@ function Catalog() {
         <Select
           aria-label={copy.r2_catalog_all}
           value={kind}
-          onChange={(value) => filter(params.get('q') || '', value)}
+          onChange={(value) =>
+            change({ kind: value, record_type: '', rule_type: '', skill_type: '', basis: '', authority: '' })
+          }
           options={[
             { value: '', label: copy.r2_catalog_all },
-            ...assetKinds.map((value) => ({ value, label: terms.kinds[value] })),
+            ...pillarKinds[pillar].map((value) => ({ value, label: terms.kinds[value] })),
           ]}
         />
       </div>
+      <CatalogFilters
+        params={params}
+        facets={query.data?.data.facets ?? {}}
+        change={change}
+        canReadDrafts={identity.canRead}
+      />
+      {identity.canRead && (
+        <div className={styles.actions}>
+          <Link to={'/assets' + (kind ? '?kind=' + encodeURIComponent(kind) : '')}>{copy.r4bl_legacy}</Link>
+          <Link to="/ontology/catalog?pillar=event&kind=issue&record_type=analysis_run">
+            {copy.r4bl_historical_analysis}
+          </Link>
+          {identity.canEdit && (kind === 'data' || kind === 'rule' || kind === 'skill') && (
+            <Suspense fallback={null}>
+              <LegacyBlock page={false}>
+                <ImportControl kind={kind} onImported={query.reload} />
+              </LegacyBlock>
+            </Suspense>
+          )}
+        </div>
+      )}
       {!query.data ? (
         <ResourceState error={query.error} reload={query.reload} />
       ) : !query.data.data.items.length ? (
@@ -121,7 +207,7 @@ function Catalog() {
             label: copy.r3_main_catalog_clear,
             onClick: () => {
               setText('');
-              filter('', '');
+              setParams({});
             },
           }}
         />
@@ -135,7 +221,7 @@ function Catalog() {
             label: copy.r3_main_catalog_clear,
             onClick: () => {
               setText('');
-              filter('', '');
+              setParams({});
             },
           }}
           tableProps={{

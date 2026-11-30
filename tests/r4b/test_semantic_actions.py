@@ -159,11 +159,25 @@ class SemanticActionsHTTP(unittest.TestCase):
         self.receipt(reviewer.post(f"/api/entities/{material_id}/action", json={"action": "archive"}))
         self.rejected(viewer.get(path, params=location), 404)
 
-    def test_trace_ignores_rebound_anchors_and_reveals_a_quote_after_separate_source_publication(self) -> None:
+    def test_published_subject_discloses_only_its_saved_quote_before_separate_source_publication(self) -> None:
         owner, reviewer, viewer = (self.login(n) for n in ("b1.modeler", "b1.reviewer", "b1.viewer"))
         bound, other = self.evidence(owner), self.evidence(owner)
         asset = self.asset(owner, reviewer, "双人签收登记", bound)
-        self.assertFalse(self.business(viewer, TRACE, {"entity_id": asset["id"]})["sources"])
+        (cited,) = self.business(viewer, TRACE, {"entity_id": asset["id"]})["sources"]
+        self.assertEqual((cited["anchor_id"], cited["quote"]), (bound["anchor_id"], bound["quote"]))
+        self.assertTrue(cited["title"])
+        self.assertTrue(cited["locator"])
+        path = "/api/v2/materials/" + bound["material_id"] + "/source"
+        self.rejected(viewer.get(path), 404)
+        self.rejected(viewer.get(path, params={"anchor_id": bound["anchor_id"]}), 404)
+        selected = {
+            "anchor_id": bound["anchor_id"],
+            "source_version": bound["source_version"],
+            "citing_entity_id": asset["id"],
+        }
+        excerpt = self.get(viewer, path, **selected)
+        self.assertEqual((excerpt["text"], excerpt["total"]), (bound["quote"], len(bound["quote"])))
+        self.rejected(viewer.get(path, params={**selected, "anchor_id": other["anchor_id"]}), 404)
         for actor, action in ((owner, "submit"), (reviewer, "approve"), (reviewer, "publish")):
             value = self.receipt(
                 actor.post(
@@ -230,9 +244,9 @@ class SemanticActionsHTTP(unittest.TestCase):
         self.assertTrue(edge["reading"].endswith(self.get(owner, "/api/entities/" + ident)["title"]))
         relation = self.business(owner, TRACE, {"relation_id": edge["id"]})
         self.assertEqual(relation["sources"][0]["anchor_id"], trace["sources"][0]["anchor_id"])
-        hidden = self.business(viewer, TRACE, {"entity_id": ident})
-        self.assertEqual(hidden["sources"], [])
-        self.assertNotIn(trace["sources"][0]["source_version"], json.dumps(hidden, ensure_ascii=False))
+        cited = self.business(viewer, TRACE, {"entity_id": ident})
+        self.assertEqual(cited["sources"][0]["quote"], trace["sources"][0]["quote"])
+        self.assertNotIn(proposal["id"], json.dumps(cited, ensure_ascii=False))
         self.rejected(
             viewer.post("/api/v2/capabilities/evidence.trace:invoke", json={"relation_id": edge["id"]}),
             404,
@@ -294,10 +308,11 @@ class SemanticActionsHTTP(unittest.TestCase):
                             self.assertEqual(hidden["id"] in {n["id"] for n in value["nodes"]}, private)
                             self.assertEqual(rel["id"] in {e["id"] for e in value["relations"]}, private)
                         if cap == TRACE:
-                            self.assertEqual(bool(value["sources"]), private)
+                            self.assertEqual(value["sources"][0]["quote"], evidence["quote"])
                         if not private:
                             self.assertNotIn(hidden["id"], response.text)
-                            self.assertNotIn(evidence["anchor_id"], response.text)
+                            if cap != TRACE:
+                                self.assertNotIn(evidence["anchor_id"], response.text)
                     self.rejected(client.post(url, json={**body, "tenant_id": "dept-01"}), 404, "NOT_FOUND")
             self.assertEqual(bool(self.business(client, RESOLVE, {"text": hidden["id"]})["items"]), private)
         for cap, body in bodies.items():

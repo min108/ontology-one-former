@@ -11,6 +11,7 @@ from backend.core.ids import new_id
 from backend.domains.reviews import PUBLICATION_ACTIONS
 from backend.kernel import modules
 from backend.kernel import release_snapshots as snapshots
+from backend.security import visibility
 from backend.security.context import Principal
 from backend.security.permissions import permissions_for
 
@@ -106,7 +107,19 @@ def _project(conn: db.Connection, person: Principal, result: dict, private_refs:
     # Frozen rows store the accepted business snapshot. The response still uses
     # the reader's current source grants and published-only payload boundary.
     private = "draft.read" in permissions_for(person)
-    items = [item for item in result["items"] if private or item["entity_id"] not in private_refs]
+    candidates = [item for item in result["items"] if private or item["entity_id"] not in private_refs]
+    ids = {ident for group in result["diff"].values() for ident in group} | {item["entity_id"] for item in candidates}
+    frozen = {
+        item["entity_id"] for item in candidates if item["snapshot"].get("meta", {}).get("sensitivity") == "restricted"
+    }
+    hidden = visibility.restricted_ids(conn, ids, frozen=frozen)
+    items = [item for item in candidates if item["entity_id"] not in hidden]
+    if hidden:
+        result = {
+            **result,
+            "diff": {key: [ident for ident in group if ident not in hidden] for key, group in result["diff"].items()},
+            "gates": [g for g in result["gates"] if g["entity_id"] not in hidden],
+        }
     visible = {
         item["entity_id"]: {
             "title": item["snapshot"]["title"],
@@ -131,7 +144,7 @@ def _project(conn: db.Connection, person: Principal, result: dict, private_refs:
             if source_access[ident]:
                 bindings.append(binding)
         snap["bindings"] = bindings
-        if not private:
+        if not private or hidden:
             snap["payload"], _ = federation._safe_payload(
                 snap["payload"], {"id": person.tenant_id, "name": ""}, visible
             )
@@ -218,7 +231,10 @@ def _legacy_at_upgrade(conn: db.Connection, checks: list[dict]) -> set[str]:
     actions = sorted(PUBLICATION_ACTIONS)
     action_params = ",".join("?" for _ in actions)
     rows = conn.execute(
-        "SELECT e.id,e.updated_at,a.action,a.created_at AS published_at FROM entities e "
+        "SELECT e.id,IF(e.status='published',e.updated_at,(SELECT h.snapshot->>'$.updated_at' FROM versions h "
+        "WHERE h.entity_id=e.id AND JSON_VALID(h.snapshot) AND h.snapshot->>'$.status'='published' "
+        "ORDER BY h.version DESC,h.id DESC LIMIT 1)) AS updated_at,a.action,a.created_at AS published_at "
+        "FROM entities e "
         f"LEFT JOIN activities a ON a.entity_id=e.id AND a.action IN ({action_params}) "
         f"WHERE e.id IN ({placeholders})",
         (*actions, *failed),
@@ -236,30 +252,33 @@ def _legacy_at_upgrade(conn: db.Connection, checks: list[dict]) -> set[str]:
 
 
 def _prepare(conn: db.Connection, person: Principal, module: dict) -> tuple[dict, str, str]:
-    historic_versions = [
-        row["version"]
-        for row in conn.execute(
-            "SELECT version FROM ont_releases WHERE module_id=? AND published_at IS NOT NULL FOR SHARE", (module["id"],)
-        )
-    ]
+    history = conn.execute(
+        "SELECT id,version FROM ont_releases WHERE module_id=? AND published_at IS NOT NULL FOR SHARE", (module["id"],)
+    ).fetchall()
+    latest = max(history, key=lambda row: snapshots.version_parts(row["version"]), default=None)
     previous_id = module["current_release_id"]
     previous = _release(conn, previous_id, lock=True) if previous_id else None
     if previous and (previous["module_id"] != module["id"] or previous["status"] != "published"):
         raise ApiError("PRECONDITION_FAILED", "当前发布版本记录不一致。")
     prior_items = _frozen_items(conn, previous_id, lock=True) if previous else []
+    baseline = previous
+    baseline_items = prior_items
+    if baseline is None and latest:
+        baseline = _release(conn, latest["id"], lock=True)
+        baseline_items = _frozen_items(conn, latest["id"], lock=True)
+    prior_gates = {check["entity_id"]: check for check in baseline["stats"]["gates"]} if baseline else {}
     promoted = modules.promoted_ids(conn, module["id"])
-    items, checks, private_refs = snapshots.collect(conn, module["id"], promoted)
+    items, checks, private_refs = snapshots.collect(conn, module["id"], promoted, baseline_items, prior_gates)
     diff, bump = snapshots.compare(prior_items, items, promoted)
-    first = not historic_versions
-    bump = "major" if first else bump
-    suggested = "1.0.0" if first else snapshots.next_version(max(historic_versions, key=snapshots.version_parts), bump)
-    legacy = _legacy_at_upgrade(conn, checks) if first else set()
-    prior_gates = {check["entity_id"]: check for check in previous["stats"].get("gates", [])} if previous else {}
-    changed = set(diff["added"]) | set(diff["changed"])
+    bump = "major" if latest is None else bump
+    suggested = snapshots.next_version(latest["version"], bump) if latest else "1.0.0"
+    hashes = {item["entity_id"]: item["content_hash"] for item in baseline_items}
+    unchanged = {item["entity_id"] for item in items if item["content_hash"] == hashes.get(item["entity_id"])}
+    legacy = _legacy_at_upgrade(conn, [check for check in checks if check["entity_id"] not in prior_gates])
     for check in checks:
         prior = prior_gates.get(check["entity_id"])
         inherited = (
-            prior and not prior["blocking"] and check["entity_id"] not in changed and _failed(check) <= _failed(prior)
+            prior and not prior["blocking"] and check["entity_id"] in unchanged and _failed(check) <= _failed(prior)
         )
         # Preserve recorded first-release deficiencies only while exactly that
         # content and those pre-existing failing checks persist. New failures,
@@ -285,7 +304,8 @@ def _prepare(conn: db.Connection, person: Principal, module: dict) -> tuple[dict
 
 def _version_collision(conn: db.Connection, module_id: str, version: str) -> dict | None:
     return conn.execute(
-        "SELECT id,status,manifest_hash,changelog FROM ont_releases WHERE module_id=? AND version=? FOR UPDATE",
+        "SELECT id,status,manifest_hash,changelog FROM ont_releases WHERE module_id=? AND version=? "
+        "AND status<>'discarded' FOR UPDATE",
         (module_id, version),
     ).fetchone()
 
@@ -350,6 +370,17 @@ def create_draft(
         (ident, module["id"], proposed, bump, changelog, manifest, snapshots.encode(stats), person.user_id, db.now()),
     )
     return get_release(conn, person, ident)
+
+
+def discard_draft(conn: db.Connection, person: Principal, release_id: str) -> dict:
+    module, release = _lock_release(conn, person, release_id)
+    _public_flow(module)
+    modules.require_management(person, module)
+    if release["status"] not in {"draft", "discarded"}:
+        raise ApiError("VERSION_CONFLICT", "只有尚未提交的发布草稿可以作废。")
+    if release["status"] == "draft":
+        conn.execute("UPDATE ont_releases SET status='discarded' WHERE id=?", (release_id,))
+    return get_release(conn, person, release_id)
 
 
 def _validate_current(conn: db.Connection, person: Principal, module: dict, release: dict) -> dict:

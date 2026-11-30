@@ -78,6 +78,24 @@ class ReleaseTransactions(ReleaseFixture, unittest.TestCase):
         self.conn = db.Connection(db._raw_connection(self.names["dept-01"]))
         self.addCleanup(self.conn.close)
 
+    def test_discard_preserves_the_preview_and_frees_only_its_reservation(self) -> None:
+        draft = self.create()
+        discarded = self.run_as(self.admin, releases.discard_draft, draft["id"])
+        self.assertEqual((discarded["status"], discarded["items"]), ("discarded", draft["items"]))
+        again = self.create(version=draft["version"])
+        self.assertNotEqual(again["id"], draft["id"])
+        self.submit(again)
+        with self.assertRaises(ApiError):
+            self.run_as(self.admin, releases.discard_draft, again["id"])
+        published = self.run_as(self.reviewer, releases.publish, again["id"])
+        with self.assertRaises(ApiError):
+            self.run_as(self.admin, releases.discard_draft, published["id"])
+        self.run_as(self.reviewer, releases.withdraw, published["id"])
+        replacement = self.create()
+        self.assertTrue(any(not gate["passed"] for gate in replacement["gates"]))
+        self.assertFalse(any(gate["blocking"] for gate in replacement["gates"]))
+        self.assertEqual(self.publish(replacement)["status"], "published")
+
     def test_first_release_enumerates_only_published_assets_and_exact_external_refs(self) -> None:
         draft = self.create()
         expected = {

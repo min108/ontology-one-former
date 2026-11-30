@@ -58,7 +58,7 @@ def _receipt[T: ReleaseDetail](model: type[T], value: dict) -> T:
 
 
 def _owner_for_target(ctx: CapabilityContext, body: BaseModel) -> str:
-    if isinstance(body, ReleaseSubmit):
+    if isinstance(body, ReleaseTarget):
         query = "SELECT m.owner_user_id FROM ont_modules m JOIN ont_releases r ON r.module_id=m.id WHERE r.id=?"
         ident = body.release_id
     else:
@@ -144,6 +144,13 @@ def submit(ctx: CapabilityContext, body: ReleaseSubmit) -> ReleaseDetail:
 
     conn = ctx.require_transaction()
     return _receipt(ReleaseDetail, releases.submit(conn, ctx.principal, body.release_id, version=body.version))
+
+
+@_action("release.discard_draft", "作废发布草稿", ReleaseTarget, ReleaseDetail, "L2")
+def discard_draft(ctx: CapabilityContext, body: ReleaseTarget) -> ReleaseDetail:
+    from backend.kernel import releases
+
+    return _receipt(ReleaseDetail, releases.discard_draft(ctx.require_transaction(), ctx.principal, body.release_id))
 
 
 @_action("release.publish", "审核并发布版本", ReleasePublish, ReleasePublication, "L3")
