@@ -55,7 +55,7 @@ export function ReaderHome({ scope }: { scope: HomeScope }) {
           onSearch={(q) => navigate('/ontology/catalog?' + new URLSearchParams({ q }))}
         />
       </section>
-      <div className={[styles.columns, styles.readerColumns].join(' ')}>
+      <div className={[styles.columns, styles['reader-columns']].join(' ')}>
         <section className={styles.card}>
           <h2>{copy.r4bl_reader_overview}</h2>
           {!overview.data || overview.error ? (
