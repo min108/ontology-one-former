@@ -164,7 +164,16 @@ function Catalog() {
       header={
         <PageHeader
           title={copy.r2_catalog_title}
-          extra={<ManualAssetCreate kind={kind} catalog />}
+          extra={
+            <div className={styles.actions}>
+              {identity.canRead && (
+                <Link to={'/assets' + (kind ? '?kind=' + encodeURIComponent(kind) : '')}>
+                  {copy.r4bl_legacy}
+                </Link>
+              )}
+              <ManualAssetCreate kind={kind} catalog />
+            </div>
+          }
           lead={
             query.data ? sentence(copy.r3_main_catalog_total, { count: query.data.data.total }) : undefined
           }
@@ -209,9 +218,6 @@ function Catalog() {
           >
             {identity.canRead && (
               <div className={styles.actions}>
-                <Link to={'/assets' + (kind ? '?kind=' + encodeURIComponent(kind) : '')}>
-                  {copy.r4bl_legacy}
-                </Link>
                 <Link to="/ontology/catalog?pillar=event&kind=issue&record_type=analysis_run">
                   {copy.r4bl_historical_analysis}
                 </Link>
