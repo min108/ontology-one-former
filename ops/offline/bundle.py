@@ -7,7 +7,17 @@ import json
 import tarfile
 from pathlib import Path
 
-SOURCE_ROOTS = ("backend", "frontend", "scripts", "ops", "migrations", "VERSION", "requirements.txt")
+SOURCE_ROOTS = (
+    "backend",
+    "frontend",
+    "scripts",
+    "ops",
+    "migrations",
+    "demo/packs/group-demo",
+    "terms",
+    "VERSION",
+    "requirements.txt",
+)
 EXCLUDED = {"node_modules", ".git", ".venv", "__pycache__", "dist", "work", "data", "uploads"}
 
 
