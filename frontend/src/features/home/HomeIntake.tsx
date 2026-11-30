@@ -17,6 +17,11 @@ import {
   type IntakeTarget,
 } from './intake';
 import styles from './Home.module.css';
+function transferPath(target: IntakeTarget, recipe: boolean, id: string) {
+  const path = recipe ? '/build/intake' : target === 'datasets' ? '/build/ledgers' : '/build/sources';
+  return path + '?' + new URLSearchParams({ upload: '1', intake: id });
+}
+
 export function HomeIntake() {
   const session = useSessionStore((state) => state.session);
   const { tenantId, scopeKey } = useScopeStore();
@@ -69,9 +74,7 @@ function WorkspaceIntake() {
       setOpen(false);
       setError('');
       requestRouteNavigation(
-        (recipe ? '/build/intake' : target === 'datasets' ? '/build/ledgers' : '/build/sources') +
-          '?' +
-          new URLSearchParams({ upload: '1', intake: id }),
+        transferPath(target, recipe, id),
         navigate,
       );
     } catch {
@@ -154,9 +157,7 @@ function WorkspaceIntake() {
                 onClick={() => {
                   if (!isWorkspaceLeaving() && !isWorkspaceConfirmationOpen())
                     requestRouteNavigation(
-                      (transfer.recipe ? '/build/intake' : '/' + transfer.target) +
-                        '?' +
-                        new URLSearchParams({ upload: '1', intake: transfer.id }),
+                      transferPath(transfer.target, transfer.recipe, transfer.id),
                       navigate,
                     );
                 }}
