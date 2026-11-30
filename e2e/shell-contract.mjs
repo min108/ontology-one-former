@@ -41,13 +41,14 @@ export function secondaryPaths(workspace, role, permissions) {
     "/": [],
     "/build": [
       ...(permissions.includes("agent.builder.use") ? ["/build/assistant"] : []),
+      ...(permissions.includes("agent.builder.use") ? ["/build/assistant"] : []),
       "/build/intake",
-      "/materials",
-      "/datasets",
+      "/build/sources",
+      "/build/ledgers",
       "/data-sources",
       "/experience",
       "/skill-development",
-      "/projects",
+      "/build/scenarios",
       "/work",
     ],
     "/ontology": [
