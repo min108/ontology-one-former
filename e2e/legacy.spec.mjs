@@ -57,6 +57,11 @@ for (const role of roles) {
             await expect(page.locator("[data-page-title]")).toHaveText(
               "集成应用",
             );
+          } else if (key === "group") {
+            await expect(page.locator('[data-page-template="workbench"]')).toBeVisible();
+            await expect(page.locator('[data-page-title]')).toHaveText("集团大本体");
+            await page.locator('a[href="/group/links"]').click();
+            await expect(page.locator("[data-legacy-page]")).toBeVisible();
           } else if (key === "applications") {
             await expect(page).toHaveURL((url) => url.pathname === "/apply/assistant");
             await expect(page.getByRole("heading",{name:"应用助手",exact:true})).toBeVisible();
