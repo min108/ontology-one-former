@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { api, invalidateClientRequests, invokeCapability } from './client';
+import { api, invalidateClientRequests, invokeCapability, uploadForm } from './client';
 import { setBusinessBlocked, setCsrfToken, setWorkspaceId } from '@legacy/api';
 
 function deferred<T>() {
@@ -123,4 +123,44 @@ it('turns a stale body parsing failure into cancellation', async () => {
   invalidateClientRequests();
   reject(new Error('bad json'));
   await expect(request).rejects.toMatchObject({ name: 'AbortError' });
+});
+
+it('guards multipart progress, credentials and late responses through a workspace change', async () => {
+  const events: number[] = [];
+  const sent: XMLHttpRequest[] = [];
+  const headers = vi.spyOn(XMLHttpRequest.prototype, 'setRequestHeader');
+  const send = vi.spyOn(XMLHttpRequest.prototype, 'send').mockImplementation(function (this: XMLHttpRequest) {
+    sent.push(this);
+  });
+  const unauthorized = vi.fn();
+  originalWindow.addEventListener('ontology:unauthorized', unauthorized);
+  try {
+    const form = new FormData();
+    form.set('file', new File(['一份材料'], 'file.txt'));
+    const next = uploadForm('/materials/upload', form, (n) => events.push(n));
+    expect(sent).toHaveLength(1);
+    const xhr = sent[0];
+    expect(xhr.withCredentials).toBe(true);
+    expect(headers).toHaveBeenCalledWith('X-Workspace-Id', 'tenant-a');
+    expect(headers).toHaveBeenCalledWith('X-CSRF-Token', 'csrf');
+    const movement = new ProgressEvent('progress', { lengthComputable: true, loaded: 50, total: 100 });
+    xhr.upload.dispatchEvent(movement);
+    expect(events).toEqual([48]);
+    invalidateClientRequests();
+    Object.defineProperty(xhr, 'status', { value: 401 });
+    xhr.dispatchEvent(new ProgressEvent('load'));
+    xhr.upload.dispatchEvent(movement);
+    await expect(next).rejects.toMatchObject({ name: 'AbortError' });
+    expect(events).toEqual([48]);
+    expect(unauthorized).not.toHaveBeenCalled();
+    const stopped = AbortSignal.abort();
+    await expect(uploadForm('/materials/upload', form, () => {}, stopped)).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    expect(send).toHaveBeenCalledTimes(1);
+  } finally {
+    originalWindow.removeEventListener('ontology:unauthorized', unauthorized);
+    headers.mockRestore();
+    send.mockRestore();
+  }
 });

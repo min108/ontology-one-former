@@ -75,11 +75,11 @@ const GovernFederation = lazy(() => import('../features/federation/GovernPage'))
 const ReportsPage = lazy(() => import('../features/artifacts/ReportsPage'));
 const ProjectDossier = lazy(() => import('../features/build/projects/ProjectDossier'));
 const TaskDossier = lazy(() => import('../features/build/projects/TaskDossier'));
+const MaterialDirectory = lazy(() => import('../features/build/materials/MaterialDirectory'));
 const MaterialDetail = lazy(() => import('@legacy/pages/MaterialDetail'));
 const retained = [
   { path: '/group/links', component: lazy(() => import('@legacy/pages/Group')) },
   { path: '/experience', component: lazy(() => import('@legacy/pages/Experience')) },
-  { path: '/materials', component: lazy(() => import('@legacy/pages/Materials')) },
   { path: '/authority', component: lazy(() => import('@legacy/pages/Authority')) },
   {
     path: '/authority/:id',
@@ -148,6 +148,7 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
     >
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/materials" element={<MaterialDirectory />} />
         <Route path="/assets" element={<AssetLibraryPage />} />
         <Route path="/knowledge/collections/:id" element={<CollectionsPage />} />
         <Route path="/showcase" element={<Showcase />} />

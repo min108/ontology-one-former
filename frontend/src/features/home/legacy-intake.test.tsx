@@ -2,7 +2,8 @@ import { StrictMode } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { Materials } from '@legacy/pages/Materials';
+import MaterialDirectory from '../build/materials/MaterialDirectory';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { UploadDatasetModal } from '@legacy/pages/Datasets';
 import { useSessionStore } from '../../state/session';
 import { useScopeStore } from '../../state/scope';
@@ -27,6 +28,14 @@ vi.mock('@legacy/api', () => ({
   registerPendingUpload: () => () => {},
   assertBusinessReady: () => {},
   notifyUnauthorized: () => {},
+}));
+vi.mock('../../api/client', async (load) => ({
+  ...(await load<typeof import('../../api/client')>()),
+  api: async (path: string) => ({
+    items: path.startsWith('/entities?kind=organization') ? [{ id: 'org', title: 'Org' }] : [],
+    total: 0,
+    facets: {},
+  }),
 }));
 vi.mock('@legacy/auth', () => ({ useAuth: () => ({ session: useSessionStore.getState().session }) }));
 const scope = { userId: 'u', tenantId: 'a', scopeKey: 'local' };
@@ -98,7 +107,9 @@ function mount(target: IntakeTarget, id = '', incoming: File[] = []) {
     <StrictMode>
       <MemoryRouter initialEntries={[path]}>
         {target === 'materials' ? (
-          <Materials />
+          <QueryClientProvider client={new QueryClient()}>
+            <MaterialDirectory />
+          </QueryClientProvider>
         ) : (
           <UploadDatasetModal onClose={vi.fn()} onUploaded={vi.fn()} />
         )}
@@ -116,7 +127,7 @@ async function upload(target: IntakeTarget) {
     for (const select of screen.getAllByRole('combobox'))
       fireEvent.change(select, { target: { value: 'org' } });
   const button = document.querySelector(
-    target === 'materials' ? '.materials-modal-actions .btn-primary' : '.ds-modal-footer .btn-primary',
+    target === 'materials' ? '[data-material-submit]' : '.ds-modal-footer .btn-primary',
   );
   expect(button).not.toBeNull();
   fireEvent.click(button!);
@@ -130,7 +141,7 @@ for (const target of ['materials', 'datasets'] as const) {
     const observe = () => {
       if (!readTransfer(id, scope, target))
         acceptedCounts.push(
-          document.querySelectorAll(target === 'materials' ? '.materials-upload-item' : '.ds-import-item')
+          document.querySelectorAll(target === 'materials' ? '[data-material-queued]' : '.ds-import-item')
             .length,
         );
     };

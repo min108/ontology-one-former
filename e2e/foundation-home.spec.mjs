@@ -149,7 +149,7 @@ async function homeCapture(page, testInfo, name) {
 function destination(pathname) {
   if (["/apply/assistant", "/work", "/impact"].includes(pathname)) return '[data-page-template="workbench"]';
   if (/^\/(projects|tasks)\/[^/]+$/.test(pathname)) return '[data-page-template="archive"]';
-  if (pathname === "/projects" || pathname === "/assets") return '[data-page-template="list"]';
+  if (["/projects", "/assets", "/materials"].includes(pathname)) return '[data-page-template="list"]';
   return "[data-legacy-page]";
 }
 

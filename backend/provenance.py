@@ -78,6 +78,38 @@ def get_active_chunks(conn, material_id):
     return [r for r in candidates if not source or r["content"] in source["text"]]
 
 
+def active_chunk_counts(conn, material_ids):
+    """Count confirmed layouts together without loading their original text into a directory page."""
+    counts = dict.fromkeys(material_ids, 0)
+    if not counts:
+        return counts
+    marks = ",".join("?" for _ in counts)
+    chunk_ids = {}
+    for row in conn.execute(f"SELECT id,material_id FROM chunks WHERE material_id IN ({marks})", tuple(counts)):
+        chunk_ids.setdefault(row["material_id"], set()).add(row["id"])
+    if not chunk_ids:
+        return counts
+    marks = ",".join("?" for _ in chunk_ids)
+    rows = conn.execute(
+        f"""SELECT e.id,r.segments FROM entities e
+        LEFT JOIN source_versions s ON s.id=(SELECT v.id FROM source_versions v
+            WHERE v.material_id=e.id ORDER BY v.version DESC LIMIT 1)
+        LEFT JOIN reading_versions r ON r.id=(SELECT layout.id FROM reading_versions layout
+            WHERE layout.material_id=e.id AND (s.id IS NULL OR layout.source_version=s.id)
+            ORDER BY layout.version DESC LIMIT 1)
+        WHERE e.id IN ({marks})""",
+        tuple(chunk_ids),
+    ).fetchall()
+    for row in rows:
+        mid = row["id"]
+        if row["segments"] is None:
+            # Unconfirmed narrative blocks use the same physical ranges and historical exclusions as the reader.
+            counts[mid] = len(get_active_chunks(conn, mid))
+        else:
+            counts[mid] = sum(part.get("chunk_id") in chunk_ids[mid] for part in json.loads(row["segments"]))
+    return counts
+
+
 def ensure_source_version(conn, material_id, text=None, *, metadata=None):
     _schema(conn)
     entity = conn.execute("SELECT payload FROM entities WHERE id=? AND kind='material'", (material_id,)).fetchone()

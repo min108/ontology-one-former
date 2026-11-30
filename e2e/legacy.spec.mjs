@@ -72,6 +72,11 @@ for (const role of roles) {
             await expect(content.locator("[data-page-title]")).toHaveText(/\S/);
             await expect(content.getByRole("heading",{name:key==="project"?"任务分解与办理":"办理指引与核对项",exact:true})).toBeVisible();
             await expect(content.getByRole("heading",{name:key==="project"?"推进记录":"办理记录",exact:true})).toBeVisible();
+          } else if (key === "materials") {
+            await expect(page.locator('[data-page-template="list"] [data-page-title]')).toHaveText("素材整理");
+            await expect(content.getByRole("searchbox", {name:"搜索材料名称或摘要",exact:true})).toBeVisible();
+            await expect(content.getByRole("combobox", {name:"整理状态",exact:true})).toBeVisible();
+            await expect(content.getByRole("combobox", {name:"材料来源",exact:true})).toBeVisible();
           } else if (key === "impact") {
             const content = page.locator('[data-page-template="workbench"]');
             await expect(content.locator("[data-page-title]")).toHaveText("变更复核");

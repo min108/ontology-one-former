@@ -26,6 +26,7 @@ from .provenance import (
     ensure_source_version,
     get_source_version,
     get_active_chunks,
+    active_chunk_counts,
     ensure_chunk_anchor,
     register_chunk_anchor,
     normalize_source_ref,
@@ -42,6 +43,7 @@ from .storage import (
     download_response,
 )
 from .security.context import require_context
+from .security.visibility import local_sensitivity, require_local_element
 
 KINDS = {"data", "rule", "skill", "knowledge"}
 KIND_NAMES = {"data": "数据", "rule": "规则", "skill": "技能", "knowledge": "知识"}
@@ -72,8 +74,11 @@ def entity_dict(row: Any) -> dict:
 
 
 def material(conn, material_id: str, *, for_update: bool = False) -> dict:
-    sql = "SELECT * FROM entities WHERE id=? AND kind='material'" + (" FOR UPDATE" if for_update else "")
-    row = conn.execute(sql, (material_id,)).fetchone()
+    visible, params = local_sensitivity()
+    sql = f"SELECT e.* FROM entities e WHERE e.id=? AND e.kind='material' AND {visible}"
+    if for_update:
+        sql += " FOR UPDATE OF e"
+    row = conn.execute(sql, (material_id, *params)).fetchone()
     if not row:
         raise HTTPException(404, "未找到这份材料")
     return entity_dict(row)
@@ -234,7 +239,8 @@ def validate_context(conn, project_id: str, task_id: str) -> str:
     return validate_work_context(conn, project_id, task_id)[0]
 
 
-def _upload_receipt(row, digest, material_id):
+def _upload_receipt(conn, row, digest, material_id):
+    require_local_element(conn, material_id)
     saved = entity_dict(row)
     if saved["kind"] != "material" or saved["payload"].get("sha256") != digest:
         raise HTTPException(409, "同一上传标识的文件内容发生变化，请重新选择文件")
@@ -276,7 +282,7 @@ async def upload_material(
         with closing(connect()) as conn:
             previous = conn.execute("SELECT * FROM entities WHERE id=?", (material_id,)).fetchone()
             if previous:
-                return _upload_receipt(previous, digest, material_id)
+                return _upload_receipt(conn, previous, digest, material_id)
     try:
         original_text, physical_blocks, warnings = await asyncio.to_thread(read_source, data, suffix)
     except (ValueError, UnicodeError) as exc:
@@ -312,7 +318,7 @@ async def upload_material(
             conn.execute("BEGIN IMMEDIATE")
             existing = conn.execute("SELECT * FROM entities WHERE id=?", (material_id,)).fetchone()
             if existing:
-                return _upload_receipt(existing, digest, material_id)
+                return _upload_receipt(conn, existing, digest, material_id)
             from .work_context import validate_matter_context
 
             project_id, task_id, matter_id = validate_matter_context(conn, project_id, task_id, matter_id)
@@ -354,7 +360,7 @@ async def upload_material(
             with closing(connect()) as conn:
                 existing = conn.execute("SELECT * FROM entities WHERE id=?", (material_id,)).fetchone()
                 if existing:
-                    return _upload_receipt(existing, digest, material_id)
+                    return _upload_receipt(conn, existing, digest, material_id)
         raise
     return {"entity": item, "id": material_id, "chunks": 0, "warnings": warnings}
 
@@ -1220,7 +1226,8 @@ def list_materials(
     matter_id: str = "",
 ):
     page, page_size = max(1, page), min(60, max(1, page_size))
-    conditions, args = ["kind='material'"], []
+    visible, params = local_sensitivity()
+    conditions, args = ["e.kind='material'", visible], list(params)
     if q:
         conditions.append("(title LIKE ? OR summary LIKE ?)")
         args.extend([f"%{q}%", f"%{q}%"])
@@ -1234,6 +1241,24 @@ def list_materials(
             args.append(value)
     where = " AND ".join(conditions)
     with closing(connect()) as conn, conn:
+        if project_id or task_id or matter_id:
+            from .projects import workspace_in
+
+            if matter_id:
+                require_local_element(conn, matter_id)
+                matter = conn.execute(
+                    "SELECT payload FROM entities WHERE id=? AND kind='matter'", (matter_id,)
+                ).fetchone()
+                owner = json.loads(matter["payload"]).get("project_id") if matter else None
+                if not owner or (project_id and owner != project_id):
+                    raise HTTPException(404, "未找到本专题的事项")
+                project_id = owner
+            if project_id:
+                workspace_in(conn, project_id, "project")
+            if task_id:
+                task = workspace_in(conn, task_id, "task")
+                if project_id and task["entity"]["payload"].get("project_id") != project_id:
+                    raise HTTPException(404, "未找到本专题的任务")
         facets = {}
         for field, other, value in (("status", "source_kind", source_kind), ("source_kind", "status", status)):
             facet_where = base_where + (f" AND {other}=?" if value else "")
@@ -1241,24 +1266,32 @@ def list_materials(
             facets[field] = {
                 r[0]: r[1]
                 for r in conn.execute(
-                    f"SELECT {field},count(*) FROM entities WHERE {facet_where} GROUP BY {field}", facet_args
+                    f"SELECT {field},count(*) FROM entities e WHERE {facet_where} GROUP BY {field}", facet_args
                 )
             }
-        total = conn.execute("SELECT count(*) FROM entities WHERE " + where, args).fetchone()[0]
+        total = conn.execute("SELECT count(*) FROM entities e WHERE " + where, args).fetchone()[0]
         rows = conn.execute(
-            "SELECT * FROM entities WHERE " + where + " ORDER BY updated_at DESC,id LIMIT ? OFFSET ?",
+            """SELECT e.id,e.kind,e.title,e.summary,e.domain,e.org_id,e.status,e.source_kind,
+            e.created_at,e.updated_at,e.version,JSON_OBJECT(
+              'segmentation_status',e.payload->'$.segmentation_status','format',e.payload->'$.format',
+              'source_file',e.payload->'$.source_file','filename',e.payload->'$.filename',
+              'original_filename',e.payload->'$.original_filename','candidate_count',JSON_LENGTH(e.payload->'$.candidates')
+            ) AS payload FROM entities e WHERE """
+            + where
+            + " ORDER BY e.updated_at DESC,e.id LIMIT ? OFFSET ?",
             args + [page_size, (page - 1) * page_size],
         ).fetchall()
+        counts = active_chunk_counts(conn, (row["id"] for row in rows))
         items = []
         for row in rows:
             item = entity_dict(row)
             p = item["payload"]
-            count = len(get_active_chunks(conn, item["id"]))
+            count = counts[item["id"]]
             item["payload"] = {
                 "chunk_count": count,
-                "segmentation_status": p.get("segmentation_status", "confirmed" if count else "unavailable"),
-                "candidate_count": len(p.get("candidates", [])),
-                "format": p.get("format") or Path(p.get("source_file", "")).suffix.lstrip(".").upper() or "文档",
+                "segmentation_status": p.get("segmentation_status") or ("confirmed" if count else "unavailable"),
+                "candidate_count": p.get("candidate_count") or 0,
+                "format": p.get("format") or Path(p.get("source_file") or "").suffix.lstrip(".").upper() or "文档",
                 "filename": p.get("filename") or p.get("original_filename"),
             }
             items.append(item)

@@ -78,5 +78,85 @@
         "duration_ms": 1203
       }
     ]
-  }
+  },
+  "subsequent_checks": [
+    {
+      "source_commit": "d3a308effaa874dba6bf5c06ac8d1a6cdb60a4e8",
+      "workflow": "https://github.com/min108/ontology-one-former/actions/runs/46530695711",
+      "reports": "https://github.com/min108/ontology-one-former/actions/runs/46530695711/artifacts/15431054969",
+      "reports_zip_sha256": "4c2496311e849a0d9f7ef648f8445a7e86df5bdfdda4742f3465821f551d104e",
+      "passed": false,
+      "native_units": {
+        "ran": 291,
+        "skipped": 10
+      },
+      "fresh": {
+        "passed": 13,
+        "failed": 0
+      },
+      "upgrade": {
+        "source_version": "0.7.0",
+        "passed": false,
+        "checks": [
+          {
+            "name": "real_0_7_first_start",
+            "status": "passed",
+            "duration_ms": 320609
+          },
+          {
+            "name": "original_account_password_and_asset",
+            "status": "passed",
+            "duration_ms": 1578
+          },
+          {
+            "name": "running_source_copy_refused",
+            "status": "passed",
+            "duration_ms": 531
+          },
+          {
+            "name": "old_services_stopped",
+            "status": "passed",
+            "duration_ms": 1704
+          },
+          {
+            "name": "cold_copy_keeps_source_and_credentials",
+            "status": "passed",
+            "duration_ms": 22812
+          },
+          {
+            "name": "new_version_migration_and_shared_broker",
+            "status": "failed",
+            "code": "UNEXPECTED_LAUNCH_EXIT_1_MIGRATION_FAILED",
+            "launcher_failure": {
+              "error": "MIGRATION_FAILED",
+              "diagnostic": {
+                "phase": "migrating",
+                "exception": "LaunchError",
+                "code": "MIGRATION_FAILED",
+                "migration_phase": "backup",
+                "init_component": "platform_io",
+                "init_exception": "PermissionError",
+                "init_line": 331,
+                "init_number": 5,
+                "completed_tenants": 1110,
+                "total_tenants": 10000,
+                "elapsed_ms": 18078,
+                "process_counters": {
+                  "exit_code": 1,
+                  "user_cpu_ms": 2453,
+                  "kernel_cpu_ms": 2000,
+                  "process_read_bytes": 9098564,
+                  "process_write_bytes": 1149433,
+                  "stdin_bytes": 2,
+                  "stdout_bytes": 0,
+                  "stderr_bytes": 46
+                }
+              }
+            }
+          }
+        ]
+      },
+      "repair_commit": "4a9308a"
+    }
+  ]
 }
