@@ -1,0 +1,42 @@
+{
+  "ready": true,
+  "source": "signed_http",
+  "scenes": 7,
+  "steps_per_scene": 5,
+  "counts": {
+    "DEMO14-EQP-rule-approval": {
+      "violate": 2,
+      "needs_review": 6
+    },
+    "DEMO14-CON-rule-refund": {
+      "needs_review": 3,
+      "violate": 8
+    }
+  },
+  "group_statistics": [
+    3,
+    6
+  ],
+  "files": {
+    "html": {
+      "bytes": 9610,
+      "sha256": "12f2030503d88b98de27b6484f4fb1a1b55f1698c66da06f709830409cadd168"
+    },
+    "docx": {
+      "bytes": 39717,
+      "sha256": "af73cf3ef937fe7a57a5ac132a70b43306de5fa6d1128139dbe1fe8c08d0ce4d"
+    },
+    "xlsx": {
+      "bytes": 10858,
+      "sha256": "70e0cc0db7a3abf6b7978e70e642e3970b1a9912718d349f1be4ebfd97d38296"
+    },
+    "md": {
+      "bytes": 5442,
+      "sha256": "705528423707d32ded8d53f869adcd2e75777744023bbd053a8c660b73706086"
+    }
+  },
+  "source_commit": "a2d62b13c1ad205c295e10f4582595a2f026e3ca",
+  "previous_commit": "8403f8f06e6259cc44d054e547c4892dac121bdc",
+  "media_sha256": "ed7e014dc3aa7b3f5d980951cf0295508c000147ef942e0204b52bac21afe90c",
+  "unchanged_file_digests": true
+}

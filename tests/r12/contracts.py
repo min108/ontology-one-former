@@ -8,6 +8,7 @@ INTRANET.update(
     {
         "special.list": ("L0", "draft.read", {}),
         "special.save": ("L1", "build.edit", {"title": "专项", "scope": "核对本期资料"}),
+        "special.reopen": ("L2", "build.edit", {"project_id": "project", "version": 1, "reason": "补充核对原件"}),
         "special.collect": (
             "L1",
             "build.edit",

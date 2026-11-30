@@ -1,6 +1,7 @@
 import { Button, Checkbox } from 'antd';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { selectableEntities } from '../../ontology/selectableEntities';
 import { useRead } from '../../ontology/objects/model';
 import { ResourceState, useResource } from '../../admin/shared';
 import {
@@ -12,6 +13,7 @@ import {
   PageNav,
   Pick,
   type Period,
+  type Material,
   type Props,
   type Row,
 } from './shared';
@@ -167,45 +169,138 @@ export function MaterialsPanel({ data, canEdit, reload }: Props) {
     [related, setRelated] = useState<string[]>([]),
     [matters, setMatters] = useState<string[]>([]),
     [note, setNote] = useState(''),
-    [offset, setOffset] = useState(0);
-  const result = useRead<{ items: Row[]; total: number }>('source.list', { kind, q: search, offset }, open);
-  const options = choices(
-    [...data.materials, ...(result.data?.items ?? [])].filter(
-      (row, i, all) => all.findIndex((other) => other.id === row.id) === i,
-    ),
+    [offset, setOffset] = useState(0),
+    [batch, setBatch] = useState<string[]>([]);
+  const [params, setParams] = useSearchParams();
+  const chosenCategory = params.get('category') ?? '',
+    titleQuery = params.get('mq') ?? '';
+  function filter(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
+  }
+  const listed = useRead<{ items: Row[]; total: number }>(
+    'source.list',
+    { kind, offset },
+    open && !search.trim(),
   );
+  const ranked = useResource<{ items: (Row & { payload: unknown })[]; total: number }>(
+    '/entities?' +
+      new URLSearchParams({
+        kind,
+        q: search.trim(),
+        page_size: '40',
+        page: String(1 + Math.floor(offset / 40)),
+      }),
+    open && Boolean(search.trim()),
+  );
+  const matches = search.trim() ? selectableEntities(ranked.data?.items) : (listed.data?.items ?? []);
+  const options = choices([
+    ...matches,
+    ...data.materials.filter((row) => picked.includes(row.id) && !matches.some((hit) => hit.id === row.id)),
+  ]);
+  const rows = data.materials.filter(
+    (m) =>
+      (!chosenCategory || m.registration.category === chosenCategory) &&
+      (m.title + ' ' + m.registration.note).includes(titleQuery.trim()),
+  );
+  function start(row?: Material) {
+    setPicked(row ? [row.id] : []);
+    setKind(row?.kind === 'dataset' ? 'dataset' : 'material');
+    setCategory(row?.registration.category ?? 'other');
+    setDisposition(row?.registration.disposition ?? 'pending');
+    setReviewed(row?.registration.reviewed ?? false);
+    setRelated(row?.registration.related_material_id ? [row.registration.related_material_id] : []);
+    setMatters(row?.matter_ids ?? []);
+    setNote(row?.registration.note ?? '');
+    setSearch('');
+    setOffset(0);
+    setOpen(true);
+  }
   const needsOriginal = ['duplicate', 'superseded'].includes(disposition);
   return (
     <section className={styles.card}>
       <h2>{c.collectStep}</h2>
       {canEdit && (
-        <Button
-          onClick={() => {
-            setPicked([]);
-            setRelated([]);
-            setMatters([]);
-            setNote('');
-            setOpen(true);
-          }}
-        >
-          {c.addSources}
-        </Button>
+        <div>
+          <Button onClick={() => start()}>{c.addSources}</Button>{' '}
+          <Link to={'/materials?' + new URLSearchParams({ upload: '1', project_id: data.project.id })}>
+            {c.uploadMaterial}
+          </Link>{' '}
+          <Link to={'/datasets?' + new URLSearchParams({ upload: '1', project_id: data.project.id })}>
+            {c.uploadDataset}
+          </Link>
+        </div>
       )}
-      {data.materials.length === 0 ? (
+      {data.materials.length > 0 && (
+        <>
+          <Field name={c.narrow} value={titleQuery} onChange={(value) => filter('mq', value)} />
+          <Pick
+            name={c.kind}
+            values={chosenCategory ? [chosenCategory] : []}
+            options={labels(data.categories)}
+            onChange={([v]) => filter('category', v ?? '')}
+          />
+        </>
+      )}
+      {rows.length === 0 ? (
         <p>{c.noRecords}</p>
       ) : (
         <ul>
-          {data.materials.map((row) => (
+          {rows.map((row) => (
             <li key={row.id}>
+              {canEdit && (
+                <Checkbox
+                  aria-label={row.title}
+                  checked={batch.includes(row.id)}
+                  onChange={(e) =>
+                    setBatch(e.target.checked ? [...batch, row.id] : batch.filter((x) => x !== row.id))
+                  }
+                />
+              )}
               <Link to={(row.kind === 'dataset' ? '/datasets/' : '/materials/') + encodeURIComponent(row.id)}>
                 {row.title}
               </Link>{' '}
               · {data.categories[row.registration.category]} ·{' '}
               {data.dispositions[row.registration.disposition]}
               {row.registration.note && <p>{row.registration.note}</p>}
+              {row.matter_ids.map((id) => (
+                <Link key={id} to={'?' + new URLSearchParams({ panel: 'matters', matter: id })}>
+                  {data.matters.find((m) => m.id === id)?.title}
+                </Link>
+              ))}
+              {canEdit && <Button onClick={() => start(row)}>{c.recheck}</Button>}
             </li>
           ))}
         </ul>
+      )}
+      {canEdit && batch.length > 0 && (
+        <div>
+          <Button
+            onClick={() => {
+              start();
+              setPicked(batch);
+            }}
+          >
+            {c.recheck} · {batch.length}
+          </Button>{' '}
+          {batch.some((id) => data.materials.some((m) => m.id === id && m.kind === 'material')) && (
+            <Link
+              to={
+                '?' +
+                new URLSearchParams([
+                  ['panel', 'refinement'],
+                  ...batch
+                    .filter((id) => data.materials.some((m) => m.id === id && m.kind === 'material'))
+                    .map((id) => ['material', id]),
+                ])
+              }
+            >
+              {c.prepare}
+            </Link>
+          )}
+        </div>
       )}
       {open && (
         <Operation
@@ -229,7 +324,7 @@ export function MaterialsPanel({ data, canEdit, reload }: Props) {
           onClose={() => setOpen(false)}
         >
           <Pick
-            name={c.kind}
+            name={c.sourceKind}
             values={[kind]}
             options={[
               { value: 'material', label: c.docs },
@@ -251,10 +346,20 @@ export function MaterialsPanel({ data, canEdit, reload }: Props) {
               setOffset(0);
             }}
           />
-          {result.error && (
-            <ResourceState error={result.error.message} reload={() => void result.refetch()} />
+          {(ranked.error || listed.error) && (
+            <ResourceState
+              error={ranked.error ?? listed.error?.message}
+              reload={() => {
+                ranked.reload();
+                void listed.refetch();
+              }}
+            />
           )}
-          <PageNav offset={offset} total={result.data?.total ?? 0} onChange={setOffset} />
+          <PageNav
+            offset={offset}
+            total={(search.trim() ? ranked.data?.total : listed.data?.total) ?? 0}
+            onChange={setOffset}
+          />
           <Pick
             name={c.kind}
             values={[category]}

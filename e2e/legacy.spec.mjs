@@ -67,6 +67,12 @@ for (const role of roles) {
             } else {
               await expect(page.getByRole("heading",{name:"阅读目录",exact:true})).toBeVisible();
             }
+          } else if (key === "briefing") {
+            await expect(page.locator('[data-page-template="workbench"]')).toBeVisible();
+            await expect(page.locator("[data-page-title]")).toHaveText("业务汇报导览");
+            await expect(content.getByRole("heading", { name: "可查阅的成果", exact: true })).toBeVisible();
+            await expect(content.getByRole("link", { name: "查阅已发布内容" })).toHaveAttribute("href", "/ontology/catalog");
+            await expect(content.getByRole("link", { name: "领导导览", exact: true })).toHaveAttribute("href", "/showcase");
           } else if (key === "group") {
             await expect(page.locator('[data-page-template="workbench"]')).toBeVisible();
             await expect(page.locator('[data-page-title]')).toHaveText("集团大本体");

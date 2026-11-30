@@ -1,6 +1,7 @@
 import { Button, Space } from 'antd';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useResource } from '../../admin/shared';
 import { terms } from '../../../i18n/zh-CN';
 import {
   c,
@@ -40,11 +41,34 @@ export default function Candidates({ data, canEdit, reload, proposal }: { propos
     [note, setNote] = useState(''),
     [owner, setOwner] = useState(''),
     [target, setTarget] = useState<string[]>([]),
+    [reuse, setReuse] = useState(false),
+    [assetSearch, searchAssets] = useState(''),
+    [asset, setAsset] = useState<string[]>([]),
     [boundary, setBoundary] = useState(''),
     [questions, setQuestions] = useState(''),
     [selected, setSelected] = useState<string[]>([]);
   const key = { project_id: data.project.id, version: data.project.version };
-  const items = data.candidates.filter((x) => !proposal || x.changeset_id === proposal);
+  const [params, setParams] = useSearchParams();
+  const stateFilter = params.get('candidate_state') ?? '',
+    kindFilter = params.get('candidate_kind') ?? '';
+  const assets = useResource<{
+    items: { id: string; title: string; payload?: { active_asset?: boolean } }[];
+  }>(
+    '/entities?' + new URLSearchParams({ kind: entry?.kind ?? 'knowledge', page_size: '30', q: assetSearch }),
+    dialog === 'adopt' && reuse,
+  );
+  const items = data.candidates.filter(
+    (x) =>
+      (!proposal || x.changeset_id === proposal) &&
+      (!stateFilter || x.status === stateFilter) &&
+      (!kindFilter || x.kind === kindFilter),
+  );
+  function filter(key: string, value?: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
+  }
   const close = () => setDialog('');
   const pending = data.candidates.filter((x) => !x.changeset_id && x.status === 'pending');
   const edit = (x?: Candidate) => {
@@ -63,6 +87,9 @@ export default function Candidates({ data, canEdit, reload, proposal }: { propos
     setNote('');
     setOwner('');
     setTarget([]);
+    setReuse(false);
+    setAsset([]);
+    searchAssets('');
     setContent('');
     setDialog(action);
   };
@@ -108,6 +135,25 @@ export default function Candidates({ data, canEdit, reload, proposal }: { propos
           </Button>
         )}
       </Space>
+      {data.candidates.length > 0 && (
+        <Space wrap>
+          <Pick
+            name={c.result}
+            values={stateFilter ? [stateFilter] : []}
+            options={['pending', 'adopted', 'deferred', 'merged', 'rejected'].map((v) => ({
+              value: v,
+              label: statusText(v),
+            }))}
+            onChange={([v]) => filter('candidate_state', v)}
+          />
+          <Pick
+            name={c.kindCandidate}
+            values={kindFilter ? [kindFilter] : []}
+            options={kinds.map((v) => ({ value: v, label: terms.kinds[v] }))}
+            onChange={([v]) => filter('candidate_kind', v)}
+          />
+        </Space>
+      )}
       {!items.length && <p>{c.noRecords}</p>}
       {items.map((x) => (
         <article key={x.id}>
@@ -117,6 +163,16 @@ export default function Candidates({ data, canEdit, reload, proposal }: { propos
           </p>
           <p>{x.content}</p>
           {x.boundary && <p>{x.boundary}</p>}
+          {x.questions && (
+            <p>
+              {c.question} · {x.questions}
+            </p>
+          )}
+          {x.matter_ids.map((id) => (
+            <Link key={id} to={'?' + new URLSearchParams({ panel: 'matters', matter: id })}>
+              {data.matters.find((m) => m.id === id)?.title}
+            </Link>
+          ))}
           {x.review_note && (
             <p>
               {x.review_note} {x.followup_owner}
@@ -224,11 +280,13 @@ export default function Candidates({ data, canEdit, reload, proposal }: { propos
             candidate_id: entry.id,
             action: dialog,
             reason: note,
+            ...(dialog === 'adopt' && reuse ? { existing_asset_id: asset[0] } : {}),
             ...(dialog === 'defer' ? { followup_owner: owner } : {}),
             ...(dialog === 'merge' ? { target_id: target[0], merged_content: content } : {}),
           }}
           valid={Boolean(
             note.trim() &&
+            (dialog !== 'adopt' || !reuse || asset.length) &&
             (dialog !== 'defer' || owner.trim()) &&
             (dialog !== 'merge' || (target[0] && content.trim().length >= 10)),
           )}
@@ -236,6 +294,34 @@ export default function Candidates({ data, canEdit, reload, proposal }: { propos
           onClose={close}
         >
           <p>{entry.title}</p>
+          {dialog === 'adopt' && (
+            <>
+              <Pick
+                name={c.disposition}
+                values={[reuse ? 'reuse' : 'new']}
+                options={[
+                  { value: 'new', label: c.newDraft },
+                  { value: 'reuse', label: c.matchAsset },
+                ]}
+                onChange={([v]) => {
+                  setReuse(v === 'reuse');
+                  setAsset([]);
+                }}
+              />
+              {reuse && (
+                <Pick
+                  name={c.matchAsset}
+                  values={asset}
+                  onChange={setAsset}
+                  onSearch={searchAssets}
+                  options={choices(
+                    (assets.data?.items ?? []).filter((x) => x.payload?.active_asset !== false),
+                  )}
+                />
+              )}
+              {reuse && assets.error && <p role="alert">{assets.error}</p>}
+            </>
+          )}
           <Field name={c.reason} value={note} onChange={setNote} multiline />
           {dialog === 'defer' && <Field name={c.following} value={owner} onChange={setOwner} />}
           {dialog === 'merge' && (

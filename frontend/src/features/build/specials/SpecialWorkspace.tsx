@@ -35,19 +35,13 @@ export default function SpecialWorkspace() {
   }, [working, reload]);
   const selected = params.get('panel') ?? 'overview';
   const panel = Object.hasOwn(panels, selected) ? selected : 'overview';
-  const original =
-    '/projects/' +
-    encodeURIComponent(id) +
-    '?' +
-    new URLSearchParams({
-      panel: panel === 'review' ? 'candidates' : panel === 'refinement' ? 'refine' : panel,
-    });
+  const locked = ['archived', 'completed', 'published'].includes(data?.project.status ?? '');
   const props = data
     ? {
         data,
         reload,
-        canEdit: identity.canEdit && data.project.status !== 'archived',
-        canReview: canReview && data.project.status !== 'archived',
+        canEdit: identity.canEdit && !locked,
+        canReview: canReview && !locked,
       }
     : undefined;
   return (
@@ -79,7 +73,7 @@ export default function SpecialWorkspace() {
           {panel === 'matters' && <Matters {...props} />}
           {panel === 'refinement' && <Refinement {...props} />}
           {panel === 'review' && <Candidates {...props} proposal={params.get('proposal') ?? ''} />}
-          {panel === 'delivery' && <Delivery {...props} />}
+          {panel === 'delivery' && <Delivery {...props} canReopen={identity.canEdit && locked} />}
           <details className={styles.card}>
             <summary>{c.history}</summary>
             <ul>
@@ -89,7 +83,10 @@ export default function SpecialWorkspace() {
                 </li>
               ))}
             </ul>
-            <Link to={original}>{c.oldOps}</Link>
+            <Space wrap>
+              <Link to={'/graph?' + new URLSearchParams({ node: id })}>{c.projectGraph}</Link>
+              <Link to="/projects">{c.allScenes}</Link>
+            </Space>
           </details>
           <Button onClick={reload} loading={resource.refreshing}>
             {c.refresh}

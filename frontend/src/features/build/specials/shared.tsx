@@ -81,6 +81,7 @@ export type SpecialData = {
   evidence: Evidence[];
   candidates: Candidate[];
   outputs: Row[];
+  collections: Row[];
   categories: Record<string, string>;
   dispositions: Record<string, string>;
   stances: Record<string, string>;
@@ -90,12 +91,24 @@ export type SpecialData = {
     message: string;
     result?: {
       changeset_id?: string;
+      invalid_candidates?: { title: string; reason: string }[];
+      phases?: { name: string }[];
       coverage?: Record<string, { title: string; processed: number; parts: number }>;
     };
   }[];
   deliveries: { id: string; version: number; note: string; reviewer: string; created_at: string }[];
   activities: { id: number; action: string; detail: string; actor: string; created_at: string }[];
-  audit: { missing: string[]; ready: boolean };
+  audit: {
+    ready: boolean;
+    checks: {
+      panel: 'materials' | 'matters' | 'review' | 'refinement' | 'task';
+      message: string;
+      material_title?: string;
+      matter_id?: string;
+      evidence_id?: string;
+      task_id?: string;
+    }[];
+  };
 };
 export type Props = { data: SpecialData; reload: () => void; canEdit: boolean; canReview: boolean };
 export const address = (id: string) => '/build/specials/' + encodeURIComponent(id);

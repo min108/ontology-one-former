@@ -15,7 +15,8 @@ export default function SpecialDirectory() {
     [offset, setOffset] = useState(0),
     [open, setOpen] = useState(false),
     [title, setTitle] = useState(''),
-    [scope, setScope] = useState('');
+    [scope, setScope] = useState(''),
+    [workType, setWorkType] = useState('');
   const nav = useNavigate(),
     identity = useBuildIdentity(),
     act = useWorkAction();
@@ -23,7 +24,7 @@ export default function SpecialDirectory() {
     items: { id: string; title: string; version: number; status: string }[];
     total: number;
   }>('special.list', { search, offset });
-  useWorkspaceDialogGuard(open ? 'new-special' : '', { title, scope });
+  useWorkspaceDialogGuard(open ? 'new-special' : '', { title, scope, workType });
   return (
     <PageLayout
       variant="list"
@@ -90,7 +91,11 @@ export default function SpecialDirectory() {
         onOk={() =>
           void act.run<{ id: string }>(
             'special.save',
-            { title: title.trim(), scope: scope.trim() },
+            {
+              title: title.trim(),
+              scope: scope.trim(),
+              ...(workType.trim() ? { work_type: workType.trim() } : {}),
+            },
             async (result) => {
               setOpen(false);
               await nav('/build/specials/' + encodeURIComponent(result.id));
@@ -102,6 +107,10 @@ export default function SpecialDirectory() {
           <label>
             {c.name}
             <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
+          </label>
+          <label>
+            {c.workType}
+            <Input value={workType} onChange={(e) => setWorkType(e.target.value)} maxLength={120} />
           </label>
           <label>
             {c.scope}

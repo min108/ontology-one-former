@@ -256,7 +256,12 @@ export async function topSearch(page, q) {
   const result = await response;
   expect(result.ok()).toBe(true);
   const first = await result.json();
-  const options = dialog.getByRole("option");
+  const handoff = page.getByText(c.r12_ask_question, { exact: true });
+  const options = dialog.getByRole("option").filter({ hasNot: handoff });
+  if (q === "合同如何付款？")
+    await expect(
+      dialog.getByRole("option").filter({ has: handoff }),
+    ).toHaveCount(1);
   await expect(options).toHaveCount(first.items.length);
   await expect(dialog.getByRole("alert")).toHaveCount(0);
   for (const [index, hit] of first.items.entries())

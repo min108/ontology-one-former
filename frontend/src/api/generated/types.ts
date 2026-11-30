@@ -244,6 +244,7 @@ export type ReleaseTarget = { "release_id": string; "tenant_id"?: string | null;
 export type RemainingItem = { "item_id": string; "reasons": Array<string>; "title": string; [key: string]: unknown; };
 export type Remove = { "artifact_id": string; "block_id": string; "expected_version": number; };
 export type Rename = { "title": string; };
+export type Reopening = { "project_id": string; "reason": string; "version": number; };
 export type Report = { "title"?: string; };
 export type Requirement = { "core"?: boolean; "entity_id"?: string | null; "kind": "material" | "dataset" | "data" | "rule" | "knowledge" | "skill" | "object_type" | "metric" | "term" | "process"; "plan"?: "material" | "dataset" | "ask" | "decision" | "ai_draft" | "task" | null; "reason"?: string; "requirement_id"?: number | null; "scenario_id": string; "status": "reuse" | "drafting" | "missing" | "verify" | "excluded"; "title": string; "usage_ids": Array<number>; "version": number; };
 export type Resolution = { "batch_id": string; "conflict_id": string; "reason": string; "resolution": "adopt_group" | "map_local" | "propose_group" | "exception"; "revision": number; "unit_factor"?: number; };

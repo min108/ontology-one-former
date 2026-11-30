@@ -273,6 +273,7 @@
       "capability special.refine write_draft backend.capabilities.specials.refine",
       "capability special.review_evidence state_change backend.capabilities.specials.review_evidence",
       "capability special.review_matter state_change backend.capabilities.specials.check_matter",
+      "capability special.reopen state_change backend.capabilities.specials.reopen",
       "capability special.save write_draft backend.capabilities.specials.save",
       "capability special.save_candidate write_draft backend.capabilities.specials.save_candidate",
       "capability special.save_evidence write_draft backend.capabilities.specials.add_evidence",

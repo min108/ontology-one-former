@@ -186,6 +186,96 @@ class SpecialArchives(unittest.TestCase):
             maker.get(original + "/deliveries/" + archived["id"] + "/export?format=docx").content,
         )
         self.assertEqual(call(foreign, "export", **key, delivery_id=archived["id"]).status_code, 404)
+        current = self.ok(maker.get(original + "/workspace"))["project"]["version"]
+        reopen = {**key, "reason": "收到下期补充原件", "version": current}
+        self.assertEqual(call(foreign, "reopen", **reopen).status_code, 404)
+        self.assertEqual(call(maker, "reopen", **{**reopen, "version": current - 1}).status_code, 409)
+        self.assertEqual(self.ok(call(maker, "reopen", **reopen))["data"]["status"], "active")
+        self.assertEqual(call(maker, "reopen", **reopen).status_code, 409)
+        self.assertEqual(
+            self.ok(call(maker, "export", **key, delivery_id=archived["id"], format="docx"))["data"]["href"], downloaded
+        )
+
+    def test_original_inspector_pages_ledger_cells_and_observes_changed_source_grants(self) -> None:
+        from contextlib import closing
+
+        from backend import db
+        from backend.kernel.metadata import sync_meta
+        from backend.projects import _get
+        from backend.security import store
+        from backend.security.context import use_context
+
+        maker, reviewer = (self.login(x) for x in ("fixture.builder", "fixture.reviewer"))
+
+        def call(name: str, **body: object) -> dict:
+            return self.ok(maker.post("/api/v2/capabilities/special." + name + ":invoke", json=body))["data"]
+
+        pid = call("save", title="本期分批入库", scope="依据原表逐行核对")["id"]
+        base = "/api/special-projects/" + pid
+        org = self.ok(maker.get("/api/entities", params={"kind": "organization", "page_size": 1}))["items"][0]["id"]
+        content = "事项,保管单位\n" + "\n".join(f"入库第{i}笔,第{i}库房" for i in range(1, 36))
+        dataset = self.ok(
+            maker.post(
+                "/api/datasets/upload",
+                files={"file": ("原始账册.csv", content.encode("utf-8-sig"), "text/csv")},
+                data={
+                    "org_id": org,
+                    "title": "原始账册",
+                    "header_start": "1",
+                    "header_rows": "1",
+                    "import_group_id": "专项行列复核",
+                    "import_item_id": "本月原件",
+                },
+            )
+        )["entity"]["id"]
+        call("collect", project_id=pid, material_ids=[dataset], registration={"category": "ledger"})
+        mid = call("save_matter", project_id=pid, title="核对第三十一笔")["id"]
+        source = base + "/source/" + dataset
+        self.assertEqual(len(self.ok(maker.get(source))["rows"]), 30)
+        page = self.ok(maker.get(source, params={"offset": 30}))
+        self.assertEqual(page["total"], 35)
+        row = page["rows"][0]
+        column = next(k for k, v in row["values"].items() if v == "第31库房")
+        call(
+            "save_evidence",
+            project_id=pid,
+            matter_id=mid,
+            stance="supports",
+            source_ref={
+                "source_id": dataset,
+                "row_no": row["row_no"],
+                "column_name": column,
+                "quote": row["values"][column],
+            },
+        )
+        task = self.ok(
+            maker.post(
+                "/api/projects/" + pid + "/tasks",
+                json={"title": "核对原表", "instruction": "逐行比对签收", "task_type": "material"},
+            )
+        )["entity"]["id"]
+        workspace = self.ok(maker.get(base + "/workspace"))
+        reference = workspace["evidence"][0]["payload"]["source_ref"]
+        audit = workspace["audit"]
+        self.assertEqual(audit["missing"], [item["message"] for item in audit["checks"]])
+        self.assertIn(("task", task), {(item["panel"], item.get("task_id")) for item in audit["checks"]})
+        self.assertEqual(
+            (reference["quote"], reference["row_no"], reference["column_name"]), ("第31库房", row["row_no"], column)
+        )
+        identity = store.authenticate_session(maker.cookies.get("ontology_session"), "source-inspection")[0]
+        with use_context(identity), closing(db.connect()) as connection, connection:
+            sync_meta(
+                connection, _get(connection, dataset), {"owner_user_id": identity.user_id, "sensitivity": "restricted"}
+            )
+        self.assertEqual(reviewer.get(source, params={"offset": 30}).status_code, 404)
+        self.assertEqual(reviewer.get(base + "/workspace").status_code, 404)
+        self.assertEqual(reviewer.get("/api/projects/" + pid + "/workspace").status_code, 404)
+        self.assertEqual(reviewer.get("/api/tasks/" + task + "/workspace").status_code, 404)
+        catalog = self.ok(reviewer.get("/api/work/catalog"))
+        self.assertNotIn(pid, {p["id"] for p in catalog["projects"]})
+        self.assertNotIn(task, {t["id"] for t in catalog["tasks"]})
+        self.assertIn(pid, {p["id"] for p in self.ok(maker.get("/api/work/catalog"))["projects"]})
+        self.assertEqual(self.ok(maker.get(source, params={"offset": 30}))["rows"], page["rows"])
 
     def test_leased_refinement_opens_one_proposal_and_excludes_an_unverified_quote(self) -> None:
         from backend import jobs

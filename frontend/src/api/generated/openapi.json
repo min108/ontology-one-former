@@ -11855,6 +11855,36 @@
         "title": "Rename",
         "type": "object"
       },
+      "Reopening": {
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "pattern": "^[^/\\\\?#\\x00-\\x1f]+$",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project_id",
+          "version",
+          "reason"
+        ],
+        "title": "Reopening",
+        "type": "object"
+      },
       "Report": {
         "additionalProperties": false,
         "properties": {
@@ -17887,6 +17917,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/Refinement"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Reopening"
                   },
                   {
                     "$ref": "#/components/schemas/EvidenceDecision"

@@ -103,6 +103,8 @@
     "components/DemoWorkspace.tsx",
     "components/demo-workspace.css",
     "pages/IntegrationApplications.tsx",
-    "pages/integration-applications.css"
+    "pages/integration-applications.css",
+    "pages/SpecialProjectDetail.tsx",
+    "pages/special-projects.css"
   ]
 }

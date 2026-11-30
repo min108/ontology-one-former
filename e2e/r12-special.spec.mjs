@@ -202,7 +202,10 @@ test("R12 专项整理从建设导航建档、登记事项并在历史书签核�
     await expect(
       page.getByRole("heading", { name: t.assessment }),
     ).toBeVisible();
-    await expect(page.getByText(/事项尚未完成核对/)).toBeVisible();
+    const unresolved = page.getByRole("listitem").filter({ hasText: "事项尚未完成核对" });
+    await unresolved.getByRole("link", { name: t.resolveCheck }).click();
+    await expect(page).toHaveURL((url) => url.searchParams.get("matter") === data.matters[0].id);
+    await expect(page.getByRole("heading", { name: "合同包签收", exact: true })).toBeVisible();
     await page.goto("/projects/" + id + "?panel=matters");
     await expect(
       page.getByText("合同包签收", { exact: true }).first(),
@@ -297,6 +300,147 @@ test("R12 专项经办人修改历史候选后保留两份原文并从建设方�
       quotes,
     );
     expect(current.outputs[0].status).toBe("draft");
+  } finally {
+    await context.close();
+  }
+});
+
+test("R12 专项从原表第31行与重复原句的第二处建立可定位依据", async ({
+  browser,
+}) => {
+  const { page, context } = await login(browser, "modeler");
+  const t = terms.specials;
+  const post = (path, data) => write(page, "POST", path, { data });
+  async function choose(dialog, label, phrase) {
+    const input = dialog.getByRole("combobox", { name: label, exact: true });
+    await input.click();
+    await input.fill(phrase);
+    const visible = page
+      .locator(".ant-select-dropdown:visible .ant-select-item-option")
+      .filter({ hasText: phrase });
+    await visible.first().click();
+  }
+  try {
+    const project = await post("/api/special-projects", {
+      title: unique("分批原件核对"),
+      scope: "核对本月收货的签收和入库凭证",
+    });
+    const base = "/api/special-projects/" + project.project.id;
+    const org = (
+      await read(page, "/api/entities?kind=organization&page_size=1")
+    ).items[0].id;
+    const ledgerName = unique("保管明细");
+    const lines = [
+      "事项,保管库房",
+      ...Array.from(
+        { length: 35 },
+        (_, i) => "签收第" + (i + 1) + "笔,本月第" + (i + 1) + "库房",
+      ),
+    ];
+    const { entity: ledger } = await write(
+      page,
+      "POST",
+      "/api/datasets/upload",
+      {
+        multipart: {
+          file: {
+            name: "入库明细.csv",
+            mimeType: "text/csv",
+            buffer: Buffer.from("\ufeff" + lines.join("\r\n")),
+          },
+          org_id: org,
+          title: ledgerName,
+          import_group_id: unique("单元格"),
+          import_item_id: unique("账册"),
+          header_start: "1",
+          header_rows: "1",
+        },
+      },
+    );
+    const quote = "凭据已经核对。",
+      original = "📦第一批：" + quote + "第二批：" + quote;
+    const source = await write(page, "POST", "/api/materials/upload", {
+      multipart: {
+        file: {
+          name: "批次签收原件.txt",
+          mimeType: "text/plain",
+          buffer: Buffer.from(original),
+        },
+      },
+    });
+    await post(base + "/materials", {
+      material_ids: [ledger.id, source.id],
+      registration: {
+        category: "working_paper",
+        disposition: "usable",
+        reviewed: true,
+        classification_confirmed: true,
+      },
+    });
+    const { entity: matter } = await post(base + "/matters", {
+      title: "核验本月两种回执",
+    });
+    await page.goto(
+      "/build/specials/" +
+        project.project.id +
+        "?panel=matters&matter=" +
+        matter.id,
+    );
+    const sourceTitle = (await read(page, base + "/workspace")).materials.find(
+      (r) => r.id === source.id,
+    ).title;
+    const open = () =>
+      page
+        .getByRole("button", { name: t.registerEvidence, exact: true })
+        .click();
+    await open();
+    const dialog = page.getByRole("dialog");
+    await choose(dialog, t.chooseSource, ledgerName);
+    await dialog.getByRole("button", { name: t.next, exact: true }).click();
+    await choose(dialog, t.originalRow, "签收第31笔");
+    const row = (await read(page, base + "/source/" + ledger.id + "?offset=30"))
+      .rows[0];
+    const column = Object.keys(row.values).find(
+      (k) => row.values[k] === "本月第31库房",
+    );
+    await choose(dialog, t.originalColumn, column);
+    await expect(dialog.getByText(/本月第31库房/).last()).toBeVisible();
+    await dialog.getByRole("button", { name: t.save, exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await open();
+    await choose(dialog, t.chooseSource, sourceTitle);
+    const text = dialog.getByLabel(t.chooseExcerpt, { exact: true });
+    await expect(text).toHaveValue(original);
+    await dialog.getByLabel(t.quote, { exact: true }).fill(quote);
+    await dialog
+      .getByRole("button", { name: t.nextOccurrence, exact: true })
+      .click();
+    await dialog
+      .getByRole("button", { name: t.nextOccurrence, exact: true })
+      .click();
+    await expect(
+      dialog.getByRole("button", { name: t.nextOccurrence, exact: true }),
+    ).toBeDisabled();
+    await expect(dialog.locator("mark")).toHaveText(quote);
+    await dialog.getByRole("button", { name: t.save, exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    const refs = (await read(page, base + "/workspace")).evidence.map(
+      (e) => e.payload.source_ref,
+    );
+    const cell = refs.find((r) => r.source_id === ledger.id),
+      span = refs.find((r) => r.source_id === source.id);
+    expect(cell).toMatchObject({
+      quote: "本月第31库房",
+      row_no: row.row_no,
+      column_name: column,
+    });
+    expect(span).toMatchObject({
+      quote,
+      start: Array.from(original.slice(0, original.lastIndexOf(quote))).length,
+    });
+    await expect(
+      page.getByRole("link", { name: quote, exact: true }),
+    ).toHaveAttribute("href", new RegExp(span.anchor_id));
   } finally {
     await context.close();
   }

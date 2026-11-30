@@ -216,6 +216,21 @@ def _missing(c, e):
     return missing
 
 
+def _guard_work_change(c, entity, mode="edit"):
+    from backend.domains.scenarios import guard_asset
+    from backend.domains.work.special_delivery import authorize_project_context
+    from backend.security.visibility import require_local_element
+
+    require_local_element(c, entity["id"])
+    guard_asset(c, entity, mode)
+    parent = entity
+    if entity["kind"] == "task" and (parent_id := entity["payload"].get("project_id")):
+        parent = _get(c, parent_id, "project")
+        require_local_element(c, parent_id)
+    if parent["payload"].get("project_mode") == "special_review":
+        authorize_project_context(c, parent)
+
+
 def workspace(eid, kind=None):
     with closing(connect()) as c:
         return workspace_in(c, eid, kind)
@@ -224,7 +239,9 @@ def workspace(eid, kind=None):
 def workspace_in(c, eid, kind=None):
     e = _get(c, eid, kind)
     from backend.domains.scenarios import guard_asset
+    from backend.security.visibility import require_local_element
 
+    require_local_element(c, eid)
     guard_asset(c, e, "read")
     objects = _objects(c, e)
     p = e["payload"]
@@ -260,31 +277,57 @@ def workspace_in(c, eid, kind=None):
             for obj in _objects(c, t):
                 inherited.append(dict(obj, task_id=t["id"], task_title=t["title"]))
         data["task_objects"] = inherited
+    parent = e if e["kind"] == "project" else data.get("project")
+    if parent and parent["id"] != eid:
+        require_local_element(c, parent["id"])
+    if parent and parent["payload"].get("project_mode") == "special_review":
+        from .domains.work.special_delivery import authorize_project_context
+
+        authorize_project_context(c, parent, data)
     return data
 
 
 @router.get("/work/catalog")
 def catalog():
-    with closing(connect()) as c:
-        projects = [
-            entity_json(r) for r in c.execute("SELECT * FROM entities WHERE kind='project' ORDER BY updated_at DESC,id")
-        ]
-        for p in projects:
-            if p["payload"].get("project_mode") == "special_review":
-                from .special_projects import audit
+    from .core.errors import ApiError
+    from .domains.work.special_delivery import authorize_project_context
+    from .security.visibility import redact_local_payloads, scope_for
+    from .special_projects import audit
 
-                p["payload"]["organizing_summary"] = audit(c, p)
-                p["payload"] = {
-                    k: v for k, v in p["payload"].items() if k not in ("material_register", "asset_candidates")
+    with closing(connect()) as c:
+        visible, params = scope_for(c).predicate(history="all")
+        rows = [
+            entity_json(r)
+            for r in c.execute(
+                "SELECT e.* FROM entities e WHERE e.kind IN ('project','task') AND "
+                + visible
+                + " ORDER BY e.updated_at DESC,e.id",
+                params,
+            )
+        ]
+        projects, tasks = [], []
+        for row in rows:
+            if row["kind"] == "task":
+                tasks.append(row)
+                continue
+            if row["payload"].get("project_mode") == "special_review":
+                try:
+                    authorize_project_context(c, row)
+                except ApiError as error:
+                    if error.code != "NOT_FOUND":
+                        raise
+                    continue
+                row["payload"]["organizing_summary"] = audit(c, row)
+                row["payload"] = {
+                    k: v for k, v in row["payload"].items() if k not in ("material_register", "asset_candidates")
                 }
-        return {
-            "tasks": [
-                entity_json(r)
-                for r in c.execute("SELECT * FROM entities WHERE kind='task' ORDER BY updated_at DESC,id")
-            ],
-            "projects": projects,
-            "types": TASK_TYPES + [IMPACT_TYPE],
-        }
+            projects.append(row)
+        visible_projects = {project["id"] for project in projects}
+        tasks = [
+            task for task in tasks if not (parent := task["payload"].get("project_id")) or parent in visible_projects
+        ]
+        redact_local_payloads(c, [*tasks, *projects])
+        return {"tasks": tasks, "projects": projects, "types": TASK_TYPES + [IMPACT_TYPE]}
 
 
 @router.get("/projects/{pid}/workspace")
@@ -302,9 +345,7 @@ async def create_task(pid: str, request: Request):
     b = await request.json()
     with closing(connect()) as c, c:
         p = _get(c, pid, "project")
-        from backend.domains.scenarios import guard_asset
-
-        guard_asset(c, p, "edit")
+        _guard_work_change(c, p)
         tp = TYPE_MAP.get(b.get("task_type"))
         if not tp:
             raise HTTPException(400, "请选择明确的任务类型。")
@@ -367,9 +408,7 @@ async def edit_task(tid: str, request: Request):
 
 def edit_task_in(c, tid, b):
     e = _get(c, tid, "task", lock=True)
-    from backend.domains.scenarios import guard_asset
-
-    guard_asset(c, e, "edit")
+    _guard_work_change(c, e)
     _expect(e, b)
     if "status" in b and b["status"] != e["status"]:
         raise HTTPException(400, "请通过任务办理操作调整状态。")
@@ -406,9 +445,7 @@ async def edit_project(pid: str, request: Request):
     b = await request.json()
     with closing(connect()) as c, c:
         e = _get(c, pid, "project")
-        from backend.domains.scenarios import guard_asset
-
-        guard_asset(c, e, "edit")
+        _guard_work_change(c, e)
         _expect(e, b)
         if "status" in b and b["status"] != e["status"]:
             raise HTTPException(400, "请通过专题归档或重新打开操作调整状态。")
@@ -440,14 +477,15 @@ def link_object_in(c, eid, b):
     target = str(b.get("target_id", ""))
     role = b.get("role", "work_object")
     e = _get(c, eid, lock=True)
-    from backend.domains.scenarios import guard_asset
-
-    guard_asset(c, e, "edit")
+    _guard_work_change(c, e)
     _expect(e, b)
     if e["kind"] not in ("project", "task"):
         raise HTTPException(400, "仅能为专题或任务配置办理对象。")
     if e["status"] in DONE or (e["kind"] == "task" and e["status"] not in EDITABLE):
         raise HTTPException(400, "请先重新办理，再调整工作清单。")
+    from backend.security.visibility import require_local_element
+
+    require_local_element(c, target)
     t = _get(c, target)
     if t["kind"] not in ("material", "dataset", "data", "rule", "skill", "knowledge", "case", "issue"):
         raise HTTPException(400, "请选择材料、数据台账或业务资产。")
@@ -494,9 +532,7 @@ async def edit_object(eid: str, rid: str, request: Request):
     b = await request.json()
     with closing(connect()) as c, c:
         e = _get(c, eid)
-        from backend.domains.scenarios import guard_asset
-
-        guard_asset(c, e, "edit")
+        _guard_work_change(c, e)
         if (
             e["kind"] not in ("project", "task")
             or e["status"] in DONE
@@ -540,9 +576,7 @@ def task_action_in(c, tid, b):
     if act == "approve" and "delivery_note" in b:
         raise HTTPException(403, "审核不能修改已提交的交付说明；请退回后由办理人员修订。")
     e = _get(c, tid, "task", lock=True)
-    from backend.domains.scenarios import guard_asset
-
-    guard_asset(c, e, "review" if act in {"return", "approve"} else "edit")
+    _guard_work_change(c, e, "review" if act in {"return", "approve"} else "edit")
     _expect(e, b)
     p = e["payload"]
     status = e["status"]
@@ -634,36 +668,39 @@ async def task_action_endpoint(tid: str, request: Request):
     return task_action(tid, await request.json())
 
 
+def apply_project_action(c, e, b):
+    pid = e["id"]
+    _guard_work_change(c, e)
+    _expect(e, b)
+    act = b.get("action")
+    reason = str(b.get("reason", "")).strip()
+    if act not in ("complete", "archive", "revise"):
+        raise HTTPException(400, "专题支持归档和重新打开。")
+    if not reason:
+        raise HTTPException(400, "请填写归档说明或重新打开原因。")
+    if act in ("complete", "archive"):
+        if e["payload"].get("project_mode") == "special_review":
+            raise HTTPException(400, "专项成果整理须在成果档案中通过交付核对后归档。")
+        tasks = [
+            entity_json(r)
+            for r in c.execute(
+                "SELECT * FROM entities WHERE kind='task' AND json_extract(payload,'$.project_id')=?", (pid,)
+            )
+        ]
+        if not tasks or any(t["status"] not in DONE for t in tasks):
+            raise HTTPException(400, "专题至少应有一项任务，且全部任务办结后才可归档。")
+        e["status"] = "archived"
+        e["payload"]["archive_note"] = reason
+    else:
+        e["status"] = "active"
+    e["payload"]["last_note"] = reason
+    _save(c, e, "归档专题" if act != "revise" else "重新打开专题", detail=reason)
+
+
 def project_action(pid, b):
     with closing(connect()) as c, c:
-        e = _get(c, pid, "project")
-        from backend.domains.scenarios import guard_asset
-
-        guard_asset(c, e, "edit")
-        _expect(e, b)
-        act = b.get("action")
-        reason = str(b.get("reason", "")).strip()
-        if act not in ("complete", "archive", "revise"):
-            raise HTTPException(400, "专题支持归档和重新打开。")
-        if not reason:
-            raise HTTPException(400, "请填写归档说明或重新打开原因。")
-        if act in ("complete", "archive"):
-            if e["payload"].get("project_mode") == "special_review":
-                raise HTTPException(400, "专项成果整理须在成果档案中通过交付核对后归档。")
-            tasks = [
-                entity_json(r)
-                for r in c.execute(
-                    "SELECT * FROM entities WHERE kind='task' AND json_extract(payload,'$.project_id')=?", (pid,)
-                )
-            ]
-            if not tasks or any(t["status"] not in DONE for t in tasks):
-                raise HTTPException(400, "专题至少应有一项任务，且全部任务办结后才可归档。")
-            e["status"] = "archived"
-            e["payload"]["archive_note"] = reason
-        else:
-            e["status"] = "active"
-        e["payload"]["last_note"] = reason
-        _save(c, e, "归档专题" if act != "revise" else "重新打开专题", detail=reason)
+        e = _get(c, pid, "project", lock=True)
+        apply_project_action(c, e, b)
     return workspace(pid, "project")
 
 

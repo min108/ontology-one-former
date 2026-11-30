@@ -2,24 +2,23 @@ import {useWorkspaceDialogGuard,useWorkspaceInstructionGuard} from '../../app/us
 import {useHarnessResultRestore} from '../components/LegacyHarnessConversation';
 import {AccessButton} from '../components/AccessButton';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Archive, CalendarDays, ClipboardList, Edit3, Network, Plus, Sparkles, Users } from 'lucide-react';
 import { api, useApi } from '../api';
 import { AiBadge, Badge, Card, Empty, FilterTabs, Loading, Modal, PageHeader, Stat, useToast , ParagraphText} from '../components/ui';
 import { statusLabel } from './Work';
 import { isDone, ObjectManager, objectHref, sourceLabel, TaskForm, Workspace } from './project-workspace';
-import SpecialProjectDetail from './SpecialProjectDetail';
 import {eventLabel} from '../domain';
 import './business.css';
 import './project-workspace.css';
 
 export default function ProjectDetail(){
- const {id}=useParams();const data=useApi<Workspace>(`/projects/${id}/workspace`);const navigate=useNavigate();const toast=useToast();const [params,setParams]=useSearchParams();const tab=params.get('task_type')||'';const setTab=(value:string)=>{const q=new URLSearchParams(params);value?q.set('task_type',value):q.delete('task_type');setParams(q,{replace:true})};const [formOpen,setFormOpen]=useState(false);const [edit,setEdit]=useState(false);const [form,setForm]=useState<any>({});const [busy,setBusy]=useState(false);const [plan,setPlan]=useState<any[]|null>(null);const [planning,setPlanning]=useState(false);const [instruction,setInstruction]=useState('');const [suggestion,setSuggestion]=useState<any>(null);const [action,setAction]=useState('');const [note,setNote]=useState('');
+ const {id}=useParams();const location=useLocation();const data=useApi<Workspace>(`/projects/${id}/workspace`);const navigate=useNavigate();const toast=useToast();const [params,setParams]=useSearchParams();const tab=params.get('task_type')||'';const setTab=(value:string)=>{const q=new URLSearchParams(params);value?q.set('task_type',value):q.delete('task_type');setParams(q,{replace:true})};const [formOpen,setFormOpen]=useState(false);const [edit,setEdit]=useState(false);const [form,setForm]=useState<any>({});const [busy,setBusy]=useState(false);const [plan,setPlan]=useState<any[]|null>(null);const [planning,setPlanning]=useState(false);const [instruction,setInstruction]=useState('');const [suggestion,setSuggestion]=useState<any>(null);const [action,setAction]=useState('');const [note,setNote]=useState('');
  useHarnessResultRestore('project_plan',(result,run)=>{if(Array.isArray(result?.tasks)){setPlan(result.tasks);setPlanning(true);setInstruction(run.instruction||'');commitInstruction(run.instruction||'')}},id||'');
  const w=data.data,e=w?.entity;useEffect(()=>{if(e)setForm({title:e.title,domain:e.domain,owner:e.payload.owner||'',due_date:e.payload.due_date||'',objective:e.payload.objective||e.summary,scope:e.payload.scope||'',expected_outputs:Array.isArray(e.payload.expected_outputs)?e.payload.expected_outputs.join('；'):e.payload.expected_outputs||''})},[e?.version]);
  useWorkspaceDialogGuard(edit?'edit':'',form);useWorkspaceDialogGuard(action,note);const commitInstruction=useWorkspaceInstructionGuard(instruction,'project_plan',id||'');
   if(data.loading&&!e)return <Loading/>;if(data.error||!e)return <div className="page"><Empty title="专题暂未能加载" description={data.error}/><AccessButton className="btn" onClick={data.reload}>重试</AccessButton></div>;
- if(e.payload.project_mode==='special_review')return <SpecialProjectDetail/>;
+ if(e.payload.project_mode==='special_review')return <Navigate replace to={'/build/specials/'+encodeURIComponent(e.id)+location.search+location.hash}/>;
  const tasks=w!.tasks||[];const types=w!.types;const objects=[...w!.objects,...(w!.task_objects||[])];const distinct=Array.from(new Map(objects.map(x=>[x.target,x])).values());const outputs=Array.from(new Map(objects.filter(x=>x.role==='produced_asset').map(x=>[x.target,x])).values());const materials=distinct.filter(x=>['material','dataset'].includes(x.kind));const done=tasks.filter(isDone).length;const visible=tasks.filter(t=>!tab||t.payload.task_type===tab);const progress=w!.progress||0;
  async function save(){setBusy(true);try{await api(`/projects/${id}/workspace`,{method:'PATCH',body:JSON.stringify({...form,summary:form.objective,expected_outputs:form.expected_outputs.split(/[；;\n]/).filter(Boolean),version:e!.version})});toast('专题安排已更新');setEdit(false);data.reload()}catch(err:any){toast(err.message,'error')}finally{setBusy(false)}}
  async function aiPlan(){setBusy(true);try{const r=await api<any>(`/projects/${id}/plan`,{method:'POST',body:JSON.stringify({instruction})});commitInstruction(instruction);setPlan(r.tasks)}catch(err:any){toast(err.message,'error')}finally{setBusy(false)}}

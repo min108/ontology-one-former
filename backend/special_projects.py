@@ -11,6 +11,7 @@ from .work_context import validate_context, attach_context, attach_matter_contex
 from .projects import _save, _get
 
 from .domains.work.special_delivery import (
+    authorize_project_context,
     CATEGORIES,
     DISPOSITIONS,
     KINDS,
@@ -79,6 +80,7 @@ def project(c, pid, write=False):
         raise HTTPException(422, "当前专题不是专项成果整理工作区。")
     if write:
         validate_context(c, pid)
+        authorize_project_context(c, p)
     return p
 
 
@@ -290,45 +292,50 @@ def audit(c, p):
     matters = scoped(c, p["id"], "matter")
     ev = scoped(c, p["id"], "evidence")
     candidates = p["payload"].get("asset_candidates", [])
-    missing = []
+    checks = []
+
+    def check(panel: str, message: str, **context: str) -> None:
+        checks.append({"panel": panel, "message": message, **context})
+
     if not mats:
-        missing.append("尚未归集任何材料")
+        check("materials", "尚未归集任何材料")
     if not matters:
-        missing.append("尚未建立业务事项")
+        check("matters", "尚未建立业务事项")
     for x in mats:
         r = x["registration"]
         if not r["classification_confirmed"] or not r["reviewed"] or r["disposition"] == "pending":
-            missing.append("资料尚未核阅分类：" + x["title"])
+            check("materials", "资料尚未核阅分类：" + x["title"], material_title=x["title"])
         if r["disposition"] in ("duplicate", "superseded") and not r.get("related_material_id"):
-            missing.append("未明确重复或更正版来源：" + x["title"])
+            check("materials", "未明确重复或更正版来源：" + x["title"], material_title=x["title"])
     for m in matters:
         state = m["payload"].get("review_state", "pending")
         if state not in ("checked", "excluded"):
-            missing.append("事项尚未完成核对：" + m["title"])
+            check("matters", "事项尚未完成核对：" + m["title"], matter_id=m["id"])
         if state == "checked" and not any(
             x["payload"]["matter_id"] == m["id"] and x["payload"].get("review_state") == "confirmed" for x in ev
         ):
-            missing.append("事项尚无经核对的依据：" + m["title"])
+            check("matters", "事项尚无经核对的依据：" + m["title"], matter_id=m["id"])
     for x in ev:
         if x["payload"].get("review_state") not in ("confirmed", "excluded"):
-            missing.append("依据引用尚未复核：" + x["title"])
+            check("matters", "依据引用尚未复核：" + x["title"], evidence_id=x["id"])
     for x in candidates:
         if x.get("status") not in ("adopted", "rejected", "merged", "deferred"):
-            missing.append("资产候选尚未处置：" + x["title"])
+            check("review", "资产候选尚未处置：" + x["title"])
         if x.get("status") == "deferred" and not (x.get("followup_owner") and x.get("review_note")):
-            missing.append("暂缓候选缺少跟进责任人与原因：" + x["title"])
+            check("review", "暂缓候选缺少跟进责任人与原因：" + x["title"])
     active = active_for("special_refinement", p["id"])
     if active:
-        missing.append("跨材料提炼仍在处理中")
+        check("refinement", "跨材料提炼仍在处理中")
     tasks = c.execute(
-        "SELECT title,status FROM entities WHERE kind='task' AND json_extract(payload,'$.project_id')=?", (p["id"],)
+        "SELECT id,title,status FROM entities WHERE kind='task' AND json_extract(payload,'$.project_id')=?", (p["id"],)
     ).fetchall()
     for t in tasks:
         if t["status"] not in ("completed", "published", "archived"):
-            missing.append("工作任务尚未办结：" + t["title"])
+            check("task", "工作任务尚未办结：" + t["title"], task_id=t["id"])
     return {
-        "ready": not missing,
-        "missing": missing,
+        "ready": not checks,
+        "missing": [item["message"] for item in checks],
+        "checks": checks,
         "material_count": len(mats),
         "materials_reviewed": sum(x["registration"]["reviewed"] for x in mats),
         "matter_count": len(matters),
@@ -552,10 +559,15 @@ async def review_candidate(pid: str, cid: str, request: Request):
 
 
 @router.get("/special-projects/{pid}/source/{sid}")
-def inspect_source(pid: str, sid: str):
+def inspect_source(pid: str, sid: str, offset: int = 0):
     with closing(connect()) as c, c:
         project(c, pid)
-        if not c.execute("SELECT 1 FROM relations WHERE source=? AND target=?", (pid, sid)).fetchone():
+        require_local_element(c, sid)
+        if not 0 <= offset <= 10000000:
+            raise HTTPException(422, "原表起始行无效。")
+        if not c.execute(
+            "SELECT 1 FROM relations WHERE source=? AND target=? AND status!='rejected'", (pid, sid)
+        ).fetchone():
             raise HTTPException(404, "材料不在本专项归集范围。")
         e = _get(c, sid)
         if e["kind"] == "material":
@@ -563,6 +575,23 @@ def inspect_source(pid: str, sid: str):
 
             source = ensure_source_version(c, sid)
             chunks = get_active_chunks(c, sid)
+            positions = {
+                row["chunk_id"]: row["start"]
+                for row in c.execute(
+                    "SELECT ca.chunk_id,a.start FROM chunk_anchors ca JOIN source_anchors a ON a.id=ca.anchor_id "
+                    "WHERE a.material_id=? AND a.source_version=?",
+                    (sid, source["id"]),
+                )
+            }
+            for chunk in chunks:
+                start = positions.get(chunk["id"])
+                content = chunk["content"]
+                if start is None and content:
+                    first = source["text"].find(content)
+                    if first >= 0 and source["text"].find(content, first + 1) < 0:
+                        start = first
+                if start is not None and source["text"][start : start + len(content)] == content:
+                    chunk["source_start"] = start
             if not chunks:
                 chunks = [{"id": "", "heading": "原始连续全文", "content": source["text"], "locator": "原始全文"}]
             return {
@@ -571,14 +600,21 @@ def inspect_source(pid: str, sid: str):
                 "source_version": source["id"],
                 "source_text": source["text"],
             }
+        if e["kind"] != "dataset":
+            raise HTTPException(404, "未找到已归集原件。")
+        total = c.execute("SELECT COUNT(*) FROM dataset_rows WHERE dataset_id=?", (sid,)).fetchone()[0]
         rows = [
             {"row_no": r["row_no"], "values": {key: str(value) for key, value in json.loads(r["values_json"]).items()}}
-            for r in c.execute("SELECT * FROM dataset_rows WHERE dataset_id=? ORDER BY row_no LIMIT 30", (sid,))
+            for r in c.execute(
+                "SELECT * FROM dataset_rows WHERE dataset_id=? ORDER BY row_no LIMIT 30 OFFSET ?", (sid, offset)
+            )
         ]
         return {
             "entity": {"id": sid, "title": e["title"], "kind": e["kind"], "version": e["version"]},
             "rows": rows,
-            "note": "展示前30行，完整台账可进入原表查阅。",
+            "total": total,
+            "offset": offset,
+            "note": "每页展示30行，也可进入原表查阅。",
         }
 
 

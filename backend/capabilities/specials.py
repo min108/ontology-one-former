@@ -70,6 +70,11 @@ class Registration(StrictModel):
     document_stage: Text = ""
 
 
+class Reopening(ProjectKey):
+    version: int = Field(ge=1)
+    reason: str = Field(min_length=1, max_length=2000)
+
+
 class Collection(ProjectKey):
     material_ids: list[Ident] = Field(min_length=1, max_length=150)
     registration: Registration
@@ -140,6 +145,19 @@ def save(ctx: CapabilityContext, body: SaveProject) -> InstanceResult:
         ident = records.open_record(conn, data)
     p = special_projects.project(conn, ident)
     return InstanceResult(data={"id": ident, "version": p["version"], "title": p["title"]})
+
+
+@mutation("special.reopen", "重新打开已交付专项", Reopening, confirm="L2", assistants=[])
+def reopen(ctx: CapabilityContext, body: Reopening) -> InstanceResult:
+    from backend.projects import apply_project_action
+
+    conn = ctx.require_transaction()
+    visibility.require_local_element(conn, body.project_id, lock=True)
+    project = special_projects.project(conn, body.project_id)
+    if project["status"] not in {"archived", "completed", "published"}:
+        raise ApiError("PRECONDITION_FAILED", "该专项已可继续办理。")
+    apply_project_action(conn, project, {"action": "revise", "reason": body.reason, "version": body.version})
+    return InstanceResult(data={"id": project["id"], "status": project["status"]})
 
 
 @mutation("special.collect", "归集专项材料并核对分类", Collection)

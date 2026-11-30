@@ -50,6 +50,28 @@ def authorize_snapshot(conn: db.Connection, snapshot: dict) -> None:
         raise ApiError("NOT_FOUND")
 
 
+def authorize_project_context(conn: db.Connection, project: dict, related: dict | None = None) -> None:
+    """Check the originals before exposing a special project through the general work catalog."""
+    ids = set(project["payload"].get("material_register", {}))
+    if related:
+        for key in ("objects", "task_objects"):
+            ids.update(obj["target"] for obj in related.get(key, []))
+    ids.update(
+        row[0]
+        for row in conn.execute(
+            "SELECT e.id FROM entities e JOIN relations r ON r.target=e.id "
+            "WHERE r.source=? AND r.status!='rejected' AND (e.kind IN "
+            "('material','dataset','matter','evidence','task','collection') OR r.type IN ('produces','uses_asset')) "
+            "UNION SELECT id FROM entities WHERE kind IN ('matter','evidence','task','collection') "
+            "AND payload->>'$.project_id'=?",
+            (project["id"], project["id"]),
+        )
+    )
+    authorize_snapshot(
+        conn, {"project": project, "materials": [{"id": ident} for ident in ids], "related": related or {}}
+    )
+
+
 def record_protection(conn: db.Connection, snapshot: dict) -> None:
     identifiers = {snapshot["project"]["id"]}
     for group in ("materials", "matters", "evidence", "assets"):

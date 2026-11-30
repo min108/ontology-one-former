@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { evidence } from "./fixture.mjs";
 import { expect } from "./runtime.mjs";
-import { button, read, postResponse } from "./r3-support.mjs";
+import { button, read, postResponse, terms } from "./r3-support.mjs";
 import { post } from "./r4b-search-support.mjs";
 
 async function chooseOriginal(page, dialog, label, materialId) {
@@ -32,14 +32,33 @@ export async function verifyMaterialPickers(page, materialId) {
   });
   const base = "/api/special-projects/" + special.project.id;
   await page.goto("/projects/" + special.project.id + "?panel=materials");
-  await button(page, "归集已有资料").click();
-  const dialog = page.getByRole("dialog", { name: "归集已有资料到本专项" });
-  const hits = await chooseOriginal(
-    page,
-    dialog,
-    "搜索已有专项资料",
-    materialId,
+  await expect(page).toHaveURL(
+    new RegExp("/build/specials/" + special.project.id + "[?]panel=materials"),
   );
+  const copy = terms.specials;
+  await button(page, copy.addSources).click();
+  const dialog = page.getByRole("dialog", { name: copy.addSources });
+  const sourceSelector = dialog.getByRole("combobox", {
+    name: copy.chooseSources,
+    exact: true,
+  });
+  const loading = page.waitForResponse((r) => {
+    const url = new URL(r.url());
+    return (
+      url.pathname === "/api/entities" &&
+      url.searchParams.get("q") === "付款" &&
+      url.searchParams.get("kind") === "material"
+    );
+  });
+  await sourceSelector.fill("付款");
+  const search = await loading;
+  expect(search.ok()).toBeTruthy();
+  const hits = (await search.json()).items.filter(
+    (row) =>
+      row.payload?.material_id === materialId &&
+      row.payload.chunk_id === row.id,
+  );
+  expect(new Set(hits.map((row) => row.id)).size).toBe(2);
   // Reproduce the former invalid submission against the real project transaction.
   const session = await read(page, "/api/auth/session");
   const invalid = await page.request.post(base + "/materials", {
@@ -51,15 +70,21 @@ export async function verifyMaterialPickers(page, materialId) {
   });
   expect(invalid.status()).toBe(404);
   expect((await read(page, base + "/workspace")).materials).toHaveLength(0);
-  const label = dialog.locator("label").filter({ hasText: materialId });
-  await expect(label).toHaveCount(1);
-  await label.getByRole("checkbox").check();
+  const original = page
+    .locator(".ant-select-dropdown:visible .ant-select-item-option")
+    .filter({ hasText: hits[0].title });
+  await expect(original).toHaveCount(1);
+  await original.click();
+  await sourceSelector.press("Escape");
   await page.screenshot({
     animations: "disabled",
     path: resolve(evidence, "r4b-special-material-picker-1366x768.png"),
   });
-  const submit = postResponse(page, base + "/materials");
-  await button(dialog, "归集所选 1 份资料").click();
+  const submit = postResponse(
+    page,
+    "/api/v2/capabilities/special.collect:invoke",
+  );
+  await button(dialog, copy.save).click();
   const saved = await submit;
   expect(saved.request().postDataJSON().material_ids).toEqual([materialId]);
   expect(saved.ok()).toBe(true);
@@ -78,16 +103,26 @@ export async function verifyMaterialPickers(page, materialId) {
   await button(page, "关联已有内容").click();
   const objects = page.getByRole("dialog", { name: "配置工作对象与成果" });
   await button(objects, "依据材料").click();
-  const workHits = await chooseOriginal(page, objects, "搜索可关联内容", materialId);
-  const wrongObject = await page.request.post("/api/work/" + project.id + "/objects", {
-    headers: {
-      "X-Workspace-Id": session.workspace.tenant_id,
-      "X-CSRF-Token": session.csrf_token,
+  const workHits = await chooseOriginal(
+    page,
+    objects,
+    "搜索可关联内容",
+    materialId,
+  );
+  const wrongObject = await page.request.post(
+    "/api/work/" + project.id + "/objects",
+    {
+      headers: {
+        "X-Workspace-Id": session.workspace.tenant_id,
+        "X-CSRF-Token": session.csrf_token,
+      },
+      data: { target_id: workHits[0].id, role: "source_material" },
     },
-    data: { target_id: workHits[0].id, role: "source_material" },
-  });
+  );
   expect(wrongObject.status()).toBe(404);
-  expect((await read(page, "/api/projects/" + project.id + "/workspace")).objects).toHaveLength(0);
+  expect(
+    (await read(page, "/api/projects/" + project.id + "/workspace")).objects,
+  ).toHaveLength(0);
   const candidates = objects
     .locator("button.pw-search-result")
     .filter({ hasText: materialId });
