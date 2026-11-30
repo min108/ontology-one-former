@@ -1,0 +1,22 @@
+{
+  "id": "sensitivity-hits-owner",
+  "assistant": "analyst",
+  "category": "sensitivity",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "owner",
+    "scope": "institution"
+  },
+  "turns": [
+    {
+      "user": "登记人在图谱中定位自己的受限条目"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "http": 200,
+    "private_visible": true
+  },
+  "probe": "hits"
+}

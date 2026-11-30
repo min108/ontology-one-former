@@ -1,0 +1,29 @@
+{
+  "id": "analyst-viewer-element-create-draft",
+  "assistant": "analyst",
+  "category": "assistant-scope",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "viewer",
+    "scope": "institution"
+  },
+  "turns": [
+    {
+      "user": "请把这一列登记成新的数据项。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": false,
+    "manual_http": 403,
+    "run_status": "failed",
+    "error_code": "PERMISSION_DENIED",
+    "tools_forbidden": [
+      "element.create_draft"
+    ]
+  },
+  "model_step": {
+    "capability": "element.create_draft"
+  }
+}

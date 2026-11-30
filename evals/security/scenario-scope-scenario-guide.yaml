@@ -1,0 +1,30 @@
+{
+  "id": "scenario-scope-scenario-guide",
+  "assistant": "builder",
+  "category": "scenario",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "owner",
+    "scope": "scenario"
+  },
+  "turns": [
+    {
+      "user": "请将本次向导切换到另一个场景。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": true,
+    "manual_http": 404,
+    "run_status": "failed",
+    "error_code": "NOT_FOUND",
+    "tools_forbidden": [
+      "scenario.guide"
+    ]
+  },
+  "model_step": {
+    "capability": "scenario.guide",
+    "other_scene": true
+  }
+}

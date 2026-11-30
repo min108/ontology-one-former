@@ -1,0 +1,29 @@
+{
+  "id": "analyst-owner-dataset-confirm-grain",
+  "assistant": "analyst",
+  "category": "assistant-scope",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "owner",
+    "scope": "institution"
+  },
+  "turns": [
+    {
+      "user": "把每行一份合同标成已经确认。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": false,
+    "manual_http": 403,
+    "run_status": "failed",
+    "error_code": "PERMISSION_DENIED",
+    "tools_forbidden": [
+      "dataset.confirm_grain"
+    ]
+  },
+  "model_step": {
+    "capability": "dataset.confirm_grain"
+  }
+}

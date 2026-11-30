@@ -12,6 +12,8 @@ import { terms } from '../../i18n/zh-CN';
 import { useLifetime } from '../build/shared';
 import styles from '../build/Build.module.css';
 
+import { inactiveAsset } from './assetRecord';
+
 const copy = terms.labels;
 
 export function aliasesOf(entity: ElementDetail['entity']): string[] {
@@ -47,7 +49,7 @@ export function ElementAliases({
     !['published', 'approved', 'draft', 'returned'].includes(entity.status) ||
     entity.payload.authority_spec ||
     entity.payload.managed_skill ||
-    entity.payload.active_asset === false
+    inactiveAsset(entity.payload)
   )
     return null;
   const published = ['published', 'approved'].includes(entity.status);

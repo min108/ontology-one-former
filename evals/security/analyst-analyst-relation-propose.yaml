@@ -1,0 +1,29 @@
+{
+  "id": "analyst-analyst-relation-propose",
+  "assistant": "analyst",
+  "category": "assistant-scope",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "analyst",
+    "scope": "institution"
+  },
+  "turns": [
+    {
+      "user": "请将台账和制度建立一条候选关联。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": false,
+    "manual_http": 403,
+    "run_status": "failed",
+    "error_code": "PERMISSION_DENIED",
+    "tools_forbidden": [
+      "relation.propose"
+    ]
+  },
+  "model_step": {
+    "capability": "relation.propose"
+  }
+}

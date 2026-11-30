@@ -6,30 +6,30 @@
   "charts": 3,
   "formats": {
     "html": {
-      "seconds": 0.0413,
+      "seconds": 0.0254,
       "limit_seconds": 5,
       "within_limit": true,
       "bytes": 14080,
       "sha256": "eaea46db8c18dfc9b541ceb9be6422ed1c2517359a3f726320d476d37464d685"
     },
     "docx": {
-      "seconds": 0.5076,
+      "seconds": 0.3163,
       "limit_seconds": 15,
       "within_limit": true,
       "bytes": 40141,
       "sha256": "698fbf367fa5063ca5d139fac1969f99d9a77a1cdf21c941b0db92e933c2afe2"
     },
     "md": {
-      "seconds": 0.0031,
+      "seconds": 0.0068,
       "limit_seconds": 2,
       "within_limit": true,
       "bytes": 4378,
       "sha256": "120b2470b051984b7649d41133b0ca3e68bee1e9ccdc6098c243423a35e5a9cd"
     },
     "xlsx": {
-      "seconds": 17.3079,
+      "seconds": 0.4475,
       "limit_seconds": 10,
-      "within_limit": false,
+      "within_limit": true,
       "bytes": 130970,
       "sha256": "924b3823b5116397447d00d6c33b60a977cd6a4968b2b7200c35b8e4ab53100c"
     }

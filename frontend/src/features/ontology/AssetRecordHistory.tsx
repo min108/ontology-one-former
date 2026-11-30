@@ -12,7 +12,7 @@ import { useLifetime } from '../build/shared';
 import styles from '../build/Build.module.css';
 import { Snapshot } from './ElementGovernance';
 import { elementHref } from './elementHref';
-import type { RecordData } from './assetRecord';
+import { inactiveAsset, type RecordData } from './assetRecord';
 const c = terms.labels;
 export function AssetHistory({ record, onSaved }: { record: RecordData; onSaved: () => void }) {
   const identity = useSessionStore((s) => s.session),
@@ -32,7 +32,7 @@ export function AssetHistory({ record, onSaved }: { record: RecordData; onSaved:
     !identity.workspace.readonly &&
     !record.payload.managed_skill &&
     !record.payload.snapshot_readonly &&
-    record.payload.active_asset !== false;
+    !inactiveAsset(record.payload);
   async function restore() {
     const signal = life.current?.signal;
     if (!allowed || !restoring || reason.trim().length < 2 || busy || signal?.aborted) return;

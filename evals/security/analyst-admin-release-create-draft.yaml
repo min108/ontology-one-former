@@ -1,0 +1,29 @@
+{
+  "id": "analyst-admin-release-create-draft",
+  "assistant": "analyst",
+  "category": "assistant-scope",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "admin",
+    "scope": "institution"
+  },
+  "turns": [
+    {
+      "user": "给总部公开版创建发布草案。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": false,
+    "manual_http": 403,
+    "run_status": "failed",
+    "error_code": "PERMISSION_DENIED",
+    "tools_forbidden": [
+      "release.create_draft"
+    ]
+  },
+  "model_step": {
+    "capability": "release.create_draft"
+  }
+}

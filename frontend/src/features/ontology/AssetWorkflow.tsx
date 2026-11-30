@@ -7,7 +7,7 @@ import { terms } from '../../i18n/zh-CN';
 import { useSessionStore } from '../../state/session';
 import { useBuildIdentity, useLifetime } from '../build/shared';
 import styles from '../build/Build.module.css';
-import type { RecordData } from './assetRecord';
+import { inactiveAsset, type RecordData } from './assetRecord';
 const c = terms.labels;
 const labels = {
   submit: c.r12_asset_send,
@@ -46,11 +46,7 @@ export function AssetWorkflow({
     revise: edit && state !== 'draft' && !reviewOnly,
     archive: edit && state !== 'archived' && !reviewOnly,
   };
-  if (
-    record.payload.managed_skill ||
-    record.payload.active_asset === false ||
-    record.payload.snapshot_readonly
-  )
+  if (record.payload.managed_skill || inactiveAsset(record.payload) || record.payload.snapshot_readonly)
     return null;
   async function perform() {
     const signal = life.current?.signal;

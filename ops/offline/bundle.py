@@ -14,6 +14,7 @@ SOURCE_ROOTS = (
     "ops",
     "migrations",
     "demo/packs/group-demo",
+    "evals",
     "terms",
     "tests",
     "docs/INTRANET.md",

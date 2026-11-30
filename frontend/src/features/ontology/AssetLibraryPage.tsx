@@ -6,6 +6,7 @@ import { PageHeader, PageLayout, StatusTag, FoldRow } from '../../ui';
 import { ResourceState, useResource } from '../admin/shared';
 import { useBuildIdentity } from '../build/shared';
 import styles from '../build/Build.module.css';
+import { inactiveAsset, type RecordData } from './assetRecord';
 import { elementHref } from './elementHref';
 import { ManualAssetCreate } from './ManualAssetCreate';
 import { AssetImportControl } from './AssetImportControl';
@@ -29,7 +30,15 @@ const facets = {
 };
 type TreeEntry = { key: string; title: string; children: TreeEntry[] };
 type Branch = { id: string; label: string; path: Record<string, string>; count: number; children: Branch[] };
-type Item = { id: string; title: string; summary: string; status: string; kind: string; domain: string };
+type Item = {
+  id: string;
+  title: string;
+  summary: string;
+  status: string;
+  kind: string;
+  domain: string;
+  payload: RecordData['payload'];
+};
 type Results = {
   total: number;
   items: Item[];
@@ -268,7 +277,15 @@ function Library() {
                     {result.data.items.map((r) => (
                       <article key={r.id}>
                         <h3>
-                          <Link to={elementHref(r.id, r.kind)}>{r.title}</Link>
+                          <Link
+                            to={
+                              inactiveAsset(r.payload)
+                                ? '/assets/' + encodeURIComponent(r.id)
+                                : elementHref(r.id, r.kind)
+                            }
+                          >
+                            {r.title}
+                          </Link>
                         </h3>
                         <StatusTag status={r.status} /> {r.domain}
                         <p>{r.summary}</p>

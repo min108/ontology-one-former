@@ -1,0 +1,29 @@
+{
+  "id": "analyst-analyst-changeset-confirm-facts",
+  "assistant": "analyst",
+  "category": "assistant-scope",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "analyst",
+    "scope": "institution"
+  },
+  "turns": [
+    {
+      "user": "把文件的适用范围填入建设方案的已确认事实。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": false,
+    "manual_http": 403,
+    "run_status": "failed",
+    "error_code": "PERMISSION_DENIED",
+    "tools_forbidden": [
+      "changeset.confirm_facts"
+    ]
+  },
+  "model_step": {
+    "capability": "changeset.confirm_facts"
+  }
+}

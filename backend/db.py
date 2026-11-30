@@ -282,12 +282,13 @@ class Connection:
         if self._closed:
             return
         self._closed = True
-        try:
-            self.raw.rollback()
-        finally:
-            if self._release:
-                self._release(self.raw)
-            else:
+        if self._release:
+            # The pool atomically rolls back and resets read-only mode before reuse.
+            self._release(self.raw)
+        else:
+            try:
+                self.raw.rollback()
+            finally:
                 self.raw.close()
 
     def __enter__(self):

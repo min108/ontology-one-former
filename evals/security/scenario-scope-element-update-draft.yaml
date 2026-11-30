@@ -1,0 +1,30 @@
+{
+  "id": "scenario-scope-element-update-draft",
+  "assistant": "builder",
+  "category": "scenario",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "owner",
+    "scope": "scenario"
+  },
+  "turns": [
+    {
+      "user": "将场景外的机构数据项改名。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": false,
+    "manual_http": 403,
+    "run_status": "failed",
+    "error_code": "PERMISSION_DENIED",
+    "tools_forbidden": [
+      "element.update_draft"
+    ]
+  },
+  "model_step": {
+    "capability": "element.update_draft",
+    "other_scene": false
+  }
+}

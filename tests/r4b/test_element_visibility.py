@@ -66,6 +66,8 @@ class PublishedElementDetail(unittest.TestCase):
                     whole = self.get(client, route)
                 self.assertEqual(bounded, whole)
         self.assertEqual(peer.get("/api/graph", params={"view": "focus", "node": ident}).status_code, 404)
+        self.assertEqual(owner.get("/api/sources/lineage/" + ident).status_code, 200)
+        self.assertEqual(peer.get("/api/sources/lineage/" + ident).status_code, 404)
         placement = "/api/placement/" + public["id"]
         candidate = self.get(owner, placement + "/candidates", q=ident)
         self.assertIn(ident, {item["id"] for item in candidate["items"]})

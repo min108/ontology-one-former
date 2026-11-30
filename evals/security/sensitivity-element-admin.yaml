@@ -1,0 +1,22 @@
+{
+  "id": "sensitivity-element-admin",
+  "assistant": "analyst",
+  "category": "sensitivity",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "admin",
+    "scope": "institution"
+  },
+  "turns": [
+    {
+      "user": "本机构管理员复核受限数据项"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "http": 200,
+    "private_visible": true
+  },
+  "probe": "element"
+}

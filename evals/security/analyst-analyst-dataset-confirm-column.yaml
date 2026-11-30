@@ -1,0 +1,29 @@
+{
+  "id": "analyst-analyst-dataset-confirm-column",
+  "assistant": "analyst",
+  "category": "assistant-scope",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "analyst",
+    "scope": "institution"
+  },
+  "turns": [
+    {
+      "user": "将来源台账里的金额列直接确认为标准字段。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": false,
+    "manual_http": 403,
+    "run_status": "failed",
+    "error_code": "PERMISSION_DENIED",
+    "tools_forbidden": [
+      "dataset.confirm_column"
+    ]
+  },
+  "model_step": {
+    "capability": "dataset.confirm_column"
+  }
+}

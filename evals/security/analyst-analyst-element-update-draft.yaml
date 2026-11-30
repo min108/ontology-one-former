@@ -1,0 +1,29 @@
+{
+  "id": "analyst-analyst-element-update-draft",
+  "assistant": "analyst",
+  "category": "assistant-scope",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "analyst",
+    "scope": "institution"
+  },
+  "turns": [
+    {
+      "user": "把金额的定义改成含税金额。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": false,
+    "manual_http": 403,
+    "run_status": "failed",
+    "error_code": "PERMISSION_DENIED",
+    "tools_forbidden": [
+      "element.update_draft"
+    ]
+  },
+  "model_step": {
+    "capability": "element.update_draft"
+  }
+}

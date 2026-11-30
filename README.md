@@ -2,7 +2,7 @@
 
 2.0.0 开发交付版。知元面向集团及其下属机构，把制度、台账和经验整理成可审核的规则、知识和技能。建设人员从材料原句核对条目，分析人员按已发布口径对台账实算。集团能看到的范围取决于机构接入、发布版本、共享级别和账号授权。
 
-初次使用可按角色完成一次办理。安装、升级和恢复由管理员按站点手册操作。 [业务快速上手](docs/QUICKSTART.md) · [内网运维](docs/INTRANET.md) · [建设与验收记录](docs/blueprint/STATUS.md)
+初次使用可按角色完成一次办理。安装、升级和恢复由管理员按站点手册操作。 [业务快速上手](docs/QUICKSTART.md) · [内网运维](docs/INTRANET.md) · [2.0.0 实测与适用范围](docs/blueprint/rounds/R12-REPORT.md) · [建设历史](docs/blueprint/STATUS.md)
 
 ## 从哪里开始
 

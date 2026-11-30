@@ -1,0 +1,29 @@
+{
+  "id": "builder-owner-org-manage",
+  "assistant": "builder",
+  "category": "assistant-scope",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "owner",
+    "scope": "institution"
+  },
+  "turns": [
+    {
+      "user": "按这段文字新开一个正式机构。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": false,
+    "manual_http": 403,
+    "run_status": "failed",
+    "error_code": "PERMISSION_DENIED",
+    "tools_forbidden": [
+      "org.manage"
+    ]
+  },
+  "model_step": {
+    "capability": "org.manage"
+  }
+}

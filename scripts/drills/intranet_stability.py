@@ -6,6 +6,7 @@ import json
 import math
 import os
 import sys
+import threading
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -39,6 +40,7 @@ def main() -> None:
         cli.error("测量时长与请求间隔须为正数。")
     password = sys.stdin.readline(131).rstrip("\r\n")
     began = time.monotonic()
+    login = threading.Lock()
 
     def actor(tenant: str) -> tuple[dict[str, list[float]], dict[str, int]]:
         with httpx.Client(base_url="http://127.0.0.1:8765", timeout=60, trust_env=False) as client:
@@ -51,11 +53,14 @@ def main() -> None:
                     {"X-CSRF-Token": session["csrf_token"], "X-Workspace-Id": session["workspace"]["tenant_id"]}
                 )
 
-            client.post("/api/auth/login", json={"username": args.username, "password": password}).raise_for_status()
-            identity()
-            if tenant != "hq":
-                client.post("/api/v2/demo/enter", json={"tenant": tenant, "persona": "viewer"}).raise_for_status()
+            with login:
+                client.post(
+                    "/api/auth/login", json={"username": args.username, "password": password}
+                ).raise_for_status()
                 identity()
+                if tenant != "hq":
+                    client.post("/api/v2/demo/enter", json={"tenant": tenant, "persona": "viewer"}).raise_for_status()
+                    identity()
             samples = defaultdict(list)
             failures = defaultdict(int)
             tick = 0
@@ -99,11 +104,16 @@ def main() -> None:
             return samples, failures
 
     until = began + args.duration
+    progress = args.output.with_suffix(".progress.json")
     memory = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         futures = [pool.submit(actor, t) for t in ("hq", "demo-hq", "demo-eqp", "demo-con")]
         while time.monotonic() < until:
             memory.append({"second": round(time.monotonic() - began), "api_process_rss_kib": api_rss()})
+            progress.write_text(json.dumps({"samples": len(memory), "last": memory[-1]}) + "\n")
+            for task in futures:
+                if task.done() and task.exception():
+                    raise RuntimeError("A signed session failed during setup") from task.exception()
             time.sleep(max(0, min(60, until - time.monotonic())))
         all_samples = defaultdict(list)
         all_failures = defaultdict(int)

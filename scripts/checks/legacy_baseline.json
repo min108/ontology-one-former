@@ -95,6 +95,9 @@
     "pages/Administration.tsx",
     "pages/Security.tsx",
     "components/harness-activity.css",
-    "components/legacy-harness-conversation.css"
+    "components/legacy-harness-conversation.css",
+    "pages/Assets.tsx",
+    "pages/AssetDetail.tsx",
+    "pages/Knowledge.tsx"
   ]
 }

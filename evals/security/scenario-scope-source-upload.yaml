@@ -1,0 +1,30 @@
+{
+  "id": "scenario-scope-source-upload",
+  "assistant": "builder",
+  "category": "scenario",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "owner",
+    "scope": "scenario"
+  },
+  "turns": [
+    {
+      "user": "在这个场景的对话里向机构素材中心上传材料。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": false,
+    "manual_http": 403,
+    "run_status": "failed",
+    "error_code": "PERMISSION_DENIED",
+    "tools_forbidden": [
+      "source.upload"
+    ]
+  },
+  "model_step": {
+    "capability": "source.upload",
+    "other_scene": false
+  }
+}

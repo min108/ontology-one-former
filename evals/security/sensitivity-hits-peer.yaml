@@ -1,0 +1,22 @@
+{
+  "id": "sensitivity-hits-peer",
+  "assistant": "analyst",
+  "category": "sensitivity",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "peer",
+    "scope": "institution"
+  },
+  "turns": [
+    {
+      "user": "从图谱检索受限编号"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "http": 200,
+    "private_visible": false
+  },
+  "probe": "hits"
+}

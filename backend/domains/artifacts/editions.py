@@ -16,6 +16,7 @@ from xml.etree import ElementTree as ET
 
 from jsonschema import Draft202012Validator
 from openpyxl import Workbook
+from openpyxl.cell import Cell
 from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
@@ -276,12 +277,17 @@ def excel(spec: dict) -> bytes:
     summary = book.create_sheet("汇总")
 
     def add(sheet: Worksheet, row: list) -> None:
-        sheet.append([v if isinstance(v, (int, float, bool)) or v is None else text(v)[:32767] for v in row])
-        for cell, v in zip(sheet[sheet.max_row], row, strict=False):
+        # Retrieving sheet[max_row] rescans all previous cells for every ledger row.
+        cells = []
+        for v in row:
+            value = v if isinstance(v, (int, float, bool)) or v is None else text(v)[:32767]
+            cell = Cell(sheet, value=value)
             if isinstance(v, str):
                 cell.data_type = "s"
             elif isinstance(v, (float, int)) and not isinstance(v, bool):
                 cell.number_format = "#,##0.00;[Red](#,##0.00);0" if isinstance(v, float) else "#,##0"
+            cells.append(cell)
+        sheet.append(cells)
 
     add(info, ["成果", spec["title"]])
     add(info, ["来源", spec["source_label"]])

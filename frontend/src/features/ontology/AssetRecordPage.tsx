@@ -13,7 +13,7 @@ import { AssetWorkflow } from './AssetWorkflow';
 import { AssetRecordEditor } from './AssetRecordEditor';
 import { AssetHistory, AssetRelations } from './AssetRecordHistory';
 import { CollectionMembership } from './CollectionMembership';
-import { fieldText, type RecordData } from './assetRecord';
+import { fieldText, inactiveAsset, type RecordData } from './assetRecord';
 import { objectValue } from './DraftField';
 const c = terms.labels;
 const Visibility = lazy(() => import('@legacy/components/EntityVisibility'));
@@ -52,7 +52,7 @@ function RecordPage({ id }: { id: string }) {
     tab = Object.hasOwn(tabs, selected) ? selected : 'detail';
   const r = record.data;
   const p = r?.payload ?? {};
-  const historical = !!requested || p.active_asset === false || !!p.snapshot_readonly;
+  const historical = !!requested || inactiveAsset(p) || !!p.snapshot_readonly;
   const canEdit = identity.canEdit && !historical && !p.managed_skill;
   const primary = r && assetKinds.includes(r.kind);
   const title = r?.title ?? c.r12_asset_library;
@@ -79,9 +79,7 @@ function RecordPage({ id }: { id: string }) {
           extra={
             r && (
               <div className={styles.actions}>
-                {primary && p.active_asset !== false && (
-                  <Link to={canonical}>{c.r4a1_legacy_details_link}</Link>
-                )}
+                {primary && !inactiveAsset(p) && <Link to={canonical}>{c.r4a1_legacy_details_link}</Link>}
                 {canEdit &&
                   (p.authority_spec ? (
                     <Link to={'/authority/' + encoded}>{c.r12_asset_authority}</Link>
@@ -227,14 +225,21 @@ function RecordPage({ id }: { id: string }) {
                 <Link to={'/datasets/' + encodeURIComponent(p.dataset_id)}>{c.r12_asset_original}</Link>
               )}
               {r.kind === 'data' && (
-                <section id="data-instances">
-                  <Suspense>
-                    <LegacyBlock page={false}>
-                      <Lineage assetId={id} />
-                      <Instances standardId={id} />
-                    </LegacyBlock>
-                  </Suspense>
-                </section>
+                <Suspense>
+                  <LegacyBlock page={false}>
+                    {historical ? (
+                      requested &&
+                      !inactiveAsset(p) && (
+                        <Link to={'/assets/' + encoded + '#data-instances'}>{c.r12_asset_current_rows}</Link>
+                      )
+                    ) : (
+                      <>
+                        <Lineage assetId={id} />
+                        <Instances standardId={id} />
+                      </>
+                    )}
+                  </LegacyBlock>
+                </Suspense>
               )}
             </>
           )}

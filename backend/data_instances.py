@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 
 from fastapi import APIRouter, HTTPException, Query
 from .db import connect, entity_json
+from .security.visibility import local_sensitivity
 from .datasets import json_path, transform_value, mapping_confirmation_version
 
 router = APIRouter()
@@ -22,15 +23,20 @@ def _active(payload):
 
 
 def _standard(c, ident):
-    row = c.execute("SELECT * FROM entities WHERE id=? AND kind='data'", (ident,)).fetchone()
+    allowed, args = local_sensitivity()
+    row = c.execute(
+        f"SELECT e.* FROM entities e WHERE e.id=? AND e.kind='data' AND {allowed}", (ident, *args)
+    ).fetchone()
     if not row:
         raise HTTPException(404, "未找到这项标准数据资产")
     return entity_json(row)
 
 
 def _bindings(c, ids=None):
-    args = []
-    where = "m.status='confirmed' AND std.kind='data' AND std.status='published' AND d.kind='dataset'"
+    standard, std_args = local_sensitivity("std")
+    dataset, ds_args = local_sensitivity("d")
+    args = [*std_args, *ds_args]
+    where = f"m.status='confirmed' AND std.kind='data' AND std.status='published' AND d.kind='dataset' AND {standard} AND {dataset}"
     if ids is not None:
         if not ids:
             return []
@@ -117,20 +123,17 @@ def _bindings(c, ids=None):
     return result
 
 
-# CTE scopes every record to the unit AND the physical worksheet, including
-# multi-sheet same-name fields and two fields aligned to one dictionary item.
-_CELLS = """WITH b AS (
- SELECT j.source_id,j.standard_id,j.dataset_id,j.org_id,j.sheet,j.path,j.source_kind
+# Starting the statement with SELECT keeps the existing read-only connection guard.
+# Each binding identifies a physical worksheet and submitting organization.
+_CELLS = """ FROM (
+ SELECT b.source_id,json_extract(r.values_json,b.path) raw_value
  FROM JSON_TABLE(?, '$[*]' COLUMNS(
-   source_id VARCHAR(191) PATH '$.source_id',standard_id VARCHAR(191) PATH '$.standard_id',
-   dataset_id VARCHAR(191) PATH '$.dataset_id',org_id VARCHAR(191) PATH '$.org_id',
-   sheet VARCHAR(255) PATH '$.sheet',path VARCHAR(1000) PATH '$.json_path',
-   source_kind VARCHAR(64) PATH '$.source_kind')) j
-), cells AS (
- SELECT b.*,r.row_no,s.source_row,json_extract(r.values_json,b.path) raw_value
- FROM b JOIN dataset_rows r ON r.dataset_id=b.dataset_id AND r.org_id <=> b.org_id
+   source_id VARCHAR(191) PATH '$.source_id',dataset_id VARCHAR(191) PATH '$.dataset_id',
+   org_id VARCHAR(191) PATH '$.org_id',sheet VARCHAR(255) PATH '$.sheet',
+   path VARCHAR(1000) PATH '$.json_path')) b
+ JOIN dataset_rows r ON r.dataset_id=b.dataset_id AND r.org_id <=> b.org_id
  JOIN dataset_row_sources s ON s.dataset_id=r.dataset_id AND s.row_no=r.row_no AND s.sheet_name=b.sheet
-) """
+) cells """
 _NONEMPTY = "raw_value IS NOT NULL AND TRIM(CAST(raw_value AS TEXT))!=''"
 
 
@@ -173,10 +176,11 @@ def _source_counts(c, bindings):
     return {
         r["source_id"]: dict(r)
         for r in c.execute(
-            _CELLS
-            + "SELECT source_id,COUNT(*) records,COALESCE(SUM("
+            "SELECT source_id,COUNT(*) records,COALESCE(SUM("
             + _NONEMPTY
-            + "),0) nonempty FROM cells GROUP BY source_id",
+            + "),0) nonempty"
+            + _CELLS
+            + " GROUP BY source_id",
             (json.dumps(bindings),),
         )
     }

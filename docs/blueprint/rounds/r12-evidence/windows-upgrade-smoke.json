@@ -1,0 +1,66 @@
+{
+  "source_version": "0.7.0",
+  "source_commit": "3831f9096110096912dec8f5c35fa766b0de8d39",
+  "target_version": "2.0.0",
+  "standard_user": true,
+  "network_model_calls": 0,
+  "duration_ms": 773922,
+  "checks": [
+    {
+      "name": "real_0_7_first_start",
+      "status": "passed",
+      "duration_ms": 386797
+    },
+    {
+      "name": "original_account_password_and_asset",
+      "status": "passed",
+      "duration_ms": 1891
+    },
+    {
+      "name": "running_source_copy_refused",
+      "status": "passed",
+      "duration_ms": 515
+    },
+    {
+      "name": "old_services_stopped",
+      "status": "passed",
+      "duration_ms": 1485
+    },
+    {
+      "name": "cold_copy_keeps_source_and_credentials",
+      "status": "passed",
+      "duration_ms": 23593
+    },
+    {
+      "name": "new_version_migration_and_shared_broker",
+      "status": "passed",
+      "duration_ms": 328297
+    },
+    {
+      "name": "original_login_role_home_tenant_asset_and_version",
+      "status": "passed",
+      "duration_ms": 922
+    },
+    {
+      "name": "new_version_stop",
+      "status": "passed",
+      "duration_ms": 3703
+    },
+    {
+      "name": "existing_target_not_overwritten",
+      "status": "passed",
+      "duration_ms": 500
+    },
+    {
+      "name": "restart_preserves_copied_account_and_asset",
+      "status": "passed",
+      "duration_ms": 24219
+    },
+    {
+      "name": "upgrade_owned_process_cleanup",
+      "status": "passed",
+      "duration_ms": 1031
+    }
+  ],
+  "passed": true
+}

@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, String
 
 from .db import connect, now
 from .security.context import require_context
+from .security.visibility import local_sensitivity, restricted_ids
 from .security.store import append_audit, assert_principal_current, control_connection
 
 router = APIRouter(prefix="/sources", tags=["external-sources"])
@@ -590,7 +591,8 @@ def create_source(body: SourceCreate):
 def lineage(asset_id: str):
     _role(ALL_ROLES)
     with closing(connect()) as conn:
-        if not conn.execute("SELECT id FROM entities WHERE id=?", (asset_id,)).fetchone():
+        allowed, args = local_sensitivity()
+        if not conn.execute(f"SELECT e.id FROM entities e WHERE e.id=? AND {allowed}", (asset_id, *args)).fetchone():
             _fail("asset_not_found", "资产不存在。", 404)
         items = []
         for row in conn.execute("SELECT * FROM source_mappings ORDER BY updated_at DESC,id"):
@@ -604,9 +606,16 @@ def lineage(asset_id: str):
                     resource = conn.execute(
                         "SELECT metadata FROM source_resources WHERE id=?", (value["resource_id"],)
                     ).fetchone()
+                    field_ids = {f["asset_id"] for f in value["fields"] if f.get("asset_id")}
+                    related_ids = {r["target_asset_id"] for r in value["relation_keys"] if r.get("target_asset_id")}
+                    hidden = restricted_ids(conn, field_ids | related_ids)
                     items.append(
                         {
                             **value,
+                            "fields": [f for f in value["fields"] if f.get("asset_id") not in hidden],
+                            "relation_keys": [
+                                r for r in value["relation_keys"] if r.get("target_asset_id") not in hidden
+                            ],
                             "source_title": source["title"],
                             "resource_name": _decode(resource["metadata"])["name"] if resource else "",
                             "matched_fields": matches,

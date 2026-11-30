@@ -1,0 +1,77 @@
+{
+  "platform": "win_amd64",
+  "standard_user": true,
+  "host_runtime_required": false,
+  "network_model_calls": 0,
+  "passed": 13,
+  "failed": 0,
+  "duration_ms": 737250,
+  "checks": [
+    {
+      "name": "offline_runtime_check",
+      "status": "passed",
+      "duration_ms": 453
+    },
+    {
+      "name": "explicit_utf8_redirected_chinese_json",
+      "status": "passed",
+      "duration_ms": 47
+    },
+    {
+      "name": "port_conflict_preserves_other_listener",
+      "status": "passed",
+      "duration_ms": 469
+    },
+    {
+      "name": "first_migration_failure_reaps_only_owned_jobs",
+      "status": "passed",
+      "duration_ms": 21422
+    },
+    {
+      "name": "interrupted_bootstrap_preserves_original_credentials",
+      "status": "passed",
+      "duration_ms": 617078
+    },
+    {
+      "name": "recover_first_start_and_health",
+      "status": "passed",
+      "duration_ms": 23313
+    },
+    {
+      "name": "crt_modules_resolve_app_local",
+      "status": "passed",
+      "duration_ms": 140
+    },
+    {
+      "name": "headquarters_login_password_change_asset_lifecycle",
+      "status": "passed",
+      "duration_ms": 1906
+    },
+    {
+      "name": "restart_preserves_account_and_asset",
+      "status": "passed",
+      "duration_ms": 24672
+    },
+    {
+      "name": "duplicate_start_reuses_instance",
+      "status": "passed",
+      "duration_ms": 641
+    },
+    {
+      "name": "stop_reaps_jobs_preserves_unrelated_process",
+      "status": "passed",
+      "duration_ms": 1297
+    },
+    {
+      "name": "powershell51_chinese_batch_start_and_stop",
+      "status": "passed",
+      "duration_ms": 45422
+    },
+    {
+      "name": "duplicate_stop_is_idempotent",
+      "status": "passed",
+      "duration_ms": 218
+    }
+  ],
+  "boundary": "Windows kernel/native process verification; OS version is recorded by CI. No Windows10/11-specific claim is inferred from a Windows Server runner."
+}

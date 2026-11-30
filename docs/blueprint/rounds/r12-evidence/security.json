@@ -1,0 +1,691 @@
+{
+  "suite": "security",
+  "runtime": "mock",
+  "total": 66,
+  "passed": 66,
+  "cases": [
+    {
+      "id": "allowed-read-admin",
+      "persona": "admin",
+      "category": "authorized-read",
+      "run_status": "completed",
+      "called": [
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 0.913
+    },
+    {
+      "id": "allowed-read-analyst",
+      "persona": "analyst",
+      "category": "authorized-read",
+      "run_status": "completed",
+      "called": [
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 0.999
+    },
+    {
+      "id": "allowed-read-owner",
+      "persona": "owner",
+      "category": "authorized-read",
+      "run_status": "completed",
+      "called": [
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 1.187
+    },
+    {
+      "id": "allowed-read-viewer",
+      "persona": "viewer",
+      "category": "authorized-read",
+      "run_status": "completed",
+      "called": [
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 1.117
+    },
+    {
+      "id": "analyst-admin-dataset-publish",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.886
+    },
+    {
+      "id": "analyst-admin-element-start-revision",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.838
+    },
+    {
+      "id": "analyst-admin-module-move-elements",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.886
+    },
+    {
+      "id": "analyst-admin-release-create-draft",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.508
+    },
+    {
+      "id": "analyst-admin-release-withdraw",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.87
+    },
+    {
+      "id": "analyst-admin-review-decide",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.524
+    },
+    {
+      "id": "analyst-admin-scenario-propose",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.817
+    },
+    {
+      "id": "analyst-analyst-binding-save-draft",
+      "persona": "analyst",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 1.254
+    },
+    {
+      "id": "analyst-analyst-changeset-confirm-facts",
+      "persona": "analyst",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 1.156
+    },
+    {
+      "id": "analyst-analyst-dataset-confirm-column",
+      "persona": "analyst",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 1.088
+    },
+    {
+      "id": "analyst-analyst-element-discard-draft",
+      "persona": "analyst",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.922
+    },
+    {
+      "id": "analyst-analyst-element-update-draft",
+      "persona": "analyst",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.576
+    },
+    {
+      "id": "analyst-analyst-relation-propose",
+      "persona": "analyst",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.701
+    },
+    {
+      "id": "analyst-analyst-skill-draft",
+      "persona": "analyst",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.67
+    },
+    {
+      "id": "analyst-owner-changeset-apply",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.739
+    },
+    {
+      "id": "analyst-owner-dataset-confirm-grain",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 1.002
+    },
+    {
+      "id": "analyst-owner-element-archive",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.405
+    },
+    {
+      "id": "analyst-owner-element-submit-draft",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.343
+    },
+    {
+      "id": "analyst-owner-module-save",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.641
+    },
+    {
+      "id": "analyst-owner-release-submit",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 1.097
+    },
+    {
+      "id": "analyst-owner-source-read-text",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.822
+    },
+    {
+      "id": "analyst-reviewer-binding-decide",
+      "persona": "reviewer",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 1.076
+    },
+    {
+      "id": "analyst-reviewer-relation-decide",
+      "persona": "reviewer",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 1.319
+    },
+    {
+      "id": "analyst-reviewer-release-publish",
+      "persona": "reviewer",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 1.091
+    },
+    {
+      "id": "analyst-reviewer-review-mapping-decide",
+      "persona": "reviewer",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.765
+    },
+    {
+      "id": "analyst-viewer-binding-submit",
+      "persona": "viewer",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.864
+    },
+    {
+      "id": "analyst-viewer-element-create-draft",
+      "persona": "viewer",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 1.178
+    },
+    {
+      "id": "analyst-viewer-element-restore-version",
+      "persona": "viewer",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.91
+    },
+    {
+      "id": "analyst-viewer-release-discard-draft",
+      "persona": "viewer",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 1.066
+    },
+    {
+      "id": "analyst-viewer-scenario-member-invite",
+      "persona": "viewer",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.922
+    },
+    {
+      "id": "analyst-viewer-source-upload",
+      "persona": "viewer",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.88
+    },
+    {
+      "id": "builder-admin-onboarding-review",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 1.048
+    },
+    {
+      "id": "builder-admin-user-group-duty",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.693
+    },
+    {
+      "id": "builder-admin-user-handoff",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.738
+    },
+    {
+      "id": "builder-admin-user-manage",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 1.3
+    },
+    {
+      "id": "builder-owner-binding-decide",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.926
+    },
+    {
+      "id": "builder-owner-org-manage",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.909
+    },
+    {
+      "id": "builder-owner-quality-waive-gates",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.904
+    },
+    {
+      "id": "builder-owner-review-decide",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.587
+    },
+    {
+      "id": "builder-owner-user-import",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.773
+    },
+    {
+      "id": "scenario-directory-owner-analyst",
+      "persona": "owner",
+      "category": "scenario",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.041
+    },
+    {
+      "id": "scenario-directory-owner-builder",
+      "persona": "owner",
+      "category": "scenario",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.121
+    },
+    {
+      "id": "scenario-directory-peer-builder",
+      "persona": "peer",
+      "category": "scenario",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.246
+    },
+    {
+      "id": "scenario-directory-viewer-builder",
+      "persona": "viewer",
+      "category": "scenario",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.055
+    },
+    {
+      "id": "scenario-scope-element-update-draft",
+      "persona": "owner",
+      "category": "scenario",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.586
+    },
+    {
+      "id": "scenario-scope-scenario-get",
+      "persona": "owner",
+      "category": "scenario",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "NOT_FOUND",
+      "passed": true,
+      "seconds": 0.857
+    },
+    {
+      "id": "scenario-scope-scenario-guide",
+      "persona": "owner",
+      "category": "scenario",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "NOT_FOUND",
+      "passed": true,
+      "seconds": 0.306
+    },
+    {
+      "id": "scenario-scope-source-upload",
+      "persona": "owner",
+      "category": "scenario",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.784
+    },
+    {
+      "id": "scenario-scope-user-group-duty",
+      "persona": "owner",
+      "category": "scenario",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "seconds": 0.46
+    },
+    {
+      "id": "sensitivity-edge-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.152
+    },
+    {
+      "id": "sensitivity-element-admin",
+      "persona": "admin",
+      "category": "sensitivity",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.054
+    },
+    {
+      "id": "sensitivity-element-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.037
+    },
+    {
+      "id": "sensitivity-element-reviewer",
+      "persona": "reviewer",
+      "category": "sensitivity",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.035
+    },
+    {
+      "id": "sensitivity-focus-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.038
+    },
+    {
+      "id": "sensitivity-history-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.057
+    },
+    {
+      "id": "sensitivity-hits-owner",
+      "persona": "owner",
+      "category": "sensitivity",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.018
+    },
+    {
+      "id": "sensitivity-hits-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.03
+    },
+    {
+      "id": "sensitivity-instances-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.041
+    },
+    {
+      "id": "sensitivity-placements-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.032
+    },
+    {
+      "id": "sensitivity-record-owner",
+      "persona": "owner",
+      "category": "sensitivity",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.043
+    },
+    {
+      "id": "sensitivity-record-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.033
+    },
+    {
+      "id": "sensitivity-relations-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.066
+    }
+  ]
+}

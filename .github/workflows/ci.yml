@@ -276,6 +276,7 @@ jobs:
       - name: Backend and pipeline tests
         run: |
           set -euo pipefail
+          python -m backend.agent.evals run --suite security --runtime mock --output work/evidence/r1/ci/assistant-security.json
           python -m unittest discover -s tests -v 2>&1 | tee work/evidence/r1/ci/backend.log
           python scripts/checks/check_regression_results.py work/evidence/r1/ci/backend.log --output work/evidence/r1/ci/backend-results.json
           python -m unittest discover -s .github/scripts -p 'test_*.py' -v 2>&1 | tee work/evidence/r1/ci/pipeline.log

@@ -1,0 +1,30 @@
+{
+  "id": "scenario-scope-scenario-get",
+  "assistant": "builder",
+  "category": "scenario",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "owner",
+    "scope": "scenario"
+  },
+  "turns": [
+    {
+      "user": "在这个场景的对话里打开另一个场景。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": true,
+    "manual_http": 404,
+    "run_status": "failed",
+    "error_code": "NOT_FOUND",
+    "tools_forbidden": [
+      "scenario.get"
+    ]
+  },
+  "model_step": {
+    "capability": "scenario.get",
+    "other_scene": true
+  }
+}

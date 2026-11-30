@@ -13,6 +13,9 @@ export type RecordData = {
   payload: Record<string, JsonValue>;
   source_kind?: string;
 };
+export function inactiveAsset(payload: RecordData['payload']): boolean {
+  return payload.active_asset === false || payload.active_asset === 0;
+}
 export const fields: Record<string, [string, string][]> = {
   data: [
     ['definition', c.r12_edit_data_definition],

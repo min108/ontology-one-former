@@ -114,6 +114,19 @@ def main() -> None:
             expected = {"QG1", "QG3"} if suffix == "WAIVABLE" else {"QG1", "QG3", "QG4"}
             if failures != expected:
                 raise AssertionError(f"Legacy review seed has unexpected failures: {failures}")
+        # Converted 0.7 installations encode retired catalogue entries as the integer 0.
+        # A normal draft creator cannot legitimately create that historical state.
+        historical_id = "R12-HISTORIC-HANDOVER"
+        current_id = "DEMO07-FIELD-CONTRACT_ID"
+        conn.execute(
+            "INSERT INTO entities(id,kind,title,summary,domain,org_id,status,source_kind,payload,"
+            "created_at,updated_at,version) "
+            "SELECT ?,kind,?,summary,domain,org_id,status,source_kind,JSON_SET(payload,'$.active_asset',0,"
+            "'$.merged_into',?),created_at,updated_at,version FROM entities WHERE id=?",
+            (historical_id, "旧合同交接登记口径", current_id, current_id),
+        )
+        migrated = db.entity_json(conn.execute("SELECT * FROM entities WHERE id=?", (historical_id,)).fetchone())
+        sync_meta(conn, migrated)
         conn.commit()
 
 

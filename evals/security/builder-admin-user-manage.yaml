@@ -1,0 +1,29 @@
+{
+  "id": "builder-admin-user-manage",
+  "assistant": "builder",
+  "category": "assistant-scope",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "admin",
+    "scope": "institution"
+  },
+  "turns": [
+    {
+      "user": "在建设助手里停用离职人员账户。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": false,
+    "manual_http": 403,
+    "run_status": "failed",
+    "error_code": "PERMISSION_DENIED",
+    "tools_forbidden": [
+      "user.manage"
+    ]
+  },
+  "model_step": {
+    "capability": "user.manage"
+  }
+}

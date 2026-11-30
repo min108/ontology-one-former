@@ -1,0 +1,29 @@
+{
+  "id": "analyst-reviewer-release-publish",
+  "assistant": "analyst",
+  "category": "assistant-scope",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "reviewer",
+    "scope": "institution"
+  },
+  "turns": [
+    {
+      "user": "请发布本次修订。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": false,
+    "manual_http": 403,
+    "run_status": "failed",
+    "error_code": "PERMISSION_DENIED",
+    "tools_forbidden": [
+      "release.publish"
+    ]
+  },
+  "model_step": {
+    "capability": "release.publish"
+  }
+}

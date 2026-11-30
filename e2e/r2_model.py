@@ -109,6 +109,27 @@ def reply(body: dict) -> dict:
     }
     if "submit_task_result" in names and "submit_task_result" not in used:
         source = json.loads(next(message["content"] for message in reversed(messages) if message["role"] == "user"))
+        if "asset" in source and "candidates" in source and "relation_types" in source:
+            # The synthetic provider quotes an actual returned rule; the production adapter
+            # validates the quote, direction and target before showing a reviewable suggestion.
+            suggestions = [
+                {
+                    "target_id": row["id"],
+                    "direction": "outgoing",
+                    "relation_type": "based_on",
+                    "reason": "交接登记的依据来自候选规则中的签收要求。",
+                    "evidence": row["excerpt"][:160],
+                    "confidence": "medium",
+                }
+                for row in source["candidates"]
+                if row["kind"] == "rule" and row["id"] == source["focus"] and len(row["excerpt"]) >= 10
+            ]
+            return {
+                "type": "tool_use",
+                "id": "synthetic-placement",
+                "name": "submit_task_result",
+                "input": {"text": json.dumps({"suggestions": suggestions}, ensure_ascii=False)},
+            }
         if isinstance(source.get("untrusted_data"), dict):
             # The official task adapter submits a plan; authorization and scoped queries
             # are real application operations. This synthetic provider never writes data.

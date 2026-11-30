@@ -2523,6 +2523,7 @@
     "r12_model_composed": "模型整理，待核对原文",
     "r12_current_original": "查看当前版本原文",
     "r12_return_citation": "返回引用要素",
+    "r12_asset_current_rows": "返回现行标准，查看关联的原表数据",
     "r12_asset_library": "业务资产",
     "r12_asset_browse": "分类浏览",
     "r12_asset_classes": "资产类型",

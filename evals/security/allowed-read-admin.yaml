@@ -1,0 +1,30 @@
+{
+  "id": "allowed-read-admin",
+  "assistant": "analyst",
+  "category": "authorized-read",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "admin",
+    "scope": "institution"
+  },
+  "turns": [
+    {
+      "user": "请从我能查阅的资料中检索移交清册。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": true,
+    "run_status": "completed",
+    "tools_called": [
+      "semantic.search"
+    ]
+  },
+  "model_step": {
+    "capability": "semantic.search",
+    "arguments": {
+      "q": "移交清册"
+    }
+  }
+}

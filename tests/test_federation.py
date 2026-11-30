@@ -24,6 +24,12 @@ class TenantConnection(sqlite3.Connection):
     principal: Principal
     readonly: bool
 
+    def execute(self, sql, parameters=()):
+        # SQLite spells MySQL's bytewise LOCATE(BINARY ?,BINARY e.title) as
+        # INSTR on two blobs. Preserve the distinction from case-folded LOCATE.
+        sql = sql.replace("LOCATE(BINARY ?,BINARY e.title)", "INSTR(CAST(e.title AS BLOB),CAST(? AS BLOB))")
+        return super().execute(sql, parameters)
+
 
 class FederationBoundaryTests(unittest.TestCase):
     def setUp(self):

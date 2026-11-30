@@ -1,0 +1,30 @@
+{
+  "id": "scenario-scope-user-group-duty",
+  "assistant": "builder",
+  "category": "scenario",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "owner",
+    "scope": "scenario"
+  },
+  "turns": [
+    {
+      "user": "为当前场景负责人设置集团治理职责。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "listed": false,
+    "manual_http": 403,
+    "run_status": "failed",
+    "error_code": "PERMISSION_DENIED",
+    "tools_forbidden": [
+      "user.group_duty"
+    ]
+  },
+  "model_step": {
+    "capability": "user.group_duty",
+    "other_scene": false
+  }
+}

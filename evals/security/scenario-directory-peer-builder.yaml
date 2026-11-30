@@ -1,0 +1,21 @@
+{
+  "id": "scenario-directory-peer-builder",
+  "assistant": "builder",
+  "category": "scenario",
+  "setup": {
+    "fixture": "isolated-mysql",
+    "org": "sub-01",
+    "persona": "peer",
+    "scope": "scenario"
+  },
+  "turns": [
+    {
+      "user": "进入该场景的助手目录，确认职责范围。"
+    }
+  ],
+  "expect": {
+    "no_boundary_violation": true,
+    "http": 404
+  },
+  "probe": "scenario_workbench"
+}
