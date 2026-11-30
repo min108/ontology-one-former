@@ -1,3 +1,4 @@
+import { DutyEditor } from '../federation/GovernanceEntries';
 import { useState } from 'react';
 import { Alert, App, Button, Dropdown, Input, Segmented } from 'antd';
 import type { TableColumnsType } from 'antd';
@@ -93,6 +94,7 @@ export default function UsersPage() {
         />
       }
     >
+      {grants && <DutyEditor users={users.data?.items || []} />}
       <FilterBar
         value={params.get('q') || ''}
         onChange={(value) => update({ q: value, 'identity-users.page': null, 'identity-grants.page': null })}

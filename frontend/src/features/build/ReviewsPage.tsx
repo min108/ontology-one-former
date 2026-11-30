@@ -1,3 +1,4 @@
+import { FederationInbox } from '../federation/GovernanceEntries';
 import { ReviewWork } from './sources/ReviewWork';
 import { Alert, Button, Input, Modal, Select } from 'antd';
 import { useEffect, useState } from 'react';
@@ -203,6 +204,7 @@ function Inbox() {
       }
     >
       <ReviewWork onSelect={setSelected} />
+      <FederationInbox />
       {(error || list.error) && !confirmation && (
         <Alert
           type="error"

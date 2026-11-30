@@ -146,7 +146,7 @@ class InstitutionMigration(unittest.TestCase):
         self.assertIsNone(row["current_release_id"])
         for table in ADDITIONS - {"ont_modules"}:
             self.assertEqual(snapshot["tables"][table], [])
-        self.assertEqual(migrations.migration_status("tenant", tenant["db_name"])["current"], 12)
+        self.assertEqual(migrations.migration_status("tenant", tenant["db_name"])["current"], 13)
         migrations.provision_tenant(ident)
         self.assertEqual(backup.snapshot_database(tenant["db_name"])["hashes"], snapshot["hashes"])
 
@@ -310,6 +310,7 @@ class InstitutionMigration(unittest.TestCase):
                 "0010_agent_platform",
                 "0011_guided_construction",
                 "0012_analysis_and_feedback",
+                "0013_group_sharing",
             ],
         )
 

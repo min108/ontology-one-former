@@ -108,6 +108,23 @@ export function WorkspaceHeader({
               <ChevronDown aria-hidden="true" />
             </Button>
           </Popover>
+          {session.workspaces.length > 1 &&
+            /^(?:\/(?:ontology|apply)(?:\/|$)|\/group(?:\/|$))/.test(pathname) && (
+              <Select
+                aria-label={terms.federation.scope}
+                value={scopeKey}
+                virtual={false}
+                onChange={(v) => useScopeStore.getState().setScope(session.workspace.tenant_id, v)}
+                options={[
+                  { value: 'local', label: terms.federation.home },
+                  { value: 'group', label: terms.federation.all },
+                  ...session.workspaces.map((w) => ({ value: 'org:' + w.tenant_id, label: w.name })),
+                ]}
+              />
+            )}
+          {scopeKey !== 'local' && /^(?:\/(?:ontology|apply)(?:\/|$)|\/group(?:\/|$))/.test(pathname) && (
+            <Tag className={styles.restriction}>{terms.federation.scopeNote}</Tag>
+          )}
           {session.workspace.tenant_id !== session.user.home_tenant_id && (
             <Tag className={styles.restriction} icon={<Globe aria-hidden="true" />}>
               {terms.labels.r3_ui_cross_org}

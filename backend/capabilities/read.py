@@ -78,7 +78,7 @@ class SearchInput(TenantTarget):
 
 
 class SearchOutput(ListResponse[dict[str, JsonValue]]):
-    pass
+    scope: list[str] = Field(default_factory=list)
 
 
 def read_capability(
@@ -162,15 +162,42 @@ def search_restrictions(ctx: CapabilityContext) -> dict[str, bool]:
 
 @read_capability("semantic.search", "检索内容", SearchInput, SearchOutput, assistants=["builder", "analyst"], mcp=True)
 def semantic_search(ctx: CapabilityContext, body: SearchInput) -> SearchOutput:
+    from backend.domains.federation import catalog, model
+    from backend.domains.federation import scope as query_scope
+
+    if query_scope.requested() not in {None, "self"} and ctx.binding == "rest":
+        result = catalog.catalog(ctx, model.GroupCatalog(q=body.q, limit=500))
+        rows = [
+            {
+                "id": r["id"],
+                "doc_type": "entity",
+                "kind": r["kind"],
+                "title": r["title"],
+                "summary": r["definition"],
+                "status": "published",
+                "group_key": r["group_key"],
+                "institution": r["institution"],
+                "match_terms": [],
+            }
+            for r in result["items"]
+            if (not body.kind or body.kind == r["kind"]) and (not body.status or body.status == "published")
+        ]
+        first = (body.page - 1) * body.page_size
+        return SearchOutput(
+            items=rows[first : first + body.page_size],
+            total=len(rows),
+            page=body.page,
+            page_size=body.page_size,
+            scope=result["effective_scope"],
+        )
     from backend.kernel.search import search
 
     with closing(ctx.connection_factory()) as conn:
-        return SearchOutput.model_validate(
-            search(
-                conn,
-                **body.model_dump(exclude={"tenant_id"}),
-                legacy_payload=ctx.binding != "mcp",
-                card_bytes=READ_RESULT_BYTES,
-                **search_restrictions(ctx),
-            )
+        values = search(
+            conn,
+            **body.model_dump(exclude={"tenant_id"}),
+            legacy_payload=ctx.binding != "mcp",
+            card_bytes=READ_RESULT_BYTES,
+            **search_restrictions(ctx),
         )
+        return SearchOutput.model_validate({**values, "scope": [ctx.principal.tenant_id]})

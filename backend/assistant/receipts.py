@@ -87,6 +87,12 @@ def save(conn: db.Connection, person: Principal, assistant: str, rid: str, step:
 def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict, scenario_id: str | None = None) -> dict:
     spec = crypto.unseal(person.tenant_id, row["id"], "receipt", row["spec_enc"])
     gateway.contract(person, assistant, spec["capability"], spec["arguments"], scenario_id)
+    if spec["capability"] == "federation.query":
+        live = gateway.execute(
+            person, assistant, spec["capability"], spec["arguments"], run=row["run_id"], scenario_id=scenario_id
+        )
+        if fingerprint(live) != row["result_hash"]:
+            raise ApiError("DATA_CHANGED")
     scene_id = spec["arguments"].get("scenario_id")
     if scene_id and spec["capability"].startswith("scenario."):
         from backend.domains.scenarios import scoped

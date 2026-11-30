@@ -17,6 +17,7 @@ from tests.r6.contracts import CONSTRUCTION
 from tests.r7.contracts import PLATFORM
 from tests.r8.contracts import GUIDED
 from tests.r9.contracts import ANALYSIS
+from tests.r10.contracts import GROUP
 from tests.security.test_permissions import principal
 
 
@@ -51,6 +52,7 @@ class ManagementTests(unittest.TestCase):
                 *PLATFORM,
                 *GUIDED,
                 *ANALYSIS,
+                *GROUP,
                 "session.whoami",
                 "meta.kinds",
                 "org.tree",

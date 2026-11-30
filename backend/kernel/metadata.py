@@ -143,6 +143,8 @@ def sync_meta(conn: db.Connection, entity: Mapping, updates: Mapping | None = No
         **values,
         "gates": json.dumps(values["gates"], ensure_ascii=False) if values["gates"] is not None else None,
     }
+    # A federation sharing decision has its own signed write and must survive unrelated edits.
+    encoded.pop("group_share", None)
     columns = tuple(encoded)
     if current:
         changed = [name for name in columns if name != "entity_id"]

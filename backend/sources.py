@@ -930,6 +930,62 @@ def execute_mapping_query(mapping_id: str, request: QueryBody | dict):
     return _execute_mapping_query(mapping_id, request)
 
 
+def execute_federated_mapping_query(tenant: str, mapping_id: str, request: dict) -> dict:
+    """A group read retains the source grant and never changes a foreign institution's mapping."""
+    from backend import db
+    from backend.security import store, visibility
+    from backend.source_adapters import SourceFailure, discover, query
+
+    person = require_context()
+    if tenant == person.tenant_id:
+        return execute_mapping_query(mapping_id, request)
+    body = QueryBody.model_validate(request)
+
+    def read_contract(conn: db.Connection) -> tuple[dict, dict, dict]:
+        visibility.federation_scope(conn, tenant, published_only=True)
+        grant = store.can_read_tenant(person, tenant)
+        row = conn.execute("SELECT source_id FROM source_mappings WHERE id=?", (mapping_id,)).fetchone()
+        if not grant or grant["visibility"] != "private" or not row:
+            _fail("mapping_not_found", "映射不可用。", 404)
+        if not conn.execute(
+            "SELECT 1 FROM source_grants WHERE source_id=? AND user_id=? AND can_query=1",
+            (row["source_id"], person.user_id),
+        ).fetchone():
+            _fail("source_forbidden", "未获来源机构的数据源查询授权。", 403)
+        src = _authorize(conn, row["source_id"], "query")
+        src["tenant_id"] = tenant
+        mapping = _mapping(_mapping_row(conn, src["id"], mapping_id))
+        if mapping["status"] != "published":
+            _fail("mapping_unpublished", "来源映射尚未发布。", 409)
+        return src, mapping, _validate_mapping_current(conn, src, mapping)
+
+    with db.tenant_connection(tenant) as conn:
+        source, mapping, resource = read_contract(conn)
+        fields, selection = _selection(mapping, body)
+    try:
+        remote = next((r for r in discover(source) if r["key"] == resource["resource_key"]), None)
+        if not remote or _schema_hash(remote) != mapping["schema_hash"]:
+            _fail("schema_drift", "来源结构已变化。", 409)
+        result = query(source, remote, selection)
+    except SourceFailure as exc:
+        _adapter_failure(exc)
+    with db.tenant_connection(tenant) as conn:
+        fresh, current, _ = read_contract(conn)
+        _expected(current, mapping["version"])
+        _expected(fresh, source["version"])
+        rows = _project_rows(fields, selection, result)
+    _audit(
+        "federated_query", mapping_id, source_id=source["id"], mapping_version=mapping["version"], row_count=len(rows)
+    )
+    return {"rows": rows, "truncated": result["truncated"], "mapping_version": mapping["version"]}
+
+
+def _project_rows(fields: list, selection: dict, result: dict) -> list[dict]:
+    if result["columns"] != selection["columns"] or any(set(r) != set(selection["columns"]) for r in result["rows"]):
+        _fail("upstream_projection_invalid", "远端结果字段与已授权映射不一致。", 502)
+    return [{f: row[col] for f, col in zip(fields, selection["columns"])} for row in result["rows"]]
+
+
 def _execute_mapping_query(mapping_id: str, request: QueryBody | dict):
     """Shared read-only invocation boundary for HTTP and future MCP tools."""
     from .source_adapters import SourceFailure, discover, query
@@ -964,14 +1020,7 @@ def _execute_mapping_query(mapping_id: str, request: QueryBody | dict):
             if current["status"] != "published":
                 _fail("mapping_unpublished", "映射状态已变化，查询结果未返回。", 409)
             _validate_mapping_current(conn, fresh, current)
-            # Exact adapter projection prevents hidden/unmapped columns escaping.
-            if result["columns"] != selection["columns"] or any(
-                set(row) != set(selection["columns"]) for row in result["rows"]
-            ):
-                _fail("upstream_projection_invalid", "远端结果字段与已授权映射不一致。", 502)
-            rows = [
-                {field: row[column] for field, column in zip(fields, selection["columns"])} for row in result["rows"]
-            ]
+            rows = _project_rows(fields, selection, result)
             response = {
                 "mapping_id": mapping_id,
                 "mapping_version": mapping["version"],

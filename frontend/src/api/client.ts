@@ -6,6 +6,7 @@ import {
   setBusinessBlocked,
   invalidateRequests,
 } from '@legacy/api';
+import { useScopeStore } from '../state/scope';
 import { terms } from '../i18n/zh-CN';
 import { setWorkspaceTransition } from '../state/workspace-guard';
 
@@ -59,6 +60,10 @@ async function request<T>(path: string, init: RequestInit, format?: ResponseForm
     const headers = new Headers(init.headers);
     if (!authRequest)
       for (const [key, value] of Object.entries(workspaceHeaders())) if (value) headers.set(key, value);
+    if (!authRequest && /^(?:\/(?:ontology|apply)(?:\/|$)|\/group(?:\/|$))/.test(window.location.pathname)) {
+      const key = useScopeStore.getState().scopeKey;
+      headers.set('X-Query-Scope', key === 'local' ? 'self' : key);
+    }
     if (!['GET', 'HEAD', 'OPTIONS'].includes((init.method ?? 'GET').toUpperCase()))
       for (const [key, value] of Object.entries(csrfHeaders())) if (value) headers.set(key, value);
     if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type'))

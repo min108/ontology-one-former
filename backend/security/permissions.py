@@ -69,7 +69,10 @@ def permissions_for(principal: Principal, scope: PermissionScope | None = None) 
         result.update(ADMIN)
         if principal.home_tenant_id == "hq" and principal.is_superadmin:
             result.update({"audit.read", "admin.org"})
-    if principal.home_tenant_id == "hq" and "group_steward" in principal.duties:
+    if (
+        principal.home_tenant_id == "hq"
+        or (principal.home_tenant_id == "demo-hq" and principal.session_id.startswith("DMS-"))
+    ) and "group_steward" in principal.duties:
         result.add("federation.steward")
     try:
         grants = store.authorized_read_tenants(principal)

@@ -17,6 +17,7 @@ READS = {
     "skill.list",
     "skill.execute",
     "federation.search",
+    "federation.query",
     "object.requery",
     "semantic.search",
     "semantic.resolve",

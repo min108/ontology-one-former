@@ -10,6 +10,7 @@ from backend.capabilities.gate_models import GateWaivers
 from backend.capabilities.registry import capability
 from backend.core.errors import StrictModel
 from backend.domains import build
+from backend.domains.federation.model import Part, Register
 
 
 class BuildResult(StrictModel):
@@ -18,7 +19,7 @@ class BuildResult(StrictModel):
 
 class RecipeStart(StrictModel):
     material_id: str | None = Field(default=None, min_length=1, max_length=191)
-    recipe: Literal["A", "B", "C", "D", "E"] = "A"
+    recipe: Literal["A", "B", "C", "D", "E", "F"] = "A"
     dataset_id: str | None = Field(default=None, min_length=1, max_length=191)
     version: int | None = Field(default=None, ge=1)
     sheet: str = Field(default="", max_length=255)
@@ -26,6 +27,9 @@ class RecipeStart(StrictModel):
     title: str = Field(default="", max_length=160)
     summary: str = Field(default="", max_length=2000)
     entity_id: str | None = Field(default=None, min_length=1, max_length=191)
+
+    parts: list[Part] = Field(default_factory=list, max_length=25)
+    reason: str = Field(default="", max_length=500)
 
     @model_validator(mode="after")
     def source_for_recipe(self) -> "RecipeStart":
@@ -40,6 +44,7 @@ class RecipeStart(StrictModel):
             "C": {"material_id", "version"},
             "D": {"title", "summary"},
             "E": {"entity_id", "dataset_id", "sheet"},
+            "F": {"parts", "reason"},
         }
         if present - legal[self.recipe]:
             raise ValueError("配方参数与所选建设工作不匹配")
@@ -49,6 +54,8 @@ class RecipeStart(StrictModel):
             raise ValueError("请填写技能名称")
         if self.recipe == "E" and not self.entity_id:
             raise ValueError("请选择对象类型")
+        if self.recipe == "F":
+            Register(parts=self.parts, reason=self.reason)
         return self
 
 
@@ -125,6 +132,14 @@ def declaration(ident: str, title: str, model: type[StrictModel], permission: st
 
 @declaration("recipe.start", "开始整理", RecipeStart, "build.edit")
 def recipe_start(ctx: CapabilityContext, body: RecipeStart) -> BuildResult:
+    if body.recipe == "F":
+        from backend.core.errors import ApiError
+        from backend.domains.federation import onboarding
+
+        if ctx.binding not in {"rest", "recipe"}:
+            raise ApiError("PAGE_ONLY_ACTION")
+        batch = onboarding.register(ctx, Register(parts=body.parts, reason=body.reason))
+        return BuildResult(data=onboarding.recipe_card(batch))
     if body.recipe in {"C", "D", "E"}:
         from backend.capabilities import workbenches as w
         from backend.domains import interviews
@@ -171,6 +186,12 @@ def recipe_start(ctx: CapabilityContext, body: RecipeStart) -> BuildResult:
 
 @declaration("recipe.status", "查看整理进度", RecipeStatus, "draft.read", read=True)
 def recipe_status(ctx: CapabilityContext, body: RecipeStatus) -> BuildResult:
+    if body.run_id.startswith("FED-"):
+        from backend.domains.federation import onboarding
+        from backend.domains.federation.common import control
+
+        with control(ctx.principal) as conn:
+            return BuildResult(data=onboarding.recipe_card(onboarding.display_batch(conn, ctx.principal, body.run_id)))
     return BuildResult(data=build.status(body.run_id))
 
 

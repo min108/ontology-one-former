@@ -51,6 +51,7 @@ const entries: Record<Workspace, RouteEntry[]> = {
   ],
   govern: [
     { key: 'reviews', label: terms.labels.r2_reviews_title, href: '/govern/reviews' },
+    { key: 'federation', label: terms.federation.govern, href: '/govern/federation' },
     { key: 'feedback', label: terms.labels.r9_feedback_list, href: '/govern/feedback' },
     { key: 'maintenance', label: terms.labels.shell_maintenance, href: '/maintenance' },
     { key: 'impact', label: terms.labels.shell_impact, href: '/impact' },
@@ -85,6 +86,8 @@ export function readerPathAllowed(pathname: string): boolean {
     pathname === '/govern/feedback' ||
     pathname === '/applications' ||
     /^\/apply\/artifacts(?:\/ART-[a-f0-9]{16})?$/.test(pathname) ||
+    pathname === '/group' ||
+    pathname === '/ontology/group' ||
     pathname === '/ontology' ||
     /^\/ontology\/(?:catalog|graph|objects(?:\/[^/]+)?|institution(?:\/common)?|collections(?:\/[^/]+)?|elements\/[^/]+)$/.test(
       pathname,
@@ -108,7 +111,11 @@ export function secondaryNavigation(
 ): RouteEntry[] {
   if (!primaryNavigation(principal.role).some((item) => item.key === workspace)) return [];
   return entries[workspace].filter((entry) => {
-    if (isReadingRole(principal.role)) return readerPathAllowed(entry.href);
+    if (isReadingRole(principal.role))
+      return (
+        readerPathAllowed(entry.href) &&
+        (entry.key !== 'group' || principal.permissions.includes('federation.read'))
+      );
     if (entry.href.startsWith('/admin/') && !completed.has(entry.href)) return false;
     if (entry.key === 'builder-assistant') return principal.permissions.includes('agent.builder.use');
     if (entry.key === 'group') return principal.permissions.includes('federation.read');

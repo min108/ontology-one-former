@@ -38,6 +38,7 @@ importlib.import_module("backend.capabilities.assistant")
 importlib.import_module("backend.capabilities.guidance")
 importlib.import_module("backend.capabilities.workbenches")
 importlib.import_module("backend.capabilities.analysis")
+importlib.import_module("backend.capabilities.federated")
 router = APIRouter(prefix="/api/v2")
 
 router.include_router(system_router)

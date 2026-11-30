@@ -18,7 +18,7 @@ class AgentUpgrade(unittest.TestCase):
         before = backup.snapshot_database(names["dept-01"])
         migrations.run_migrations()
         after = backup.snapshot_database(names["dept-01"])
-        self.assertEqual(recovery_schema.validate_schema(after, "tenant"), recovery_schema.trusted_schema("tenant", 15))
+        self.assertEqual(recovery_schema.validate_schema(after, "tenant"), recovery_schema.trusted_schema("tenant", 16))
         for name in ("entities", "versions", "relations"):
             self.assertEqual(before["hashes"][name], after["hashes"][name])
         self.assertEqual(after["tables"]["ag_conversations"], [])

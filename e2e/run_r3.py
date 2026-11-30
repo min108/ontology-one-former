@@ -202,6 +202,9 @@ def main(round_name: str = "r3") -> int:
                             output / "r4-legacy-verify.log",
                         )
                         run_command([sys.executable, "e2e/r4_seed.py"], ROOT, bootstrap, output / "r4-seed.log")
+                        if not args.grep or "R10" in args.grep:
+                            run_command([sys.executable, "e2e/r10_seed.py"], ROOT, bootstrap, output / "r10-seed.log")
+                            scope.record_created()
                     for name, module, port in [
                         ("agent", "backend.agent_service:app", args.agent_port),
                         ("api", "backend.main:app", args.api_port),

@@ -55,6 +55,8 @@ export function parseSearchItems(value: unknown, query = '', reader = false): Se
         : '';
     const kind = Object.hasOwn(kinds, item.kind) ? kinds[item.kind] : terms.labels.unknown_kind;
     let href = elementHref(item.id, item.kind, reader);
+    if ('group_key' in item && typeof item.group_key === 'string')
+      href = '/group?key=' + encodeURIComponent(item.group_key);
     if (item.doc_type === 'chunk') {
       if (
         typeof item.entity_id !== 'string' ||

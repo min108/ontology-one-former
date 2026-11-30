@@ -123,6 +123,9 @@ def schema_columns(*, include_rebuildable: bool = False) -> dict:
         migration.up(collector)
     result = {}
     for sql in collector.statements:
+        column = re.fullmatch(r"ALTER TABLE (\w+) ADD COLUMN (\w+) [^;]+", sql, re.I)
+        if column and column[1] in result:
+            result[column[1]] = result[column[1]] | {column[2]}
         match = re.search(r"CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+([a-z_]+)\s*\((.*)\)\s*ENGINE", sql, re.I | re.S)
         if not match or (not include_rebuildable and match[1] in (PRIVATE_TABLES | REBUILDABLE_TABLES)):
             continue
@@ -216,6 +219,8 @@ def validate_snapshot(snapshot, tenant_id, allowed=None):
         if not isinstance(rows, list):
             raise RestoreError("备份数据表须为记录列表。")
         for row in rows:
+            if table == "entity_meta" and isinstance(row, dict) and set(row) == allowed[table] - {"group_share"}:
+                row.setdefault("group_share", "pending")
             if not isinstance(row, dict) or set(row) != allowed[table]:
                 raise RestoreError(f"表 {table} 的字段与当前应用结构不一致。")
             if any(not isinstance(v, (str, int, float, bool, type(None))) for v in row.values()):
@@ -283,7 +288,12 @@ def _empty_workspace(connection, tenant, allowed, *, lock=False):
             from backend.kernel.metadata import defaults
 
             root = connection.execute("SELECT * FROM entities WHERE id=?", (tenant_id,)).fetchone()
-            if any(row["entity_id"] != tenant_id or root is None or dict(row) != defaults(dict(root)) for row in rows):
+            if any(
+                row["entity_id"] != tenant_id
+                or root is None
+                or dict(row) != {**defaults(dict(root)), "group_share": "pending"}
+                for row in rows
+            ):
                 raise RestoreError("目标机构已有要素附加信息，禁止覆盖。")
         elif table == "ont_modules":
             if [dict(row) for row in rows] != [initial_common_part(tenant)]:

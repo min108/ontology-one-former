@@ -33,7 +33,10 @@ class Scan:
     properties: dict
 
 
-def _source_pages(binding: dict, conn: db.Connection, limit: int, deadline: float) -> tuple[list, bool]:
+def _source_pages(
+    binding: dict, conn: db.Connection, limit: int, deadline: float, *, execute: Callable | None = None
+) -> tuple[list, bool]:
+    execute = execute or sources.execute_mapping_query
     cols = [p["column"] for p in binding["property_map"]]
     source, mapping, resource = bindings.external_mapping(conn, binding["source_id"])
     naming = {f["column"]: f["field"] for f in mapping["fields"]}
@@ -52,7 +55,7 @@ def _source_pages(binding: dict, conn: db.Connection, limit: int, deadline: floa
             return collected, True
         filters = pending.pop(0)
         size = min(200, budget - len(collected))
-        result = sources.execute_mapping_query(
+        result = execute(
             binding["source_id"], {"fields": selected, "filters": filters, "order_by": ordered, "limit": size}
         )
         if result["mapping_version"] != binding["source_version"]:

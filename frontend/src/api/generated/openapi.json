@@ -36,6 +36,35 @@
         "title": "Acceptance",
         "type": "object"
       },
+      "Action": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id",
+          "revision",
+          "reason"
+        ],
+        "title": "Action",
+        "type": "object"
+      },
       "Adoption": {
         "additionalProperties": false,
         "properties": {
@@ -217,6 +246,82 @@
           "field"
         ],
         "title": "AggregateOrder",
+        "type": "object"
+      },
+      "Align": {
+        "additionalProperties": false,
+        "properties": {
+          "alignment_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Alignment Id",
+            "type": "string"
+          },
+          "batch_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "difference": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Difference",
+            "type": "string"
+          },
+          "property_map": {
+            "additionalProperties": {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxProperties": 80,
+            "propertyNames": {
+              "maxLength": 64,
+              "minLength": 1
+            },
+            "title": "Property Map",
+            "type": "object"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "relation": {
+            "enum": [
+              "exact",
+              "close",
+              "broader",
+              "narrower",
+              "related",
+              "none"
+            ],
+            "title": "Relation",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "unit_factor": {
+            "default": 1,
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Unit Factor",
+            "type": "number"
+          }
+        },
+        "required": [
+          "batch_id",
+          "revision",
+          "reason",
+          "alignment_id",
+          "relation"
+        ],
+        "title": "Align",
         "type": "object"
       },
       "Answer": {
@@ -1221,6 +1326,71 @@
           "items"
         ],
         "title": "BackupList",
+        "type": "object"
+      },
+      "Barrier": {
+        "additionalProperties": false,
+        "properties": {
+          "a_tenant": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "A Tenant",
+            "type": "string"
+          },
+          "b_tenant": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "B Tenant",
+            "type": "string"
+          },
+          "max_level": {
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Max Level",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          }
+        },
+        "required": [
+          "a_tenant",
+          "b_tenant",
+          "max_level",
+          "reason"
+        ],
+        "title": "Barrier",
+        "type": "object"
+      },
+      "Batch": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Batch Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_id"
+        ],
+        "title": "Batch",
         "type": "object"
       },
       "BindingAction": {
@@ -2528,6 +2698,97 @@
         "title": "ConversationStart",
         "type": "object"
       },
+      "Core": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "prepare",
+              "draft",
+              "submit_release",
+              "publish"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "release_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Id"
+          }
+        },
+        "required": [
+          "action",
+          "reason"
+        ],
+        "title": "Core",
+        "type": "object"
+      },
+      "Decide": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "publish",
+              "return"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id",
+          "revision",
+          "reason",
+          "decision"
+        ],
+        "title": "Decide",
+        "type": "object"
+      },
       "DecideBinding": {
         "additionalProperties": false,
         "properties": {
@@ -2922,6 +3183,65 @@
           "scope"
         ],
         "title": "DocumentFacts",
+        "type": "object"
+      },
+      "Domain": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "default": "active",
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "Domain",
+        "type": "object"
+      },
+      "Duty": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "user_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "enabled",
+          "reason"
+        ],
+        "title": "Duty",
         "type": "object"
       },
       "Edge": {
@@ -5625,6 +5945,47 @@
         "title": "GraphView",
         "type": "object"
       },
+      "GroupCatalog": {
+        "additionalProperties": false,
+        "properties": {
+          "domain": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "limit": {
+            "default": 100,
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "q": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Q",
+            "type": "string"
+          },
+          "scope": {
+            "default": "authorized",
+            "enum": [
+              "institution",
+              "authorized"
+            ],
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "title": "GroupCatalog",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -8208,6 +8569,46 @@
         "title": "Panorama",
         "type": "object"
       },
+      "Part": {
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "default": 1,
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "module_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Module Id",
+            "type": "string"
+          },
+          "release_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Release Id",
+            "type": "string"
+          },
+          "sensitive": {
+            "items": {
+              "maxLength": 191,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Sensitive",
+            "type": "array"
+          }
+        },
+        "required": [
+          "module_id",
+          "release_id"
+        ],
+        "title": "Part",
+        "type": "object"
+      },
       "PathRequest": {
         "additionalProperties": false,
         "properties": {
@@ -8636,6 +9037,29 @@
         "title": "ProposalState",
         "type": "object"
       },
+      "Purpose": {
+        "additionalProperties": false,
+        "properties": {
+          "fed_module_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Fed Module Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fed_module_id",
+          "reason"
+        ],
+        "title": "Purpose",
+        "type": "object"
+      },
       "QualityResult": {
         "additionalProperties": false,
         "properties": {
@@ -8647,6 +9071,63 @@
           "data"
         ],
         "title": "QualityResult",
+        "type": "object"
+      },
+      "Query": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Fields",
+            "type": "array"
+          },
+          "group_key": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Group Key",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "mode": {
+            "default": "definition",
+            "enum": [
+              "definition",
+              "count",
+              "sum",
+              "detail"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "property": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property"
+          }
+        },
+        "required": [
+          "group_key"
+        ],
+        "title": "Query",
         "type": "object"
       },
       "QueryEvidence": {
@@ -8806,6 +9287,47 @@
           "as_of"
         ],
         "title": "QuestionSave",
+        "type": "object"
+      },
+      "Ratify": {
+        "additionalProperties": false,
+        "properties": {
+          "approve": {
+            "title": "Approve",
+            "type": "boolean"
+          },
+          "batch_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "item_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Item Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id",
+          "revision",
+          "reason",
+          "item_id",
+          "approve"
+        ],
+        "title": "Ratify",
         "type": "object"
       },
       "ReadinessCheck": {
@@ -9056,6 +9578,20 @@
             ],
             "title": "Material Id"
           },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/Part"
+            },
+            "maxItems": 25,
+            "title": "Parts",
+            "type": "array"
+          },
+          "reason": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Reason",
+            "type": "string"
+          },
           "recipe": {
             "default": "A",
             "enum": [
@@ -9063,7 +9599,8 @@
               "B",
               "C",
               "D",
-              "E"
+              "E",
+              "F"
             ],
             "title": "Recipe",
             "type": "string"
@@ -9116,6 +9653,32 @@
           "run_id"
         ],
         "title": "RecipeStatus",
+        "type": "object"
+      },
+      "Register": {
+        "additionalProperties": false,
+        "properties": {
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/Part"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Parts",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parts",
+          "reason"
+        ],
+        "title": "Register",
         "type": "object"
       },
       "RelationDecision": {
@@ -10288,6 +10851,60 @@
         "title": "Requirement",
         "type": "object"
       },
+      "Resolution": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "conflict_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Conflict Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "resolution": {
+            "enum": [
+              "adopt_group",
+              "map_local",
+              "propose_group",
+              "exception"
+            ],
+            "title": "Resolution",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "unit_factor": {
+            "default": 1,
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Unit Factor",
+            "type": "number"
+          }
+        },
+        "required": [
+          "batch_id",
+          "revision",
+          "reason",
+          "conflict_id",
+          "resolution"
+        ],
+        "title": "Resolution",
+        "type": "object"
+      },
       "ResolveInput": {
         "additionalProperties": false,
         "properties": {
@@ -11411,6 +12028,13 @@
             "title": "Page Size",
             "type": "integer"
           },
+          "scope": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scope",
+            "type": "array"
+          },
           "total": {
             "minimum": 0.0,
             "title": "Total",
@@ -11576,6 +12200,36 @@
           "entity_id"
         ],
         "title": "SemanticTarget",
+        "type": "object"
+      },
+      "Share": {
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "module_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Module Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "module_id",
+          "level",
+          "reason"
+        ],
+        "title": "Share",
         "type": "object"
       },
       "Sheet": {
@@ -13517,6 +14171,29 @@
         "title": "WaiveGates",
         "type": "object"
       },
+      "Withdraw": {
+        "additionalProperties": false,
+        "properties": {
+          "module_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Module Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "module_id",
+          "reason"
+        ],
+        "title": "Withdraw",
+        "type": "object"
+      },
       "Withdrawal": {
         "additionalProperties": false,
         "properties": {
@@ -14137,7 +14814,7 @@
   },
   "info": {
     "title": "Ontology One REST v2",
-    "version": "1.8.0"
+    "version": "1.9.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -14998,6 +15675,15 @@
                     "$ref": "#/components/schemas/EmptyInput"
                   },
                   {
+                    "$ref": "#/components/schemas/Align"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Ratify"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Batch"
+                  },
+                  {
                     "$ref": "#/components/schemas/Compute"
                   },
                   {
@@ -15052,6 +15738,9 @@
                     "$ref": "#/components/schemas/RestoreInput"
                   },
                   {
+                    "$ref": "#/components/schemas/Barrier"
+                  },
+                  {
                     "$ref": "#/components/schemas/DecideBinding"
                   },
                   {
@@ -15097,6 +15786,9 @@
                     "$ref": "#/components/schemas/CollectionMember"
                   },
                   {
+                    "$ref": "#/components/schemas/Resolution"
+                  },
+                  {
                     "$ref": "#/components/schemas/Saved"
                   },
                   {
@@ -15136,6 +15828,9 @@
                     "$ref": "#/components/schemas/DemoSettings"
                   },
                   {
+                    "$ref": "#/components/schemas/Domain"
+                  },
+                  {
                     "$ref": "#/components/schemas/ElementAction"
                   },
                   {
@@ -15163,7 +15858,22 @@
                     "$ref": "#/components/schemas/TraceInput"
                   },
                   {
+                    "$ref": "#/components/schemas/GroupCatalog"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Query"
+                  },
+                  {
                     "$ref": "#/components/schemas/Find"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Register"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Withdraw"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Action"
                   },
                   {
                     "$ref": "#/components/schemas/Close"
@@ -15179,6 +15889,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/GraphView"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Core"
                   },
                   {
                     "$ref": "#/components/schemas/SemanticTarget"
@@ -15221,6 +15934,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/Traverse"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Decide"
                   },
                   {
                     "$ref": "#/components/schemas/OrgManageInput"
@@ -15379,6 +16095,12 @@
                     "$ref": "#/components/schemas/SearchInput"
                   },
                   {
+                    "$ref": "#/components/schemas/Purpose"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Share"
+                  },
+                  {
                     "$ref": "#/components/schemas/SkillDraft"
                   },
                   {
@@ -15407,6 +16129,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/Upload"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Duty"
                   },
                   {
                     "$ref": "#/components/schemas/UserManageInput"

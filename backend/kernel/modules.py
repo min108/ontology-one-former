@@ -21,7 +21,10 @@ COMMON = "MOD-DEFAULT"
 _PROMOTED = "_promoted_entity_ids"
 _PREFERENCES = frozenset({"granularity", "naming", "enabled_kinds", "glossary_hints", "avoid", "examples", "notes"})
 _SETTINGS = frozenset({"name", "domain_code", "owner_user_id", "scope_note", "preferences"})
-_SUPPORTED = "(module_type='scenario' OR (module_type='org_common' AND id='MOD-DEFAULT'))"
+_SUPPORTED = (
+    "(module_type='scenario' OR (module_type='org_common' AND id='MOD-DEFAULT') "
+    "OR (module_type='group_core' AND id='MOD-GROUP-CORE'))"
+)
 
 
 def _load(conn: db.Connection, module_id: str, *, lock: bool = False) -> dict:
@@ -63,6 +66,10 @@ def get_module(conn: db.Connection, module_id: str, *, lock: bool = False) -> di
 
 
 def require_management(principal: Principal, module: dict) -> None:
+    if module["module_type"] == "group_core":
+        from backend.domains.federation.common import steward
+
+        steward(principal)
     scope = PermissionScope(tenant_id=principal.tenant_id, module_owner_id=module["owner_user_id"] or "")
     if "module.manage" not in permissions_for(principal, scope):
         raise ApiError("PERMISSION_DENIED")

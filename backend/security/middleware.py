@@ -282,7 +282,13 @@ class SecurityMiddleware:
 
         # Keep ContextVar scope open through response streaming/background work.
         # asyncio.to_thread and Starlette's thread pool copy this context.
-        with use_context(principal), business_readonly(method in SAFE_METHODS):
+        from backend.domains.federation.scope import request_scope
+
+        with (
+            use_context(principal),
+            business_readonly(method in SAFE_METHODS),
+            request_scope(headers.get("x-query-scope")),
+        ):
             mutation = method not in SAFE_METHODS and not is_control_path(path)
             if mutation:
                 try:

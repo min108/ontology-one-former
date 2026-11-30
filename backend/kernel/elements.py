@@ -72,7 +72,7 @@ def _target(conn: db.Connection, ident: object, kinds: set[str] | None = None) -
     return target
 
 
-def _validate_references(conn: db.Connection, entity: dict) -> None:
+def _validate_references(conn: db.Connection, entity: dict, module_id: str | None = None) -> None:
     """Resolve references only inside the caller's authorized tenant connection."""
     from backend.kernel.relations import TARGET_KINDS, derived_edges
 
@@ -81,7 +81,12 @@ def _validate_references(conn: db.Connection, entity: dict) -> None:
         _target(conn, edge["target"], TARGET_KINDS[edge["type"]])
     if kind == "object_type":
         if payload.get("is_interface"):
-            raise HTTPException(422, "通用对象接口只能在集团核心中创建和维护。")
+            previous = get_meta(conn, entity["id"]) or {}
+            if (module_id or previous.get("module_id")) != "MOD-GROUP-CORE":
+                raise HTTPException(422, "通用对象接口只能在集团核心中创建和维护。")
+            from backend.domains.federation.common import steward
+
+            steward(require_context())
         seen = {entity["id"]}
         parent = payload.get("extends")
         while parent:
@@ -118,7 +123,7 @@ def _validate_references(conn: db.Connection, entity: dict) -> None:
                     _target(conn, basis["material_id"], {"material"})
 
 
-def _prepare(conn: db.Connection, entity: dict, *, legacy: bool = False) -> dict:
+def _prepare(conn: db.Connection, entity: dict, *, legacy: bool = False, module_id: str | None = None) -> dict:
     result = deepcopy(entity)
     title = result.get("title")
     if not isinstance(title, str) or not title.strip():
@@ -128,7 +133,7 @@ def _prepare(conn: db.Connection, entity: dict, *, legacy: bool = False) -> dict
         validate_payload(result["kind"], result["payload"], allow_legacy=legacy)
         if result["kind"] == "rule":
             rules.validate_judgement_shape(result["payload"])
-        _validate_references(conn, result)
+        _validate_references(conn, result, module_id)
         if result["kind"] in {"rule", "metric"}:
             from backend.kernel.gates import expression_context
 
@@ -283,7 +288,7 @@ def create_draft(conn: db.Connection, body: dict, *, module_id: str | None = Non
         "updated_at": stamp,
         "version": 1,
     }
-    entity = _prepare(conn, entity)
+    entity = _prepare(conn, entity, module_id=module_id)
     entity["payload"].pop("r2_review", None)
     if definition.governed:
         from backend.domains.reviews import record_editor

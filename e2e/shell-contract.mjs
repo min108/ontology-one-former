@@ -60,7 +60,7 @@ export function secondaryPaths(workspace, role, permissions) {
       ...(permissions.includes("federation.read") ? ["/group"] : []),
     ],
     "/apply": ["/apply/skills", "/apply/assistant", "/apply/analysis", "/apply/events", "/apply/artifacts"],
-    "/govern": ["/govern/reviews", "/govern/feedback", "/maintenance", "/impact"],
+    "/govern": ["/govern/reviews", "/govern/federation", "/govern/feedback", "/maintenance", "/impact"],
     "/admin": [
       ...(role === "admin" ? ["/admin/users"] : []),
       "/admin/model",

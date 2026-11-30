@@ -1,3 +1,4 @@
+import { useScopeStore } from '../state/scope';
 import { AssistantPage } from '../features/assistant/AssistantPage';
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
@@ -61,10 +62,12 @@ const DemoPage = lazy(() => import('../features/admin/demo/DemoPage'));
 const IntegrationApplicationsPage = lazy(
   () => import('../features/admin/integrations/IntegrationApplicationsPage'),
 );
+const GroupPage = lazy(() => import('../features/federation/GroupPage'));
+const GovernFederation = lazy(() => import('../features/federation/GovernPage'));
 const ReportsPage = lazy(() => import('../features/artifacts/ReportsPage'));
 const MaterialDetail = lazy(() => import('@legacy/pages/MaterialDetail'));
 const retained = [
-  { path: '/group', component: lazy(() => import('@legacy/pages/Group')) },
+  { path: '/group/links', component: lazy(() => import('@legacy/pages/Group')) },
   { path: '/briefing', component: lazy(() => import('@legacy/pages/Briefing')) },
   { path: '/experience', component: lazy(() => import('@legacy/pages/Experience')) },
   { path: '/impact', component: lazy(() => import('@legacy/pages/Impact')) },
@@ -126,6 +129,8 @@ export const completedAdministration = new Set([
 export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const scope = useScopeStore((state) => state.scopeKey);
+  const group = <GroupPage key={scope} />;
   const forbidden = (
     <StateBlock
       state="forbidden"
@@ -144,10 +149,13 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/demo-space" element={<DemoSpace />} />
-        <Route path="/ontology/graph" element={<GraphPage />} />
+        <Route path="/group" element={group} />
+        <Route path="/ontology/group" element={group} />
+        <Route path="/govern/federation" element={<GovernFederation />} />
+        <Route path="/ontology/graph" element={scope === 'local' ? <GraphPage /> : group} />
         <Route path="/ontology/objects" element={<ObjectWorkspace />} />
         <Route path="/ontology/objects/:id" element={<ObjectWorkspace />} />
-        <Route path="/ontology/catalog" element={<CatalogPage />} />
+        <Route path="/ontology/catalog" element={scope === 'local' ? <CatalogPage /> : group} />
         <Route path="/ontology/institution" element={<InstitutionPage />} />
         <Route path="/ontology/institution/common" element={<InstitutionPage publicPart />} />
         <Route path="/ontology/collections" element={<CollectionsPage />} />

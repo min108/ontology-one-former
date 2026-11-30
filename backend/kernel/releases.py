@@ -51,7 +51,7 @@ def _lock_release(conn: db.Connection, person: Principal, release_id: str) -> tu
     # commits a new head. FOR UPDATE OF m neither locks r nor creates such a view.
     row = conn.execute(
         "SELECT m.* FROM ont_modules m JOIN ont_releases r ON r.module_id=m.id "
-        "WHERE r.id=? AND m.module_type IN ('org_common','scenario') FOR UPDATE OF m",
+        "WHERE r.id=? AND m.module_type IN ('org_common','scenario','group_core') FOR UPDATE OF m",
         (release_id,),
     ).fetchone()
     if not row:
@@ -60,7 +60,7 @@ def _lock_release(conn: db.Connection, person: Principal, release_id: str) -> tu
 
 
 def _public_flow(conn: db.Connection, module: dict, release_id: str) -> None:
-    if module["status"] == "active" and module["module_type"] == "org_common":
+    if module["status"] == "active" and module["module_type"] in {"org_common", "group_core"}:
         return
     if module["status"] == "active" and module["module_type"] == "scenario":
         row = conn.execute(
