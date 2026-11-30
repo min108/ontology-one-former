@@ -5,7 +5,7 @@ import { useLocation } from 'react-router-dom';
 import { api as requestPageData } from '../../api/client';
 import { useSessionStore } from '../../state/session';
 import { terms } from '../../i18n/zh-CN';
-import { legacyBusinessSummary } from '@legacy/components/PageResultRestore';
+import { legacyBusinessSummary } from '@legacy/components/LegacyHarnessConversation';
 import { labels } from './model';
 import s from './Activity.module.css';
 const c = terms.labels;
