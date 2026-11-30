@@ -86,7 +86,7 @@ def expected(root: Path = ROOT) -> dict:
     for entry in json.loads((root / "semantic-baseline.json").read_text(encoding="utf-8")):
         for side in ("local", "standard"):
             row = entry[side]
-            raw = (root / "materials" / row["org"] / (row["source"] + ".md")).read_text(encoding="utf-8")
+            raw = (root / "materials" / ("demo-" + row["org"]) / (row["source"] + ".md")).read_text(encoding="utf-8")
             if row["term"] not in raw:
                 raise ValueError("语义差异缺少原始条款")
         facts[entry["fact"]] = entry

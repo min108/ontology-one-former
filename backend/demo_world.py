@@ -373,7 +373,7 @@ def build_institution(
     ):
         docs = {}
         with use_context(builder):
-            for path in sorted((pack.PACK / "materials" / org).glob("*.md")):
+            for path in sorted((pack.PACK / "materials" / tenant).glob("*.md")):
                 docs[path.stem] = pack._reference(org, path.stem, preserve=True)[0]
         if not demo_catalog.SCENES[org]:
             return

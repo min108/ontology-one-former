@@ -7,7 +7,7 @@ import os
 import tempfile
 import unittest
 from contextlib import closing
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from types import ModuleType
 
 from fastapi import HTTPException
@@ -39,6 +39,13 @@ class PackFiles(unittest.TestCase):
             rebuilt = Path(directory)
             generator.generate(rebuilt)
             self.assertEqual((root / "manifest.json").read_bytes(), (rebuilt / "manifest.json").read_bytes())
+            self.assertFalse(
+                any(
+                    PureWindowsPath(part).is_reserved()
+                    for file in rebuilt.rglob("*")
+                    for part in file.relative_to(rebuilt).parts
+                )
+            )
             expected = json.loads((root / "expected" / "ledger-facts.json").read_text(encoding="utf-8"))
             self.assertEqual(calculator.expected(rebuilt), expected)
             self.assertEqual(set(expected), {f"PF{i:02}" for i in range(1, 16)})
