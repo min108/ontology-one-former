@@ -8,6 +8,7 @@ import { sourceHref } from './shared';
 
 const copy = terms.labels;
 const origins = {
+  model: copy.r12_model_composed,
   source: copy.r4a1_legacy_origin_source,
   system: copy.r4a2_origin_system,
   editor: copy.r4a1_legacy_origin_editor,
@@ -31,7 +32,6 @@ export function GovernanceFacts({
       {showHeading && <h3>{copy.r4a1_legacy_facts}</h3>}
       <dl className={styles.stack}>
         {gates.fields.map((field) => {
-          const evidence = { ...field, quote: field.source_quote };
           return (
             <div key={field.key} className={styles.metadata} data-governance-field={field.key}>
               <dt>{field.label}</dt>
@@ -51,14 +51,24 @@ export function GovernanceFacts({
                     : origins[field.source]}
                   {field.confirmed_by ? ` · ${field.confirmed_by}` : ''}
                 </p>
-                {field.source_quote && (
-                  <blockquote className={styles.quote}>
-                    {isAnchoredEvidence(evidence) ? (
-                      <Link to={sourceHref(evidence, citingEntityId)}>{field.source_quote}</Link>
-                    ) : (
-                      field.source_quote
-                    )}
-                  </blockquote>
+                {(field.parts?.length ? field.parts : field.source_quote ? [field] : []).map(
+                  (part, index) => {
+                    const evidence = { ...part, quote: part.source_quote };
+                    return (
+                      <blockquote className={styles.quote} key={index}>
+                        {!!field.parts?.length && (
+                          <p>
+                            {part.value} · {origins[part.source]}
+                          </p>
+                        )}
+                        {isAnchoredEvidence(evidence) ? (
+                          <Link to={sourceHref(evidence, citingEntityId)}>{part.source_quote}</Link>
+                        ) : (
+                          part.source_quote
+                        )}
+                      </blockquote>
+                    );
+                  },
                 )}
               </dd>
             </div>

@@ -449,7 +449,13 @@ class Acceptance:
         response = self.client.post("/api/auth/login", json={"username": self.username, "password": self.password})
         require(response.status_code == 200, "LOGIN_FAILED")
         data = response.json()
-        require(not data["must_change_password"], "INITIAL_PASSWORD_STILL_BLOCKS")
+        version = json.loads((self.package / "runtime/manifest.json").read_text(encoding="utf-8"))[
+            "application_version"
+        ]
+        if version in {"0.5.0", "0.6.0", "0.7.0"}:
+            require(data["must_change_password"] is True, "OLD_INITIAL_PASSWORD_CHANGE_NOT_REQUIRED")
+        else:
+            require(data["must_change_password"] is False, "INITIAL_PASSWORD_STILL_BLOCKS")
         require(
             data["user"]["home_tenant_id"] == "hq" and data["user"]["role"] == "admin", "HEADQUARTERS_ADMIN_NOT_CREATED"
         )

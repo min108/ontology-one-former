@@ -23,7 +23,7 @@ FIELD_LABELS = {
     "outputs": "输出要求",
     "steps": "操作步骤",
 }
-SOURCES = {"source", "system", "editor", "batch_confirmation", "legacy", "missing"}
+SOURCES = {"model", "source", "system", "editor", "batch_confirmation", "legacy", "missing"}
 
 
 SOURCE_DETAILS = ("actor_id", "method", "confirmed_at", "material_id", "source_version", "anchor_id", "parts")

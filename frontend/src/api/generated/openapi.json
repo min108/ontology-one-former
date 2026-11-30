@@ -5574,6 +5574,7 @@
             "enum": [
               "source",
               "system",
+              "model",
               "editor",
               "batch_confirmation",
               "legacy",
@@ -6959,6 +6960,18 @@
       "MaterialSourcePage": {
         "additionalProperties": false,
         "properties": {
+          "context_after": {
+            "default": "",
+            "maxLength": 160,
+            "title": "Context After",
+            "type": "string"
+          },
+          "context_before": {
+            "default": "",
+            "maxLength": 160,
+            "title": "Context Before",
+            "type": "string"
+          },
           "locator": {
             "title": "Locator",
             "type": "string"
@@ -18179,6 +18192,69 @@
           }
         },
         "summary": "Test Model"
+      }
+    },
+    "/api/v2/system/operations": {
+      "get": {
+        "operationId": "operations_page_api_v2_system_operations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "",
+              "enum": [
+                "",
+                "queued",
+                "retry",
+                "running",
+                "completed",
+                "failed",
+                "cancelled"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Operations Page Api V2 System Operations Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Operations Page"
       }
     },
     "/api/v2/system/release": {

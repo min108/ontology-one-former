@@ -11,8 +11,11 @@ import {
   type SystemMetadata,
 } from '../shared';
 import styles from '../Admin.module.css';
+import TaskOperations from './TaskOperations';
+import { useManagementSession } from '../shared';
 
 export default function SystemPage() {
+  const { canManage } = useManagementSession();
   const metadata = useResource<SystemMetadata>('/v2/system/metadata');
   const health = useResource<unknown>('/health');
   const model = useResource<ModelStatus>('/v2/system/model');
@@ -65,6 +68,7 @@ export default function SystemPage() {
           <ResourceState error={model.error} reload={model.reload} />
         )}
       </section>
+      {canManage && <TaskOperations />}
       <FoldRow title={copy.admin_run_mode} summary={copy.admin_identity_label}>
         <dl className={styles.details}>
           <dt>{copy.admin_identity_label}</dt>

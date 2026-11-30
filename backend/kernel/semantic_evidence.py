@@ -146,8 +146,9 @@ def _field_refs(conn: db.Connection, scope: visibility.Scope, ident: str) -> lis
         fields = element_reads.published_fields(scope, entity, meta, fields)
     return [
         {**{key: field[key] for key in ("material_id", "source_version", "anchor_id")}, "quote": field["source_quote"]}
-        for field in fields
-        if field.get("source") == "source"
+        for projected in fields
+        for field in [projected, *projected.get("parts", [])]
+        if field.get("source") in {"source", "system"}
         and all(field.get(key) for key in ("material_id", "anchor_id", "source_version", "source_quote"))
     ]
 

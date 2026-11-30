@@ -2,8 +2,9 @@
 
 import json
 import os
+from typing import Literal
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query, Request
 from starlette.responses import FileResponse, Response
 
 from backend import skill_harness, system
@@ -158,3 +159,13 @@ def backups() -> BackupList:
         except (OSError, ValueError, RuntimeError):
             continue
     return BackupList(items=items)
+
+
+@router.get("/operations")
+def operations_page(
+    status: Literal["", "queued", "retry", "running", "completed", "failed", "cancelled"] = "",
+    page: int = Query(1, ge=1, le=100000),
+) -> dict:
+    from backend.infra.operations import queue
+
+    return queue(require_admin().principal, status, page)

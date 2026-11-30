@@ -28,6 +28,14 @@ def health():
     }
 
 
+@router.get("/api/ready")
+def ready():
+    from ...infra.operations import readiness
+
+    result = readiness()
+    return JSONResponse({"ready": result["ready"]}, status_code=200 if result["ready"] else 503)
+
+
 @router.get("/api/catalog")
 def catalog():
     with closing(connect()) as c, c:

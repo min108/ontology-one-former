@@ -577,7 +577,10 @@ async def worker_loop(stop=None, concurrency=None, *, agent_only=False):
 
     from .infra.scheduler import scheduler_loop
 
+    from .infra.operations import worker_heartbeat
+
     tasks = [asyncio.create_task(worker()) for _ in range(limit)]
+    tasks.append(asyncio.create_task(worker_heartbeat(stop, agent_only=agent_only)))
     if not agent_only:
         tasks.append(asyncio.create_task(scheduler_loop(stop)))
     try:

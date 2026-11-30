@@ -34,7 +34,7 @@ class GateField(StrictModel):
     label: str
     value: str
     parts: list[GateFieldPart] = Field(default_factory=list)
-    source: Literal["source", "system", "editor", "batch_confirmation", "legacy", "missing"]
+    source: Literal["source", "system", "model", "editor", "batch_confirmation", "legacy", "missing"]
     source_quote: str = ""
     method: Literal["selection"] | None = None
     actor_id: str = ""

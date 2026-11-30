@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Button } from 'antd';
-import { useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../../api/client';
 import type { MaterialSourcePage } from '../../api/generated/types';
 import { workspaceQueryKey } from '../../api/query';
@@ -63,7 +63,8 @@ export function MaterialReading({
     enabled: ready,
     gcTime: 0,
     refetchOnMount: 'always',
-    refetchOnWindowFocus: 'always',
+    staleTime: 15_000,
+    refetchOnWindowFocus: true,
     retry: false,
   });
   // A previously authorized page must not survive a permission check or replace a denied response.
@@ -73,6 +74,9 @@ export function MaterialReading({
       : undefined;
   const anchored = selectors.has('chunk_id') || selectors.has('anchor_id');
   const length = Array.from(page?.text ?? '').length;
+  const prefix = page?.context_before || '';
+  const suffix = page?.context_after || '';
+  const start = Array.from(prefix).length;
   const body = page ? (
     <section
       className={`${styles.card} ${styles.stack}`}
@@ -107,15 +111,32 @@ export function MaterialReading({
           </Button>
         </div>
       )}
-      <SourceViewer text={page.text} quote={anchored ? page.text : ''} start={0} end={length} />
+      <SourceViewer
+        text={prefix + page.text + suffix}
+        quote={anchored ? page.text : ''}
+        start={start}
+        end={start + length}
+      />
     </section>
   ) : (
-    <ResourceState
-      error={ready && query.error ? query.error.message : undefined}
-      reload={() => {
-        if (ready) void query.refetch();
-      }}
-    />
+    <>
+      <ResourceState
+        error={ready && query.error ? query.error.message : undefined}
+        reload={() => {
+          if (ready) void query.refetch();
+        }}
+      />
+      {ready && query.isError && (sourceVersion || anchored) && (
+        <div className={styles.actions}>
+          {selectors.has('citing_entity_id') && (
+            <Link to={'/ontology/elements/' + encodeURIComponent(selectors.get('citing_entity_id')!)}>
+              {copy.r12_return_citation}
+            </Link>
+          )}
+          <Link to={'/materials/' + encodeURIComponent(id) + '?tab=source'}>{copy.r12_current_original}</Link>
+        </div>
+      )}
+    </>
   );
   return inline ? (
     body

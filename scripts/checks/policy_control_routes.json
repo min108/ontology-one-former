@@ -5,6 +5,11 @@
     "reason": "Public health endpoint; no business data."
   },
   {
+    "method": "GET",
+    "path": "/api/ready",
+    "reason": "Public availability bit only. Detailed subsystem state requires an administrator."
+  },
+  {
     "method": "POST",
     "path": "/api/auth/login",
     "reason": "Existing 0.7.0 control endpoint: session/CSRF middleware plus endpoint authorization; exact registration only."

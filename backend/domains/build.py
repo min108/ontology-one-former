@@ -1362,6 +1362,12 @@ def candidate_field_sources(candidate: dict) -> dict:
                     for part in value["parts"]
                     if isinstance(part, dict) and part.get("origin") in {"source", "system"} and part.get("value")
                 ]
+    if candidate.get("extraction_mode") == "online":
+        hashes = candidate.get("model_field_hashes") or {}
+        for key in allowed - set(sources):
+            value = candidate.get(key)
+            if isinstance(value, str) and value and hashes.get(key) == hashlib.sha256(value.encode()).hexdigest():
+                sources[key] = {"source": "model"}
     return sources
 
 

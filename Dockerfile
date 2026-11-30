@@ -17,9 +17,11 @@ RUN --mount=type=secret,id=proxy_ca \
     if [ -f /run/secrets/proxy_ca ]; then export PIP_CERT=/run/secrets/proxy_ca; fi; \
     pip install --no-cache-dir -r requirements.txt
 RUN groupadd --gid 10001 ontology && useradd --uid 10001 --gid ontology --no-create-home ontology \
-    && mkdir -p /app/data && chown ontology:ontology /app/data
+    && install -d -m 0700 -o 10001 -g 10001 /app/data /app/backups
 COPY backend/ ./backend/
 COPY migrations/ ./migrations/
+COPY demo/packs/group-demo/ ./demo/packs/group-demo/
+COPY terms/ ./terms/
 COPY scripts/ ./scripts/
 COPY ops/ ./ops/
 COPY tests/ ./tests/

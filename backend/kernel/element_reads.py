@@ -193,7 +193,7 @@ def published_fields(scope: visibility.Scope, entity: dict, meta: dict, fields: 
         del values["subjects"]
         values.update({"subject:" + ident: title for ident, title in subjects.items()})
     published = []
-    anchored = {}
+    anchored = []
     for key, value in values.items():
         subject_id = key.removeprefix("subject:") if key.startswith("subject:") else None
         field = {
@@ -205,27 +205,31 @@ def published_fields(scope: visibility.Scope, entity: dict, meta: dict, fields: 
         }
         record = provenance.get(key, {})
         if value and record.get("value") == value:
-            if record["source"] in {"system", "editor", "batch_confirmation"}:
+            if record["source"] in {"system", "editor", "batch_confirmation", "model"}:
                 field["source"] = record["source"]
-            elif record["source"] == "source" and all(
-                record.get(k) for k in ("material_id", "source_version", "anchor_id")
-            ):
-                anchored[key] = record
+            for ref, is_part in [(record, False), *((part, True) for part in record.get("parts", []))]:
+                if ref.get("source") in {"system", "source"} and all(
+                    ref.get(k) for k in ("material_id", "source_version", "anchor_id", "source_quote")
+                ):
+                    anchored.append((field, ref, is_part))
         published.append(field)
-    material_ids = {r["material_id"] for r in anchored.values()}
+    material_ids = {ref["material_id"] for _, ref, _ in anchored}
     allowed = visibility.visible_entities(scope.connection, material_ids, scope=scope)
     if entity["status"] == "published":
         from backend.kernel.semantic_evidence import citation_materials
 
         allowed.update(citation_materials(scope.connection, scope, material_ids - allowed.keys()))
-    for field in published:
-        record = anchored.get(field["key"])
-        if not record or allowed.get(record["material_id"], {}).get("kind") != "material":
+    for field, record, is_part in anchored:
+        if allowed.get(record["material_id"], {}).get("kind") != "material":
             continue
         binding = {key: record[key] for key in ("material_id", "source_version", "anchor_id")}
-        anchor = saved_anchor(scope.connection, record["material_id"], {**binding, "quote": record.get("source_quote")})
+        anchor = saved_anchor(scope.connection, record["material_id"], {**binding, "quote": record["source_quote"]})
         if anchor:
-            field.update(binding, source="source", source_quote=anchor["quote"])
+            safe = {**binding, "source": record["source"], "source_quote": anchor["quote"]}
+            if is_part:
+                field.setdefault("parts", []).append({**safe, "value": record["value"]})
+            else:
+                field.update(safe)
     return published
 
 

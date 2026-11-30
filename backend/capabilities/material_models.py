@@ -31,3 +31,5 @@ class MaterialSourcePage(StrictModel):
     text: str = Field(max_length=PAGE_CHARACTERS)
     offset: int = Field(ge=0)
     total: int = Field(ge=0)
+    context_before: str = Field(default="", max_length=160, exclude_if=lambda v: not v)
+    context_after: str = Field(default="", max_length=160, exclude_if=lambda v: not v)

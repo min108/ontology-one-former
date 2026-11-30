@@ -21,7 +21,8 @@ class AssemblyTests(unittest.TestCase):
             for method in methods
             if path.startswith("/api/") and not path.startswith("/api/v2/")
         )
-        self.assertEqual(actual, CONTRACT["routes"])
+        intranet_routes = [["GET", "/api/auth/oidc/start"], ["GET", "/api/auth/oidc/callback"], ["GET", "/api/ready"]]
+        self.assertEqual(actual, sorted([*CONTRACT["routes"], *intranet_routes]))
 
     def test_no_inline_handlers_or_sql(self) -> None:
         tree = ast.parse((BASE / "backend/main.py").read_text())

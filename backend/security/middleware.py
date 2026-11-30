@@ -30,6 +30,7 @@ SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 PUBLIC = frozenset(
     {
         ("GET", "/api/health"),
+        ("GET", "/api/ready"),
         ("HEAD", "/api/health"),
         ("POST", "/api/auth/login"),
         ("GET", "/api/auth/oidc"),

@@ -614,7 +614,11 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
                     type="warning"
                     title={copy.r3_main_needs_confirm}
                     description={
-                      current.rationale || current.validation.issues?.join('；') || copy.r3_main_review_source
+                      current.rationale ||
+                      current.validation.issues
+                        ?.map((reason) => reason.replace(/[。；;]+$/u, ''))
+                        .join('；') ||
+                      copy.r3_main_review_source
                     }
                   />
                 )
@@ -623,7 +627,7 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
                 <Alert type="warning" title={copy.r4a1_ambiguous_facts} />
               )}
               {!!current.gates?.fields?.length && (
-                <FoldRow title={copy.r4a1_legacy_facts} summary={null}>
+                <FoldRow title={copy.r4a1_legacy_facts} summary={null} defaultOpen>
                   <GovernanceFacts gates={current.gates} showHeading={false} />
                 </FoldRow>
               )}

@@ -9,7 +9,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from bundle import make_manifest, snapshot_source, verify_manifest, verify_source_locks
+from bundle import SOURCE_ROOTS, make_manifest, snapshot_source, verify_manifest, verify_source_locks
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -35,6 +35,9 @@ def main() -> int:
         type=Path,
         help="Reuse a verified bundle only when dependency locks and tool Dockerfile are unchanged",
     )
+    parser.add_argument(
+        "--deployment", action="store_true", help="Build and export runnable service images and offline site commands"
+    )
     args = parser.parse_args()
     source_changes = run(
         [
@@ -45,15 +48,7 @@ def main() -> int:
             "--porcelain",
             "--untracked-files=all",
             "--",
-            "backend",
-            "frontend",
-            "scripts",
-            "ops",
-            "migrations",
-            "demo/packs/group-demo",
-            "terms",
-            "VERSION",
-            "requirements.txt",
+            *SOURCE_ROOTS,
         ]
     )
     if source_changes:
@@ -64,7 +59,8 @@ def main() -> int:
     output.mkdir(parents=True, exist_ok=True)
     if args.reuse_dependencies:
         previous = args.reuse_dependencies.resolve()
-        images = verify_manifest(previous)["images"]
+        previous_images = verify_manifest(previous)["images"]
+        images = {key: previous_images[key] for key in ("runner", "mysql")}
         verify_source_locks(previous, ROOT)
     else:
         subprocess.run(
@@ -84,7 +80,6 @@ def main() -> int:
             name: run(["docker", "image", "inspect", "--format", "{{.Id}}", tag])
             for name, tag in {"runner": "ontology-offline-tools:r1", "mysql": "mysql:8.4"}.items()
         }
-    (output / "images.json").write_text(json.dumps(images, indent=2) + "\n")
     snapshot_source(ROOT, output / "source.tar")
     (output / "source.json").write_text(
         json.dumps(
@@ -131,7 +126,37 @@ def main() -> int:
             ],
             check=True,
         )
-    if args.export_images:
+    if args.deployment:
+        # Use only the previously verified local tool image and locked dependencies.
+        tag = "ontology-offline-tools:" + images["runner"].removeprefix("sha256:")[:16]
+        subprocess.run(["docker", "tag", images["runner"], tag], check=True)
+        source = json.loads((output / "source.json").read_text())
+        app_tag = "ontology-one:" + source["version"] + "-" + source["commit"][:12]
+        subprocess.run(
+            [
+                "docker",
+                "build",
+                "--network=none",
+                "--pull=false",
+                "--build-arg",
+                "OFFLINE_TOOLS=" + tag,
+                "--build-arg",
+                "ONTOLOGY_REVISION=" + source["commit"],
+                "-f",
+                str(ROOT / "ops/offline/Runtime.Dockerfile"),
+                "-t",
+                app_tag,
+                str(output),
+            ],
+            check=True,
+        )
+        images["app"] = run(["docker", "image", "inspect", "--format", "{{.Id}}", app_tag])
+        for name in ("deploy.py", "bundle.py"):
+            shutil.copyfile(ROOT / "ops/offline" / name, output / name)
+        shutil.copyfile(ROOT / "docker-compose.yml", output / "docker-compose.yml")
+        shutil.copyfile(ROOT / "docs/INTRANET.md", output / "INTRANET.md")
+    (output / "images.json").write_text(json.dumps(images, indent=2) + "\n")
+    if args.export_images or args.deployment:
         subprocess.run(["docker", "save", "-o", str(output / "images.tar"), *images.values()], check=True)
     make_manifest(output, images)
     print(f"Offline bundle prepared: {output}")

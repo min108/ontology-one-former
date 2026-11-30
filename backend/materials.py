@@ -1549,6 +1549,12 @@ async def online_candidates(
                 "conditions": [str(v) for v in entry.get("conditions", [])],
                 "questions": [str(v) for v in entry.get("questions", [])],
                 "status": "pending",
+                # Only persisted model output, compared to the current value, can receive this origin later.
+                "model_field_hashes": {
+                    key: hashlib.sha256(entry[key].encode()).hexdigest()
+                    for key in ("definition", "scope", "unit", "grain", "boundary", "exceptions", "content")
+                    if isinstance(entry.get(key), str) and entry[key].strip()
+                },
                 "extraction_mode": "online",
                 "extraction_label": "AI辅助识读 · 待人工核对",
                 "created_at": now(),
@@ -2033,6 +2039,13 @@ def adopt_candidate_in_transaction(conn, material_id: str, candidate_id: str):
         },
         contributors=candidate_authors(candidate),
     )
+    from .domains.build import candidate_field_sources
+    from .kernel import gates
+
+    sources = candidate_field_sources(candidate)
+    if sources:
+        saved = entity_dict(conn.execute("SELECT * FROM entities WHERE id=?", (asset_id,)).fetchone())
+        gates.record_field_sources(conn, saved, sources)
     conn.execute(
         "INSERT INTO relations(id,source,target,type,label,status,payload) VALUES(?,?,?,?,?,?,?)",
         (

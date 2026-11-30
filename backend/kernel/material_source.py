@@ -51,6 +51,7 @@ def read_page(
         f"SELECT e.id,e.title,e.status FROM entities e WHERE {where} AND e.id=? AND e.kind='material'",
         (*params, material_id),
     ).fetchone()
+    full_access = material is not None
     if not material and citing_entity_id and (anchor_id or chunk_id):
         from backend.kernel.semantic_evidence import citation_materials
 
@@ -77,6 +78,21 @@ def read_page(
             "text": anchor["quote"][offset : offset + PAGE_CHARACTERS],
             "total": anchor["end"] - anchor["start"],
         }
+        # The exception for a published citation grants only the bound quotation.
+        # Adjacent text belongs to the complete current original and requires its own authorization.
+        if full_access and not scope.external_tool:
+            context = conn.execute(
+                "SELECT SUBSTRING(text,GREATEST(1,?-159),LEAST(160,?)) AS before_text,"
+                "SUBSTRING(text,?+1,160) AS after_text FROM source_versions WHERE material_id=? AND id=? "
+                "AND id=(SELECT v.id FROM source_versions v WHERE v.material_id=? ORDER BY v.version DESC LIMIT 1) "
+                "AND sha256=SHA2(text,256)",
+                (anchor["start"], anchor["start"], anchor["end"], material_id, anchor["source_version"], material_id),
+            ).fetchone()
+            if context:
+                if offset == 0:
+                    page["context_before"] = context["before_text"]
+                if offset + len(page["text"]) == page["total"]:
+                    page["context_after"] = context["after_text"]
     else:
         page = _current_page(conn, material_id, source_version, offset)
     if offset > page["total"]:

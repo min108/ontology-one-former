@@ -1,0 +1,523 @@
+{
+  "element": {
+    "impact": "要素内容、元数据及其版本的作者进入当前编辑期，审核决定须排除历任编辑及提交人。",
+    "regressions": [
+      "tests/r4/test_a1_review.py::ReviewHTTP::test_legacy_edit_submit_keeps_all_authors_out_of_review",
+      "tests/r4a2/test_editor_history.py::EditorHistoryHTTP::test_unpublished_archive_and_revision_keep_authors_until_next_release"
+    ],
+    "entries": [
+      "api PATCH /api/entities/{eid} backend.api.v1.core.edit",
+      "api POST /api/entities backend.api.v1.core.create",
+      "api POST /api/entities/{eid}/restore backend.api.v1.core.restore_entity",
+      "capability element.archive state_change backend.capabilities.kernel.archive_element",
+      "capability element.create_draft write_draft backend.capabilities.kernel.create_draft",
+      "capability element.discard_draft write_draft backend.capabilities.kernel.discard_draft",
+      "capability element.restore_version write_draft backend.capabilities.kernel.restore_version",
+      "capability element.start_revision write_draft backend.capabilities.kernel.start_revision",
+      "capability element.submit_draft state_change backend.capabilities.kernel.submit_draft",
+      "capability element.update_draft write_draft backend.capabilities.kernel.update_draft"
+    ]
+  },
+  "gate": {
+    "impact": "提交、豁免、退回与发布逐项校验对象、版本、实名权限及独立性。",
+    "regressions": [
+      "tests/r4/test_gate_workflows.py::GateWorkflowsMySQL::test_submit_review_publish_block_in_legacy_and_capability_paths",
+      "tests/r4/test_gate_workflows.py::GateWorkflowsMySQL::test_metadata_editor_cannot_waive_or_review_another_persons_submission"
+    ],
+    "entries": [
+      "api POST /api/entities/{eid}/action backend.api.v1.core.action",
+      "api POST /api/v2/reviews/{id}:decide backend.api.v2.build.decide_review",
+      "capability quality.waive_gates write_draft backend.capabilities.kernel.waive_gates",
+      "capability review.decide state_change backend.capabilities.reviews.decide_review",
+      "capability review.mapping_decide state_change backend.capabilities.review_work.decide"
+    ]
+  },
+  "relation": {
+    "impact": "关系状态和两端可见性受控。新提议记录作者，采纳与排除由获授权的人决定。",
+    "regressions": [
+      "tests/r4/test_relations.py::RelationsMySQL::test_candidate_proposal_and_review_persist",
+      "tests/r4a2/test_editor_history.py::EditorHistoryHTTP::test_relation_proposals_on_a_released_item_open_and_keep_one_new_period"
+    ],
+    "entries": [
+      "api PATCH /api/relations/{rid} backend.api.v1.core.confirm_relation",
+      "api POST /api/placement/{asset_id}/confirm backend.placement.confirm",
+      "api POST /api/placement/{asset_id}/suggest backend.placement.suggest",
+      "capability relation.decide state_change backend.capabilities.relations.decide",
+      "capability relation.propose propose backend.capabilities.relations.propose"
+    ]
+  },
+  "facts": {
+    "impact": "保存条目和文件级事实、批量确认与采纳会影响正式草稿。实名贡献记录随采纳传递。",
+    "regressions": [
+      "tests/r2/test_build.py::BuildMySQL::test_content_editor_survives_another_person_accepting_and_submitting",
+      "tests/r4a2/test_source_workflow.py::SourceWorkflow::test_selection_rechecks_immutable_quotes_and_survives_bulk_and_adoption"
+    ],
+    "entries": [
+      "api POST /api/v2/changesets/{id}/facts:confirm backend.api.v2.build.confirm_facts",
+      "api POST /api/v2/changesets/{id}/items:bulk-decide backend.api.v2.build.decide_items",
+      "api POST /api/v2/changesets/{id}/sources:retain backend.api.v2.build.retain_source",
+      "api POST /api/v2/changesets/{id}:apply backend.api.v2.build.apply",
+      "api POST /api/v2/changesets/{id}:apply-and-submit backend.api.v2.build.submit",
+      "capability changeset.apply write_draft backend.capabilities.build.apply",
+      "capability changeset.apply_and_submit write_draft backend.capabilities.build.apply_and_submit",
+      "capability changeset.confirm_facts write_draft backend.capabilities.build.confirm_facts",
+      "capability changeset.decide_items write_draft backend.capabilities.build.decide_items",
+      "capability changeset.retain_source write_draft backend.capabilities.build.retain_source",
+      "capability changeset.set_state state_change backend.capabilities.construction.changeset_state"
+    ]
+  },
+  "material": {
+    "impact": "材料、阅读版本、原文锚点和中间候选属于原机构。正式采纳时携带原文与候选贡献者。",
+    "regressions": [
+      "tests/r4a2/test_source_workflow.py::SourceWorkflow::test_selection_rechecks_immutable_quotes_and_survives_bulk_and_adoption",
+      "tests/r4a2/test_changeset_guards.py::ChangesetWriteGuards::test_foreign_tenant_cannot_confirm_apply_submit_or_discard_a_real_proposal"
+    ],
+    "entries": [
+      "api PATCH /api/materials/{material_id}/candidates/{candidate_id} backend.materials.edit_candidate",
+      "api POST /api/materials/upload backend.materials.upload_material",
+      "api POST /api/materials/{material_id}/candidates/merge backend.materials.merge_candidates",
+      "api POST /api/materials/{material_id}/candidates/{candidate_id}/adopt backend.materials.adopt_candidate",
+      "api POST /api/materials/{material_id}/extract backend.materials.extract_material",
+      "api POST /api/materials/{material_id}/reading/ai backend.materials.reading_ai",
+      "api POST /api/materials/{material_id}/reading/apply backend.materials.reading_apply",
+      "api POST /api/materials/{material_id}/reading/confirm backend.materials.reading_confirm",
+      "api POST /api/materials/{material_id}/reading/discard-suggestions backend.materials.reading_discard_suggestions",
+      "api POST /api/materials/{material_id}/reading/operation backend.materials.reading_operation",
+      "api POST /api/materials/{material_id}/segment-confirm backend.materials.segment_confirm",
+      "api POST /api/materials/{material_id}/segment-preview backend.materials.segment_preview",
+      "api POST /api/v2/sources/upload backend.api.v2.sources.upload_file",
+      "capability source.upload write_draft backend.capabilities.construction.upload"
+    ]
+  },
+  "recipe": {
+    "impact": "配方启动、重试和取消只作用于已授权原件和本机构检查点。",
+    "regressions": [
+      "tests/r6/test_ledger_flow.py::LedgerFlow::test_material_checkpoint_can_resume_and_a_proposal_can_reopen"
+    ],
+    "entries": [
+      "api POST /api/v2/recipes backend.api.v2.build.start_recipe",
+      "capability recipe.cancel state_change backend.capabilities.construction.cancel_recipe",
+      "capability recipe.resume write_draft backend.capabilities.construction.resume_recipe",
+      "capability recipe.start write_draft backend.capabilities.build.recipe_start"
+    ]
+  },
+  "knowledge": {
+    "impact": "知识草稿与候选的分拆、合并、修改和采纳，必须保留原作者与中间编辑。",
+    "regressions": [
+      "tests/r4a2/test_experience_reviewers.py::ExperienceReviewers::test_merge_carries_secondary_writers_and_generic_restore_cannot_rewrite_them"
+    ],
+    "entries": [
+      "api PATCH /api/experience/{session_id}/draft backend.experience.edit_draft",
+      "api POST /api/experience/import backend.experience.import_record",
+      "api POST /api/experience/sessions backend.experience.create_session",
+      "api POST /api/experience/{session_id}/adopt backend.experience.adopt_draft",
+      "api POST /api/experience/{session_id}/analyze backend.experience.analyze_record",
+      "api POST /api/experience/{session_id}/candidates/{candidate_id}/review backend.experience.review_record_candidate",
+      "api POST /api/experience/{session_id}/candidates/{candidate_id}/updates/{update_id} backend.experience.accept_analysis_update",
+      "api POST /api/experience/{session_id}/draft backend.experience.build_draft",
+      "api POST /api/experience/{session_id}/proposals backend.experience.propose_revision",
+      "api POST /api/experience/{session_id}/proposals/{proposal_id}/decision backend.experience.decide_proposal",
+      "api POST /api/experience/{session_id}/question backend.experience.retry_question",
+      "api POST /api/experience/{session_id}/turns backend.experience.add_turn"
+    ]
+  },
+  "skill": {
+    "impact": "技能和技能包由版本化工作台处理，实名测试证明与独立发布同时生效。",
+    "regressions": [
+      "tests/r4/test_a1_specialized_review.py::SpecializedReviewHTTP::test_skill_original_and_intermediate_editors_cannot_review_and_proof_stays_required",
+      "tests/r8/test_guided_flow.py::GuidedConstruction::test_contract_skill_edit_test_explain_and_zip_round_trip"
+    ],
+    "entries": [
+      "api POST /api/skills backend.skills.create_skill",
+      "api POST /api/skills/import backend.skills.import_skill",
+      "api POST /api/skills/{ident}/action backend.skills.skill_action",
+      "api POST /api/skills/{ident}/assist backend.skills.assist_skill",
+      "api POST /api/skills/{ident}/test backend.skills.test_skill",
+      "api POST /api/skills/{ident}/validate backend.skills.validate_skill",
+      "api PUT /api/skills/{ident} backend.skills.save_skill",
+      "capability skill.draft write_draft backend.capabilities.workbenches.draft",
+      "capability skill.import_package write_draft backend.capabilities.workbenches.import_zip",
+      "capability skill.repair state_change backend.capabilities.workbenches.repair",
+      "capability skill.test state_change backend.capabilities.workbenches.test_package"
+    ]
+  },
+  "authority": {
+    "impact": "权责规范、涉及人员和派生草稿受专门权限及作者历史保护。",
+    "regressions": [
+      "tests/r4/test_a1_specialized_review.py::SpecializedReviewHTTP::test_authority_original_and_intermediate_editors_cannot_review"
+    ],
+    "entries": [
+      "api POST /api/authority/assets backend.authority.create_asset",
+      "api POST /api/authority/assist backend.authority.assist",
+      "api POST /api/authority/people backend.authority.create_person",
+      "api PUT /api/authority/assets/{eid} backend.authority.update_asset",
+      "capability authority.draft state_change backend.capabilities.workbenches.authority_save"
+    ]
+  },
+  "catalog": {
+    "impact": "专栏与成员属于本机构，版本与可见范围应与原资产一致。",
+    "regressions": [
+      "tests/r4b/test_release_actions.py::ReleaseActionsHTTP::test_capabilities_apply_six_roles_resource_ownership_and_tenant_scope"
+    ],
+    "entries": [
+      "api POST /api/knowledge/collections backend.asset_catalog.create_collection",
+      "api POST /api/knowledge/collections/{cid}/members backend.asset_catalog.manage_member",
+      "capability collection.create state_change backend.capabilities.collections.create_shelf",
+      "capability collection.manage_member state_change backend.capabilities.collections.change_member"
+    ]
+  },
+  "dataset": {
+    "impact": "原件、行粒度、列映射和发布均使用机构内台账，绑定从确认列到独立决定。",
+    "regressions": [
+      "tests/r6/test_ledger_flow.py::LedgerFlow::test_actual_upload_original_rows_three_states_and_published_mapping",
+      "tests/r5/test_object_flow.py::ObjectFlow::test_confirmed_columns_to_reviewed_binding_rule_and_amount"
+    ],
+    "entries": [
+      "api POST /api/datasets/upload backend.datasets.upload_dataset",
+      "api POST /api/datasets/{dataset_id}/dictionary-drafts backend.datasets.create_dictionary_draft",
+      "api POST /api/datasets/{dataset_id}/mapping-preview backend.datasets.preview_mapping",
+      "api POST /api/datasets/{dataset_id}/mapping-recognize backend.datasets.recognize_mappings",
+      "api POST /api/datasets/{dataset_id}/publish backend.datasets.publish_dataset",
+      "api PUT /api/datasets/{dataset_id}/mappings backend.datasets.save_mappings",
+      "api PUT /api/datasets/{dataset_id}/sheets/{sheet_name}/grain backend.datasets.set_grain",
+      "capability binding.decide state_change backend.capabilities.objects.decide",
+      "capability binding.save_draft write_draft backend.capabilities.objects.save",
+      "capability binding.submit state_change backend.capabilities.objects.submit",
+      "capability binding.validate write_draft backend.capabilities.objects.validate",
+      "capability dataset.confirm_column write_draft backend.capabilities.construction.save_column",
+      "capability dataset.confirm_grain write_draft backend.capabilities.construction.grain",
+      "capability dataset.match_columns write_draft backend.capabilities.construction.match",
+      "capability dataset.publish state_change backend.capabilities.construction.publish"
+    ]
+  },
+  "import": {
+    "impact": "Excel 编制人及新增关联写回同一工作区，并在所影响的源要素上留痕。",
+    "regressions": [
+      "tests/r4a2/test_editor_history.py::EditorHistoryHTTP::test_excel_resolves_a_predeclared_link_and_records_the_uploader_on_its_source"
+    ],
+    "entries": [
+      "api POST /api/asset-import/{kind} backend.asset_import.import_assets"
+    ]
+  },
+  "scenario": {
+    "impact": "场景、事项和任务按负责人或成员职责流转，里程碑和已交材料记录提交人。",
+    "regressions": [
+      "tests/r6/test_scenario_flow.py::ScenarioFlow::test_manual_dossier_from_proposition_to_followup",
+      "tests/r8/test_guided_flow.py::GuidedConstruction::test_previously_accepted_scene_freezes_reused_object_and_requires_another_reviewer"
+    ],
+    "entries": [
+      "api PATCH /api/projects/{pid}/workspace backend.projects.edit_project",
+      "api PATCH /api/special-projects/{pid}/candidates/{cid} backend.special_projects.edit_candidate",
+      "api PATCH /api/special-projects/{pid}/evidence/{eid} backend.special_projects.review_evidence",
+      "api PATCH /api/special-projects/{pid}/matters/{mid} backend.special_projects.update_matter",
+      "api PATCH /api/special-projects/{pid}/scope backend.special_projects.edit_scope",
+      "api PATCH /api/tasks/{tid}/workspace backend.projects.edit_task",
+      "api PATCH /api/work/{eid}/objects/{rid} backend.projects.edit_object",
+      "api POST /api/impact/review-tasks backend.impact.create_review_tasks",
+      "api POST /api/projects/{pid}/action backend.projects.project_action_endpoint",
+      "api POST /api/projects/{pid}/plan backend.projects.suggest_plan",
+      "api POST /api/projects/{pid}/tasks backend.projects.create_task",
+      "api POST /api/special-projects backend.special_projects.create_project",
+      "api POST /api/special-projects/{pid}/candidates backend.special_projects.create_candidate",
+      "api POST /api/special-projects/{pid}/candidates/{cid}/review backend.special_projects.review_candidate",
+      "api POST /api/special-projects/{pid}/deliveries backend.special_projects.create_delivery",
+      "api POST /api/special-projects/{pid}/evidence backend.special_projects.create_evidence",
+      "api POST /api/special-projects/{pid}/materials backend.special_projects.register_materials",
+      "api POST /api/special-projects/{pid}/matters backend.special_projects.create_matter",
+      "api POST /api/special-projects/{pid}/refinements backend.special_projects.start_refinement",
+      "api POST /api/tasks/{tid}/action backend.projects.task_action_endpoint",
+      "api POST /api/work/{eid}/objects backend.projects.link_object",
+      "capability object.adopt_properties state_change backend.capabilities.workbenches.adopt",
+      "capability scenario.advance state_change backend.capabilities.scenarios.advance",
+      "capability scenario.ask_answer state_change backend.capabilities.guidance.answer",
+      "capability scenario.ask_draft write_draft backend.capabilities.guidance.draft",
+      "capability scenario.ask_extend state_change backend.capabilities.guidance.extend",
+      "capability scenario.ask_forward state_change backend.capabilities.guidance.forward",
+      "capability scenario.ask_send state_change backend.capabilities.guidance.send",
+      "capability scenario.ask_withdraw state_change backend.capabilities.guidance.withdraw",
+      "capability scenario.decide state_change backend.capabilities.scenarios.decide",
+      "capability scenario.followup_save write_draft backend.capabilities.scenarios.followup",
+      "capability scenario.guide_record write_draft backend.capabilities.guidance.record",
+      "capability scenario.leave write_draft backend.capabilities.scenarios.leave",
+      "capability scenario.member_invite state_change backend.capabilities.scenarios.invite",
+      "capability scenario.member_remove state_change backend.capabilities.scenarios.remove",
+      "capability scenario.merge_reopen state_change backend.capabilities.guidance.reopen",
+      "capability scenario.merge_submit state_change backend.capabilities.guidance.submit",
+      "capability scenario.migrate_project state_change backend.capabilities.scenarios.migrate_project",
+      "capability scenario.open_item_save write_draft backend.capabilities.scenarios.save_open_item",
+      "capability scenario.owner_transfer state_change backend.capabilities.scenarios.transfer",
+      "capability scenario.panorama_update write_draft backend.capabilities.scenarios.panorama",
+      "capability scenario.problem_save write_draft backend.capabilities.scenarios.problem",
+      "capability scenario.propose write_draft backend.capabilities.scenarios.propose",
+      "capability scenario.record_acceptance state_change backend.capabilities.scenarios.acceptance",
+      "capability scenario.ref_add write_draft backend.capabilities.scenarios.ref_add",
+      "capability scenario.requirement_update write_draft backend.capabilities.guidance.update",
+      "capability scenario.save write_draft backend.capabilities.scenarios.save",
+      "capability scenario.statement_withdraw state_change backend.capabilities.guidance.retract",
+      "capability scenario.task_act state_change backend.capabilities.scenarios.act_task",
+      "capability scenario.task_create write_draft backend.capabilities.scenarios.new_task",
+      "capability scenario.task_decide state_change backend.capabilities.scenarios.review_task",
+      "capability scenario.task_link write_draft backend.capabilities.scenarios.task_link",
+      "capability scenario.task_save write_draft backend.capabilities.scenarios.save_task",
+      "capability scenario.usage_save write_draft backend.capabilities.scenarios.usage"
+    ]
+  },
+  "interview": {
+    "impact": "咨询答复与访谈原话保留人员、场景和可见范围。形成草稿后进入独立审核。",
+    "regressions": [
+      "tests/r8/test_guided_flow.py::GuidedConstruction::test_consultation_is_signed_and_scenario_assistant_cannot_switch_target",
+      "tests/r8/test_guided_flow.py::GuidedConstruction::test_interview_anchors_three_points_and_reads_the_same_changeset"
+    ],
+    "entries": [
+      "capability interview.finish write_draft backend.capabilities.workbenches.finish",
+      "capability interview.record write_draft backend.capabilities.workbenches.record"
+    ]
+  },
+  "source": {
+    "impact": "外部数据接入使用独立访问授权，映射修改与审定职责分开。",
+    "regressions": [
+      "tests/test_sources.py::Core::test_reviewer_separation_and_states",
+      "tests/test_applications.py::ApplicationsTest::test_source_acl_intersection_never_grants_manage"
+    ],
+    "entries": [
+      "api PATCH /api/sources/{source_id} backend.sources.patch_source",
+      "api POST /api/sources backend.sources.create_source",
+      "api POST /api/sources/{source_id}/discover backend.sources.discover_source",
+      "api POST /api/sources/{source_id}/mappings backend.sources.create_mapping",
+      "api POST /api/sources/{source_id}/mappings/{mapping_id}/action backend.sources.mapping_action",
+      "api POST /api/sources/{source_id}/mappings/{mapping_id}/query backend.sources.query_mapping",
+      "api PUT /api/sources/{source_id}/grants backend.sources.set_grant",
+      "api PUT /api/sources/{source_id}/mappings/{mapping_id} backend.sources.update_mapping"
+    ]
+  },
+  "agent": {
+    "impact": "会话、附件、工具确认和报告均重新绑定请求者及机构，确认不得重复执行。",
+    "regressions": [
+      "tests/r7/test_agent_runs.py::AssistantRuns::test_confirmation_is_frozen_encrypted_and_replayed_exactly_once",
+      "tests/r7/test_agent_runs.py::AssistantRuns::test_private_routes_denials_and_frozen_decline"
+    ],
+    "entries": [
+      "agent DELETE /api/agent/sessions/{ident} backend.agent_service.delete",
+      "agent POST /api/agent/sessions backend.agent_service.create_session",
+      "agent POST /api/agent/sessions/{ident}/runs/{run_id}/cancel backend.agent_service.cancel",
+      "agent POST /api/agent/sessions/{ident}/runs/{run_id}/report backend.agent_service.report",
+      "agent POST /api/agent/sessions/{ident}/turns backend.agent_service.turn",
+      "api DELETE /api/agent/{path:path} backend.agent_proxy.proxy",
+      "api PATCH /api/v2/agent/conversations/{cid} backend.api.v2.agent.rename",
+      "api POST /api/agent/{path:path} backend.agent_proxy.proxy",
+      "api POST /api/v2/agent/cancel backend.api.v2.agent.cancel",
+      "api POST /api/v2/agent/conversations backend.api.v2.agent.create",
+      "api POST /api/v2/agent/conversations/{cid}/archive backend.api.v2.agent.archive",
+      "api POST /api/v2/agent/conversations/{cid}/attachments backend.api.v2.agent.attach",
+      "api POST /api/v2/agent/conversations/{cid}/erase backend.api.v2.agent.erase",
+      "api POST /api/v2/agent/decisions backend.api.v2.agent.decide",
+      "api POST /api/v2/agent/turns backend.api.v2.agent.post",
+      "capability attachment.promote write_draft backend.capabilities.assistant.promote"
+    ]
+  },
+  "harness": {
+    "impact": "代理子服务仅接受已验证的调用，恢复、取消或处理工作前重新核定数据范围。",
+    "regressions": [
+      "tests/test_harness_legacy_runs.py::LegacyRunSecurityTests::test_review_role_cannot_launch_build_operation_through_generic_route",
+      "tests/test_harness_legacy_runs.py::LegacyRunSecurityTests::test_foreign_or_missing_object_is_rejected_before_model_or_write"
+    ],
+    "entries": [
+      "agent POST /api/harness/runs/{ident}/cancel backend.harness_runs.cancel_run",
+      "agent POST /api/harness/tasks backend.harness_runs.submit_registered",
+      "agent POST /api/skills/{ident}/assist-runs backend.harness_runs.submit_author",
+      "api POST /api/harness/runs{tail:path} backend.harness_runs.public_proxy",
+      "api POST /api/harness/tasks backend.harness_runs.public_proxy",
+      "api POST /api/skills/{ident}/assist-runs backend.harness_runs.public_proxy"
+    ]
+  },
+  "result": {
+    "impact": "报告草稿、导出、共享及反馈仅接收获授权的输入与回执，共享读取重新核对授权。",
+    "regressions": [
+      "tests/r9/test_analysis_reports.py::ReportWorkflow::test_table_to_four_files_draft_revision_and_handoff",
+      "tests/r9/test_analysis_reports.py::ReportWorkflow::test_shared_public_result_checks_current_grants_and_frozen_versions"
+    ],
+    "entries": [
+      "api POST /api/ai/ask backend.ai.ask",
+      "api POST /api/applications/run backend.applications.run_check",
+      "api POST /api/v2/artifacts/{id}:render backend.api.v2.artifacts.render",
+      "capability artifact.add_blocks write_draft backend.capabilities.analysis.add",
+      "capability artifact.archive state_change backend.capabilities.analysis.archive",
+      "capability artifact.compose write_draft backend.capabilities.analysis.make",
+      "capability artifact.confirm_large_detail state_change backend.capabilities.analysis.large",
+      "capability artifact.create write_draft backend.capabilities.artifacts.create",
+      "capability artifact.finalize write_draft backend.capabilities.analysis.finalize",
+      "capability artifact.remove_block write_draft backend.capabilities.analysis.remove",
+      "capability artifact.render write_draft backend.capabilities.artifacts.render",
+      "capability artifact.share state_change backend.capabilities.analysis.share",
+      "capability artifact.update_block write_draft backend.capabilities.analysis.update",
+      "capability feedback.close state_change backend.capabilities.analysis.close",
+      "capability feedback.convert state_change backend.capabilities.analysis.convert",
+      "capability feedback.report_gap write_draft backend.capabilities.analysis.submit"
+    ]
+  },
+  "identity": {
+    "impact": "人员、账号、会话及职责授予由身份边界限制。停用与撤销须立即生效。",
+    "regressions": [
+      "tests/r12/test_identity.py::EnterpriseIdentity::test_roster_preview_and_verified_sign_in",
+      "tests/migrations/test_identity.py::IdentityMigration::test_directory_visibility_and_atomic_role_updates"
+    ],
+    "entries": [
+      "api DELETE /api/admin/grants/{grant_id} backend.identity.revoke_grant",
+      "api DELETE /api/auth/sessions/{session_id} backend.identity.revoke_session",
+      "api GET /api/auth/oidc/callback backend.identity.oidc_callback",
+      "api GET /api/auth/oidc/start backend.identity.oidc_start",
+      "api PATCH /api/admin/users/{user_id} backend.identity.update_user",
+      "api POST /api/admin/grants backend.identity.grant",
+      "api POST /api/admin/users backend.identity.create_user",
+      "api POST /api/auth/login backend.identity.login",
+      "api POST /api/auth/logout backend.identity.logout",
+      "api POST /api/auth/password backend.identity.change_password",
+      "api POST /api/auth/workspace backend.identity.workspace",
+      "capability grant.manage state_change backend.capabilities.grant.manage_grant",
+      "capability org.manage state_change backend.capabilities.org.manage_org",
+      "capability user.group_duty state_change backend.capabilities.federated.duty",
+      "capability user.handoff state_change backend.capabilities.user.workforce.handoff_items",
+      "capability user.import state_change backend.capabilities.user.workforce.import_users",
+      "capability user.manage state_change backend.capabilities.user.manage_user"
+    ]
+  },
+  "preferences": {
+    "impact": "个人偏好只写当前身份。",
+    "regressions": [
+      "tests/migrations/test_identity.py::IdentityMigration::test_preferences_persist_only_for_self",
+      "tests/migrations/test_identity.py::IdentityMigration::test_readonly_pref_write_is_denied"
+    ],
+    "entries": [
+      "api PUT /api/v2/prefs/{key} backend.api.v2.prefs.put_preference"
+    ]
+  },
+  "backup": {
+    "impact": "恢复须在排他维护窗口核对当前管理员、来源和空工作区。",
+    "regressions": [
+      "tests/admin/test_mysql_management.py::ManagementMySQL::test_real_configuration_archive_and_exclusive_empty_workspace_restore"
+    ],
+    "entries": [
+      "capability backup.restore state_change backend.capabilities.backup.restore"
+    ]
+  },
+  "configuration": {
+    "impact": "服务配置、测试与诊断须核对管理员作用域，拒绝跨机构配置。",
+    "regressions": [
+      "tests/admin/test_management.py::ManagementTests::test_cross_institution_validation_rejected_before_call",
+      "tests/admin/test_management.py::ManagementTests::test_sensitive_json_duplicate_members_are_rejected_before_configuration"
+    ],
+    "entries": [
+      "api POST /api/ai/config backend.ai.save",
+      "api POST /api/ai/test backend.ai.test",
+      "api POST /api/skills/harness/config backend.skill_harness.save_configuration",
+      "api POST /api/skills/harness/test backend.skill_harness.test_configuration",
+      "api POST /api/v2/system/model:test backend.api.v2.system.test_model",
+      "capability model.configure state_change backend.capabilities.model.configure"
+    ]
+  },
+  "federation": {
+    "impact": "集团登记、跨机构对齐、职责和授权须校验双方身份以及集团可见边界。",
+    "regressions": [
+      "tests/r10/test_federation.py::FederationWorkflow::test_core_interface_and_term_require_two_actors_and_keep_original_anchor",
+      "tests/r10/test_federation.py::FederationWorkflow::test_release_application_review_revocation"
+    ],
+    "entries": [
+      "api PATCH /api/federation/links/{link_id} backend.domains.federation.legacy.review_link",
+      "api POST /api/federation/entities/{tenant_id}/{entity_id}/visibility backend.domains.federation.legacy.set_visibility",
+      "api POST /api/federation/links backend.domains.federation.legacy.create_link",
+      "capability alignment.accept state_change backend.capabilities.federated.accept",
+      "capability alignment.ratify state_change backend.capabilities.federated.ratify",
+      "capability barrier.manage state_change backend.capabilities.federated.wall",
+      "capability conflict.propose state_change backend.capabilities.federated.propose",
+      "capability conflict.resolve state_change backend.capabilities.federated.resolve",
+      "capability domainmap.manage state_change backend.capabilities.federated.domain",
+      "capability fedmodule.register state_change backend.capabilities.federated.register",
+      "capability fedmodule.request_withdraw state_change backend.capabilities.federated.withdraw",
+      "capability fedmodule.submit state_change backend.capabilities.federated.submit",
+      "capability fedmodule.update state_change backend.capabilities.federated.register",
+      "capability groupcore.manage state_change backend.capabilities.federated.core",
+      "capability onboarding.review state_change backend.capabilities.federated.review",
+      "capability sharing.register_purpose state_change backend.capabilities.federated.purpose",
+      "capability sharing.set_level state_change backend.capabilities.federated.share"
+    ]
+  },
+  "release": {
+    "impact": "机构本体、公共部分及发布链校验成员、角色、权属、当前版本和独立决定。",
+    "regressions": [
+      "tests/r4b/test_release_actions.py::ReleaseActionsHTTP::test_capabilities_apply_six_roles_resource_ownership_and_tenant_scope",
+      "tests/r4b/test_release_actions.py::ReleaseActionsHTTP::test_common_publication_versions_and_withdrawal"
+    ],
+    "entries": [
+      "capability module.move_elements state_change backend.capabilities.releases.move",
+      "capability module.save write_draft backend.capabilities.releases.save",
+      "capability release.create_draft write_draft backend.capabilities.releases.create",
+      "capability release.discard_draft state_change backend.capabilities.releases.discard_draft",
+      "capability release.publish state_change backend.capabilities.releases.publish",
+      "capability release.submit state_change backend.capabilities.releases.submit",
+      "capability release.withdraw state_change backend.capabilities.releases.withdraw"
+    ]
+  },
+  "jobs": {
+    "impact": "任务重试与索引重建按原机构与当前权限执行。",
+    "regressions": [
+      "tests/r12/test_operations.py::IntranetOperations::test_readiness_and_queue_are_bounded_to_an_authorized_institution",
+      "tests/r4b/test_search_index.py::SearchIndexMySQL::test_revoked_rebuild_does_not_modify_the_cache_or_dispatch_across_tenants"
+    ],
+    "entries": [
+      "api POST /api/jobs/{job_id}/retry backend.jobs.retry_job",
+      "api POST /api/v2/system/search-index:rebuild backend.api.v2.system.rebuild_search"
+    ]
+  },
+  "demo": {
+    "impact": "演示装载和清理须有机构管理员确认，仅限登记的演示内容。",
+    "regressions": [
+      "tests/test_demo.py::DemoContracts::test_loading_requires_explicit_confirmation_and_home_admin",
+      "tests/r11/test_showcase.py::WorldWorkflow::test_seven_dossiers_reports_consent_and_live_scope"
+    ],
+    "entries": [
+      "api POST /api/demo/clear backend.demo.clear",
+      "api POST /api/demo/load backend.demo.load",
+      "api POST /api/demo/prepare-mappings backend.demo.prepare_mappings",
+      "api POST /api/v2/demo/enter backend.api.v2.demo.enter",
+      "api POST /api/v2/demo/exit backend.api.v2.demo.leave",
+      "capability demo.manage_pack state_change backend.capabilities.demo.manage_pack",
+      "capability demo.settings state_change backend.capabilities.demo.settings"
+    ]
+  },
+  "questions": {
+    "impact": "题目、回执、结果和回归绑定实际业务范围。",
+    "regressions": [
+      "tests/r11/test_showcase.py::PackFiles::test_rebuild_and_reference_facts",
+      "tests/r7/test_agent_runs.py::AssistantRuns::test_builder_using_analyst_only_sees_published_and_loses_stale_receipts"
+    ],
+    "entries": [
+      "capability cq.create_from_answer write_draft backend.capabilities.analysis.save",
+      "capability cq.regress write_draft backend.capabilities.questions.regress",
+      "capability cq.run write_draft backend.capabilities.questions.run_question",
+      "capability cq.save write_draft backend.capabilities.questions.save_question"
+    ]
+  },
+  "gateway": {
+    "impact": "通用能力调用按分派后的登记逐项执行认证、只读及对应业务守卫。",
+    "regressions": [
+      "tests/r12/test_write_inventory.py::WriteInventory::test_each_business_capability_stops_readonly_before_validation_or_side_effects"
+    ],
+    "entries": [
+      "api POST /api/v2/capabilities/{id}:invoke backend.api.v2.routes.invoke"
+    ]
+  },
+  "app": {
+    "impact": "应用凭据独立于个人会话，工具调用受显式机构和数据权限限制。",
+    "regressions": [
+      "tests/test_applications.py::ApplicationsTest::test_no_session_or_headquarters_authority",
+      "tests/test_applications.py::ApplicationsTest::test_live_version_comparison_and_scope_permissions"
+    ],
+    "entries": [
+      "api PATCH /api/integrations/applications/{application_id} backend.security.applications.update_application",
+      "api POST /api/integrations/applications backend.security.applications.create_application",
+      "api POST /api/integrations/applications/{application_id}/credentials backend.security.applications.rotate_credential",
+      "api POST /api/integrations/applications/{application_id}/revoke backend.security.applications.revoke_application",
+      "api POST /api/integrations/tools/call backend.integrations.call_tool"
+    ]
+  }
+}

@@ -78,8 +78,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()
     from backend.main import app
+    from scripts.checks.write_inventory import inventory_errors
 
-    errors = check_routes(app) + default_deny_errors()
+    errors = check_routes(app) + default_deny_errors() + inventory_errors()
     for error in errors:
         print(error, file=sys.stderr)
     print(f"Policy coverage: {len(errors)} violation(s)")

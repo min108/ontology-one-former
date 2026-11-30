@@ -202,7 +202,7 @@ class MigrationMySQL(unittest.TestCase):
             migrations.run_migrations()
         migrations.provision_tenant("hq")
         migrations.validate_runtime()
-        self.assertEqual(migrations.migration_status("control", store._config()["database"])["current"], 8)
+        self.assertEqual(migrations.migration_status("control", store._config()["database"])["current"], 9)
 
     def test_interrupted_fresh_install_resumes_offline(self) -> None:
         with (

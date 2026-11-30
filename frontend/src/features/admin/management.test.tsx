@@ -65,7 +65,9 @@ beforeEach(() => {
               control: { current: 1, pending: [] },
               workspace: { current: 1, pending: [] },
             }
-          : status,
+          : path.startsWith('/v2/system/operations?')
+            ? { checks: { database: true, worker: true }, items: [], schedules: [], page: 1, total: 0 }
+            : status,
     ),
   );
   mocks.invoke
@@ -137,6 +139,9 @@ it('readonly backup page retains instructions and user-initiated release link', 
 it('system status shows current version without static enabled claims', async () => {
   renderPage(<SystemPage />);
   expect(await screen.findByText(`${brand.product_name} 1.0.0`)).toBeInTheDocument();
+  expect(
+    await screen.findByText(terms.labels.r12_database + ' · ' + terms.labels.r12_ok),
+  ).toBeInTheDocument();
   expect(screen.queryByText(String.fromCodePoint(0x5df2, 0x542f, 0x7528))).not.toBeInTheDocument();
 });
 it('shows unavailable runtime despite a previous successful connection', async () => {

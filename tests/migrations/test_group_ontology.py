@@ -27,4 +27,9 @@ class GroupUpgrade(unittest.TestCase):
             self.assertEqual(local["hashes"][table], original["hashes"][table])
         self.assertIn("group_share", local["columns"]["entity_meta"])
         for snapshot, name in ((local, "tenant"), (current, "control")):
-            self.assertEqual(recovery_schema.validate_schema(snapshot, name), recovery_schema.trusted_schema(name, 16))
+            actual = recovery_schema.validate_schema(snapshot, name)
+            prior = recovery_schema.trusted_schema(name, 16)
+            for section, definitions in prior.items():
+                for table, expected in definitions.items():
+                    self.assertEqual(actual[section][table], expected)
+            self.assertEqual(actual, recovery_schema.trusted_schema(name, 17 if name == "control" else 16))
