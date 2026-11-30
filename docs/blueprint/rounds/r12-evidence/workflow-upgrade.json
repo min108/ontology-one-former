@@ -35,8 +35,18 @@
       "sha256": "705528423707d32ded8d53f869adcd2e75777744023bbd053a8c660b73706086"
     }
   },
-  "source_commit": "a2d62b13c1ad205c295e10f4582595a2f026e3ca",
-  "previous_commit": "8403f8f06e6259cc44d054e547c4892dac121bdc",
-  "media_sha256": "ed7e014dc3aa7b3f5d980951cf0295508c000147ef942e0204b52bac21afe90c",
-  "unchanged_file_digests": true
+  "upgrades": [
+    {
+      "source_commit": "a2d62b13c1ad205c295e10f4582595a2f026e3ca",
+      "previous_commit": "8403f8f06e6259cc44d054e547c4892dac121bdc",
+      "media_sha256": "ed7e014dc3aa7b3f5d980951cf0295508c000147ef942e0204b52bac21afe90c",
+      "unchanged_file_digests": true
+    },
+    {
+      "source_commit": "c1dfe700b05ab676a34179202bb7a368ba3998c7",
+      "previous_commit": "a2d62b13c1ad205c295e10f4582595a2f026e3ca",
+      "media_sha256": "56b6954806ddaa500b52657342fccefab1467b8763e0de96b40b88657056ba22",
+      "unchanged_file_digests": true
+    }
+  ]
 }

@@ -7,7 +7,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, ClipboardCheck, Clock3, FileCheck2, GitCompareArrows, History, Link2, Plus, RefreshCw, RotateCcw, Search, ShieldCheck } from 'lucide-react';
 import { api, useApi } from '../api';
 import { Badge, Card, Empty, Loading, Modal, PageHeader, Stat, useToast } from '../components/ui';
-import { BusinessEntity, statusLabel } from './Work';
+import type { BusinessEntity } from '../domain';
+import { statusLabel } from '../../features/build/projects/model';
 import './business.css';
 
 type Relation = { id: string; source: string; target: string; source_title: string; target_title: string; label: string; type: string; status: string; payload?: Record<string, any>; work_entry?: {href:string;label:string;reason:string} | null };

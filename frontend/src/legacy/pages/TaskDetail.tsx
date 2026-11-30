@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Check, CheckCheck, ClipboardCheck, Edit3, FileCh
 import { api, useApi } from '../api';
 import {useAuth} from '../auth';
 import { Badge, Card, Empty, Loading, Modal, PageHeader, useToast , ParagraphText} from '../components/ui';
-import { statusLabel, taskDisplayTitle } from './Work';
+import { statusLabel, taskDisplayTitle } from '../../features/build/projects/model';
 import { isDone, ObjectManager, objectHref, Workspace } from './project-workspace';
 import {eventLabel} from '../domain';
 import './business.css';

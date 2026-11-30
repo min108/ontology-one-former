@@ -1,5 +1,7 @@
 # 建设进度
 
+原专题目录与个人工作台已在新界面走通共建建档、分解任务、按项目名筛选和继续办理。新建专项可直接归集原件。第二次断网升级至 `c1dfe70` 后四种冻结成果仍保持相同字节。[工作台验收](rounds/R12-REPORT.md#共建专题目录与工作台) · [两次升级实测](rounds/r12-evidence/workflow-upgrade.json)
+
 原项目书签已接入六步专项工作台。实名复核覆盖翻页取台账原值、区分两处相同引文、交付后重开以及原件收紧权限。Linux 隔离站点升级至 `a2d62b1` 后四种冻结成果的摘要一致。R10、R11 的完整远程验收通过。[专项和介质](rounds/R12-REPORT.md#原项目书签与原件定位) · [R10 完整验收](https://github.com/min108/ontology-one-former/actions/runs/46508676691) · [R11 完整验收](https://github.com/min108/ontology-one-former/actions/runs/46508704512)
 
 专项整理和集成应用已接入新工作台。两份原件可进入同一建设方案，从历史候选继续核对后采纳。原管理书签可办理工具授权和凭据轮换。[操作和验收结果](rounds/R12-REPORT.md#专项整理与集成应用)

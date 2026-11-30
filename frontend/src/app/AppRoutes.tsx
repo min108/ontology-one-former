@@ -49,6 +49,8 @@ const Source = lazy(() =>
 );
 const Ledger = lazy(() => import('../features/build/sources/LedgerPage'));
 const Specials = lazy(() => import('../features/build/specials/SpecialDirectory'));
+const Projects = lazy(() => import('../features/build/projects/ProjectDirectory'));
+const Work = lazy(() => import('../features/build/projects/WorkDesk'));
 const Special = lazy(() => import('../features/build/specials/SpecialWorkspace'));
 const Scenes = lazy(() => import('../features/build/scenarios/SceneDirectory'));
 const TaskPage = lazy(() => import('../features/build/scenarios/TaskPage'));
@@ -75,9 +77,7 @@ const retained = [
   { path: '/group/links', component: lazy(() => import('@legacy/pages/Group')) },
   { path: '/experience', component: lazy(() => import('@legacy/pages/Experience')) },
   { path: '/impact', component: lazy(() => import('@legacy/pages/Impact')) },
-  { path: '/work', component: lazy(() => import('@legacy/pages/Work')) },
   { path: '/materials', component: lazy(() => import('@legacy/pages/Materials')) },
-  { path: '/projects', component: lazy(() => import('@legacy/pages/Projects')) },
   { path: '/projects/:id', component: lazy(() => import('@legacy/pages/ProjectDetail')) },
   { path: '/tasks/:id', component: lazy(() => import('@legacy/pages/TaskDetail')) },
   { path: '/authority', component: lazy(() => import('@legacy/pages/Authority')) },
@@ -182,6 +182,8 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
         <Route path="/build/ledgers" element={<Sources ledger />} />
         <Route path="/build/ledgers/:id" element={<Ledger />} />
         <Route path="/build/specials" element={<Specials />} />
+        <Route path="/projects" element={<Projects key={scope} />} />
+        <Route path="/work" element={<Work key={scope} />} />
         <Route path="/build/specials/:id" element={<Special key={scope + pathname} />} />
         <Route path="/build/scenarios" element={<Scenes />} />
         <Route path="/build/scenarios/:id/tasks/:taskId" element={<TaskPage />} />

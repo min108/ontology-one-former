@@ -30,3 +30,5 @@ export function routeLabel(path:string){
  const key=parts[0] as keyof typeof MODULES;
  return MODULES[key]||'业务档案';
 }
+
+export type BusinessEntity={id:string;kind:string;title:string;summary:string;domain:string;org_id:string;status:string;source_kind:string;payload:Record<string,any>;updated_at:string;version:number};

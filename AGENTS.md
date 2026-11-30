@@ -24,6 +24,8 @@
 
 ## 3 代码地图
 
+- `features/build/projects` 承接普通共建专题目录与个人工作台，保留 `/projects`、`/work` 的历史筛选和选中任务。原专题继续在同一记录上分解任务；专项进入六步工作台。目录和档案使用同一场景成员和审核权限。
+
 - 专项工作台在 `frontend/src/features/build/specials`。原书签与 `special.*` 共用 `backend/domains/work/records.py`、`candidates.py` 和 `proposals.py`。已核验的原文与台账行列写入同一建设方案。后台队列仍使用 `special_refinement`。
 - 原项目按 `project_mode` 打开专项或普通共建工作区。台账行列和重复引文由 `SourcePositionPicker.tsx` 从真实原件读取。通用工作目录、专项详情和交付下载都需复核来源的当前可读权限。
 - 集成应用在 `frontend/src/features/admin/integrations`。旧管理书签保留查询与锚点，写操作由 `integration.manage` 调用原控制库服务。近七天调用统计按机构、应用和请求号从 MCP 审计生成。

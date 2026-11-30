@@ -8,7 +8,7 @@ import { ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, 
 import { api, useApi } from '../api';
 import { AiBadge, Badge, Card, Empty, FilterTabs, Loading, Modal, PageHeader, useToast } from '../components/ui';
 import { FileIntake, SectionTabs } from '../components/workbench';
-import { BusinessEntity } from './Work';
+import type { BusinessEntity } from '../domain';
 import './experience.css';
 
 type Ref = { material_id?: string; chunk_id: string; quote: string; locator: string; role?: string; anchor_id?: string; source_version?: string; span?: { start: number; end: number } };

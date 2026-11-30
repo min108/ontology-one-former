@@ -146,6 +146,12 @@ async function homeCapture(page, testInfo, name) {
   });
   await testInfo.attach(name, { path, contentType: "image/png" });
 }
+function destination(pathname) {
+  if (pathname === "/apply/assistant" || pathname === "/work") return '[data-page-template="workbench"]';
+  if (pathname === "/projects" || pathname === "/assets") return '[data-page-template="list"]';
+  return "[data-legacy-page]";
+}
+
 async function command(page, id, pathname, query = {}) {
   await page.goto("/");
   await settledHome(page);
@@ -162,8 +168,7 @@ async function command(page, id, pathname, query = {}) {
       ),
   );
   await expect(page.getByRole("combobox", { name: "查找内容" })).toHaveCount(0);
-  const content = pathname === "/apply/assistant" ? '[data-page-template="workbench"]' : "[data-legacy-page]";
-  await expect(page.locator(content)).toBeVisible();
+  await expect(page.locator(destination(pathname))).toBeVisible();
 }
 
 test.describe("R1-6 Overview A.2 operational parity", () => {
@@ -256,7 +261,7 @@ test.describe("R1-6 Overview A.2 operational parity", () => {
       );
       await expect(
         page
-          .locator("[data-legacy-page]")
+          .locator(destination(metric.pathname))
           .getByRole("heading", { name: metric.heading, exact: true }),
       ).toBeVisible();
       await page.goBack();
@@ -308,7 +313,7 @@ test.describe("R1-6 Overview A.2 operational parity", () => {
       },
     ]) {
       await command(page, entry.id, entry.path, entry.query);
-      const content = entry.path === "/apply/assistant" ? '[data-page-template="workbench"]' : "[data-legacy-page]";
+      const content = destination(entry.path);
       await expect(
         page
           .locator(content)

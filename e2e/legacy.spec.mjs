@@ -67,6 +67,11 @@ for (const role of roles) {
             } else {
               await expect(page.getByRole("heading",{name:"阅读目录",exact:true})).toBeVisible();
             }
+          } else if (key === "projects" || key === "work") {
+            await expect(page.locator("[data-page-title]")).toHaveText(key === "projects" ? "专题工作室" : "我的工作台");
+            await expect(content.getByRole("combobox", { name: key === "projects" ? "工作方式" : "办理状态", exact: true })).toBeVisible();
+            await expect(content.getByRole("combobox", { name: key === "projects" ? "业务领域" : "任务类型", exact: true })).toBeVisible();
+            await expect(content.getByRole("textbox", { name: key === "projects" ? "搜索专题" : "搜索待办" })).toBeVisible();
           } else if (key === "briefing") {
             await expect(page.locator('[data-page-template="workbench"]')).toBeVisible();
             await expect(page.locator("[data-page-title]")).toHaveText("业务汇报导览");

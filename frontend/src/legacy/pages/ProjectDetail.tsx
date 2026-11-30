@@ -6,7 +6,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } 
 import { ArrowLeft, ArrowRight, Archive, CalendarDays, ClipboardList, Edit3, Network, Plus, Sparkles, Users } from 'lucide-react';
 import { api, useApi } from '../api';
 import { AiBadge, Badge, Card, Empty, FilterTabs, Loading, Modal, PageHeader, Stat, useToast , ParagraphText} from '../components/ui';
-import { statusLabel } from './Work';
+import { statusLabel } from '../../features/build/projects/model';
 import { isDone, ObjectManager, objectHref, sourceLabel, TaskForm, Workspace } from './project-workspace';
 import {eventLabel} from '../domain';
 import './business.css';

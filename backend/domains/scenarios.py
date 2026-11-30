@@ -323,6 +323,36 @@ def link_task(conn: db.Connection, record: dict, task_id: str) -> None:
     db.log(conn, record["project_id"], "分解任务", task_id)
 
 
+def readable_work(member: bool, lifecycle: str, status: str, can_review: bool) -> bool:
+    return member or lifecycle == "online" or (can_review and status in {"review", "approved"})
+
+
+def hidden_catalog_work(conn: db.Connection, person: Principal, rows: list[dict]) -> set[str]:
+    """Apply workspace membership to the same project and task identifiers used by the original directory."""
+    by_project = {}
+    by_task = {}
+    for scope in conn.execute(
+        "SELECT s.project_id,s.lifecycle,m.user_id,child.id AS task_id FROM scn_scenarios s "
+        "LEFT JOIN scn_members m ON m.scenario_id=s.id AND m.user_id=? AND m.status='active' "
+        "LEFT JOIN relations r ON r.source=s.project_id AND r.type='contains' "
+        "LEFT JOIN entities child ON child.id=r.target AND child.kind='task'",
+        (person.user_id,),
+    ):
+        state = (bool(scope["user_id"]), scope["lifecycle"])
+        by_project[scope["project_id"]] = state
+        if scope["task_id"]:
+            by_task[scope["task_id"]] = state
+    if not by_project:
+        return set()
+    can_review = "review.decide" in permissions_for(person)
+    hidden = set()
+    for row in rows:
+        state = by_project.get(row["id"]) or by_task.get(row["id"]) or by_project.get(row["payload"].get("project_id"))
+        if state and not readable_work(*state, row["status"], can_review):
+            hidden.add(row["id"])
+    return hidden
+
+
 def guard_asset(conn: db.Connection, entity: dict, mode: str) -> str | None:
     """A scenario's dossier, legacy project and normal editor use the same membership."""
     kind = entity["kind"]
@@ -345,7 +375,9 @@ def guard_asset(conn: db.Connection, entity: dict, mode: str) -> str | None:
     _, scope = scoped(conn, who, row["id"], lock=mode != "read")
     perms = permissions_for(who, scope)
     reviewable = entity["status"] in {"review", "approved"} and "review.decide" in perms
-    if mode == "read" and (scope.membership or reviewable or row["lifecycle"] == "online"):
+    if mode == "read" and readable_work(
+        bool(scope.membership), row["lifecycle"], entity["status"], "review.decide" in perms
+    ):
         return row["id"]
     if mode == "review" and reviewable:
         if kind == "task" and who.user_id in {

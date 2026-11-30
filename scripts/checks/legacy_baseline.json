@@ -105,6 +105,8 @@
     "pages/IntegrationApplications.tsx",
     "pages/integration-applications.css",
     "pages/SpecialProjectDetail.tsx",
-    "pages/special-projects.css"
+    "pages/special-projects.css",
+    "pages/Work.tsx",
+    "pages/Projects.tsx"
   ]
 }

@@ -35,6 +35,9 @@ class ScenarioFlow(unittest.TestCase):
         self.assertEqual(
             outsider.post("/api/v2/capabilities/scenario.get:invoke", json={"scenario_id": ident}).status_code, 404
         )
+        project_id = get(owner)["project_id"]
+        self.assertNotIn(project_id, [p["id"] for p in outsider.get("/api/work/catalog").json()["projects"]])
+        self.assertIn(project_id, [p["id"] for p in owner.get("/api/work/catalog").json()["projects"]])
         member_id = self.identity(member).user_id
         act("member_invite", {"user_id": member_id, "role": "builder"})
         act(
@@ -163,6 +166,10 @@ class ScenarioFlow(unittest.TestCase):
         reviewer = self.login("b1.reviewer")
         receipt = self.business(reviewer, "review.work", {})["data"]
         self.assertIn("HIST-R6-T", [t["id"] for t in receipt["tasks"]])
+        catalog = reviewer.get("/api/work/catalog").json()
+        self.assertIn("HIST-R6-T", [t["id"] for t in catalog["tasks"]])
+        self.assertNotIn("HIST-R6", [p["id"] for p in catalog["projects"]])
+        self.assertIsNone(reviewer.get("/api/tasks/HIST-R6-T/workspace").json()["project"])
         self.assertEqual(
             self.business(reviewer, "scenario.task_get", {"task_id": "HIST-R6-T", "scenario_id": scenario})["data"][
                 "title"

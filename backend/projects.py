@@ -238,6 +238,7 @@ def workspace(eid, kind=None):
 
 def workspace_in(c, eid, kind=None):
     e = _get(c, eid, kind)
+    from backend.core.errors import ApiError
     from backend.domains.scenarios import guard_asset
     from backend.security.visibility import require_local_element
 
@@ -280,6 +281,12 @@ def workspace_in(c, eid, kind=None):
     parent = e if e["kind"] == "project" else data.get("project")
     if parent and parent["id"] != eid:
         require_local_element(c, parent["id"])
+        try:
+            guard_asset(c, parent, "read")
+        except ApiError as error:
+            if error.code != "NOT_FOUND":
+                raise
+            data["project"] = None
     if parent and parent["payload"].get("project_mode") == "special_review":
         from .domains.work.special_delivery import authorize_project_context
 
@@ -290,6 +297,7 @@ def workspace_in(c, eid, kind=None):
 @router.get("/work/catalog")
 def catalog():
     from .core.errors import ApiError
+    from .domains.scenarios import hidden_catalog_work
     from .domains.work.special_delivery import authorize_project_context
     from .security.visibility import redact_local_payloads, scope_for
     from .special_projects import audit
@@ -323,8 +331,13 @@ def catalog():
                 }
             projects.append(row)
         visible_projects = {project["id"] for project in projects}
+        hidden = hidden_catalog_work(c, require_context(), rows)
+        projects = [row for row in projects if row["id"] not in hidden]
         tasks = [
-            task for task in tasks if not (parent := task["payload"].get("project_id")) or parent in visible_projects
+            task
+            for task in tasks
+            if task["id"] not in hidden
+            and (not (parent := task["payload"].get("project_id")) or parent in visible_projects)
         ]
         redact_local_payloads(c, [*tasks, *projects])
         return {"tasks": tasks, "projects": projects, "types": TASK_TYPES + [IMPACT_TYPE]}
