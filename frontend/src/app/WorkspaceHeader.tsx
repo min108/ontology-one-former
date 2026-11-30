@@ -89,6 +89,7 @@ export function WorkspaceHeader({
                     );
                   }}
                 />
+                {session.demo_available && <Link to="/demo-space">{terms.labels.r5_demo_title}</Link>}
                 <dl>
                   <dt>{terms.labels.r3_ui_role}</dt>
                   <dd>{roleLabel(session.user.role)}</dd>

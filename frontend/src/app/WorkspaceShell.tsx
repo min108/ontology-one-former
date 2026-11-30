@@ -187,6 +187,13 @@ export function WorkspaceShell() {
           onClose={() => setNotice('')}
         />
       )}
+      {session.demo && (
+        <Alert
+          type="info"
+          title={terms.labels.r5_demo_prefix + ' · ' + session.workspace.name + ' · ' + session.demo.label}
+          action={<Link to="/demo-space">{terms.labels.r5_demo_switch}</Link>}
+        />
+      )}
       <WorkspaceBreadcrumbs />
       <RecentRecorder />
       <HomeIntake key={session.user.id + ':' + session.workspace.tenant_id} />

@@ -39,7 +39,7 @@ class ToolCall(BaseModel):
 @router.get("/capabilities")
 def capabilities():
     p = assert_principal_current(require_context())
-    from .mcp_contracts import TOOL_MODELS, CONTRACT_VERSION, RETENTION
+    from .mcp_contracts import external_models, CONTRACT_VERSION, RETENTION
 
     return {
         "version": APP_VERSION,
@@ -51,7 +51,7 @@ def capabilities():
             "endpoint": "/mcp/",
             "contract_version": CONTRACT_VERSION,
             "identity": "delegated-application",
-            "tools": list(TOOL_MODELS),
+            "tools": list(external_models()),
             "tenant_scope": "fixed-tenant",
             "retention": RETENTION,
         },

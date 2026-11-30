@@ -401,7 +401,43 @@ def trace(
     return result
 
 
+def _object_receipt(conn: db.Connection, scope: visibility.Scope, receipt: str) -> dict:
+    from backend.kernel import bindings
+
+    person = require_context()
+    if person.readonly or (scope.metadata_only and person.identity_kind != "application"):
+        raise ApiError("NOT_FOUND")
+    with store.control_connection() as control, control.cursor() as cursor:
+        cursor.execute(
+            "SELECT details FROM sec_audit WHERE tenant_id=%s AND actor_id=%s AND resource=%s "
+            "AND action='object_query' AND outcome='success' LIMIT 2",
+            (scope.tenant_id, person.user_id, receipt),
+        )
+        rows = cursor.fetchall()
+    if len(rows) != 1:
+        raise ApiError("NOT_FOUND")
+    info = json.loads(rows[0]["details"])
+    if info.get("application_id", "") != person.application_id or not info.get("bindings"):
+        raise ApiError("NOT_FOUND")
+    for expected in info["bindings"]:
+        try:
+            current = bindings.binding_row(conn, expected["id"])
+            bindings.verify(conn, scope, current)
+        except (ApiError, HTTPException):
+            raise ApiError("NOT_FOUND") from None
+        if current["version"] != expected["version"] or current["source_version"] != expected["source_version"]:
+            raise ApiError("NOT_FOUND")
+    return {
+        "subject_id": receipt,
+        "subject_type": "receipt",
+        "sources": [],
+        "query": {k: info[k] for k in ("operation", "scanned_rows", "matched_rows", "truncated", "bindings")},
+    }
+
+
 def _query_receipt(conn: db.Connection, scope: visibility.Scope, receipt: str) -> dict:
+    if len(receipt) == 36 and receipt.startswith("QRY-") and all(c in "0123456789abcdef" for c in receipt[4:]):
+        return _object_receipt(conn, scope, receipt)
     # The source-query API returns its server-generated request id in X-Request-Id.
     # Its append-only success record contains provenance and row counts, never source rows.
     if scope.metadata_only or require_context().readonly:

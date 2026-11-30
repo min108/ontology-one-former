@@ -33,7 +33,7 @@ class DescribeResult(StrictModel):
 
 
 @read_capability(
-    "semantic.describe", "查看业务语言卡", DescribeInput, DescribeResult, assistants=["builder", "analyst"]
+    "semantic.describe", "查看业务语言卡", DescribeInput, DescribeResult, assistants=["builder", "analyst"], mcp=True
 )
 def describe(ctx: CapabilityContext, body: DescribeInput) -> DescribeResult:
     detail = get_element(ctx, ElementGet(entity_id=body.entity_id)).data

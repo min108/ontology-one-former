@@ -1,0 +1,67 @@
+{
+  "version": "1.4.0",
+  "seed": 20261113,
+  "as_of": "2026-11-01",
+  "tenants": [
+    "demo-eqp",
+    "demo-con"
+  ],
+  "files": {
+    "datasets/eqp-suppliers.csv": {
+      "sha256": "b547dd540252222030f3df54ef608b61cab9f0d3a35cf5d7a6a46599b272088e",
+      "rows": 45
+    },
+    "datasets/eqp-suppliers.xlsx": {
+      "sha256": "4e5264eefb8fc44dc5b21e3c3b161187c5c2a734fb14d3af5c10b66fd0f14b9e",
+      "rows": 45
+    },
+    "datasets/eqp-contracts.csv": {
+      "sha256": "c2dd65010ce914e90e389a084251df966594fe8a5a8639b9637eeb11a1f7c61e",
+      "rows": 120
+    },
+    "datasets/eqp-contracts.xlsx": {
+      "sha256": "85754cc05e83a8360177d6cd971b3da96dacd2b8bd22ff8c01db5976f3522ff4",
+      "rows": 120
+    },
+    "datasets/eqp-payments.csv": {
+      "sha256": "2aad9831dca9d487f6b746b4ed404d9df23227da7a87e8f2b1a84d529af004ee",
+      "rows": 310
+    },
+    "datasets/eqp-payments.xlsx": {
+      "sha256": "914c9bdcc26a0224972d6d92812fdc4911683f7e02639e73b3e0062dccdfbea8",
+      "rows": 310
+    },
+    "datasets/con-suppliers.csv": {
+      "sha256": "fa940a65d00aa0c26fe6940a1191ef54617d8099d3a7f8805d1f743138134ae4",
+      "rows": 38
+    },
+    "datasets/con-suppliers.xlsx": {
+      "sha256": "8fd53228f15f39cb98207cd3cef3970e0a3703d7980d89bf48c112f9ec3f92dc",
+      "rows": 38
+    },
+    "datasets/con-contracts.csv": {
+      "sha256": "cbbdee4831b2dc41ac90c150ca4b2682f7267e3eb274a8e123d4fa4601650d5f",
+      "rows": 80
+    },
+    "datasets/con-contracts.xlsx": {
+      "sha256": "5e759f35f6154512c652541999f82b3ba2c131097f29e95fa11bc6768b3a19b9",
+      "rows": 80
+    },
+    "datasets/con-payments.csv": {
+      "sha256": "6a85a959c56c7f3bf863b4a82c498b8f6ecca2e5064eef09a4eed3c67b3fddca",
+      "rows": 205
+    },
+    "datasets/con-payments.xlsx": {
+      "sha256": "f64157a613a80fd37efd254dc76827bb3b3f0087464f995e56f69ee94afc8d56",
+      "rows": 205
+    },
+    "datasets/con-deposits.csv": {
+      "sha256": "c05bd4e260dadeb3d387bd85402c813650349c0ce19ef0b8a5773b3664fd3ada",
+      "rows": 90
+    },
+    "datasets/con-deposits.xlsx": {
+      "sha256": "da16c52ecade0bef2206c3559730267e673f7a96affde11bcbdbc764edda58d8",
+      "rows": 90
+    }
+  }
+}

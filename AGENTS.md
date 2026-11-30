@@ -2,7 +2,7 @@
 
 ## 1 项目与轮次
 
-建设期按 `docs/blueprint/BUILD-FIRST-PLAN.md` 的八轮路线推进，范围为 `SCOPE-TIERS.md` 的基础项，界面以 `docs/design/UI-BASELINE.md` 为准。R4（1.3.0）的现行任务是 `docs/blueprint/rounds/R4-BL-KICKOFF.md`。原 `EXECUTION-RULES.md` 的深度核验在打磨期恢复。2026-11-30 起，项目负责人授权同一实施方承担规划、实施和核验。产品内的独立审核继续由具有相应权限的不同账号办理。
+建设期按 `docs/blueprint/BUILD-FIRST-PLAN.md` 的八轮路线推进，范围为 `SCOPE-TIERS.md` 的基础项，界面以 `docs/design/UI-BASELINE.md` 为准。R5（1.4.0）的范围见 `docs/blueprint/rounds/R5-KICKOFF.md`。原 `EXECUTION-RULES.md` 的深度核验在打磨期恢复。2026-11-30 起，项目负责人授权同一实施方承担规划、实施和核验。产品内的独立审核继续由具有相应权限的不同账号办理。
 
 知元（英文名 Ontology One）是集团本体管理平台。R3（1.2.0）经 R3.1 修复后由 Claude 复验通过（`R3-ACCEPTANCE.md` 第 6 节）。R2（1.1.0）已验收，交接见 `docs/blueprint/rounds/R2-REPORT.md`；CI结论按报告列出的各实际受验提交分别核对；R3原交付两次完整层均失败，修复后按执行守则D1定向补验，不称原交付完整层全绿。R1（1.0.0）已通过独立验收；交付情况见 [STATUS](docs/blueprint/STATUS.md)、[R1 报告](docs/blueprint/rounds/R1-REPORT.md) 与 `docs/blueprint/rounds/R1-PLAN.md` 第 11 节；报告中的规范验证代码提交与最终文档交付提交分别记录。进入任何 worktree 先读 VERSION 并核对起点；默认 main 是旧 demo，不能作为开发基线。
 
@@ -23,6 +23,8 @@
 - G11：每轮更新本文件、STATUS、计划、报告和 ADR。
 
 ## 3 代码地图
+
+- R5 的数据绑定、对象查询、穿透、规则与指标试算共用 `backend/kernel/bindings.py`、`objects.py`、`object_values.py` 和 `instance_evaluation.py`。页面在 `frontend/src/features/ontology/objects` 与 `graph`。图谱和必答问题走能力登记，外部只读调用由 `backend/mcp_v2.py` 对接同一入口并复核委托授权。合成数据源、独立复算与装载分别在 `demo/packs/group-demo`、`backend/demo_pack.py`，身份关联及隔离在 `backend/security/demo_space.py`。原始备份使用生成它的可信恢复定义，新增表见 v11。
 
 - R4-B 下的目录与要素页由 `frontend/src/features/ontology` 承接。目录、要素及专栏在 `backend/capabilities/elements.py`、`collections.py` 读取，编辑走 `element.update_draft`。专栏复用 `backend/asset_catalog.py` 的收录理由与历史版本。普通编辑由 `ElementEditor.tsx`、`DraftField.tsx` 与 `RuleDraftFields.tsx` 承接，历史、还原和归档见 `ElementGovernance.tsx`。发布版本界面为 `InstitutionPage.tsx`。租户迁移 0007 和可信恢复定义 v10 同步维护。
 - 查阅工作台为 `frontend/src/features/home/ReaderHome.tsx`。敏感级别判定见 `backend/security/visibility.py`。已发布要素只开放与该要素实际绑定、经不可变原件核对的引用，进入整份材料仍经材料自己的授权。浏览器主路径见 `e2e/r4b-catalog-library.spec.mjs`。

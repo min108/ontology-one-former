@@ -327,9 +327,9 @@ def _manager():
 
 
 def _tools():
-    from ..mcp_contracts import TOOL_DESCRIPTIONS
+    from ..mcp_contracts import external_descriptions
 
-    return [{"name": name, **value} for name, value in TOOL_DESCRIPTIONS.items()]
+    return [{"name": name, **value} for name, value in external_descriptions().items()]
 
 
 def _limits():
@@ -340,9 +340,9 @@ def _limits():
 
 
 def _validate_scopes(tool_scopes, mapping_ids):
-    from ..mcp_contracts import TOOL_MODELS
+    from ..mcp_contracts import external_models
 
-    if len(set(tool_scopes)) != len(tool_scopes) or set(tool_scopes) - TOOL_MODELS.keys():
+    if len(set(tool_scopes)) != len(tool_scopes) or set(tool_scopes) - external_models().keys():
         raise HTTPException(422, "请选择不重复的已注册工具。")
     if len(set(mapping_ids)) != len(mapping_ids):
         raise HTTPException(422, "映射授权不可重复。")

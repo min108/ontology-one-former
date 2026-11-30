@@ -264,7 +264,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         )
         self.permissions = patch(
             "backend.security.applications.application_permissions",
-            return_value={"tool_scopes": list(mcp_server.TOOL_MODELS)},
+            return_value={"tool_scopes": list(mcp_server.external_models())},
         )
         self.auth = self.authentication.start()
         self.permissions.start()
@@ -308,7 +308,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
     async def test_official_list_tools_has_strict_discoverable_contract_and_no_session(self):
         response = await self.post("tools/list", {})
         tools = self.result(response)["tools"]
-        self.assertEqual({item["name"] for item in tools}, set(mcp_server.TOOL_MODELS))
+        self.assertEqual({item["name"] for item in tools}, set(mcp_server.external_models()))
         self.assertTrue(all(item["inputSchema"]["additionalProperties"] is False for item in tools))
         self.assertTrue(all("outputSchema" in item for item in tools))
         self.assertEqual(response.headers["cache-control"], "no-store")

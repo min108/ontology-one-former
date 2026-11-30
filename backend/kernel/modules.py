@@ -44,6 +44,20 @@ def _public(part: dict) -> dict:
     return {**part, "preferences": {key: value for key, value in part["preferences"].items() if key in _PREFERENCES}}
 
 
+def create_scenario(conn: db.Connection, principal: Principal, ident: str, key: str, name: str, domain: str) -> dict:
+    _write_scope(conn, principal)
+    if "build.edit" not in permissions_for(principal):
+        raise ApiError("PERMISSION_DENIED")
+    stamp = db.now()
+    conn.execute(
+        "INSERT INTO ont_modules(id,module_key,module_type,name,domain_code,"
+        "owner_user_id,status,created_by,created_at,updated_at) "
+        "VALUES(?,?,'scenario',?,?,?,'active',?,?,?)",
+        (ident, key, name, domain, principal.user_id, principal.user_id, stamp, stamp),
+    )
+    return get_module(conn, ident)
+
+
 def get_module(conn: db.Connection, module_id: str, *, lock: bool = False) -> dict:
     return _public(_load(conn, module_id, lock=lock))
 

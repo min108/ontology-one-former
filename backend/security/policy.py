@@ -278,6 +278,8 @@ V2_RULES = (
     ("GET", "/api/v2/orgs", ("admin.users",)),
     ("GET", "/api/v2/grants", ("admin.org",)),
     ("GET", "/api/v2/audit", ("audit.read",)),
+    ("POST", "/api/v2/demo/enter", ()),
+    ("POST", "/api/v2/demo/exit", ()),
     ("GET", "/api/v2/prefs", ()),
     ("PUT", "/api/v2/prefs/{key}", ()),
 )

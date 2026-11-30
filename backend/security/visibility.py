@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from itertools import batched
 
@@ -16,6 +18,18 @@ from backend.security.permissions import permissions_for
 from backend.security.reference_fields import PRIVATE_ID, PRIVATE_KEYS, reference_keys
 
 _METADATA = "e.id,e.kind,e.title,e.summary,e.status,e.domain,e.org_id,e.version,e.source_kind,e.created_at,e.updated_at"
+
+
+_V2_APPLICATION = ContextVar("ontology_v2_application_projection", default=False)
+
+
+@contextmanager
+def application_v2_projection() -> Iterator[None]:
+    token = _V2_APPLICATION.set(True)
+    try:
+        yield
+    finally:
+        _V2_APPLICATION.reset(token)
 
 
 def _checked_alias(alias: str) -> str:
@@ -57,11 +71,14 @@ def sensitivity_predicate(
     return sql, (person.user_id, person.user_id, int(person.role == "reviewer" and not person.readonly))
 
 
-def mcp_published_predicate(alias: str = "e") -> str:
+def mcp_published_predicate(alias: str = "e", *, semantic: bool = False) -> str:
     """The fixed metadata projection used by the longstanding external tools."""
     e = _checked_alias(alias)
+    kinds = "'data','rule','skill','knowledge','organization'"
+    if semantic:
+        kinds += ",'object_type','link_type','metric','term','process','position','party'"
     return (
-        f"{e}.status='published' AND {e}.kind IN ('data','rule','skill','knowledge','organization') "
+        f"{e}.status='published' AND {e}.kind IN ({kinds}) "
         f"AND COALESCE(json_extract({e}.payload,'$.active_asset'),1)!=0 "
         f"AND COALESCE(CAST(json_extract({e}.payload,'$.hide_in_graph') AS CHAR),'false') NOT IN ('1','true') "
         f"AND {sensitivity_predicate(e, external=True)[0]}"
@@ -118,7 +135,11 @@ class Scope:
         e = _checked_alias(alias)
         terms = [f"{e}.kind NOT IN ('artifact','report')"]
         if self.external_tool:
-            terms.append(mcp_published_predicate(e))
+            terms.append(
+                mcp_published_predicate(
+                    e, semantic=_V2_APPLICATION.get() and self.principal.identity_kind == "application"
+                )
+            )
         elif history != "all" or not self.drafts:
             terms.extend(
                 (

@@ -8,6 +8,32 @@ from backend.security.permissions import permissions_for
 from tests.security.test_permissions import principal
 
 
+BINDING = {"object_type": "contract", "source_kind": "dataset", "source_id": "ledger", "sheet_name": "records"}
+BINDING_VERSION = {"binding_id": "binding", "version": 1}
+INSTANCE_INPUTS = {
+    "semantic.schema": {"object_type": "contract"},
+    "semantic.paths": {"source": "a", "target": "b"},
+    "object.query": {"object_type": "contract"},
+    "object.aggregate": {"object_type": "contract", "measures": [{"as": "n", "agg": "count"}]},
+    "object.traverse": {"from": {"object_type": "contract", "key": {"number": "C1"}}, "link": "payments"},
+    "rule.evaluate": {"entity_id": "rule"},
+    "metric.evaluate": {"entity_id": "metric"},
+    "binding.sources": {"object_type": "contract"},
+    "binding.derive": BINDING,
+    "binding.save_draft": BINDING,
+    "binding.validate": BINDING_VERSION,
+    "binding.submit": {**BINDING_VERSION, "reason": "独立核对"},
+    "binding.decide": {**BINDING_VERSION, "reason": "核对完成", "decision": "publish"},
+    "graph.view": {},
+    "demo.spaces": {},
+    "demo.settings": {"enabled": True},
+    "demo.manage_pack": {"tenant": "demo-eqp", "action": "load", "confirm": True},
+    "cq.list": {},
+    "cq.save": {"entity_id": "rule", "question": "不符几笔", "expected": "4", "as_of": "2026-11-01"},
+    "cq.run": {"question_id": "CQ-1"},
+}
+
+
 class ContractTests(unittest.TestCase):
     def test_all_five_contracts_have_valid_models(self) -> None:
         self.assertEqual(
@@ -17,6 +43,7 @@ class ContractTests(unittest.TestCase):
                 "meta.kinds",
                 "org.tree",
                 "agent.readiness",
+                *INSTANCE_INPUTS,
                 "semantic.search",
                 "semantic.resolve",
                 "semantic.neighbors",
@@ -76,6 +103,7 @@ class ContractTests(unittest.TestCase):
             for model in (item.input, item.output):
                 self.assertEqual(model.model_json_schema()["additionalProperties"], False)
             mutation = item.id in {
+                "binding.decide",
                 "org.manage",
                 "user.manage",
                 "grant.manage",
@@ -87,6 +115,10 @@ class ContractTests(unittest.TestCase):
                 "release.withdraw",
             }
             draft = item.id in {
+                "binding.save_draft",
+                "binding.validate",
+                "cq.save",
+                "cq.run",
                 "changeset.confirm_facts",
                 "changeset.retain_source",
                 "recipe.start",
@@ -118,6 +150,9 @@ class ContractTests(unittest.TestCase):
                     "module.move_elements",
                     "release.submit",
                     "release.discard_draft",
+                    "binding.submit",
+                    "demo.settings",
+                    "demo.manage_pack",
                 }
                 else "write_draft"
                 if draft
@@ -139,6 +174,9 @@ class ContractTests(unittest.TestCase):
                     "module.move_elements",
                     "release.submit",
                     "release.discard_draft",
+                    "binding.submit",
+                    "demo.settings",
+                    "demo.manage_pack",
                 }
                 else "L1"
                 if draft or proposal
@@ -207,6 +245,7 @@ class ContractTests(unittest.TestCase):
                             item.id,
                             ctx,
                             {
+                                **INSTANCE_INPUTS,
                                 "recipe.start": {"material_id": "material"},
                                 "recipe.status": {"run_id": "run"},
                                 "changeset.confirm_facts": {"changeset_id": "proposal", "valid_from": "2026-01-01"},

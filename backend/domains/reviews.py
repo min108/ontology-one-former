@@ -234,13 +234,20 @@ def is_review_participant(
     return any(is_same_person(person, actor) for actor in (identity.get("submitted_name"), editor, submitter))
 
 
+def require_independent_reviewer(participated: bool) -> None:
+    person = require_context()
+    if person.readonly or person.role not in {"admin", "reviewer"}:
+        raise ApiError("PERMISSION_DENIED")
+    if participated:
+        raise ApiError("SEPARATION_OF_DUTIES", SEPARATION_MESSAGE)
+
+
 def ensure_independent(conn: db.Connection, entity: dict) -> None:
     person = require_context()
     if person.readonly or person.role not in {"admin", "reviewer"}:
         raise ApiError("PERMISSION_DENIED")
     experience = adopted_editors(conn, entity)
-    if is_review_participant(conn, entity, person, experience=experience):
-        raise ApiError("SEPARATION_OF_DUTIES", SEPARATION_MESSAGE)
+    require_independent_reviewer(is_review_participant(conn, entity, person, experience=experience))
     if experience.unresolved_for(person):
         raise ApiError("SEPARATION_OF_DUTIES", MISSING_EXPERIENCE_AUTHOR)
 

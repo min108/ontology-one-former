@@ -264,6 +264,11 @@ def initialize_control():
 
 def _audit(cur, principal, action, resource, outcome, details=None, request_id=""):
     safe_details = dict(details or {})
+    if principal and principal.session_id.startswith("DMS-"):
+        cur.execute("SELECT origin_user_id,persona FROM demo_persona WHERE session_id=%s", (principal.session_id,))
+        acting = cur.fetchone()
+        if acting:
+            safe_details.update(demo=True, origin_actor_id=acting["origin_user_id"], persona=acting["persona"])
     if principal and principal.identity_kind == "application":
         safe_details.update(
             application_id=principal.application_id,
@@ -380,7 +385,13 @@ def _session_row(cursor, *, raw=None, principal=None, captured_tenant=None):
         + where,
         params,
     )
-    return cursor.fetchone()
+    row = cursor.fetchone()
+    if row and row["session_id"].startswith("DMS-"):
+        from .demo_space import active_origin
+
+        if not active_origin(cursor, row["session_id"], row["effective_tenant_id"]):
+            return None
+    return row
 
 
 def _joined_principal(row, request_id):
@@ -566,6 +577,8 @@ def _authorized_rows(cur, principal, lock=False):
     )
     rows = []
     for row in cur.fetchall():
+        if bool(row.get("is_demo")) != principal.home_tenant_id.startswith("demo-"):
+            continue
         row["visibility"] = (
             "private"
             if row["id"] == principal.home_tenant_id or row["access"] in ("read_private", "write")
@@ -603,11 +616,16 @@ def _live_scope_query(cursor, principal, tenant_id=None):
         principal.tenant_id,
         principal.database_name,
     ]
+    # Provisioning reserves demo-* identities. The prefix fence also works on
+    # original 0.7 databases, before the is_demo directory column exists.
+    sql += " AND ((t.id LIKE 'demo-%%')=(h.id LIKE 'demo-%%'))"
     if tenant_id is not None:
         sql += " AND t.id=%s"
         args.append(tenant_id)
     cursor.execute(sql + " ORDER BY t.id", args)
-    return list(cursor.fetchall())
+    rows = cursor.fetchall()
+    home_is_demo = principal.home_tenant_id.startswith("demo-")
+    return [row for row in rows if "is_demo" not in row or bool(row["is_demo"]) == home_is_demo]
 
 
 def authorized_read_tenants(principal):
@@ -653,7 +671,7 @@ def _default_grants(cur, user_id, home_id, actor_id):
     tenants = list(cur.fetchall())
     home = next(t for t in tenants if t["id"] == home_id)
     for tenant in tenants:
-        if tenant["id"] == home_id:
+        if tenant["id"] == home_id or bool(tenant.get("is_demo")) != bool(home.get("is_demo")):
             continue
         access = (
             "read_private"
@@ -719,9 +737,9 @@ def _ip_hint(ip):
     return ip[:16] + "…"
 
 
-def _new_session(cur, user, user_agent, ip, tenant_id=None):
+def _new_session(cur, user, user_agent, ip, tenant_id=None, *, demo=False):
     raw = secrets.token_urlsafe(32)
-    ident = uuid.uuid4().hex
+    ident = ("DMS-" if demo else "") + uuid.uuid4().hex
     now = time.time()
     cur.execute(
         "INSERT INTO sec_sessions(id,token_hash,csrf_hash,user_id,tenant_id,auth_version,created_at,last_seen_at,expires_at,revoked_at,user_agent,ip_hint) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,NULL,%s,%s)",
@@ -839,6 +857,7 @@ def _user_public(row):
 
 def session_payload(principal, raw_token):
     from .permissions import permissions_for
+    from .demo_space import demo_identity, enabled
 
     principal = assert_principal_current(principal)
     with control_connection() as conn, conn.cursor() as cur:
@@ -857,12 +876,15 @@ def session_payload(principal, raw_token):
                 "visibility": "private",
             }
             for t in cur.fetchall()
+            if bool(t.get("is_demo")) == principal.home_tenant_id.startswith("demo-")
         ]
         current = next((t for t in workspaces if t["tenant_id"] == principal.tenant_id), None)
         if not current:
             raise HTTPException(403, "工作区授权已撤销。")
         return {
             "authenticated": True,
+            "demo_available": enabled(),
+            **({"demo": demo_identity(cur, principal)} if principal.session_id.startswith("DMS-") else {}),
             "user": _user_public(user),
             "workspace": current,
             "workspaces": workspaces,
@@ -882,6 +904,8 @@ def session_payload(principal, raw_token):
 
 def switch_workspace(principal, tenant_id):
     principal = assert_principal_current(principal, require_write=True)
+    if tenant_id.startswith("demo-") != principal.home_tenant_id.startswith("demo-"):
+        raise HTTPException(403, "请通过演示空间选择机构和身份。")
     with authorized_control_connection(principal, mode="workspace") as conn, conn.cursor() as cur:
         cur.execute("SELECT * FROM sec_tenants WHERE id=%s AND status='active'", (tenant_id,))
         target = cur.fetchone()

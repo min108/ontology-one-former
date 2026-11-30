@@ -8,6 +8,8 @@ export type Tenant = {
 };
 export type AuthSession = {
   authenticated: true;
+  demo?: { persona: string; label: string; tenant_id: string };
+  demo_available?: boolean;
   user: {
     id: string;
     username: string;

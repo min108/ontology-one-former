@@ -157,6 +157,51 @@ function goHome(): void {
   window.history.replaceState({}, '', '/');
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
+async function changeWorkspace(
+  path: '/auth/workspace' | '/v2/demo/enter' | '/v2/demo/exit',
+  payload: object,
+  landing: string,
+): Promise<void> {
+  if (transitionLocked || isWorkspaceLeaving()) return;
+  let destination = path === '/auth/workspace' ? '/' : '/demo-space';
+  transitionLocked = true;
+  try {
+    const snapshot = readWorkspaceGuards();
+    if (snapshot.dirtyCount || snapshot.uploadCount || snapshot.storedDraftCount) {
+      setWorkspaceTransition('confirming');
+      if (!confirmation) return;
+      try {
+        if (!(await confirmation(snapshot))) return;
+      } catch {
+        return;
+      }
+    }
+    if (isWorkspaceLeaving()) return;
+    setWorkspaceTransition('leaving');
+    setBusinessBlocked(true);
+    cancelSessionOperation();
+    useSessionStore.setState({ switching: true, permission_keys: [] });
+    try {
+      clearLocalWorkspace();
+      await api(path, { method: 'POST', body: JSON.stringify(payload) });
+      destination = landing;
+    } catch {
+      /* A hard reload resolves both uncertain POST results and cleanup failures. */
+    } finally {
+      window.location.replace(destination);
+    }
+  } finally {
+    if (!isWorkspaceLeaving()) {
+      transitionLocked = false;
+      setWorkspaceTransition('idle');
+    }
+  }
+}
+export function changeDemoPersona(action: 'enter' | 'exit', tenant: string, persona: string): Promise<void> {
+  return action === 'enter'
+    ? changeWorkspace('/v2/demo/enter', { tenant, persona }, '/ontology/objects')
+    : changeWorkspace('/v2/demo/exit', {}, '/');
+}
 export const useSessionStore = create<SessionState>((set) => ({
   session: null,
   loading: true,
@@ -226,43 +271,8 @@ export const useSessionStore = create<SessionState>((set) => ({
     goHome();
   },
   switchWorkspace: async (tenant_id) => {
-    if (
-      transitionLocked ||
-      isWorkspaceLeaving() ||
-      tenant_id === useSessionStore.getState().session?.workspace.tenant_id
-    )
-      return;
-    transitionLocked = true;
-    try {
-      const snapshot = readWorkspaceGuards();
-      if (snapshot.dirtyCount || snapshot.uploadCount || snapshot.storedDraftCount) {
-        setWorkspaceTransition('confirming');
-        if (!confirmation) return;
-        try {
-          if (!(await confirmation(snapshot))) return;
-        } catch {
-          return;
-        }
-      }
-      if (isWorkspaceLeaving()) return;
-      setWorkspaceTransition('leaving');
-      setBusinessBlocked(true);
-      cancelSessionOperation();
-      set({ switching: true, permission_keys: [] });
-      try {
-        clearLocalWorkspace();
-        await api('/auth/workspace', { method: 'POST', body: JSON.stringify({ tenant_id }) });
-      } catch {
-        /* A hard reload resolves both uncertain POST results and cleanup failures. */
-      } finally {
-        window.location.replace('/');
-      }
-    } finally {
-      if (!isWorkspaceLeaving()) {
-        transitionLocked = false;
-        setWorkspaceTransition('idle');
-      }
-    }
+    if (tenant_id !== useSessionStore.getState().session?.workspace.tenant_id)
+      await changeWorkspace('/auth/workspace', { tenant_id }, '/');
   },
 }));
 

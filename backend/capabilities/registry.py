@@ -155,7 +155,18 @@ class Registry:
         started, result_code, count = time.monotonic(), "INTERNAL_ERROR", 0
         try:
             person = ctx.principal
-            if person.role not in ROLES or person.identity_kind != "session":
+            if person.role not in ROLES:
+                raise ApiError("PERMISSION_DENIED")
+            if (
+                person.identity_kind == "application"
+                and ctx.binding == "mcp"
+                and item.mcp
+                and item.effect in READ_EFFECTS
+            ):
+                from backend.mcp_v2 import authorize
+
+                authorize(person, ident)
+            elif person.identity_kind != "session":
                 raise ApiError("PERMISSION_DENIED")
             if issubclass(item.input, TenantTarget):
                 TenantTarget.require_local(person, raw.get("tenant_id"))
@@ -183,6 +194,10 @@ class Registry:
                     _confirm_binding(item)
             check_all(item.preconditions, ctx, body)
             with use_context(person), business_readonly(item.effect in READ_EFFECTS), ExitStack() as transaction:
+                if ctx.binding == "mcp" and person.identity_kind == "application":
+                    from backend.security.visibility import application_v2_projection
+
+                    transaction.enter_context(application_v2_projection())
                 if item.transactional:
                     conn = transaction.enter_context(closing(ctx.connection_factory()))
                     transaction.enter_context(conn)

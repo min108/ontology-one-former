@@ -149,11 +149,27 @@ class QueryEvidence(StrictModel):
     row_count: int
 
 
+class BindingEvidence(StrictModel):
+    id: str
+    version: int
+    source_id: str
+    source_version: int
+    object_type: str
+
+
+class ObjectQueryEvidence(StrictModel):
+    operation: str
+    scanned_rows: int
+    matched_rows: int
+    truncated: bool
+    bindings: list[BindingEvidence]
+
+
 class TraceResult(StrictModel):
     subject_id: str
     subject_type: Literal["entity", "relation", "receipt"]
     entity_version: int | None = None
     sources: list[TraceSource]
-    query: QueryEvidence | None = None
+    query: QueryEvidence | ObjectQueryEvidence | None = None
     truncated: bool = False
     source_page: MaterialSourcePage | None = Field(default=None, exclude_if=lambda value: value is None)

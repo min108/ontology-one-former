@@ -43,7 +43,8 @@ async function request<T>(path: string, init: RequestInit, format?: ResponseForm
     throw new TypeError('Expected a same-origin API path');
   const url = path.startsWith('/api/') ? path : '/api' + path;
   const authRequest = url.startsWith('/api/auth/');
-  if (!authRequest) assertBusinessReady();
+  const personaChange = url === '/api/v2/demo/enter' || url === '/api/v2/demo/exit';
+  if (!authRequest && !personaChange) assertBusinessReady();
   const generation = epoch;
   const controller = new AbortController();
   const abort = () => controller.abort();

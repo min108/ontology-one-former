@@ -1,6 +1,8 @@
 import DemoWorkspace from '@legacy/components/DemoWorkspace';
 import { PageLayout } from '../../../ui/PageLayout';
 import { PageHeader } from '../../../ui/PageHeader';
+import { DemoSection } from './DemoSpace';
+import { terms } from '../../../i18n/zh-CN';
 import { copy } from '../shared';
 import { LegacyBlock } from '../../../ui/LegacyBlock';
 
@@ -8,9 +10,13 @@ import { LegacyBlock } from '../../../ui/LegacyBlock';
 export default function DemoPage() {
   return (
     <PageLayout variant="archive" header={<PageHeader title={copy.admin_demo_title} />}>
-      <LegacyBlock>
-        <DemoWorkspace />
-      </LegacyBlock>
+      <DemoSection manage />
+      <details>
+        <summary>{terms.labels.r5_demo_micro}</summary>
+        <LegacyBlock>
+          <DemoWorkspace />
+        </LegacyBlock>
+      </details>
     </PageLayout>
   );
 }

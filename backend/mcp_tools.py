@@ -589,8 +589,19 @@ def dispatch_tool(name: str, arguments: ToolInput | dict, request_id: str) -> To
     _auth().require_tool(principal, name)
     # Reparse even an existing model so a caller cannot smuggle a different
     # tool's model or unvalidated model_copy into the dispatch boundary.
-    body = parse_tool(name, arguments.model_dump(mode="python") if isinstance(arguments, ToolInput) else arguments)
-    data, receipts, warnings = _HANDLERS[name](body)
+    body = parse_tool(
+        name,
+        arguments.model_dump(mode="python", by_alias=True, exclude_unset=True)
+        if isinstance(arguments, ToolInput)
+        else arguments,
+    )
+    if name in _HANDLERS:
+        data, receipts, warnings = _HANDLERS[name](body)
+    else:
+        from .mcp_v2 import dispatch
+
+        data, receipts, warnings = dispatch(principal, name, body)
+    _auth().require_tool(principal, name)
     validate_receipts(receipts)
     assert_principal_current(principal)
     return bounded_envelope(

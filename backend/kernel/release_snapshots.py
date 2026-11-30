@@ -276,6 +276,16 @@ def _bindings(conn: db.Connection, members: dict) -> dict[str, list[dict]]:
                 item for item in definition.get("relation_keys", []) if item["target_asset_id"] == ident
             ]
             result[ident].append(binding)
+    for row in conn.execute(
+        "SELECT id,object_type_id,source_kind,source_id,sheet_name,version,object_version,source_version,key_columns "
+        "FROM ont_bindings WHERE status='published' ORDER BY id"
+    ):
+        member = members.get(row["object_type_id"])
+        if not member or member.get("version") != row["object_version"]:
+            continue
+        frozen = {k: row[k] for k in ("id", "version", "source_kind", "source_id", "source_version", "sheet_name")}
+        frozen["key_columns"] = decode(row["key_columns"])
+        result[row["object_type_id"]].append(frozen)
     return result
 
 

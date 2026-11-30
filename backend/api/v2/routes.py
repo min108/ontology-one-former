@@ -27,6 +27,10 @@ importlib.import_module("backend.capabilities.relations")
 importlib.import_module("backend.capabilities.semantic")
 importlib.import_module("backend.capabilities.releases")
 importlib.import_module("backend.capabilities.collections")
+importlib.import_module("backend.capabilities.objects")
+importlib.import_module("backend.capabilities.graph_view")
+importlib.import_module("backend.capabilities.demo")
+importlib.import_module("backend.capabilities.questions")
 router = APIRouter(prefix="/api/v2")
 
 router.include_router(system_router)
@@ -41,7 +45,7 @@ def invoke(id: str, body: CapabilityInput, request: Request) -> BaseModel:
     ctx = CapabilityContext(
         person, permissions=frozenset(permissions_for(person)), idempotency_key=request.headers.get("Idempotency-Key")
     )
-    return registry.invoke(id, ctx, body.model_dump(exclude_unset=True))
+    return registry.invoke(id, ctx, body.model_dump(exclude_unset=True, by_alias=True))
 
 
 for module in (
@@ -57,5 +61,6 @@ for module in (
     "meta",
     "releases",
     "collections",
+    "demo",
 ):
     router.include_router(importlib.import_module("backend.api.v2." + module).router)

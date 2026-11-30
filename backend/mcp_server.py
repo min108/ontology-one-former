@@ -24,8 +24,8 @@ from starlette.responses import JSONResponse
 from .version import APP_VERSION
 from .mcp_contracts import (
     MAX_RESULT_BYTES,
-    TOOL_DESCRIPTIONS,
-    TOOL_MODELS,
+    external_descriptions,
+    external_models,
     ToolEnvelope,
     ToolFailure,
     bounded_envelope,
@@ -297,7 +297,9 @@ class MCPApplication:
     def __init__(self):
         self.executor = ProcessExecutor()
         self.auth_limiter = anyio.CapacityLimiter(16)
-        schemas = {name: model.model_json_schema() for name, model in TOOL_MODELS.items()}
+        models = external_models()
+        descriptions = external_descriptions()
+        schemas = {name: model.model_json_schema() for name, model in models.items()}
         output_schema = ToolEnvelope.model_json_schema()
 
         async def list_tools(ctx, params):
@@ -307,15 +309,15 @@ class MCPApplication:
                 tools=[
                     types.Tool(
                         name=name,
-                        title=TOOL_DESCRIPTIONS[name]["title"],
-                        description=TOOL_DESCRIPTIONS[name]["description"],
+                        title=descriptions[name]["title"],
+                        description=descriptions[name]["description"],
                         input_schema=schemas[name],
                         output_schema=output_schema,
                         annotations=types.ToolAnnotations(
                             read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True
                         ),
                     )
-                    for name in TOOL_MODELS
+                    for name in models
                     if name in allowed
                 ]
             )
@@ -331,7 +333,7 @@ class MCPApplication:
                 result = await self.executor.execute(
                     principal,
                     params.name,
-                    arguments.model_dump(mode="json"),
+                    arguments.model_dump(mode="json", by_alias=True, exclude_unset=True),
                     request_id,
                     deadline=started + arguments.timeout_ms / 1000,
                 )

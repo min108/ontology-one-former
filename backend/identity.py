@@ -65,12 +65,10 @@ def _raw(request):
     return request.cookies.get(store.COOKIE_NAME, "")
 
 
-def _cookie(response, request, raw):
+def _cookie(response, request, raw, *, name=store.COOKIE_NAME, path="/"):
     configured = os.getenv("ONTOLOGY_COOKIE_SECURE", "").strip().lower()
     secure = configured in ("true", "1", "yes") if configured else request.url.scheme == "https"
-    response.set_cookie(
-        store.COOKIE_NAME, raw, max_age=store.SESSION_TTL, httponly=True, secure=secure, samesite="lax", path="/"
-    )
+    response.set_cookie(name, raw, max_age=store.SESSION_TTL, httponly=True, secure=secure, samesite="lax", path=path)
     response.headers["Cache-Control"] = "no-store"
 
 

@@ -17,6 +17,9 @@ import {
 } from './navigation';
 
 const IntakePage = lazy(() => import('../features/build/IntakePage'));
+const DemoSpace = lazy(() => import('../features/admin/demo/DemoSpace'));
+const GraphPage = lazy(() => import('../features/ontology/graph/GraphPage'));
+const ObjectWorkspace = lazy(() => import('../features/ontology/objects/ObjectWorkspace'));
 const CatalogPage = lazy(() => import('../features/ontology/CatalogPage'));
 const ElementPage = lazy(() => import('../features/ontology/ElementPage'));
 const InstitutionPage = lazy(() => import('../features/ontology/InstitutionPage'));
@@ -100,6 +103,10 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
     >
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/demo-space" element={<DemoSpace />} />
+        <Route path="/ontology/graph" element={<GraphPage />} />
+        <Route path="/ontology/objects" element={<ObjectWorkspace />} />
+        <Route path="/ontology/objects/:id" element={<ObjectWorkspace />} />
         <Route path="/ontology/catalog" element={<CatalogPage />} />
         <Route path="/ontology/institution" element={<InstitutionPage />} />
         <Route path="/ontology/institution/common" element={<InstitutionPage publicPart />} />

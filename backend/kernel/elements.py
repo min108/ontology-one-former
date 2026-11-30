@@ -255,7 +255,7 @@ def _guard_experience_payload(
         raise HTTPException(400, "经验知识的来源、原文引用及经验点由采纳记录确定。")
 
 
-def create_draft(conn: db.Connection, body: dict) -> dict:
+def create_draft(conn: db.Connection, body: dict, *, module_id: str | None = None) -> dict:
     _writable()
     kind = canonical_kind(body.get("kind", "knowledge"))
     _guard_experience_payload(kind, body.get("payload"))
@@ -293,6 +293,14 @@ def create_draft(conn: db.Connection, body: dict) -> dict:
         identity.pop("submitted_by", None)
         identity.pop("submitted_at", None)
     updates = {**_meta_updates(body), "owner_user_id": require_context().user_id}
+    if module_id:
+        from backend.kernel import modules
+
+        part = modules.get_module(conn, module_id, lock=True)
+        modules.require_management(require_context(), part)
+        if part["status"] != "active" or not definition.module_eligible:
+            raise HTTPException(409, "该内容不能归入这个场景。")
+        updates["module_id"] = module_id
     conn.execute(
         "INSERT INTO entities(id,kind,title,summary,domain,org_id,status,source_kind,payload,"
         "created_at,updated_at,version) "

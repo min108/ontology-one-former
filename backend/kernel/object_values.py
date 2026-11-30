@@ -1,0 +1,140 @@
+"""Typed, deterministic operations over authorized object properties."""
+
+from collections.abc import Iterable
+from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
+from math import isfinite
+
+from backend.capabilities.object_models import Condition, Measure
+from backend.core.errors import ApiError
+
+
+def property_value(
+    raw: object, datatype: str, transform: str = "identity", factor: object = 1
+) -> str | int | Decimal | bool | None:
+    """Return a typed scalar; an unparseable or absent cell remains missing."""
+    if raw is None or isinstance(raw, (dict, list)) or (isinstance(raw, str) and not raw.strip()):
+        return None
+    text = str(raw).strip()
+    if datatype in {"decimal", "integer"}:
+        if isinstance(raw, bool):
+            return None
+        try:
+            value = Decimal(text.replace(",", "")) * Decimal(str(factor))
+            if transform == "scale10000":
+                value *= 10000
+            elif transform == "scale0.0001":
+                value /= 10000
+            if not value.is_finite():
+                return None
+            if datatype == "integer":
+                return int(value) if value == value.to_integral_value() else None
+            return value
+        except (InvalidOperation, ArithmeticError, ValueError):
+            return None
+    if datatype == "boolean":
+        if text.casefold() in {"true", "是", "1", "有"}:
+            return True
+        if text.casefold() in {"false", "否", "0", "无"}:
+            return False
+        return None
+    if datatype in {"date", "datetime"}:
+        try:
+            if isinstance(raw, datetime):
+                return raw.date().isoformat() if datatype == "date" else raw.isoformat()
+            if datatype == "date":
+                return date.fromisoformat(text.replace("/", "-")).isoformat()
+            return datetime.fromisoformat(text.replace("/", "-")).isoformat()
+        except ValueError:
+            return None
+    return text if transform == "trim" else str(raw)
+
+
+def json_scalar(value: object) -> object:
+    if isinstance(value, Decimal):
+        # Keep significant digits in the response and defer localized formatting to the UI.
+        return format(value, "f")
+    if isinstance(value, float) and not isfinite(value):
+        return None
+    return value
+
+
+def compile_conditions(conditions: list[Condition], properties: dict) -> list[tuple]:
+    result = []
+    for condition in conditions:
+        key, op = condition.property, condition.op
+        if key not in properties:
+            raise ApiError("VALIDATION_FAILED", "筛选条件引用了未绑定的属性。")
+        value = condition.value
+        kind = properties[key].get("datatype", "string")
+        if op == "is_null":
+            result.append((key, op, None))
+            continue
+        values = value if op == "in" else [value]
+        if not isinstance(values, list) or not 1 <= len(values) <= 50:
+            raise ApiError("VALIDATION_FAILED", "筛选条件的值不符合此操作。")
+        typed = [property_value(v, kind) for v in values]
+        if any(v is None for v in typed) or (op == "contains" and kind not in {"string", "enum"}):
+            raise ApiError("VALIDATION_FAILED", "筛选值与业务属性的类型不一致。")
+        result.append((key, op, frozenset(typed) if op == "in" else typed[0]))
+    return result
+
+
+def matches(values: dict, conditions: list[tuple]) -> bool:
+    for key, op, wanted in conditions:
+        value = values.get(key)
+        if op == "is_null":
+            if value is not None:
+                return False
+        elif (
+            value is None
+            or (op == "eq" and value != wanted)
+            or (op == "ne" and value == wanted)
+            or (op == "gt" and value <= wanted)
+            or (op == "gte" and value < wanted)
+            or (op == "lt" and value >= wanted)
+            or (op == "lte" and value > wanted)
+            or (op == "in" and value not in wanted)
+            or (op == "contains" and wanted.casefold() not in value.casefold())
+        ):
+            return False
+    return True
+
+
+def aggregate(rows: Iterable[dict], group_by: list[str], measures: list[Measure]) -> list[dict]:
+    groups: dict[tuple, dict] = {}
+    if not group_by:
+        groups[()] = {}
+    for row in rows:
+        key = tuple(row.get(field) for field in group_by)
+        group = groups.setdefault(key, {})
+        for item in measures:
+            bucket = group.setdefault(item.alias, [0, None])
+            value = row.get(item.property) if item.property else 1
+            if value is None:
+                continue
+            bucket[0] += 1
+            if item.agg == "count":
+                continue
+            if item.agg in {"sum", "avg"}:
+                if isinstance(value, bool) or not isinstance(value, (Decimal, int)):
+                    raise ApiError("VALIDATION_FAILED", "求和与平均只适用于数值属性。")
+                bucket[1] = (bucket[1] or 0) + value
+            elif bucket[1] is None:
+                bucket[1] = value
+            elif item.agg == "min":
+                bucket[1] = min(bucket[1], value)
+            else:
+                bucket[1] = max(bucket[1], value)
+    output = []
+    for key, group in groups.items():
+        total = dict(zip(group_by, key, strict=True))
+        for item in measures:
+            count, value = group.get(item.alias, (0, None))
+            if item.agg == "count":
+                value = count
+            elif item.agg == "avg" and count:
+                value = Decimal(value) / count
+            total[item.alias] = value
+        output.append(total)
+    return output

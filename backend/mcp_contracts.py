@@ -188,8 +188,24 @@ TOOL_DESCRIPTIONS = {
 }
 
 
+def external_models() -> dict[str, type[ToolInput]]:
+    from .mcp_v2 import models
+
+    return {**TOOL_MODELS, **models()}
+
+
+def external_descriptions() -> dict:
+    from .mcp_v2 import describe_tools
+
+    return {**{name: {**info, "version": "v1"} for name, info in TOOL_DESCRIPTIONS.items()}, **describe_tools()}
+
+
 def parse_tool(name: str, arguments: Any) -> ToolInput:
     model = TOOL_MODELS.get(name)
+    if model is None:
+        from .mcp_v2 import NAMES
+
+        model = external_models().get(name) if name in NAMES else None
     if model is None:
         raise ToolFailure("UNKNOWN_TOOL", "工具不存在或不受支持。")
     try:
@@ -202,6 +218,10 @@ def parse_tool(name: str, arguments: Any) -> ToolInput:
 
 def safe_failure(error: Exception, request_id: str) -> ToolEnvelope:
     """Translate exceptions without retaining upstream text or rejected inputs."""
+    from .core.errors import ApiError
+
+    if isinstance(error, ApiError):
+        error = HTTPException(error.status_code, {"code": error.code})
     if isinstance(error, ToolFailure):
         code, message, retryable = error.code, error.message, error.retryable
     elif isinstance(error, (ValidationError, ValueError, TypeError)):

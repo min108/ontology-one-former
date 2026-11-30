@@ -89,13 +89,13 @@ def main():
             raise ValueError("Invalid request identifier")
         from .security.context import Principal, use_context
         from .security.applications import assert_application_current
-        from .mcp_contracts import TOOL_MODELS, bounded_envelope, safe_failure
+        from .mcp_contracts import external_models, bounded_envelope, safe_failure
 
         principal = Principal(**payload["principal"])
         if principal.identity_kind != "application" or principal.request_id != request_id:
             raise ValueError("Invalid worker identity")
         tool = payload["tool"]
-        if tool not in TOOL_MODELS:
+        if tool not in external_models():
             raise ValueError("Invalid worker tool")
         with use_context(principal):
             if payload["mode"] == "audit":
@@ -130,6 +130,14 @@ def main():
             try:
                 assert_application_current(principal)
                 if envelope.status != "error":
+                    from .security.applications import require_tool
+                    from .mcp_v2 import NAMES, consumed_sources
+                    from .security.visibility import application_v2_projection
+
+                    require_tool(principal, tool)
+                    if tool in NAMES:
+                        with application_v2_projection():
+                            consumed_sources(principal, envelope.data or {})
                     validate_receipts(envelope.provenance)
                     assert_application_current(principal)
                 envelope = bounded_envelope(envelope)

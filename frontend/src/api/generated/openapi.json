@@ -89,6 +89,32 @@
         "title": "AgentReportRun",
         "type": "object"
       },
+      "AggregateOrder": {
+        "additionalProperties": false,
+        "properties": {
+          "dir": {
+            "default": "asc",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "title": "Dir",
+            "type": "string"
+          },
+          "field": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Field",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "title": "AggregateOrder",
+        "type": "object"
+      },
       "ApplicabilityOption": {
         "additionalProperties": true,
         "properties": {
@@ -799,6 +825,212 @@
         "title": "BackupList",
         "type": "object"
       },
+      "BindingAction": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Binding Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "binding_id",
+          "version",
+          "reason"
+        ],
+        "title": "BindingAction",
+        "type": "object"
+      },
+      "BindingEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "object_type": {
+            "title": "Object Type",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_version": {
+            "title": "Source Version",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "source_id",
+          "source_version",
+          "object_type"
+        ],
+        "title": "BindingEvidence",
+        "type": "object"
+      },
+      "BindingSave": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "maxProperties": 100,
+            "patternProperties": {
+              "^[a-z][a-z0-9_]*$": {
+                "type": "string"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 64,
+              "minLength": 1
+            },
+            "title": "Columns",
+            "type": "object"
+          },
+          "key_properties": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Properties"
+          },
+          "object_type": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Object Type",
+            "type": "string"
+          },
+          "sheet_name": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Sheet Name",
+            "type": "string"
+          },
+          "source_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "dataset",
+              "source_mapping"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "object_type",
+          "source_kind",
+          "source_id"
+        ],
+        "title": "BindingSave",
+        "type": "object"
+      },
+      "BindingSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "object_type": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Object Type",
+            "type": "string"
+          },
+          "sheet_name": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Sheet Name",
+            "type": "string"
+          },
+          "source_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "dataset",
+              "source_mapping"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_type",
+          "source_kind",
+          "source_id"
+        ],
+        "title": "BindingSpec",
+        "type": "object"
+      },
+      "BindingVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Binding Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "binding_id",
+          "version"
+        ],
+        "title": "BindingVersion",
+        "type": "object"
+      },
       "BuildResult": {
         "additionalProperties": false,
         "properties": {
@@ -1276,6 +1508,83 @@
         "title": "CollectionQuery",
         "type": "object"
       },
+      "Condition": {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "default": "eq",
+            "enum": [
+              "eq",
+              "ne",
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "in",
+              "is_null",
+              "contains"
+            ],
+            "title": "Op",
+            "type": "string"
+          },
+          "property": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Property",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "property"
+        ],
+        "title": "Condition",
+        "type": "object"
+      },
       "ConfirmFacts": {
         "additionalProperties": false,
         "properties": {
@@ -1341,6 +1650,44 @@
         "title": "ConfirmFacts",
         "type": "object"
       },
+      "DecideBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Binding Id",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "publish",
+              "return"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "binding_id",
+          "version",
+          "reason",
+          "decision"
+        ],
+        "title": "DecideBinding",
+        "type": "object"
+      },
       "DecideItems": {
         "additionalProperties": false,
         "properties": {
@@ -1399,6 +1746,25 @@
           "decision"
         ],
         "title": "DecideItems",
+        "type": "object"
+      },
+      "DemoSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "blocking_questions": {
+            "default": false,
+            "title": "Blocking Questions",
+            "type": "boolean"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "DemoSettings",
         "type": "object"
       },
       "DependentPart": {
@@ -3282,6 +3648,29 @@
         "title": "EntityPayload",
         "type": "object"
       },
+      "Entry": {
+        "additionalProperties": false,
+        "properties": {
+          "persona": {
+            "title": "Persona",
+            "type": "string"
+          },
+          "tenant": {
+            "enum": [
+              "demo-eqp",
+              "demo-con"
+            ],
+            "title": "Tenant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant",
+          "persona"
+        ],
+        "title": "Entry",
+        "type": "object"
+      },
       "ErrorDetail": {
         "additionalProperties": false,
         "properties": {
@@ -3926,6 +4315,53 @@
         "title": "GrantManageInput",
         "type": "object"
       },
+      "GraphView": {
+        "additionalProperties": false,
+        "properties": {
+          "focus": {
+            "default": "",
+            "maxLength": 191,
+            "title": "Focus",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Kind",
+            "type": "string"
+          },
+          "limit": {
+            "default": 36,
+            "maximum": 80.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "mode": {
+            "default": "business",
+            "enum": [
+              "business",
+              "element"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "search": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Search",
+            "type": "string"
+          },
+          "status": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "GraphView",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -4041,6 +4477,23 @@
           "truncated"
         ],
         "title": "ImpactResult",
+        "type": "object"
+      },
+      "InstanceResult": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Data",
+            "type": "object"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "InstanceResult",
         "type": "object"
       },
       "ItemValidation": {
@@ -4410,6 +4863,39 @@
         "title": "ListResponse[User]",
         "type": "object"
       },
+      "ManagePack": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "load",
+              "clear"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "confirm": {
+            "const": true,
+            "title": "Confirm",
+            "type": "boolean"
+          },
+          "tenant": {
+            "enum": [
+              "demo-eqp",
+              "demo-con"
+            ],
+            "title": "Tenant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant",
+          "action",
+          "confirm"
+        ],
+        "title": "ManagePack",
+        "type": "object"
+      },
       "MaterialPageRequest": {
         "additionalProperties": false,
         "properties": {
@@ -4551,6 +5037,49 @@
           "total"
         ],
         "title": "MaterialSourcePage",
+        "type": "object"
+      },
+      "Measure": {
+        "additionalProperties": false,
+        "properties": {
+          "agg": {
+            "enum": [
+              "count",
+              "sum",
+              "avg",
+              "min",
+              "max"
+            ],
+            "title": "Agg",
+            "type": "string"
+          },
+          "as": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "As",
+            "type": "string"
+          },
+          "property": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property"
+          }
+        },
+        "required": [
+          "as",
+          "agg"
+        ],
+        "title": "Measure",
         "type": "object"
       },
       "MigrationSummary": {
@@ -5105,6 +5634,297 @@
         "title": "NextAction",
         "type": "object"
       },
+      "ObjectAggregate": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Binding Id"
+          },
+          "group_by": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Group By",
+            "type": "array"
+          },
+          "limit": {
+            "default": 100,
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/components/schemas/Measure"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Measures",
+            "type": "array"
+          },
+          "object_type": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Object Type",
+            "type": "string"
+          },
+          "order_by": {
+            "items": {
+              "$ref": "#/components/schemas/AggregateOrder"
+            },
+            "maxItems": 8,
+            "title": "Order By",
+            "type": "array"
+          },
+          "where": {
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            },
+            "maxItems": 12,
+            "title": "Where",
+            "type": "array"
+          }
+        },
+        "required": [
+          "object_type",
+          "measures"
+        ],
+        "title": "ObjectAggregate",
+        "type": "object"
+      },
+      "ObjectQuery": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Binding Id"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "object_type": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Object Type",
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000.0,
+            "minimum": 0.0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "order_by": {
+            "items": {
+              "$ref": "#/components/schemas/Order"
+            },
+            "maxItems": 8,
+            "title": "Order By",
+            "type": "array"
+          },
+          "select": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Select"
+          },
+          "where": {
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            },
+            "maxItems": 12,
+            "title": "Where",
+            "type": "array"
+          }
+        },
+        "required": [
+          "object_type"
+        ],
+        "title": "ObjectQuery",
+        "type": "object"
+      },
+      "ObjectQueryEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "bindings": {
+            "items": {
+              "$ref": "#/components/schemas/BindingEvidence"
+            },
+            "title": "Bindings",
+            "type": "array"
+          },
+          "matched_rows": {
+            "title": "Matched Rows",
+            "type": "integer"
+          },
+          "operation": {
+            "title": "Operation",
+            "type": "string"
+          },
+          "scanned_rows": {
+            "title": "Scanned Rows",
+            "type": "integer"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "scanned_rows",
+          "matched_rows",
+          "truncated",
+          "bindings"
+        ],
+        "title": "ObjectQueryEvidence",
+        "type": "object"
+      },
+      "ObjectRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Binding Id"
+          },
+          "key": {
+            "maxProperties": 20,
+            "minProperties": 1,
+            "patternProperties": {
+              "^[a-z][a-z0-9_]*$": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "propertyNames": {
+              "maxLength": 64,
+              "minLength": 1
+            },
+            "title": "Key",
+            "type": "object"
+          },
+          "object_type": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Object Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_type",
+          "key"
+        ],
+        "title": "ObjectRef",
+        "type": "object"
+      },
+      "ObjectType": {
+        "additionalProperties": false,
+        "properties": {
+          "object_type": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Object Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_type"
+        ],
+        "title": "ObjectType",
+        "type": "object"
+      },
+      "Order": {
+        "additionalProperties": false,
+        "properties": {
+          "dir": {
+            "default": "asc",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "title": "Dir",
+            "type": "string"
+          },
+          "property": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Property",
+            "type": "string"
+          }
+        },
+        "required": [
+          "property"
+        ],
+        "title": "Order",
+        "type": "object"
+      },
       "OrgManageInput": {
         "additionalProperties": false,
         "properties": {
@@ -5221,6 +6041,36 @@
           "action"
         ],
         "title": "OrgManageInput",
+        "type": "object"
+      },
+      "PathRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "depth": {
+            "default": 3,
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "source": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "title": "PathRequest",
         "type": "object"
       },
       "PreferenceInput": {
@@ -5572,6 +6422,119 @@
           "row_count"
         ],
         "title": "QueryEvidence",
+        "type": "object"
+      },
+      "QuestionFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "entity_id": {
+            "default": "",
+            "maxLength": 191,
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "module_id": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Module Id",
+            "type": "string"
+          }
+        },
+        "title": "QuestionFilter",
+        "type": "object"
+      },
+      "QuestionRun": {
+        "additionalProperties": false,
+        "properties": {
+          "question_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Question Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id"
+        ],
+        "title": "QuestionRun",
+        "type": "object"
+      },
+      "QuestionSave": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "maxLength": 10,
+            "minLength": 10,
+            "title": "As Of",
+            "type": "string"
+          },
+          "blocking": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocking"
+          },
+          "entity_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "expected": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Expected",
+            "type": "string"
+          },
+          "module_id": {
+            "default": "MOD-DEFAULT",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Module Id",
+            "type": "string"
+          },
+          "outcome": {
+            "default": "violate",
+            "enum": [
+              "pass",
+              "violate",
+              "needs_review",
+              "not_applicable"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "previous_update": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Update"
+          },
+          "question": {
+            "maxLength": 500,
+            "minLength": 2,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "question",
+          "expected",
+          "as_of"
+        ],
+        "title": "QuestionSave",
         "type": "object"
       },
       "ReadinessCheck": {
@@ -7367,6 +8330,73 @@
         "title": "RuleCasesResult",
         "type": "object"
       },
+      "RunEvaluation": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "binding_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Binding Id"
+          },
+          "entity_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "group_by": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Group By",
+            "type": "array"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "where": {
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            },
+            "maxItems": 12,
+            "title": "Where",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entity_id"
+        ],
+        "title": "RunEvaluation",
+        "type": "object"
+      },
       "SearchInput": {
         "additionalProperties": false,
         "properties": {
@@ -8042,9 +9072,13 @@
                 "$ref": "#/components/schemas/QueryEvidence"
               },
               {
+                "$ref": "#/components/schemas/ObjectQueryEvidence"
+              },
+              {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "Query"
           },
           "source_page": {
             "anyOf": [
@@ -8179,6 +9213,61 @@
           "label"
         ],
         "title": "TraceStep",
+        "type": "object"
+      },
+      "Traverse": {
+        "additionalProperties": false,
+        "properties": {
+          "direction": {
+            "default": "forward",
+            "enum": [
+              "forward",
+              "reverse"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "from": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "link": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Link",
+            "type": "string"
+          },
+          "select": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Select"
+          }
+        },
+        "required": [
+          "from",
+          "link"
+        ],
+        "title": "Traverse",
         "type": "object"
       },
       "UnformedSource": {
@@ -8807,7 +9896,7 @@
   },
   "info": {
     "title": "Ontology One REST v2",
-    "version": "1.3.0"
+    "version": "1.4.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -9284,6 +10373,57 @@
                   },
                   {
                     "$ref": "#/components/schemas/CollectionMember"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ObjectType"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ObjectQuery"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ObjectAggregate"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Traverse"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RunEvaluation"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BindingSpec"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BindingSave"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BindingVersion"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BindingAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DecideBinding"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GraphView"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PathRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ManagePack"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DemoSettings"
+                  },
+                  {
+                    "$ref": "#/components/schemas/QuestionFilter"
+                  },
+                  {
+                    "$ref": "#/components/schemas/QuestionSave"
+                  },
+                  {
+                    "$ref": "#/components/schemas/QuestionRun"
                   }
                 ],
                 "title": "Body"
@@ -9378,6 +10518,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/ShelfChange"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InstanceResult"
                     }
                   ],
                   "title": "Response Invoke Api V2 Capabilities  Id  Invoke Post"
@@ -9722,6 +10865,62 @@
           }
         },
         "summary": "Submit"
+      }
+    },
+    "/api/v2/demo/enter": {
+      "post": {
+        "operationId": "enter_api_v2_demo_enter_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstanceResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enter"
+      }
+    },
+    "/api/v2/demo/exit": {
+      "post": {
+        "operationId": "leave_api_v2_demo_exit_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstanceResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Leave"
       }
     },
     "/api/v2/elements": {

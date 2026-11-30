@@ -61,6 +61,13 @@ class OfflineTests(unittest.TestCase):
     def test_javascript_slash_regex_is_not_a_host(self) -> None:
         self.assertEqual(scan_text(r'value.replace(/\//g,"%2F")', "frontend/dist/a.js"), [])
 
+    def test_graph_notices_and_inline_data_do_not_exempt_runtime_hosts(self) -> None:
+        path = "frontend/dist/static/GraphPage-demo.js"
+        gif = '"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"'
+        self.assertEqual(scan_text(gif, path), [])
+        fragments = [gif, 'fetch("https://g.antv.antgroup.com/")', 'fetch("//other.example/worker.js")']
+        self.assertEqual(len(scan_text(";".join(fragments), path)), 2)
+
     def test_compiled_output_is_scanned(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

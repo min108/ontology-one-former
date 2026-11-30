@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import ipaddress
 import json
 import re
@@ -143,8 +144,41 @@ def schema_metadata(text: str, path: str) -> str:
     return text[:start] + " " * (end - start) + text[end:]
 
 
+# Pinned G6 distributions retain third-party licenses in the bundle. These
+# hashes describe whole comments and one inline Unicode line-breaking table.
+# Any dependency update or change to the payload requires inspection again.
+GRAPH_DATA_HASHES = {
+    "602f6050837ce5d9030970de34d1155c4e667dbcf5aa7e3bcff8644c01184682",  # @antv/g-math
+    "42ebe32fd173d5cb921c38eca5c993d65f66138ecdce0991422bace442b62797",  # regenerator-runtime
+    "c5b00188efb129a8c6fd3241d1ae903a7da5bf0f8b5291079f8e07ec46c1c25d",  # @antv/g-lite
+    "b84d567b3307d0e7ac735a35d5d46b3737424b2484b3f5131c6c82cf8ff7e48f",  # html2canvas 1.4.1
+    "3e3af06bef0cfff1116efbc5274cd1c01c41ad58531a75525664154ce32e1d06",  # @antv/g
+    "020965df30c187898a47faf3088c6e85c8d22f5e6e361ab09eefc81bbfa4f34f",  # @antv/g-canvas
+    "6c9c539ad69e208e46bb0e6f9128b84c63784c809afba58eb88d0b11e7ab3818",  # @antv/g-plugin-dragndrop
+    "81599cbbb36cbd25d1ac24a72a63ab501fdb9d9910df2d452e32116b3cb6421a",  # css-line-break Unicode data
+}
+
+
+def graph_literals(text: str, path: str) -> str:
+    if not re.fullmatch(r"frontend/dist/static/GraphPage-[a-zA-Z0-9_-]+\.js", path):
+        return text
+
+    def inspect(match: re.Match) -> str:
+        value = match[0]
+        content = value[1:-1] if value.startswith('"') else value
+        if hashlib.sha256(content.encode()).hexdigest() in GRAPH_DATA_HASHES:
+            return re.sub(r"[^\n]", " ", value)
+        return value
+
+    text = re.sub(r'/\*![\s\S]*?\*/|"[A-Za-z0-9+/=]{256,}"', inspect, text)
+    # A one-pixel GIF and a worker filename replacement are local literals.
+    return text.replace(
+        '"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"', '""'
+    ).replace(r'.replace(/\/runtime\/[^/]+\.(m?js)(\?.*)?$/,"/worker.js")', '.replace(/local-worker$/,"/worker.js")')
+
+
 def scan_text(text: str, path: str) -> list[str]:
-    text = schema_metadata(text, path)
+    text = graph_literals(schema_metadata(text, path), path)
     if path.endswith(".py"):
         text = runtime_python(text)
     text = text.replace(r"/\//g", "/__escaped_slash__/g")

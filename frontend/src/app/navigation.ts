@@ -34,10 +34,11 @@ const entries: Record<Workspace, RouteEntry[]> = {
   ],
   ontology: [
     { key: 'catalog', label: terms.labels.r2_catalog_title, href: '/ontology/catalog' },
+    { key: 'objects', label: terms.labels.r5_objects, href: '/ontology/objects' },
     { key: 'institution', label: terms.labels.r4bl_institution, href: '/ontology/institution' },
     { key: 'collections', label: terms.labels.r4bl_collections, href: '/ontology/collections' },
     { key: 'authority', label: terms.labels.shell_authority, href: '/authority' },
-    { key: 'graph', label: terms.labels.shell_graph, href: '/graph' },
+    { key: 'graph', label: terms.labels.shell_graph, href: '/ontology/graph' },
     { key: 'group', label: terms.labels.shell_group, href: '/group' },
   ],
   apply: [
@@ -69,10 +70,11 @@ export function readerPathAllowed(pathname: string): boolean {
   return (
     pathname === '/' ||
     pathname === '/account/security' ||
+    pathname === '/demo-space' ||
     pathname === '/apply' ||
     pathname === '/apply/artifacts' ||
     pathname === '/ontology' ||
-    /^\/ontology\/(?:catalog|institution(?:\/common)?|collections(?:\/[^/]+)?|elements\/[^/]+)$/.test(
+    /^\/ontology\/(?:catalog|graph|objects(?:\/[^/]+)?|institution(?:\/common)?|collections(?:\/[^/]+)?|elements\/[^/]+)$/.test(
       pathname,
     ) ||
     /^\/materials\/[^/]+$/.test(pathname)

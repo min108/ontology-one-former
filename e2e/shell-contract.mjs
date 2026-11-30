@@ -51,10 +51,11 @@ export function secondaryPaths(workspace, role, permissions) {
     ],
     "/ontology": [
       "/ontology/catalog",
+      "/ontology/objects",
       "/ontology/institution",
       "/ontology/collections",
       "/authority",
-      "/graph",
+      "/ontology/graph",
       ...(permissions.includes("federation.read") ? ["/group"] : []),
     ],
     "/apply": ["/applications", "/apply/artifacts"],

@@ -6,6 +6,7 @@ import { invokeCapability } from '../../api/client';
 import { RuleEditor } from './RuleEditor';
 import { RuleTests } from './RuleTests';
 import { ElementRepair } from './ElementRepair';
+import { EvaluationPanel } from './objects/EvaluationPanel';
 import { ElementEditor } from './ElementEditor';
 import { ElementGovernance } from './ElementGovernance';
 import { aliasesOf, ElementAliases } from './ElementAliases';
@@ -299,6 +300,14 @@ function Element({ id }: { id: string }) {
               professional={professional}
               onRepair={canRepair ? openRepair : undefined}
             />
+            {entity.status === 'published' && (entity.kind === 'rule' || entity.kind === 'metric') && (
+              <EvaluationPanel id={entity.id} kind={entity.kind} />
+            )}
+            {entity.kind === 'object_type' && (
+              <Link to={'/ontology/objects/' + encodeURIComponent(entity.id)}>
+                {terms.labels.r5_show_instances}
+              </Link>
+            )}
             {writable && (
               <ElementEditor
                 key={'editor:' + entity.id + ':' + entity.version}

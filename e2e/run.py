@@ -115,9 +115,17 @@ class DatabaseScope:
             pymysql.connect(**self.config, database=self.namespace + "_control") as connection,
             connection.cursor() as cursor,
         ):
-            cursor.execute("SELECT id FROM sec_tenants")
-            tenants = [row[0] for row in cursor.fetchall()]
-        return database_names(self.namespace, tenants)
+            cursor.execute("SELECT * FROM sec_tenants")
+            columns = [field[0] for field in cursor.description]
+            tenants = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
+        owned = database_names(self.namespace, [row["id"] for row in tenants])
+        for row in tenants:
+            if row.get("is_demo") and row["id"] in {"demo-eqp", "demo-con"}:
+                digest = hashlib.sha256((self.namespace + "_control" + row["id"]).encode()).hexdigest()
+                expected = self.namespace + "_demo_" + digest[:20]
+                if row["db_name"] == expected:
+                    owned.add(expected)
+        return owned
 
     def __exit__(
         self, error_type: type[BaseException] | None, error: BaseException | None, traceback: TracebackType | None
@@ -137,7 +145,10 @@ class DatabaseScope:
         if not self.armed:
             raise RuntimeError("Database ownership requires a verified empty namespace")
         actual = self._existing()
-        if any(not re.fullmatch(re.escape(self.namespace) + r"(?:_control|_t_[0-9a-f]{24})?", name) for name in actual):
+        if any(
+            not re.fullmatch(re.escape(self.namespace) + r"(?:_control|_t_[0-9a-f]{24}|_demo_[0-9a-f]{20})?", name)
+            for name in actual
+        ):
             raise RuntimeError("Database discovery returned an unowned database; cleanup stopped")
         new_databases = actual - self.candidates
         if new_databases and not new_databases.issubset(self._catalog_databases()):

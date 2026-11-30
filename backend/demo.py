@@ -81,7 +81,7 @@ def _receipt(conn):
 
 @contextmanager
 def _locked(conn):
-    name = "demo-" + hashlib.sha256(require_context().tenant_id.encode()).hexdigest()[:40]
+    name = "demo-" + hashlib.sha256(require_context().database_name.encode()).hexdigest()[:40]
     if conn.execute("SELECT GET_LOCK(?,10)", (name,)).fetchone()[0] != 1:
         raise HTTPException(409, "演示资料正在处理，请稍后重试。")
     try:
