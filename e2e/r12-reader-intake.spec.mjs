@@ -350,6 +350,10 @@ test("R12 reader guide keeps a contributor's original statement separate from re
       text: "我收到原件后先签收。",
       is_decision: 0,
     });
+    await expect(
+      guide.getByRole("heading", { name: "开始办理后，经办人先做哪一步？" }),
+    ).toBeVisible();
+    await expect(button(guide, "登记办理步骤")).toHaveCount(0);
     await page.screenshot({
       path: resolve(evidence, "guide-contributor-original.png"),
     });

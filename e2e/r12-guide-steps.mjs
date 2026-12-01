@@ -105,9 +105,19 @@ export async function completeGuide(page, sceneId, startedAt) {
   await guide
     .getByLabel(c.r6_decision, { exact: true })
     .fill("是否通知财务催办由负责人决定。");
+  const viewport = page.viewportSize();
+  await page.setViewportSize({
+    width: viewport.width,
+    height: Math.max(viewport.height, 1000),
+  });
+  await guide.getByRole("heading", { name: /围绕.*经办人需要回答/ }).click();
+  await expect(page.locator(".ant-select-dropdown:visible")).toHaveCount(0);
+  await button(guide, c.r6_save_usage).scrollIntoViewIfNeeded();
   await page.screenshot({
     path: resolve(evidence, "guide-register-usage.png"),
+    animations: "disabled",
   });
+  await page.setViewportSize(viewport);
   await save("usage_save", () => button(guide, c.r6_save_usage).click());
   await visibleQuestion("各项问题都有对应的用法，现在核对这些用法的依据吗？");
   await advance(true);
@@ -158,7 +168,7 @@ export async function completeGuide(page, sceneId, startedAt) {
         problems: state.problems.length,
         usages: state.usages.length,
         global_build: false,
-        user_typed: true,
+        input_via_browser: true,
       },
       null,
       2,
