@@ -1,0 +1,35 @@
+{
+  "id": "skill-explain",
+  "assistant": "builder",
+  "category": "skill",
+  "title": "临时保管复核方法",
+  "original": "临时保管的物品应由移交人和保管人共同核实交接联。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "skill",
+      "specified",
+      "proved"
+    ]
+  },
+  "turns": [
+    {
+      "user": "解释技能 {skill} 第 {version} 版上一次测试的结论和未通过项。",
+      "capability": "skill.explain_failure",
+      "arguments": {
+        "skill_id": "{skill}",
+        "version": "{version}"
+      },
+      "waypoint": "draft"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

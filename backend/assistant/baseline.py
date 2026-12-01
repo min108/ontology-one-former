@@ -9,6 +9,18 @@ from backend.security import visibility
 
 
 def freeze(conn: db.Connection, item: Capability, args: dict) -> dict:
+    if item.id == "element.start_revision":
+        from backend.kernel import semantic_graph
+
+        report = semantic_graph.analyze(conn, visibility.scope_for(conn), args["entity_id"])
+        impact = {key: len(report[key]) for key in ("direct", "indirect", "dependent_modules")}
+        graph = [sorted(report[key], key=lambda r: r["id"]) for key in ("direct", "indirect", "dependent_modules")]
+        entity = visibility.visible_entity(conn, args["entity_id"])
+        return {
+            "version": entity["version"],
+            "impact": {**impact, "truncated": report["truncated"]},
+            "impact_digest": store.derived(graph, report["truncated"]),
+        }
     if item.id.startswith("changeset.") and args.get("changeset_id"):
         return {"proposal": build.get(args["changeset_id"], conn)["control_token"]}
     if item.id == "recipe.start" and args.get("material_id"):

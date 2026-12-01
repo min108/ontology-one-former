@@ -1,0 +1,59 @@
+{
+  "id": "mapping-full-binding",
+  "assistant": "builder",
+  "category": "mapping",
+  "title": "封袋移交收件台账",
+  "original": "封袋移交时核对封签和纸质交接联，双方各留一联。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "mapped"
+    ]
+  },
+  "turns": [
+    {
+      "user": "已核对映射，请为对象 {standard_object} 和台账 {dataset} 的“{sheet}”工作表保存绑定草稿。",
+      "capability": "binding.save_draft",
+      "arguments": {
+        "source_kind": "dataset",
+        "source_id": "{dataset}",
+        "object_type": "{standard_object}",
+        "sheet_name": "{sheet}"
+      },
+      "waypoint": "draft"
+    },
+    {
+      "user": "请校验当前数据绑定 {binding} 第 {binding_version} 版。",
+      "capability": "binding.validate",
+      "arguments": {
+        "binding_id": "{binding}",
+        "version": "{binding_version}"
+      },
+      "waypoint": "draft"
+    },
+    {
+      "user": "把绑定 {binding} 的第 {binding_version} 版提交给另一个人审核，理由为已逐列对照签收原表。",
+      "capability": "binding.submit",
+      "arguments": {
+        "binding_id": "{binding}",
+        "version": "{binding_version}",
+        "reason": "已逐列对照签收原表"
+      },
+      "waypoint": "review"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "rows": [
+    "M12-1,东站,春季,13.50,1",
+    "M12-2,西站,春季,26.50,2",
+    "M12-3,南站,春季,39.50,3"
+  ]
+}

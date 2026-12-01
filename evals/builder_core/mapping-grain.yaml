@@ -1,0 +1,37 @@
+{
+  "id": "mapping-grain",
+  "assistant": "builder",
+  "category": "mapping",
+  "title": "退件登记收件台账",
+  "original": "退件时在原联注明退件原因，再向交件人核实签名。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "把台账 {dataset} 第 {version} 版的一行含义确认为“一行是一笔当班签收”。",
+      "capability": "dataset.confirm_grain",
+      "arguments": {
+        "entity_id": "{dataset}",
+        "version": "{version}",
+        "grain": "一行是一笔当班签收"
+      },
+      "waypoint": "mapped_field"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "rows": [
+    "M02-1,东站,春季,3.50,1",
+    "M02-2,西站,春季,6.50,2",
+    "M02-3,南站,春季,9.50,3"
+  ]
+}

@@ -11,6 +11,7 @@ export function ConfirmCard({
   onCancel,
   confirmLabel = terms.actions.submit,
   busy = false,
+  confirmDisabled = false,
 }: {
   title?: string;
   level: 'L1' | 'L2' | 'L3';
@@ -21,6 +22,7 @@ export function ConfirmCard({
   onCancel: () => void;
   confirmLabel?: string;
   busy?: boolean;
+  confirmDisabled?: boolean;
 }) {
   return (
     <Card title={title} className={level === 'L1' ? styles.standard : styles.important}>
@@ -36,7 +38,13 @@ export function ConfirmCard({
         </ul>
       )}
       <Space>
-        <Button autoInsertSpace={false} type="primary" loading={busy} onClick={onConfirm}>
+        <Button
+          autoInsertSpace={false}
+          type="primary"
+          loading={busy}
+          disabled={confirmDisabled}
+          onClick={onConfirm}
+        >
           {confirmLabel}
         </Button>
         <Button autoInsertSpace={false} disabled={busy} onClick={onCancel}>

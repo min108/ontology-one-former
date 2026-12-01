@@ -5679,6 +5679,41 @@
         "title": "Entry",
         "type": "object"
       },
+      "EntrypointEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "maxLength": 4096,
+            "title": "After",
+            "type": "string"
+          },
+          "before": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Before",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "before",
+          "after",
+          "reason"
+        ],
+        "title": "EntrypointEdit",
+        "type": "object"
+      },
       "Erase": {
         "additionalProperties": false,
         "properties": {
@@ -9666,7 +9701,24 @@
         "additionalProperties": false,
         "properties": {
           "edit": {
-            "$ref": "#/components/schemas/SaveBody"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SaveBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entrypoint_edit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntrypointEdit"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "skill_id": {
             "maxLength": 191,
@@ -9676,10 +9728,38 @@
           }
         },
         "required": [
-          "skill_id",
-          "edit"
+          "skill_id"
         ],
         "title": "PackageEdit",
+        "type": "object"
+      },
+      "PackageSubmission": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "skill_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Skill Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "skill_id",
+          "version",
+          "reason"
+        ],
+        "title": "PackageSubmission",
         "type": "object"
       },
       "PackageVersion": {
@@ -18777,6 +18857,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/PackageEdit"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PackageSubmission"
                   },
                   {
                     "$ref": "#/components/schemas/SourceId"

@@ -1,0 +1,33 @@
+{
+  "id": "interview-source-links",
+  "assistant": "builder",
+  "category": "interview",
+  "title": "临时保管办理经验",
+  "original": "临时保管的物品应由移交人和保管人共同核实交接联。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "interview",
+      "experience"
+    ]
+  },
+  "turns": [
+    {
+      "user": "打开建设方案 {proposal}，请让我核对候选条文和原件。",
+      "capability": "changeset.get",
+      "arguments": {
+        "changeset_id": "{proposal}"
+      },
+      "waypoint": "anchored_proposal"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

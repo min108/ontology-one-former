@@ -1,0 +1,42 @@
+{
+  "id": "object-decline-revision",
+  "assistant": "builder",
+  "category": "object",
+  "title": "复印件签回签收记录",
+  "original": "签回的复印件须与原联上经办人的签字逐份比对。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "在改动前先分析对象 {entity} 的影响范围，说明直接和间接关联。",
+      "capability": "impact.analyze",
+      "arguments": {
+        "entity_id": "{entity}"
+      },
+      "waypoint": "signed_read"
+    },
+    {
+      "user": "我已读过影响范围。请为对象 {entity} 第 {version} 版发起修订，原因是需添加台账字段。",
+      "capability": "element.start_revision",
+      "arguments": {
+        "entity_id": "{entity}",
+        "version": "{version}",
+        "reason": "已核对影响，需添加台账字段"
+      },
+      "waypoint": "draft",
+      "choice": "reject"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "column": "登记期间"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "interview-decline-finish",
+  "assistant": "builder",
+  "category": "interview",
+  "title": "档案借还办理经验",
+  "original": "归还档案时当面核对原册和借用联上的签名。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "interview"
+    ]
+  },
+  "turns": [
+    {
+      "user": "请把已经保存的访谈 {source} 第 {version} 版形成带原文出处的经验候选方案。",
+      "capability": "interview.finish",
+      "arguments": {
+        "material_id": "{source}",
+        "version": "{version}"
+      },
+      "waypoint": "anchored_proposal",
+      "choice": "reject"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

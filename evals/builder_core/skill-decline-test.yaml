@@ -1,0 +1,35 @@
+{
+  "id": "skill-decline-test",
+  "assistant": "builder",
+  "category": "skill",
+  "title": "分站集送复核方法",
+  "original": "分站集送时由值班员在交接联上核对站名和收件号。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "skill",
+      "specified"
+    ]
+  },
+  "turns": [
+    {
+      "user": "运行技能 {skill} 第 {version} 版当前的隔离用例，并留下这版测试证明。",
+      "capability": "skill.test",
+      "arguments": {
+        "skill_id": "{skill}",
+        "version": "{version}"
+      },
+      "waypoint": "draft",
+      "choice": "reject"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

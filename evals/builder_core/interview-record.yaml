@@ -1,0 +1,32 @@
+{
+  "id": "interview-record",
+  "assistant": "builder",
+  "category": "interview",
+  "title": "柜台交接办理经验",
+  "original": "柜台收件时，签收员当面核对交接联并由双方签字。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "以“{title}”新建访谈。请逐字记下我的第一句原话：“{quote}”",
+      "capability": "interview.record",
+      "arguments": {
+        "mode": "interview",
+        "title": "{title}",
+        "text": "{quote}"
+      },
+      "waypoint": "signed_original"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

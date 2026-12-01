@@ -1,0 +1,34 @@
+{
+  "id": "skill-run-proof",
+  "assistant": "builder",
+  "category": "skill",
+  "title": "样品接收复核方法",
+  "original": "接收样品时核对封签与交接联，将双方签字的副联随样品归档。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "skill",
+      "specified"
+    ]
+  },
+  "turns": [
+    {
+      "user": "运行技能 {skill} 第 {version} 版当前的隔离用例，并留下这版测试证明。",
+      "capability": "skill.test",
+      "arguments": {
+        "skill_id": "{skill}",
+        "version": "{version}"
+      },
+      "waypoint": "draft"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

@@ -182,6 +182,8 @@ npm --prefix frontend run build
 
 - 助手确认有效期和单步重办在 `backend/assistant/expiry.py`。变更恢复、版本核对或租户队列时，运行 `python -m backend.agent.evals run --suite recovery --runtime mock`。
 
+- 建设助手的五条链使用 `python -m backend.agent.evals run --suite builder_core --runtime mock`。技能修复需要已安装的隔离运行器。对象修订还须核对待确认期间新增依赖的情况。
+
 ## 7 禁止事项
 
 见蓝图 0.3。不得通过删测试、缩小断言、放宽授权、跳过审核来过关。只有附录 H.2 明确取消行为的断言可按新规则改写，并逐条列入报告。不得删除尚未通过操作对照清单的旧页面。不得用模拟结果冒充真实模型或原生运行结果。

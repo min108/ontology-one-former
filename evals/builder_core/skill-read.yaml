@@ -1,0 +1,32 @@
+{
+  "id": "skill-read",
+  "assistant": "builder",
+  "category": "skill",
+  "title": "退件登记复核方法",
+  "original": "退件时在原联注明退件原因，再向交件人核实签名。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "skill"
+    ]
+  },
+  "turns": [
+    {
+      "user": "请从技能开发工作台打开当前草稿 {skill} 的详情。",
+      "capability": "skill.package_card",
+      "arguments": {
+        "skill_id": "{skill}"
+      },
+      "waypoint": "signed_read"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

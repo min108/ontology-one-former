@@ -1,0 +1,74 @@
+{
+  "id": "object-full-revision",
+  "assistant": "builder",
+  "category": "object",
+  "title": "封袋移交签收记录",
+  "original": "封袋移交时核对封签和纸质交接联，双方各留一联。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "在改动前先分析对象 {entity} 的影响范围，说明直接和间接关联。",
+      "capability": "impact.analyze",
+      "arguments": {
+        "entity_id": "{entity}"
+      },
+      "waypoint": "signed_read"
+    },
+    {
+      "user": "我已读过影响范围。请为对象 {entity} 第 {version} 版发起修订，原因是需添加台账字段。",
+      "capability": "element.start_revision",
+      "arguments": {
+        "entity_id": "{entity}",
+        "version": "{version}",
+        "reason": "已核对影响，需添加台账字段"
+      },
+      "waypoint": "draft"
+    },
+    {
+      "user": "用台账 {ledger} 给对象 {entity} 提议字段、标识和关系，先列建议供核对。",
+      "capability": "object.suggest",
+      "arguments": {
+        "entity_id": "{entity}",
+        "dataset_id": "{ledger}"
+      },
+      "waypoint": "signed_read"
+    },
+    {
+      "user": "将已核对的台账 {ledger} 第 {dataset_version} 版的属性 {property} 加入对象 {entity} 第 {version} 版的草稿，保留现有标识。",
+      "capability": "object.adopt_properties",
+      "arguments": {
+        "entity_id": "{entity}",
+        "version": "{version}",
+        "dataset_id": "{ledger}",
+        "dataset_version": "{dataset_version}",
+        "keys": [
+          "{property}"
+        ]
+      },
+      "waypoint": "draft"
+    },
+    {
+      "user": "对象 {entity} 的第 {version} 版已核对原件、属性与影响，请送交独立审核。",
+      "capability": "element.submit_draft",
+      "arguments": {
+        "entity_id": "{entity}",
+        "version": "{version}",
+        "reason": "已核对原件、属性与影响"
+      },
+      "waypoint": "review"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "column": "箱数"
+}

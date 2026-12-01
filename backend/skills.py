@@ -1441,7 +1441,7 @@ async def skill_action(ident: str, request: Request):
     return await asyncio.to_thread(_action, ident, body)
 
 
-def _action(ident, body):
+def _action(ident, body, transaction=None):
     principal = _role(REVIEW if body.action in {"publish", "return"} else BUILD)
     allowed = {
         "submit": {"draft", "returned"},
@@ -1457,7 +1457,7 @@ def _action(ident, body):
         "revise": "draft",
         "archive": "archived",
     }
-    with closing(_connect()) as conn, conn:
+    with skill_transaction(transaction) as conn:
         entity, document = _document(conn, ident, lock=True)
         _expected(entity, body.expected_version)
         if entity["status"] not in allowed[body.action]:

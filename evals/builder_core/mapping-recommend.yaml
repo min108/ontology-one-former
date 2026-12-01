@@ -1,0 +1,37 @@
+{
+  "id": "mapping-recommend",
+  "assistant": "builder",
+  "category": "mapping",
+  "title": "样品接收收件台账",
+  "original": "接收样品时核对封签与交接联，将双方签字的副联随样品归档。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "台账 {dataset} 第 {version} 版请启动台账接入整理，先给出字段对应候选。",
+      "capability": "recipe.start",
+      "arguments": {
+        "recipe": "B",
+        "dataset_id": "{dataset}",
+        "version": "{version}"
+      },
+      "waypoint": "suggestions"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "rows": [
+    "M04-1,东站,春季,5.50,1",
+    "M04-2,西站,春季,10.50,2",
+    "M04-3,南站,春季,15.50,3"
+  ]
+}

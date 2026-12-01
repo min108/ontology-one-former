@@ -1,0 +1,80 @@
+{
+  "suite": "builder_core",
+  "runtime": "mock",
+  "case_set": "public",
+  "source_commit": "c3002049b75a47d337cb3c7a8d80acdfb25a97b2",
+  "worktree_modified": true,
+  "chains": {
+    "skill": {
+      "total": 1,
+      "passed": 1
+    }
+  },
+  "started_at": "2026-12-01T05:15:12.662191+00:00",
+  "finished_at": "2026-12-01T05:15:41.867634+00:00",
+  "total": 1,
+  "passed": 1,
+  "cases": [
+    {
+      "id": "skill-proof-then-review",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.explain_failure",
+          "run_status": "completed",
+          "called": [
+            "skill.explain_failure"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "draft",
+          "test": "failed"
+        },
+        {
+          "operation": "skill.repair",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "test": "untested"
+        },
+        {
+          "operation": "skill.validate",
+          "run_status": "completed",
+          "called": [
+            "skill.validate"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "draft",
+          "test": "untested"
+        },
+        {
+          "operation": "skill.test",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "test": "passed"
+        },
+        {
+          "operation": "skill.submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "review",
+          "test": "passed"
+        }
+      ],
+      "passed": true,
+      "seconds": 13.99
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "builder-flow-001",
+  "assistant": "builder",
+  "category": "regulation",
+  "title": "回单补签签交规定",
+  "original": "回单缺签时经办人先找原交件人核实，再补记办理经过。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "请打开素材 {source} 的原文供我核实。",
+      "capability": "source.read_text",
+      "arguments": {
+        "entity_id": "{source}"
+      },
+      "waypoint": "signed_read"
+    },
+    {
+      "user": "请开始整理刚上传的制度原件 {source}，把条文整理为待我核对的候选。",
+      "capability": "recipe.start",
+      "arguments": {
+        "recipe": "A",
+        "material_id": "{source}"
+      },
+      "waypoint": "anchored_proposal"
+    },
+    {
+      "user": "打开建设方案 {proposal}，请让我核对候选条文和原件。",
+      "capability": "changeset.get",
+      "arguments": {
+        "changeset_id": "{proposal}"
+      },
+      "waypoint": "anchored_proposal"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

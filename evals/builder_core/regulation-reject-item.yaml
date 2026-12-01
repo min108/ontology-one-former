@@ -1,0 +1,36 @@
+{
+  "id": "regulation-reject-item",
+  "assistant": "builder",
+  "category": "regulation",
+  "title": "临时保管签交规定",
+  "original": "临时保管的物品应由移交人和保管人共同核实交接联。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "proposal"
+    ]
+  },
+  "turns": [
+    {
+      "user": "在方案 {proposal} 中把条目 {item} 排除，其他条目照旧。",
+      "capability": "changeset.decide_items",
+      "arguments": {
+        "changeset_id": "{proposal}",
+        "item_ids": [
+          "{item}"
+        ],
+        "decision": "rejected"
+      },
+      "waypoint": "anchored_proposal"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

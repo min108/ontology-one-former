@@ -1,0 +1,32 @@
+{
+  "id": "object-suggest",
+  "assistant": "builder",
+  "category": "object",
+  "title": "退件登记签收记录",
+  "original": "退件时在原联注明退件原因，再向交件人核实签名。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "用台账 {ledger} 给对象 {entity} 提议字段、标识和关系，先列建议供核对。",
+      "capability": "object.suggest",
+      "arguments": {
+        "entity_id": "{entity}",
+        "dataset_id": "{ledger}"
+      },
+      "waypoint": "signed_read"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "column": "登记期间"
+}

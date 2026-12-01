@@ -1,0 +1,40 @@
+{
+  "id": "mapping-draft",
+  "assistant": "builder",
+  "category": "mapping",
+  "title": "临时保管收件台账",
+  "original": "临时保管的物品应由移交人和保管人共同核实交接联。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "mapped"
+    ]
+  },
+  "turns": [
+    {
+      "user": "已核对映射，请为对象 {standard_object} 和台账 {dataset} 的“{sheet}”工作表保存绑定草稿。",
+      "capability": "binding.save_draft",
+      "arguments": {
+        "source_kind": "dataset",
+        "source_id": "{dataset}",
+        "object_type": "{standard_object}",
+        "sheet_name": "{sheet}"
+      },
+      "waypoint": "draft"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "rows": [
+    "M05-1,东站,春季,6.50,1",
+    "M05-2,西站,春季,12.50,2",
+    "M05-3,南站,春季,18.50,3"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "interview-finish",
+  "assistant": "builder",
+  "category": "interview",
+  "title": "样品接收办理经验",
+  "original": "接收样品时核对封签与交接联，将双方签字的副联随样品归档。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "interview"
+    ]
+  },
+  "turns": [
+    {
+      "user": "请把已经保存的访谈 {source} 第 {version} 版形成带原文出处的经验候选方案。",
+      "capability": "interview.finish",
+      "arguments": {
+        "material_id": "{source}",
+        "version": "{version}"
+      },
+      "waypoint": "anchored_proposal"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "interview-submit",
+  "assistant": "builder",
+  "category": "interview",
+  "title": "印件清点办理经验",
+  "original": "接收印件后按清单核对签收份数，缺件应联系原签交人。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "interview",
+      "experience",
+      "knowledge_ready"
+    ]
+  },
+  "turns": [
+    {
+      "user": "把建设方案 {proposal} 中我已经核对好的经验条目采纳并提交审核。",
+      "capability": "changeset.apply_and_submit",
+      "arguments": {
+        "changeset_id": "{proposal}"
+      },
+      "waypoint": "review"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

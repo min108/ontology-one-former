@@ -1,0 +1,41 @@
+{
+  "id": "mapping-hold-column",
+  "assistant": "builder",
+  "category": "mapping",
+  "title": "档案借还收件台账",
+  "original": "归还档案时当面核对原册和借用联上的签名。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "台账 {dataset} 第 {version} 版中，请确认“收件站”对应标准项 EVAL-D-office，原因是对照原表列名。",
+      "capability": "dataset.confirm_column",
+      "arguments": {
+        "entity_id": "{dataset}",
+        "version": "{version}",
+        "column": "收件站",
+        "state": "confirmed",
+        "standard_id": "EVAL-D-office",
+        "reason": "对照原表列名"
+      },
+      "waypoint": "mapped_field",
+      "choice": "reject"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "rows": [
+    "M09-1,东站,春季,10.50,1",
+    "M09-2,西站,春季,20.50,2",
+    "M09-3,南站,春季,30.50,3"
+  ]
+}

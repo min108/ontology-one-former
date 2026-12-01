@@ -68,3 +68,34 @@ test('R12 到期确认重开后重新核对同一事项', async ({ browser }) =>
     await context.close();
   }
 });
+
+test('R12 builder shows the current scope of a revision before an owner can decide', async ({browser}) => {
+  const {page, context} = await login(browser, 'modeler');
+  try {
+    await page.goto('/build/assistant');
+    const published = (await read(page, '/api/v2/elements?kind=data&status=published&page_size=1')).data.items;
+    expect(published).toHaveLength(1);
+    const entity = (await read(page, '/api/v2/elements/' + published[0].id)).data.entity;
+    await button(page, c.r7_new).click();
+    await page.getByLabel(c.r7_question, {exact:true}).fill('发起修订前请核对这项数据的影响范围');
+    await tool(page, '发起要素修订');
+    await page.getByLabel(c.r7_element_id, {exact:true}).fill(entity.id);
+    await page.getByLabel(c.r7_version, {exact:true}).fill(String(entity.version));
+    await page.getByLabel(c.r8_reason, {exact:true}).fill('先核对实际依赖再决定是否修订');
+    await button(page, c.r7_send).click();
+    await expect(button(page, c.r7_confirm)).toBeVisible({timeout:25000});
+    const cid = new URL(page.url()).searchParams.get('conversation');
+    const card = (await read(page, '/api/v2/agent/conversations/' + cid)).data.runs[0].actions[0];
+    expect(card.impact_changed).toBe(false);
+    const counts = [c.r12_impact_direct + ' ' + card.impact.direct,
+      c.r12_impact_indirect + ' ' + card.impact.indirect, c.r12_impact_modules + ' ' + card.impact.dependent_modules];
+    await expect(page.getByText(counts.join(' · '), {exact:!card.impact.truncated})).toBeVisible();
+    await shot(page, 'scope-before-revision');
+    await page.getByRole('button', {name:'取消', exact:true}).click();
+    await expect(button(page, c.r7_confirm)).toHaveCount(0);
+    const unchanged = (await read(page, '/api/v2/elements/' + entity.id)).data.entity;
+    expect([unchanged.status, unchanged.version]).toEqual(['published', entity.version]);
+  } finally {
+    await context.close();
+  }
+});

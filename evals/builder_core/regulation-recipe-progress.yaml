@@ -1,0 +1,32 @@
+{
+  "id": "regulation-recipe-progress",
+  "assistant": "builder",
+  "category": "regulation",
+  "title": "档案借还签交规定",
+  "original": "归还档案时当面核对原册和借用联上的签名。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "proposal"
+    ]
+  },
+  "turns": [
+    {
+      "user": "查看整理任务 {recipe} 实际处理到哪一步了。",
+      "capability": "recipe.status",
+      "arguments": {
+        "run_id": "{recipe}"
+      },
+      "waypoint": "signed_read"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

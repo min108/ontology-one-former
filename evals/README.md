@@ -30,3 +30,9 @@ python -m backend.agent.evals run --suite analyst_core --runtime live --case met
 ## 场景向导
 
 执行 `python -m backend.agent.evals run --suite scenario_guide --runtime mock`。每道题以真实接口创建自己的场景。起点、办理步骤、问题、用法、验收、成员和引用根据题面逐步办理。41 道公开题中，39 道经持久助手提交，以实得的下一问、工具回执、实际办理版本与署名陈述评分；2 道由业务贡献者在其获准的问卷入口办理，并检查其无法开通场景助手或改写场景说明。可将运行方式换为 `live` 核对真实模型的提议与用户确认。发布过的签收口径由另一账号审核，问题及资料均为本评测编写。
+
+## 五条建设链
+
+执行 `python -m backend.agent.evals run --suite builder_core --runtime mock`，或将运行方式改为 `live`。60 道公开题分别检验制度整理、台账接入、访谈、技能开发与对象修订。各题拥有单独的业务原件或对象，从同一会话连续处理该题各个步骤。评测核对已实际执行的回执、独立签入人的权限、正等待的确认卡和原业务表内容。建设人员完成送审后，由审核岗位接续。
+
+技能修复题使用真实隔离执行服务。Linux 可使用当前部署配置的服务，或用仓库的 `ops/skill-runner.Dockerfile` 构建为 `ontology-skill-test:0.5.0` 后执行。用例从算错一份回联的现有入口出发，保留原测试，用修订后的入口再测并送审。没有可用服务时，该题计为未通过。

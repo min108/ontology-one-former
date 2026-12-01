@@ -171,6 +171,7 @@ def mutation(
         idempotent=False,
         audit="metadata",
         limits={"timeout_s": 60, "max_result_bytes": 2097152},
+        transactional=ident in {"element.start_revision", "element.submit_draft"},
     )
 
 
@@ -189,37 +190,44 @@ def update_draft(ctx: CapabilityContext, body: ElementUpdate) -> ElementDetailRe
     return get_element(ctx, ElementGet(entity_id=body.entity_id))
 
 
-def _action(body: ElementAction, action: str, allowed: set[str]) -> None:
+def transition_governed(
+    conn: db.Connection, body: ElementAction, action: str, allowed: set[str], extra: dict | None = None
+) -> None:
     from backend.security.visibility import require_local_element
 
-    with closing(db.connect()) as conn, conn:
-        entity = db.entity_json(
-            conn.execute("SELECT * FROM entities WHERE id=? FOR UPDATE", (body.entity_id,)).fetchone()
-        )
-        if not entity:
-            raise ApiError("NOT_FOUND")
-        require_local_element(conn, body.entity_id)
-        if entity["version"] != body.version:
-            raise ApiError("VERSION_CONFLICT")
-        if entity["status"] not in allowed or not requires_quality_gates(entity["kind"]):
-            raise ApiError("PRECONDITION_FAILED", "当前状态不能执行此操作。")
-        core.entity_action_in_transaction(
-            conn, body.entity_id, {"action": action, "reason": body.reason, "expected_version": body.version}
-        )
+    require_local_element(conn, body.entity_id, lock=True)
+    entity = db.entity_json(conn.execute("SELECT * FROM entities WHERE id=? FOR UPDATE", (body.entity_id,)).fetchone())
+    if entity["version"] != body.version:
+        raise ApiError("VERSION_CONFLICT")
+    if entity["status"] not in allowed or not requires_quality_gates(entity["kind"]):
+        raise ApiError("PRECONDITION_FAILED", "当前状态不能执行此操作。")
+    core.entity_action_in_transaction(
+        conn,
+        body.entity_id,
+        {"action": action, "reason": body.reason, "expected_version": body.version, **(extra or {})},
+    )
 
 
 @mutation("element.submit_draft", "提交要素审核", ElementSubmit, permission="build.submit")
 def submit_draft(ctx: CapabilityContext, body: ElementSubmit) -> ElementDetailResult:
-    changes = {"action": "submit", "expected_version": body.version, "reason": body.reason}
-    if body.waiver_applications is not None:
-        changes["waiver_applications"] = body.waiver_applications.model_dump(exclude_none=True)
-    core._entity_action(body.entity_id, changes)
+    extra = (
+        {"waiver_applications": body.waiver_applications.model_dump(exclude_none=True)}
+        if body.waiver_applications
+        else {}
+    )
+    if ctx.binding == "tool":
+        transition_governed(ctx.require_transaction(), body, "submit", {"draft", "returned"}, extra)
+    else:
+        # Older callers also submit projects and tasks through their own domain handlers.
+        core._entity_action(
+            body.entity_id, {"action": "submit", "expected_version": body.version, "reason": body.reason, **extra}
+        )
     return get_element(ctx, ElementGet(entity_id=body.entity_id))
 
 
 @mutation("element.start_revision", "发起要素修订", ElementAction)
 def start_revision(ctx: CapabilityContext, body: ElementAction) -> ElementDetailResult:
-    _action(body, "revise", {"published", "approved"})
+    transition_governed(ctx.require_transaction(), body, "revise", {"published", "approved"})
     return get_element(ctx, ElementGet(entity_id=body.entity_id))
 
 
@@ -233,13 +241,15 @@ def restore_version(ctx: CapabilityContext, body: ElementRestore) -> ElementDeta
 
 @mutation("element.discard_draft", "放弃要素草稿", ElementAction)
 def discard_draft(ctx: CapabilityContext, body: ElementAction) -> ElementDetailResult:
-    _action(body, "archive", {"draft", "returned"})
+    with closing(ctx.connection_factory()) as conn, conn:
+        transition_governed(conn, body, "archive", {"draft", "returned"})
     return get_element(ctx, ElementGet(entity_id=body.entity_id))
 
 
 @mutation("element.archive", "归档要素", ElementAction, permission="review.decide")
 def archive_element(ctx: CapabilityContext, body: ElementAction) -> ElementDetailResult:
-    _action(body, "archive", {"published", "approved"})
+    with closing(ctx.connection_factory()) as conn, conn:
+        transition_governed(conn, body, "archive", {"published", "approved"})
     return get_element(ctx, ElementGet(entity_id=body.entity_id))
 
 

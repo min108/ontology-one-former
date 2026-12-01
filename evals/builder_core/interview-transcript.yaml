@@ -1,0 +1,32 @@
+{
+  "id": "interview-transcript",
+  "assistant": "builder",
+  "category": "interview",
+  "title": "退件登记办理经验",
+  "original": "退件时在原联注明退件原因，再向交件人核实签名。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "interview"
+    ]
+  },
+  "turns": [
+    {
+      "user": "打开访谈 {source}，查我已经说过的原话和当前追问。",
+      "capability": "interview.get",
+      "arguments": {
+        "material_id": "{source}"
+      },
+      "waypoint": "signed_read"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

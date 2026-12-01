@@ -1,0 +1,35 @@
+{
+  "id": "mapping-profile",
+  "assistant": "builder",
+  "category": "mapping",
+  "title": "柜台交接收件台账",
+  "original": "柜台收件时，签收员当面核对交接联并由双方签字。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "请看台账 {dataset} 的字段、总行数和当前粒度。",
+      "capability": "dataset.profile",
+      "arguments": {
+        "entity_id": "{dataset}"
+      },
+      "waypoint": "signed_read"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "rows": [
+    "M01-1,东站,春季,2.50,1",
+    "M01-2,西站,春季,4.50,2",
+    "M01-3,南站,春季,6.50,3"
+  ]
+}

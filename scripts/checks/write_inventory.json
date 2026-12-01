@@ -140,6 +140,7 @@
       "capability skill.draft write_draft backend.capabilities.workbenches.draft",
       "capability skill.import_package write_draft backend.capabilities.workbenches.import_zip",
       "capability skill.repair state_change backend.capabilities.workbenches.repair",
+      "capability skill.submit state_change backend.capabilities.workbenches.submit_package",
       "capability skill.test state_change backend.capabilities.workbenches.test_package"
     ]
   },

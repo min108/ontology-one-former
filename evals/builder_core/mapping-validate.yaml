@@ -1,0 +1,39 @@
+{
+  "id": "mapping-validate",
+  "assistant": "builder",
+  "category": "mapping",
+  "title": "复印件签回收件台账",
+  "original": "签回的复印件须与原联上经办人的签字逐份比对。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "mapped",
+      "binding"
+    ]
+  },
+  "turns": [
+    {
+      "user": "请校验当前数据绑定 {binding} 第 {binding_version} 版。",
+      "capability": "binding.validate",
+      "arguments": {
+        "binding_id": "{binding}",
+        "version": "{binding_version}"
+      },
+      "waypoint": "draft"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "rows": [
+    "M06-1,东站,春季,7.50,1",
+    "M06-2,西站,春季,14.50,2",
+    "M06-3,南站,春季,21.50,3"
+  ]
+}

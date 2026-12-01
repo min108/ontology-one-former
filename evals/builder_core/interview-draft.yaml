@@ -1,0 +1,34 @@
+{
+  "id": "interview-draft",
+  "assistant": "builder",
+  "category": "interview",
+  "title": "回单补签办理经验",
+  "original": "回单缺签时经办人先找原交件人核实，再补记办理经过。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "interview",
+      "experience",
+      "knowledge_ready"
+    ]
+  },
+  "turns": [
+    {
+      "user": "将方案 {proposal} 中已经核对的条目保存为草稿，留给我再审阅。",
+      "capability": "changeset.apply",
+      "arguments": {
+        "changeset_id": "{proposal}"
+      },
+      "waypoint": "draft"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

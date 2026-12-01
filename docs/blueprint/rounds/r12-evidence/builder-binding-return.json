@@ -1,0 +1,58 @@
+{
+  "suite": "builder_core",
+  "runtime": "mock",
+  "case_set": "public",
+  "source_commit": "c3002049b75a47d337cb3c7a8d80acdfb25a97b2",
+  "worktree_modified": true,
+  "chains": {
+    "mapping": {
+      "total": 1,
+      "passed": 1
+    }
+  },
+  "started_at": "2026-12-01T05:21:25.402934+00:00",
+  "finished_at": "2026-12-01T05:21:36.652065+00:00",
+  "total": 1,
+  "passed": 1,
+  "cases": [
+    {
+      "id": "mapping-full-binding",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.save_draft",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "mapped_properties": 5
+        },
+        {
+          "operation": "binding.validate",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "mapped_properties": 5
+        },
+        {
+          "operation": "binding.submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "review",
+          "mapped_properties": 5
+        }
+      ],
+      "passed": true,
+      "seconds": 1.106
+    }
+  ]
+}

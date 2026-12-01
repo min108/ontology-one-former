@@ -41,6 +41,7 @@ GUIDED = {
     "skill.explain_failure": ("L0", "draft.read", KV),
     "skill.export": ("L0", "draft.read", KV),
     "skill.draft": ("L1", "build.edit", {"title": "核对回单"}),
+    "skill.submit": ("L2", "build.submit", {**KV, "reason": "按当前测试凭证送审"}),
     "skill.test": ("L2", "build.edit", KV),
     "skill.import_package": ("L1", "build.edit", {"zip_base64": "TQ=="}),
     "skill.repair": (

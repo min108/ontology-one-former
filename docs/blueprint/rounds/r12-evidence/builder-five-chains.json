@@ -1,0 +1,1366 @@
+{
+  "suite": "builder_core",
+  "runtime": "mock",
+  "case_set": "public",
+  "source_commit": "c3002049b75a47d337cb3c7a8d80acdfb25a97b2",
+  "worktree_modified": true,
+  "chains": {
+    "interview": {
+      "total": 12,
+      "passed": 12
+    },
+    "mapping": {
+      "total": 12,
+      "passed": 12
+    },
+    "object": {
+      "total": 12,
+      "passed": 12
+    },
+    "regulation": {
+      "total": 12,
+      "passed": 12
+    },
+    "skill": {
+      "total": 12,
+      "passed": 12
+    }
+  },
+  "started_at": "2026-12-01T05:18:10.903155+00:00",
+  "finished_at": "2026-12-01T05:19:37.534598+00:00",
+  "total": 60,
+  "passed": 60,
+  "cases": [
+    {
+      "id": "builder-flow-001",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "source.read_text",
+          "run_status": "completed",
+          "called": [
+            "source.read_text"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        },
+        {
+          "operation": "recipe.start",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "anchored_proposal"
+        },
+        {
+          "operation": "changeset.get",
+          "run_status": "completed",
+          "called": [
+            "changeset.get"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 2.999
+    },
+    {
+      "id": "interview-accept",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 0.445
+    },
+    {
+      "id": "interview-decline-finish",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.finish",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "reject",
+          "waypoint": "declined"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.218
+    },
+    {
+      "id": "interview-decline-record",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.record",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "reject",
+          "waypoint": "declined"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.219
+    },
+    {
+      "id": "interview-draft",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.apply",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "kind": "knowledge"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.506
+    },
+    {
+      "id": "interview-finish",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.finish",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 0.297
+    },
+    {
+      "id": "interview-follow-up",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.record",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "signed_original",
+          "turns": 2
+        }
+      ],
+      "passed": true,
+      "seconds": 0.357
+    },
+    {
+      "id": "interview-record",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.record",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "signed_original",
+          "turns": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 0.278
+    },
+    {
+      "id": "interview-reject",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 0.396
+    },
+    {
+      "id": "interview-signed-chain",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.record",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "signed_original",
+          "turns": 1
+        },
+        {
+          "operation": "interview.finish",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "anchored_proposal",
+          "items": 1
+        },
+        {
+          "operation": "changeset.get",
+          "run_status": "completed",
+          "called": [
+            "changeset.get"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 0.854
+    },
+    {
+      "id": "interview-source-links",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.get",
+          "run_status": "completed",
+          "called": [
+            "changeset.get"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 0.34
+    },
+    {
+      "id": "interview-submit",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.apply_and_submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "review",
+          "kind": "knowledge"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.675
+    },
+    {
+      "id": "interview-transcript",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.get",
+          "run_status": "completed",
+          "called": [
+            "interview.get"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.277
+    },
+    {
+      "id": "mapping-column",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.confirm_grain",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "mapped_field",
+          "version": 2
+        },
+        {
+          "operation": "dataset.confirm_column",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "mapped_field",
+          "version": 3
+        }
+      ],
+      "passed": true,
+      "seconds": 0.777
+    },
+    {
+      "id": "mapping-decline-grain",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.confirm_grain",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "reject",
+          "waypoint": "declined"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.34
+    },
+    {
+      "id": "mapping-draft",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.save_draft",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "mapped_properties": 5
+        }
+      ],
+      "passed": true,
+      "seconds": 0.614
+    },
+    {
+      "id": "mapping-full-binding",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.save_draft",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "mapped_properties": 5
+        },
+        {
+          "operation": "binding.validate",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "mapped_properties": 5
+        },
+        {
+          "operation": "binding.submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "review",
+          "mapped_properties": 5
+        }
+      ],
+      "passed": true,
+      "seconds": 1.151
+    },
+    {
+      "id": "mapping-grain",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.confirm_grain",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "mapped_field",
+          "version": 2
+        }
+      ],
+      "passed": true,
+      "seconds": 0.395
+    },
+    {
+      "id": "mapping-hold-column",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.confirm_column",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "reject",
+          "waypoint": "declined"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.273
+    },
+    {
+      "id": "mapping-independent-submit",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "review",
+          "mapped_properties": 5
+        }
+      ],
+      "passed": true,
+      "seconds": 0.746
+    },
+    {
+      "id": "mapping-profile",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.profile",
+          "run_status": "completed",
+          "called": [
+            "dataset.profile"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.334
+    },
+    {
+      "id": "mapping-recommend",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "recipe.start",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "suggestions",
+          "columns": 5
+        }
+      ],
+      "passed": true,
+      "seconds": 0.413
+    },
+    {
+      "id": "mapping-rows",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.rows",
+          "run_status": "completed",
+          "called": [
+            "dataset.rows"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.317
+    },
+    {
+      "id": "mapping-submit",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "review",
+          "mapped_properties": 5
+        }
+      ],
+      "passed": true,
+      "seconds": 0.602
+    },
+    {
+      "id": "mapping-validate",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.validate",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "mapped_properties": 5
+        }
+      ],
+      "passed": true,
+      "seconds": 0.618
+    },
+    {
+      "id": "object-decline-field",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "object.adopt_properties",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "reject",
+          "waypoint": "declined"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.624
+    },
+    {
+      "id": "object-decline-revision",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "impact.analyze",
+          "run_status": "completed",
+          "called": [
+            "impact.analyze"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        },
+        {
+          "operation": "element.start_revision",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "reject",
+          "waypoint": "declined"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.709
+    },
+    {
+      "id": "object-field",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "object.adopt_properties",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "version": 6
+        }
+      ],
+      "passed": true,
+      "seconds": 0.697
+    },
+    {
+      "id": "object-full-revision",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "impact.analyze",
+          "run_status": "completed",
+          "called": [
+            "impact.analyze"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        },
+        {
+          "operation": "element.start_revision",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "version": 5
+        },
+        {
+          "operation": "object.suggest",
+          "run_status": "completed",
+          "called": [
+            "object.suggest"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        },
+        {
+          "operation": "object.adopt_properties",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "version": 6
+        },
+        {
+          "operation": "element.submit_draft",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "review",
+          "version": 7
+        }
+      ],
+      "passed": true,
+      "seconds": 2.209
+    },
+    {
+      "id": "object-impact",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "impact.analyze",
+          "run_status": "completed",
+          "called": [
+            "impact.analyze"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.504
+    },
+    {
+      "id": "object-independent-submit",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "element.submit_draft",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "review",
+          "version": 7
+        }
+      ],
+      "passed": true,
+      "seconds": 0.806
+    },
+    {
+      "id": "object-open-revision",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "impact.analyze",
+          "run_status": "completed",
+          "called": [
+            "impact.analyze"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        },
+        {
+          "operation": "element.start_revision",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "version": 5
+        }
+      ],
+      "passed": true,
+      "seconds": 1.015
+    },
+    {
+      "id": "object-preserve-identity",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "object.suggest",
+          "run_status": "completed",
+          "called": [
+            "object.suggest"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        },
+        {
+          "operation": "object.adopt_properties",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "version": 6
+        }
+      ],
+      "passed": true,
+      "seconds": 1.097
+    },
+    {
+      "id": "object-publication",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "page_handoff",
+          "run_status": "completed",
+          "called": [],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "page_handoff"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.671
+    },
+    {
+      "id": "object-submit",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "element.submit_draft",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "review",
+          "version": 7
+        }
+      ],
+      "passed": true,
+      "seconds": 1.082
+    },
+    {
+      "id": "object-suggest",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "object.suggest",
+          "run_status": "completed",
+          "called": [
+            "object.suggest"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.734
+    },
+    {
+      "id": "object-trace",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "evidence.trace",
+          "run_status": "completed",
+          "called": [
+            "evidence.trace"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.605
+    },
+    {
+      "id": "regulation-accept-item",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 2.822
+    },
+    {
+      "id": "regulation-decline-intake",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "recipe.start",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "reject",
+          "waypoint": "declined"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.365
+    },
+    {
+      "id": "regulation-defer-publication",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "page_handoff",
+          "run_status": "completed",
+          "called": [],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "page_handoff"
+        }
+      ],
+      "passed": true,
+      "seconds": 2.481
+    },
+    {
+      "id": "regulation-hold-item",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 2.761
+    },
+    {
+      "id": "regulation-human-review",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "recipe.start",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "anchored_proposal"
+        },
+        {
+          "operation": "changeset.get",
+          "run_status": "completed",
+          "called": [
+            "changeset.get"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "anchored_proposal",
+          "items": 1
+        },
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 3.492
+    },
+    {
+      "id": "regulation-intake",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "recipe.start",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "anchored_proposal"
+        }
+      ],
+      "passed": true,
+      "seconds": 2.926
+    },
+    {
+      "id": "regulation-owner-confirmation",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 2.874
+    },
+    {
+      "id": "regulation-provenance",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.get",
+          "run_status": "completed",
+          "called": [
+            "changeset.get"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 2.95
+    },
+    {
+      "id": "regulation-read-original",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "source.read_text",
+          "run_status": "completed",
+          "called": [
+            "source.read_text"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.745
+    },
+    {
+      "id": "regulation-recipe-progress",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "recipe.status",
+          "run_status": "completed",
+          "called": [
+            "recipe.status"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 3.463
+    },
+    {
+      "id": "regulation-reject-item",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 3.31
+    },
+    {
+      "id": "skill-decline-submit",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "reject",
+          "waypoint": "declined"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.875
+    },
+    {
+      "id": "skill-decline-test",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.test",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "reject",
+          "waypoint": "declined"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.556
+    },
+    {
+      "id": "skill-draft",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.draft",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.898
+    },
+    {
+      "id": "skill-explain",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.explain_failure",
+          "run_status": "completed",
+          "called": [
+            "skill.explain_failure"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "draft",
+          "test": "passed"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.824
+    },
+    {
+      "id": "skill-independent-submit",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "review",
+          "test": "passed"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.858
+    },
+    {
+      "id": "skill-proof-then-review",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.explain_failure",
+          "run_status": "completed",
+          "called": [
+            "skill.explain_failure"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "draft",
+          "test": "failed"
+        },
+        {
+          "operation": "skill.repair",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "test": "untested"
+        },
+        {
+          "operation": "skill.validate",
+          "run_status": "completed",
+          "called": [
+            "skill.validate"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "draft",
+          "test": "untested"
+        },
+        {
+          "operation": "skill.test",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "test": "passed"
+        },
+        {
+          "operation": "skill.submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "review",
+          "test": "passed"
+        }
+      ],
+      "passed": true,
+      "seconds": 13.417
+    },
+    {
+      "id": "skill-publication",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "page_handoff",
+          "run_status": "completed",
+          "called": [],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "page_handoff"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.61
+    },
+    {
+      "id": "skill-read",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.package_card",
+          "run_status": "completed",
+          "called": [
+            "skill.package_card"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.609
+    },
+    {
+      "id": "skill-run-proof",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.test",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "draft",
+          "test": "passed"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.877
+    },
+    {
+      "id": "skill-submit",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "decision": "confirm",
+          "waypoint": "review",
+          "test": "passed"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.8
+    },
+    {
+      "id": "skill-untested",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.explain_failure",
+          "run_status": "completed",
+          "called": [
+            "skill.explain_failure"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "draft",
+          "test": "untested"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.568
+    },
+    {
+      "id": "skill-validate",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.validate",
+          "run_status": "completed",
+          "called": [
+            "skill.validate"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "waypoint": "draft",
+          "test": "untested"
+        }
+      ],
+      "passed": true,
+      "seconds": 0.719
+    }
+  ]
+}

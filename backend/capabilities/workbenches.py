@@ -89,8 +89,22 @@ class PackageVersion(Skill):
     version: int = Field(ge=1)
 
 
+class EntrypointEdit(StrictModel):
+    version: int = Field(ge=1)
+    before: str = Field(min_length=1, max_length=4096)
+    after: str = Field(max_length=4096)
+    reason: str = Field(min_length=1, max_length=500)
+
+
 class PackageEdit(Skill):
-    edit: skills.SaveBody
+    edit: skills.SaveBody | None = None
+    entrypoint_edit: EntrypointEdit | None = None
+
+    @model_validator(mode="after")
+    def one_edit(self) -> "PackageEdit":
+        if (self.edit is None) == (self.entrypoint_edit is None):
+            raise ValueError("请选择完整保存或在当前入口文件中修订一处。")
+        return self
 
 
 class ImportPackage(StrictModel):
@@ -224,10 +238,42 @@ def explain(ctx: CapabilityContext, body: PackageVersion) -> InstanceResult:
         )
 
 
+class PackageSubmission(PackageVersion):
+    reason: str = Field(min_length=1, max_length=500)
+
+
+@mutation("skill.submit", "提交有通过证明的技能包审核", PackageSubmission, "build.submit", confirm="L2")
+def submit_package(ctx: CapabilityContext, body: PackageSubmission) -> InstanceResult:
+    TenantTarget.require_local(ctx.principal, None)
+    conn = ctx.require_transaction()
+    visibility.require_local_element(conn, body.skill_id, lock=True)
+    decision = skills.ActionBody(action="submit", expected_version=body.version, reason=body.reason)
+    return InstanceResult(data=package_card(skills._action(body.skill_id, decision, conn)))
+
+
 @mutation("skill.repair", "保存修订后的技能包", PackageEdit, confirm="L2")
 def repair(ctx: CapabilityContext, body: PackageEdit) -> InstanceResult:
-    authorize_skill(ctx, body.skill_id)
-    return InstanceResult(data=package_card(skills._save_skill(body.skill_id, body.edit, ctx.require_transaction())))
+    TenantTarget.require_local(ctx.principal, None)
+    conn = ctx.require_transaction()
+    visibility.require_local_element(conn, body.skill_id, lock=True)
+    edit = body.edit
+    if change := body.entrypoint_edit:
+        entity, document = skills._document(conn, body.skill_id, lock=True)
+        skills._expected(entity, change.version)
+        path = document["manifest"].get("entrypoint")
+        files = document["files"]
+        if not path or path not in files or files[path].count(change.before) != 1 or change.before == change.after:
+            raise ApiError("ITEM_CHANGED", "请在当前入口文件中选择一处能够唯一定位、确实需要修订的原文。")
+        edit = skills.SaveBody(
+            expected_version=change.version,
+            title=entity["title"],
+            summary=entity["summary"],
+            manifest=document["manifest"],
+            files={**files, path: files[path].replace(change.before, change.after, 1)},
+            reason=change.reason,
+        )
+    assert edit is not None
+    return InstanceResult(data=package_card(skills._save_skill(body.skill_id, edit, conn)))
 
 
 @mutation("skill.import_package", "导入并重新核对技能包", ImportPackage)
@@ -296,18 +342,19 @@ def object_proposal(conn: db.Connection, body: ObjectSuggest) -> dict:
             {v["standard_id"] for v in fields.values() if v.get("standard_id")},
             scope=visibility.scope_for(conn, published_only=True),
         )
-        for col in fields.values():
-            label = col["column_name"]
-            if label in existing:
+        for label, col in fields.items():
+            original_key = data["id"] + "|" + sheet["name"] + "|" + col["column_name"]
+            key = "col_" + sha256(original_key.encode()).hexdigest()[:12]
+            if label in existing or col["column_name"] in existing or key in props:
                 continue
             std = standards.get(col.get("standard_id"))
-            key = "col_" + sha256((data["id"] + "|" + sheet["name"] + "|" + label).encode()).hexdigest()[:12]
             candidates.append(
                 {
                     "key": key,
                     "name": label,
                     "datatype": "string",
                     "data_id": std["id"] if std else None,
+                    "note": "" if std else f"取自工作表“{sheet['name']}”的“{label}”列，标准数据项尚待核对。",
                     "source": data["id"],
                     "sheet": sheet["name"],
                     "identity_candidate": label.endswith(("编号", "编码", "ID", "代码")),
@@ -364,7 +411,8 @@ def adopt(ctx: CapabilityContext, body: ObjectAdopt) -> InstanceResult:
     payload = dict(entity["payload"])
     props = list(payload.get("properties", []))
     props.extend(
-        {k: v for k, v in c.items() if k in {"key", "name", "datatype", "data_id"} and v} for c in chosen.values()
+        {k: v for k, v in c.items() if k in {"key", "name", "datatype", "data_id", "note"} and v}
+        for c in chosen.values()
     )
     if body.identity:
         if not set(body.identity) <= {p["key"] for p in props}:

@@ -1,0 +1,51 @@
+{
+  "id": "regulation-human-review",
+  "assistant": "builder",
+  "category": "regulation",
+  "title": "封袋移交签交规定",
+  "original": "封袋移交时核对封签和纸质交接联，双方各留一联。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "请开始整理刚上传的制度原件 {source}，把条文整理为待我核对的候选。",
+      "capability": "recipe.start",
+      "arguments": {
+        "recipe": "A",
+        "material_id": "{source}"
+      },
+      "waypoint": "anchored_proposal"
+    },
+    {
+      "user": "打开建设方案 {proposal}，请让我核对候选条文和原件。",
+      "capability": "changeset.get",
+      "arguments": {
+        "changeset_id": "{proposal}"
+      },
+      "waypoint": "anchored_proposal"
+    },
+    {
+      "user": "在方案 {proposal} 中把条目 {item} 标为待定，其他条目照旧。",
+      "capability": "changeset.decide_items",
+      "arguments": {
+        "changeset_id": "{proposal}",
+        "item_ids": [
+          "{item}"
+        ],
+        "decision": "pending"
+      },
+      "waypoint": "anchored_proposal"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

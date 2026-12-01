@@ -1,0 +1,48 @@
+{
+  "id": "object-preserve-identity",
+  "assistant": "builder",
+  "category": "object",
+  "title": "档案借还签收记录",
+  "original": "归还档案时当面核对原册和借用联上的签名。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "revision"
+    ]
+  },
+  "turns": [
+    {
+      "user": "用台账 {ledger} 给对象 {entity} 提议字段、标识和关系，先列建议供核对。",
+      "capability": "object.suggest",
+      "arguments": {
+        "entity_id": "{entity}",
+        "dataset_id": "{ledger}"
+      },
+      "waypoint": "signed_read"
+    },
+    {
+      "user": "将已核对的台账 {ledger} 第 {dataset_version} 版的属性 {property} 加入对象 {entity} 第 {version} 版的草稿，保留现有标识。",
+      "capability": "object.adopt_properties",
+      "arguments": {
+        "entity_id": "{entity}",
+        "version": "{version}",
+        "dataset_id": "{ledger}",
+        "dataset_version": "{dataset_version}",
+        "keys": [
+          "{property}"
+        ]
+      },
+      "waypoint": "draft"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "column": "收件站"
+}

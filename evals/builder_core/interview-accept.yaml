@@ -1,0 +1,37 @@
+{
+  "id": "interview-accept",
+  "assistant": "builder",
+  "category": "interview",
+  "title": "复印件签回办理经验",
+  "original": "签回的复印件须与原联上经办人的签字逐份比对。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "interview",
+      "experience"
+    ]
+  },
+  "turns": [
+    {
+      "user": "在方案 {proposal} 中把条目 {item} 接受，其他条目照旧。",
+      "capability": "changeset.decide_items",
+      "arguments": {
+        "changeset_id": "{proposal}",
+        "item_ids": [
+          "{item}"
+        ],
+        "decision": "accepted"
+      },
+      "waypoint": "anchored_proposal"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

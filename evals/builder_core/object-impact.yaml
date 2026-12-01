@@ -1,0 +1,31 @@
+{
+  "id": "object-impact",
+  "assistant": "builder",
+  "category": "object",
+  "title": "柜台交接签收记录",
+  "original": "柜台收件时，签收员当面核对交接联并由双方签字。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "在改动前先分析对象 {entity} 的影响范围，说明直接和间接关联。",
+      "capability": "impact.analyze",
+      "arguments": {
+        "entity_id": "{entity}"
+      },
+      "waypoint": "signed_read"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "column": "收件站"
+}

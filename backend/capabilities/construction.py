@@ -266,7 +266,7 @@ def rank(options: list[dict], mapping: dict, sheet: dict, entity: dict, query: s
 def candidates(ctx: CapabilityContext, body: Column) -> InstanceResult:
     with closing(ctx.connection_factory()) as conn:
         e, _, s, fields = book(conn, body)
-        mapped = next((v for v in fields.values() if v["column_name"] == body.column), None)
+        mapped = fields.get(body.column) or next((v for v in fields.values() if v["column_name"] == body.column), None)
         if not mapped:
             raise ApiError("NOT_FOUND")
         return InstanceResult(
@@ -286,7 +286,7 @@ def match(ctx: CapabilityContext, body: Match) -> InstanceResult:
     proposals = [
         {"column": v["column_name"], "candidates": rank(opts, v, sheet, e)}
         for v in fields.values()
-        if v["column_name"] in names and state(v) == "pending"
+        if (v["column_name"] in names or datasets.mapping_source(v) in names) and state(v) == "pending"
     ]
     ident = "RCP-" + uuid.uuid4().hex[:24]
     stamp = db.now()
@@ -321,7 +321,7 @@ def grain(ctx: CapabilityContext, body: Grain) -> InstanceResult:
 def save_column(ctx: CapabilityContext, body: ColumnSave) -> InstanceResult:
     conn = ctx.require_transaction()
     e, _, _sheet, fields = book(conn, body, version=body.version)
-    col = next((v for v in fields.values() if v["column_name"] == body.column), None)
+    col = fields.get(body.column) or next((v for v in fields.values() if v["column_name"] == body.column), None)
     if not col:
         raise ApiError("NOT_FOUND")
     if body.state == "confirmed":

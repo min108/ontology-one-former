@@ -32,6 +32,8 @@ export interface Pending {
   level: 'L1' | 'L2';
   status: string;
   arguments?: Record<string, Value>;
+  impact?: { direct: number; indirect: number; dependent_modules: number; truncated: boolean };
+  impact_changed?: boolean;
   expires_at?: string;
   renewable?: boolean;
   renewed_run_id?: string;
@@ -131,12 +133,18 @@ const names: Record<string, string> = {
   changeset_id: c.r7_changeset,
   grain: c.r6_grain,
   text: c.r7_question,
-  reason: c.r6_mapping_reason,
+  reason: c.r8_reason,
   total: c.r7_total,
   returned: c.r7_returned,
   scanned_rows: c.r7_scanned,
   matched_rows: c.r7_matched,
+  skill_id: c.r12_managed_skill,
+  before: c.r12_entrypoint_before,
+  after: c.r12_entrypoint_after,
   count: c.r7_count,
+  direct: c.r12_impact_direct,
+  indirect: c.r12_impact_indirect,
+  dependent_modules: c.r12_impact_modules,
   status: c.r7_status,
   pass: c.r7_pass,
   violate: c.r7_violate,
@@ -166,8 +174,10 @@ export function scalar(value: Value): string {
   if (typeof value === 'object') return JSON.stringify(value);
   return labels[String(value)] || String(value);
 }
-export function routeFor(tool: string, id: string) {
+export function routeFor(tool: string, id: string, objectType?: string) {
   const safe = encodeURIComponent(id);
+  if (tool.startsWith('binding.') && objectType)
+    return '/ontology/objects/' + encodeURIComponent(objectType) + '?binding_review=' + safe;
   if (id.startsWith('CS-')) return '/build/changesets/' + safe;
   if (id.startsWith('EXP-')) return '/build/sources?tab=interviews&session=' + safe;
   if (tool === 'authority.draft') return '/authority/' + safe;

@@ -1,0 +1,38 @@
+{
+  "id": "mapping-decline-grain",
+  "assistant": "builder",
+  "category": "mapping",
+  "title": "夜班交班收件台账",
+  "original": "夜班结束时两班的值班员当面核对签交的记录副联。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "把台账 {dataset} 第 {version} 版的一行含义确认为“一行是一笔当班签收”。",
+      "capability": "dataset.confirm_grain",
+      "arguments": {
+        "entity_id": "{dataset}",
+        "version": "{version}",
+        "grain": "一行是一笔当班签收"
+      },
+      "waypoint": "mapped_field",
+      "choice": "reject"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "rows": [
+    "M08-1,东站,春季,9.50,1",
+    "M08-2,西站,春季,18.50,2",
+    "M08-3,南站,春季,27.50,3"
+  ]
+}

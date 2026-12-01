@@ -1,0 +1,77 @@
+{
+  "id": "skill-proof-then-review",
+  "assistant": "builder",
+  "category": "skill",
+  "title": "封袋移交复核方法",
+  "original": "封袋移交时核对封签和纸质交接联，双方各留一联。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "skill",
+      "specified",
+      "failed_script"
+    ]
+  },
+  "turns": [
+    {
+      "user": "解释技能 {skill} 的第 {version} 版为什么算错了，先核对已执行用例。",
+      "capability": "skill.explain_failure",
+      "arguments": {
+        "skill_id": "{skill}",
+        "version": "{version}"
+      },
+      "waypoint": "draft"
+    },
+    {
+      "user": "请修订技能 {skill} 第 {version} 版。只在当前入口文件中把 item[\"copies\"] + 2 改成 item[\"copies\"] + 1。理由是收到两份再加一份回联应为三份；用例和其他文件保持原样。",
+      "capability": "skill.repair",
+      "arguments": {
+        "skill_id": "{skill}",
+        "entrypoint_edit": {
+          "version": "{version}",
+          "before": "item[\"copies\"] + 2",
+          "after": "item[\"copies\"] + 1",
+          "reason": "纸质回联只应加一份"
+        }
+      },
+      "waypoint": "draft"
+    },
+    {
+      "user": "请校验技能包 {skill} 第 {version} 版的文件和依赖。",
+      "capability": "skill.validate",
+      "arguments": {
+        "skill_id": "{skill}",
+        "version": "{version}"
+      },
+      "waypoint": "draft"
+    },
+    {
+      "user": "运行技能 {skill} 第 {version} 版当前的隔离用例，并留下这版测试证明。",
+      "capability": "skill.test",
+      "arguments": {
+        "skill_id": "{skill}",
+        "version": "{version}"
+      },
+      "waypoint": "draft"
+    },
+    {
+      "user": "请把技能 {skill} 第 {version} 版提交审核，原因为当前版本已通过测试并附原联。",
+      "capability": "skill.submit",
+      "arguments": {
+        "skill_id": "{skill}",
+        "version": "{version}",
+        "reason": "当前版本已通过测试并附原联"
+      },
+      "waypoint": "review"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

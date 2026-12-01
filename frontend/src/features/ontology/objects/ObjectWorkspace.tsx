@@ -327,7 +327,11 @@ function ObjectDetail({ id }: { id: string }) {
         <PageHeader
           title={value?.title || c.r5_objects}
           lead={value?.summary}
-          back={{ href: '/ontology/objects', label: c.r5_objects }}
+          back={
+            params.has('binding_review')
+              ? { href: '/ontology/objects/' + encodeURIComponent(id), label: value?.title || c.r5_objects }
+              : { href: '/ontology/objects', label: c.r5_objects }
+          }
           status={value && <StatusTag status={value.status} />}
           extra={<Link to={'/ontology/elements/' + encodeURIComponent(id)}>{c.r5_open_element}</Link>}
         />
@@ -335,6 +339,12 @@ function ObjectDetail({ id }: { id: string }) {
     >
       {!value || schema.error ? (
         <ResourceState error={schema.error?.message} reload={() => void schema.refetch()} />
+      ) : params.has('binding_review') ? (
+        <BindingPanel
+          schema={value}
+          selectedId={params.get('binding_review') || undefined}
+          reload={() => void schema.refetch()}
+        />
       ) : params.has('ledger_row') ? (
         <LocatedRow schema={value} params={params} />
       ) : (

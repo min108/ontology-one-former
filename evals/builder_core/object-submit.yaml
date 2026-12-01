@@ -1,0 +1,36 @@
+{
+  "id": "object-submit",
+  "assistant": "builder",
+  "category": "object",
+  "title": "临时保管签收记录",
+  "original": "临时保管的物品应由移交人和保管人共同核实交接联。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "revision",
+      "adopted"
+    ]
+  },
+  "turns": [
+    {
+      "user": "对象 {entity} 的第 {version} 版已核对原件、属性与影响，请送交独立审核。",
+      "capability": "element.submit_draft",
+      "arguments": {
+        "entity_id": "{entity}",
+        "version": "{version}",
+        "reason": "已核对原件、属性与影响"
+      },
+      "waypoint": "review"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "column": "收件站"
+}

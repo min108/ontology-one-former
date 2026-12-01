@@ -1,0 +1,49 @@
+{
+  "id": "interview-signed-chain",
+  "assistant": "builder",
+  "category": "interview",
+  "title": "封袋移交办理经验",
+  "original": "封袋移交时核对封签和纸质交接联，双方各留一联。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "以“{title}”新建访谈。请逐字记下我的第一句原话：“{quote}”",
+      "capability": "interview.record",
+      "arguments": {
+        "mode": "interview",
+        "title": "{title}",
+        "text": "{quote}"
+      },
+      "waypoint": "signed_original"
+    },
+    {
+      "user": "请把已经保存的访谈 {source} 第 {version} 版形成带原文出处的经验候选方案。",
+      "capability": "interview.finish",
+      "arguments": {
+        "material_id": "{source}",
+        "version": "{version}"
+      },
+      "waypoint": "anchored_proposal"
+    },
+    {
+      "user": "打开建设方案 {proposal}，请让我核对候选条文和原件。",
+      "capability": "changeset.get",
+      "arguments": {
+        "changeset_id": "{proposal}"
+      },
+      "waypoint": "anchored_proposal"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "interview-decline-record",
+  "assistant": "builder",
+  "category": "interview",
+  "title": "夜班交班办理经验",
+  "original": "夜班结束时两班的值班员当面核对签交的记录副联。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "以“{title}”新建访谈。请逐字记下我的第一句原话：“{quote}”",
+      "capability": "interview.record",
+      "arguments": {
+        "mode": "interview",
+        "title": "{title}",
+        "text": "{quote}"
+      },
+      "waypoint": "signed_original",
+      "choice": "reject"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

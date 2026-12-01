@@ -39,6 +39,7 @@ BUILD_READS = {
     "interview.list",
     "interview.get",
     "skill.workbench",
+    "skill.package_card",
     "skill.validate",
     "skill.explain_failure",
     "skill.export",
@@ -63,6 +64,7 @@ WRITES = {
     "interview.finish",
     "skill.draft",
     "skill.test",
+    "skill.submit",
     "skill.repair",
     "object.adopt_properties",
     "authority.draft",
@@ -80,6 +82,7 @@ WRITES = {
     "element.create_draft",
     "element.update_draft",
     "element.submit_draft",
+    "element.start_revision",
     "scenario.propose",
     "scenario.save",
     "scenario.problem_save",
@@ -259,8 +262,14 @@ def describe_result(name: str, result: dict) -> dict:
         )
         if k in result and isinstance(result[k], (str, int, bool))
     }
+    if name in {"element.start_revision", "element.submit_draft"} and (entity := result.get("entity")):
+        summary.update({k: entity[k] for k in ("id", "title", "version", "status")})
+    if name == "impact.analyze":
+        summary.update({k: len(result[k]) for k in ("direct", "indirect", "dependent_modules")})
+    if name == "skill.explain_failure":
+        summary["items"] = [{"title": f["message"]} for f in result.get("failures", [])[:8]]
     rows = result.get("items") or result.get("groups") or []
-    if isinstance(rows, list):
+    if isinstance(rows, list) and (rows or "items" not in summary):
         summary["returned"] = len(rows)
         summary["items"] = [
             {

@@ -28,6 +28,11 @@ BUILDER = COMMON | {
     "element.submit_draft",
     "workflow.next_actions",
     "skill.test",
+    "skill.submit",
+    "element.start_revision",
+    "interview.record",
+    "interview.finish",
+    "binding.submit",
     "feedback.list",
 }
 ANALYST = COMMON | {

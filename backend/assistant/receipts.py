@@ -232,6 +232,11 @@ def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict, s
     excerpts = []
     with visibility.assistant_publication(assistant == "analyst"):
         scope = visibility.scope_for(conn)
+        if spec["capability"] in {"binding.save_draft", "binding.validate", "binding.submit"}:
+            ident = spec["arguments"].get("binding_id") or spec["summary"].get("id")
+            current = bindings.binding_row(conn, ident)
+            bindings.verify(conn, scope, current, published=False)
+            summary["object_type_id"] = current["object_type_id"]
         for ref in refs:
             if ref["kind"] == "group":
                 from backend import federation

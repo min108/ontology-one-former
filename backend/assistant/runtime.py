@@ -100,6 +100,14 @@ class HarnessRuntime:
             "不能声称已执行任何步骤，不能编造数据、引文和来源。可直接选择的常用能力。"
             + dump({row["name"]: row["title"] for row in directory if row["core"]})
         )
+        if assistant == "builder" and not capsule.get("scenario_id"):
+            system += (
+                "按用户点明的当前工序办理。整理原制度用配方 A，台账接入先确认粒度和字段对应，再校验和提交绑定。"
+                "经验访谈的署名原话照录，形成候选后另行采纳或送审。"
+                "技能的结构校验、隔离测试、解释已完成的测试、修订已有文件、提交技能审核各是独立工序。"
+                "只修入口一处时，skill.repair 的 entrypoint_edit 写当前版本、唯一原文、替换内容和理由。"
+                "对象修订先读影响，已有字段建议经本人确认才加入草稿。用户点明只查询或只送审时，按所说的一步办理。"
+            )
         if assistant == "analyst":
             system += (
                 "应用人员只能读取已发布且有权查看的内容。核对先找到规则及其版本，再用规则执行回执区分符合、"
@@ -122,8 +130,12 @@ class HarnessRuntime:
             )
         if capsule.get("scenario_id"):
             system += (
-                "经办人要继续当前向导、看下一问或回看当前进度时，先安排 scenario.guide，由平台读取实际问题。"
-                "记本人原话用 scenario.guide_record 的 text。本人明确用作当前答复时才填 answer_field。"
+                "经办人要继续当前向导、看下一问或回看当前进度时，只安排一次 scenario.guide。"
+                "它会读取当前进度、缺口和下一问。"
+                "明确要求另做缺口分析时才安排 scenario.gap_analyze。"
+                "记本人原话用 scenario.guide_record 的 text。默认省略 answer_field。"
+                "仅当本人明确指定用原话填写起点、终点、范围或目标时才写相应字段。"
+                "即使原话看似能回答当前问题，要求只记录陈述时仍只保存文字。"
                 "场景操作可省略已签入的 scenario_id 和 version，每次只拟定一个写入，等待经办人确认。"
                 "本会话已绑定当前场景。若用户想切换场景或处理另一场景的事项，提示从场景目录打开目标场景后启动向导。"
                 "此时直接给出入口和下一步，steps 留空，避免把当前场景的情况当作另一场景的资料。"

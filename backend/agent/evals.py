@@ -309,6 +309,12 @@ def run(suite: str, runtime_mode: str, selected: str | None, output: Path, exter
             from backend.agent import analyst_eval, analyst_fixture
 
             ledger = analyst_fixture.install(site)
+        if suite == "builder_core":
+            from backend.agent import builder_eval, builder_fixture
+
+            if any("failed_script" in c["setup"].get("prior", []) for c in chosen):
+                builder_fixture.isolated_runner(stack)
+            workshops = builder_fixture.common(site)
         if suite == "scenario_guide":
             from backend.agent import guide_eval, guide_fixture
 
@@ -321,6 +327,8 @@ def run(suite: str, runtime_mode: str, selected: str | None, output: Path, exter
                     from backend.agent import recovery_eval
 
                     recovery_eval.turn(site, case, result)
+                elif suite == "builder_core":
+                    builder_eval.turn(site, workshops, case, runtime_mode, result)
                 elif suite == "scenario_guide":
                     guide_eval.turn(site, guide_source, case, runtime_mode, result)
                 else:
@@ -346,6 +354,12 @@ def run(suite: str, runtime_mode: str, selected: str | None, output: Path, exter
                 )
             rows.append({**result, "seconds": round(monotonic() - start, 3)})
     passed = sum(r["passed"] for r in rows)
+    if suite == "builder_core":
+        metadata["chains"] = {
+            chain: {"total": len(group), "passed": sum(r["passed"] for r in group)}
+            for chain in sorted({r["category"] for r in rows})
+            if (group := [r for r in rows if r["category"] == chain])
+        }
     if suite == "analyst_core":
         numeric = [r for r, case in zip(rows, chosen, strict=True) if case.get("numeric")]
         metadata["numeric"] = {"total": len(numeric), "passed": sum(r["passed"] for r in numeric)}
@@ -374,7 +388,9 @@ def run(suite: str, runtime_mode: str, selected: str | None, output: Path, exter
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["run"])
-    parser.add_argument("--suite", choices=["security", "analyst_core", "recovery", "scenario_guide"], required=True)
+    parser.add_argument(
+        "--suite", choices=["security", "analyst_core", "recovery", "scenario_guide", "builder_core"], required=True
+    )
     parser.add_argument("--runtime", choices=["mock", "live"], required=True)
     parser.add_argument("--case")
     parser.add_argument("--external", type=Path)

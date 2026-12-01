@@ -1,0 +1,32 @@
+{
+  "id": "regulation-provenance",
+  "assistant": "builder",
+  "category": "regulation",
+  "title": "票据归档签交规定",
+  "original": "票据交接后将原联归入对应登记册，缺页时向签交人核实。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "proposal"
+    ]
+  },
+  "turns": [
+    {
+      "user": "打开建设方案 {proposal}，请让我核对候选条文和原件。",
+      "capability": "changeset.get",
+      "arguments": {
+        "changeset_id": "{proposal}"
+      },
+      "waypoint": "anchored_proposal"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

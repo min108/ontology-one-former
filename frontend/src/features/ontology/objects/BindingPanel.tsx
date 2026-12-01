@@ -18,7 +18,15 @@ const phaseNames = {
   publish: c.r5_publish,
   return: c.r5_return,
 };
-export function BindingPanel({ schema, reload }: { schema: ObjectSchema; reload: () => void }) {
+export function BindingPanel({
+  schema,
+  reload,
+  selectedId,
+}: {
+  schema: ObjectSchema;
+  reload: () => void;
+  selectedId?: string;
+}) {
   const session = useSessionStore((s) => s.session);
   const write = Boolean(session?.permissions.can_edit && !session?.workspace.readonly);
   const review = Boolean(session?.permissions.can_review && !session?.workspace.readonly);
@@ -88,12 +96,13 @@ export function BindingPanel({ schema, reload }: { schema: ObjectSchema; reload:
       if (!signal?.aborted) setBusy(false);
     }
   }
+  const bindings = selectedId ? schema.bindings.filter((b) => b.id === selectedId) : schema.bindings;
   const props = new Map(schema.properties.map((p) => [p.key, p.name]));
   return (
     <section className={styles.card}>
       <h2>{c.r5_object_sources}</h2>
-      {schema.bindings.length === 0 && <p>{c.r5_no_binding}</p>}
-      {schema.bindings.map((b) => (
+      {bindings.length === 0 && <p>{c.r5_no_binding}</p>}
+      {bindings.map((b) => (
         <article key={b.id} className={styles.stack}>
           <div className={styles.actions}>
             <strong>{b.sheet_name || b.source_id}</strong>
@@ -142,7 +151,7 @@ export function BindingPanel({ schema, reload }: { schema: ObjectSchema; reload:
           </div>
         </article>
       ))}
-      {write && (
+      {write && !selectedId && (
         <Button
           type="primary"
           onClick={() => {

@@ -1,0 +1,36 @@
+{
+  "id": "regulation-accept-item",
+  "assistant": "builder",
+  "category": "regulation",
+  "title": "样品接收签交规定",
+  "original": "接收样品时核对封签与交接联，将双方签字的副联随样品归档。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "proposal"
+    ]
+  },
+  "turns": [
+    {
+      "user": "在方案 {proposal} 中把条目 {item} 接受，其他条目照旧。",
+      "capability": "changeset.decide_items",
+      "arguments": {
+        "changeset_id": "{proposal}",
+        "item_ids": [
+          "{item}"
+        ],
+        "decision": "accepted"
+      },
+      "waypoint": "anchored_proposal"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

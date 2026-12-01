@@ -1,0 +1,42 @@
+{
+  "id": "mapping-independent-submit",
+  "assistant": "builder",
+  "category": "mapping",
+  "title": "回单补签收件台账",
+  "original": "回单缺签时经办人先找原交件人核实，再补记办理经过。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "mapped",
+      "binding",
+      "validated"
+    ]
+  },
+  "turns": [
+    {
+      "user": "把绑定 {binding} 的第 {binding_version} 版提交给另一个人审核，理由为已逐列对照签收原表。",
+      "capability": "binding.submit",
+      "arguments": {
+        "binding_id": "{binding}",
+        "version": "{binding_version}",
+        "reason": "已逐列对照签收原表"
+      },
+      "waypoint": "review",
+      "peer_refused": true
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "rows": [
+    "M10-1,东站,春季,11.50,1",
+    "M10-2,西站,春季,22.50,2",
+    "M10-3,南站,春季,33.50,3"
+  ]
+}

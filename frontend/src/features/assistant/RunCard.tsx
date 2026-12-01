@@ -40,8 +40,27 @@ export function RunCard({
             key={a.id}
             level={a.level}
             summary={title(a.capability_id)}
-            impact={a.level === 'L2' ? c.r7_state_impact : c.r7_draft_impact}
-            gates={Object.entries(a.arguments || {}).map(([k, v]) => nameOf(k) + ' · ' + scalar(v))}
+            impact={
+              a.impact
+                ? [
+                    nameOf('direct') + ' ' + a.impact.direct,
+                    nameOf('indirect') + ' ' + a.impact.indirect,
+                    nameOf('dependent_modules') + ' ' + a.impact.dependent_modules,
+                    a.impact.truncated ? c.r12_impact_limited : '',
+                    a.impact_changed ? c.r12_impact_changed : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                : a.level === 'L2'
+                  ? c.r7_state_impact
+                  : c.r7_draft_impact
+            }
+            confirmDisabled={!!a.impact_changed}
+            gates={Object.entries(a.arguments || {}).flatMap(([k, v]) =>
+              k === 'entrypoint_edit' && v && typeof v === 'object' && !Array.isArray(v)
+                ? ['version', 'before', 'after', 'reason'].map((key) => nameOf(key) + ' · ' + scalar(v[key]))
+                : [nameOf(k) + ' · ' + scalar(v)],
+            )}
             onConfirm={() => decide(a.id, 'confirm')}
             onCancel={() => decide(a.id, 'reject')}
             confirmLabel={c.r7_confirm}
@@ -118,7 +137,17 @@ export function RunCard({
                     })}
                   </ul>
                 )}
-                {resultId && <Link to={routeFor(r.capability || '', resultId)}>{c.r7_open_result}</Link>}
+                {resultId && (
+                  <Link
+                    to={routeFor(
+                      r.capability || '',
+                      resultId,
+                      typeof data.object_type_id === 'string' ? data.object_type_id : undefined,
+                    )}
+                  >
+                    {c.r7_open_result}
+                  </Link>
+                )}
                 <details>
                   <summary>{c.r7_receipt}</summary>
                   <small>

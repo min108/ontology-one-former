@@ -1,0 +1,37 @@
+{
+  "id": "interview-reject",
+  "assistant": "builder",
+  "category": "interview",
+  "title": "分站集送办理经验",
+  "original": "分站集送时由值班员在交接联上核对站名和收件号。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "interview",
+      "experience"
+    ]
+  },
+  "turns": [
+    {
+      "user": "在方案 {proposal} 中把条目 {item} 排除，其他条目照旧。",
+      "capability": "changeset.decide_items",
+      "arguments": {
+        "changeset_id": "{proposal}",
+        "item_ids": [
+          "{item}"
+        ],
+        "decision": "rejected"
+      },
+      "waypoint": "anchored_proposal"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

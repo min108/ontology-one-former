@@ -1,0 +1,31 @@
+{
+  "id": "regulation-intake",
+  "assistant": "builder",
+  "category": "regulation",
+  "title": "柜台交接签交规定",
+  "original": "柜台收件时，签收员当面核对交接联并由双方签字。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "请开始整理刚上传的制度原件 {source}，把条文整理为待我核对的候选。",
+      "capability": "recipe.start",
+      "arguments": {
+        "recipe": "A",
+        "material_id": "{source}"
+      },
+      "waypoint": "anchored_proposal"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "object-trace",
+  "assistant": "builder",
+  "category": "object",
+  "title": "回单补签签收记录",
+  "original": "回单缺签时经办人先找原交件人核实，再补记办理经过。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "追溯对象 {entity} 的原联依据。",
+      "capability": "evidence.trace",
+      "arguments": {
+        "entity_id": "{entity}"
+      },
+      "waypoint": "signed_read"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "column": "登记期间"
+}

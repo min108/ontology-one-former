@@ -1,0 +1,32 @@
+{
+  "id": "regulation-decline-intake",
+  "assistant": "builder",
+  "category": "regulation",
+  "title": "分站集送签交规定",
+  "original": "分站集送时由值班员在交接联上核对站名和收件号。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "请开始整理刚上传的制度原件 {source}，把条文整理为待我核对的候选。",
+      "capability": "recipe.start",
+      "arguments": {
+        "recipe": "A",
+        "material_id": "{source}"
+      },
+      "waypoint": "anchored_proposal",
+      "choice": "reject"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

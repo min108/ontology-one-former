@@ -1,0 +1,31 @@
+{
+  "id": "skill-draft",
+  "assistant": "builder",
+  "category": "skill",
+  "title": "柜台交接复核方法",
+  "original": "柜台收件时，签收员当面核对交接联并由双方签字。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "帮我为“{title}”建立一个技能草稿，摘要用我的这句原话：“{quote}”。",
+      "capability": "skill.draft",
+      "arguments": {
+        "title": "{title}",
+        "summary": "{quote}"
+      },
+      "waypoint": "draft"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

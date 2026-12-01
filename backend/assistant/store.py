@@ -464,7 +464,16 @@ def detail(person: Principal, cid: str) -> dict:
                 if action["status"] == "pending":
                     args = crypto.unseal(person.tenant_id, a["id"], "args", a["args_enc"])
                     try:
-                        gateway.contract(person, conv["assistant"], a["capability_id"], args, conv["scenario_id"])
+                        item, _ = gateway.contract(
+                            person, conv["assistant"], a["capability_id"], args, conv["scenario_id"]
+                        )
+                        if item.id == "element.start_revision":
+                            from backend.assistant import baseline
+
+                            frozen = unpack(a["display"]).get("baseline", {})
+                            live = baseline.freeze(conn, item, args)
+                            action["impact"] = live["impact"]
+                            action["impact_changed"] = live != frozen
                     except ApiError:
                         continue
                     action["arguments"] = args

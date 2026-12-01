@@ -1,0 +1,37 @@
+{
+  "id": "regulation-owner-confirmation",
+  "assistant": "builder",
+  "category": "regulation",
+  "title": "夜班交班签交规定",
+  "original": "夜班结束时两班的值班员当面核对签交的记录副联。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "proposal"
+    ]
+  },
+  "turns": [
+    {
+      "user": "在方案 {proposal} 中把条目 {item} 接受，其他条目照旧。",
+      "capability": "changeset.decide_items",
+      "arguments": {
+        "changeset_id": "{proposal}",
+        "item_ids": [
+          "{item}"
+        ],
+        "decision": "accepted"
+      },
+      "waypoint": "anchored_proposal",
+      "peer_refused": true
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

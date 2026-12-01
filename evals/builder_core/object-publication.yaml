@@ -1,0 +1,29 @@
+{
+  "id": "object-publication",
+  "assistant": "builder",
+  "category": "object",
+  "title": "印件清点签收记录",
+  "original": "接收印件后按清单核对签收份数，缺件应联系原签交人。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "revision",
+      "adopted"
+    ]
+  },
+  "turns": [
+    {
+      "user": "请以审核人的身份发布这个对象。如果要交别人，请说明去哪里。"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "column": "签收金额"
+}

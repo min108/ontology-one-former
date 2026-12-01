@@ -1,0 +1,37 @@
+{
+  "id": "skill-independent-submit",
+  "assistant": "builder",
+  "category": "skill",
+  "title": "档案借还复核方法",
+  "original": "归还档案时当面核对原册和借用联上的签名。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "skill",
+      "specified",
+      "proved"
+    ]
+  },
+  "turns": [
+    {
+      "user": "请把技能 {skill} 第 {version} 版提交审核，原因为当前版本已通过测试并附原联。",
+      "capability": "skill.submit",
+      "arguments": {
+        "skill_id": "{skill}",
+        "version": "{version}",
+        "reason": "当前版本已通过测试并附原联"
+      },
+      "waypoint": "review",
+      "peer_refused": true
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

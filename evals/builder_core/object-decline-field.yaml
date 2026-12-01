@@ -1,0 +1,40 @@
+{
+  "id": "object-decline-field",
+  "assistant": "builder",
+  "category": "object",
+  "title": "分站集送签收记录",
+  "original": "分站集送时由值班员在交接联上核对站名和收件号。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "revision"
+    ]
+  },
+  "turns": [
+    {
+      "user": "将已核对的台账 {ledger} 第 {dataset_version} 版的属性 {property} 加入对象 {entity} 第 {version} 版的草稿，保留现有标识。",
+      "capability": "object.adopt_properties",
+      "arguments": {
+        "entity_id": "{entity}",
+        "version": "{version}",
+        "dataset_id": "{ledger}",
+        "dataset_version": "{dataset_version}",
+        "keys": [
+          "{property}"
+        ]
+      },
+      "waypoint": "draft",
+      "choice": "reject"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "column": "签收金额"
+}

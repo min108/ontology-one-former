@@ -1,0 +1,36 @@
+{
+  "id": "mapping-rows",
+  "assistant": "builder",
+  "category": "mapping",
+  "title": "印件清点收件台账",
+  "original": "接收印件后按清单核对签收份数，缺件应联系原签交人。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "打开原台账 {dataset}，只给我前两行。",
+      "capability": "dataset.rows",
+      "arguments": {
+        "entity_id": "{dataset}",
+        "limit": 2
+      },
+      "waypoint": "signed_read"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "rows": [
+    "M11-1,东站,春季,12.50,1",
+    "M11-2,西站,春季,24.50,2",
+    "M11-3,南站,春季,36.50,3"
+  ]
+}

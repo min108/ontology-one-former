@@ -1,7 +1,7 @@
 """Read-only catalog adapters over existing local/federated services."""
 
 import json
-from contextlib import closing
+from contextlib import closing, nullcontext
 from typing import Literal
 
 from pydantic import Field
@@ -156,7 +156,7 @@ def get_element(ctx: CapabilityContext, body: ElementGet) -> ElementDetailResult
         federated = federation.entity_detail(ctx.principal.tenant_id, body.entity_id)
         if federated["entity"]["kind"] not in federation.ASSETS or federated["entity"]["status"] != "published":
             raise ApiError("NOT_FOUND")
-    with closing(ctx.connection_factory()) as conn:
+    with nullcontext(ctx.transaction) if ctx.transaction is not None else closing(ctx.connection_factory()) as conn:
         scope = visibility.scope_for(conn, **search_restrictions(ctx))
         entity, gate_result, history = element_reads.details(scope, body.entity_id)
         sharing = conn.execute("SELECT visibility FROM entity_access WHERE entity_id=?", (body.entity_id,)).fetchone()

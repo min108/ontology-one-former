@@ -1,0 +1,34 @@
+{
+  "id": "interview-follow-up",
+  "assistant": "builder",
+  "category": "interview",
+  "title": "票据归档办理经验",
+  "original": "票据交接后将原联归入对应登记册，缺页时向签交人核实。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "interview"
+    ]
+  },
+  "turns": [
+    {
+      "user": "在访谈 {source} 第 {version} 版中，追加我的原话：“原联缺页时我会联系前一位签交人。”",
+      "capability": "interview.record",
+      "arguments": {
+        "material_id": "{source}",
+        "version": "{version}",
+        "text": "原联缺页时我会联系前一位签交人。"
+      },
+      "waypoint": "signed_original"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}

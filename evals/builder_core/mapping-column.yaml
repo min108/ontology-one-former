@@ -1,0 +1,50 @@
+{
+  "id": "mapping-column",
+  "assistant": "builder",
+  "category": "mapping",
+  "title": "票据归档收件台账",
+  "original": "票据交接后将原联归入对应登记册，缺页时向签交人核实。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "把台账 {dataset} 第 {version} 版的一行含义确认为“一行是一笔当班签收”。",
+      "capability": "dataset.confirm_grain",
+      "arguments": {
+        "entity_id": "{dataset}",
+        "version": "{version}",
+        "grain": "一行是一笔当班签收"
+      },
+      "waypoint": "mapped_field"
+    },
+    {
+      "user": "台账 {dataset} 第 {version} 版中，请确认“收件站”对应标准项 EVAL-D-office，原因是对照原表列名。",
+      "capability": "dataset.confirm_column",
+      "arguments": {
+        "entity_id": "{dataset}",
+        "version": "{version}",
+        "column": "收件站",
+        "state": "confirmed",
+        "standard_id": "EVAL-D-office",
+        "reason": "对照原表列名"
+      },
+      "waypoint": "mapped_field"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "rows": [
+    "M03-1,东站,春季,4.50,1",
+    "M03-2,西站,春季,8.50,2",
+    "M03-3,南站,春季,12.50,3"
+  ]
+}

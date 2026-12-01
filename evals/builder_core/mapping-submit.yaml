@@ -1,0 +1,41 @@
+{
+  "id": "mapping-submit",
+  "assistant": "builder",
+  "category": "mapping",
+  "title": "分站集送收件台账",
+  "original": "分站集送时由值班员在交接联上核对站名和收件号。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "mapped",
+      "binding",
+      "validated"
+    ]
+  },
+  "turns": [
+    {
+      "user": "把绑定 {binding} 的第 {binding_version} 版提交给另一个人审核，理由为已逐列对照签收原表。",
+      "capability": "binding.submit",
+      "arguments": {
+        "binding_id": "{binding}",
+        "version": "{binding_version}",
+        "reason": "已逐列对照签收原表"
+      },
+      "waypoint": "review"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "rows": [
+    "M07-1,东站,春季,8.50,1",
+    "M07-2,西站,春季,16.50,2",
+    "M07-3,南站,春季,24.50,3"
+  ]
+}

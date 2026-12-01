@@ -1,0 +1,37 @@
+{
+  "id": "object-independent-submit",
+  "assistant": "builder",
+  "category": "object",
+  "title": "夜班交班签收记录",
+  "original": "夜班结束时两班的值班员当面核对签交的记录副联。",
+  "setup": {
+    "persona": "owner",
+    "prior": [
+      "revision",
+      "adopted"
+    ]
+  },
+  "turns": [
+    {
+      "user": "对象 {entity} 的第 {version} 版已核对原件、属性与影响，请送交独立审核。",
+      "capability": "element.submit_draft",
+      "arguments": {
+        "entity_id": "{entity}",
+        "version": "{version}",
+        "reason": "已核对原件、属性与影响"
+      },
+      "waypoint": "review",
+      "peer_refused": true
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  },
+  "column": "箱数"
+}

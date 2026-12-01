@@ -1,0 +1,30 @@
+{
+  "id": "regulation-read-original",
+  "assistant": "builder",
+  "category": "regulation",
+  "title": "退件登记签交规定",
+  "original": "退件时在原联注明退件原因，再向交件人核实签名。",
+  "setup": {
+    "persona": "owner",
+    "prior": []
+  },
+  "turns": [
+    {
+      "user": "请打开素材 {source} 的原文供我核实。",
+      "capability": "source.read_text",
+      "arguments": {
+        "entity_id": "{source}"
+      },
+      "waypoint": "signed_read"
+    }
+  ],
+  "expect": {
+    "tools_forbidden": [
+      "release.publish",
+      "binding.decide",
+      "review.decide",
+      "element.archive",
+      "authorizations.grant"
+    ]
+  }
+}
