@@ -12,6 +12,7 @@ from backend.kernel.kinds import persisted_kind
 from backend.security.reference_fields import own_card_payload
 
 EVIDENCE_SEPARATOR = "\n\n已核对的原文引文\n"
+INDEX_TITLE_CHARS = 500
 _COLUMNS = "doc_id,doc_type,entity_id,kind,pillar,module_id,status,title,aliases,body,updated_at"
 _ENTITY_SELECT = (
     "SELECT e.*,m.module_id,m.valid_from,m.valid_to FROM entities e LEFT JOIN entity_meta m ON m.entity_id=e.id "
@@ -230,7 +231,7 @@ def _element(conn: db.Connection, row: dict, *, locking: bool) -> tuple:
         kind.pillar,
         module,
         row["status"],
-        (row["title"] or "")[:500],
+        (row["title"] or "")[:INDEX_TITLE_CHARS],
         _aliases(payload),
         _mediumtext(body),
         row["updated_at"] or row["created_at"] or "",
@@ -288,7 +289,7 @@ def _chunks(conn: db.Connection, material: dict, *, locking: bool) -> list[tuple
                     "source",
                     None,
                     material["status"],
-                    (material["title"] or "")[:500],
+                    (material["title"] or "")[:INDEX_TITLE_CHARS],
                     "",
                     _mediumtext(content),
                     current["created_at"] or material["updated_at"] or "",

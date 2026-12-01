@@ -227,6 +227,39 @@ class RankedSearchMySQL(unittest.TestCase):
         self.assertTrue(all(item["title"].startswith("松") for item in hits))
         self.assertEqual(search.search(self.conn, "≠")["total"], 0)
 
+    def test_literal_fragments_keep_clipped_names_folded_aliases_and_hashed_originals(self) -> None:
+        label = "Straße-819"
+        _entity(
+            self.conn,
+            "R-CLIPPED-NAME",
+            "rule",
+            "审" * 1500 + label,
+            summary="收件批号819",
+            payload={"aliases": ["STRASSE"]},
+        )
+        _entity(self.conn, "R-FOLDED-NAME", "rule", "归档别名", payload={"aliases": [label]})
+        _entity(self.conn, "R-BODY-NAME", "rule", "正文办理", summary="原办理条款 " + label)
+        self.conn.commit()
+        stored = self.conn.execute(
+            "SELECT CHAR_LENGTH(title),LOCATE('819',title),LOCATE('819',body) "
+            "FROM search_index WHERE entity_id='R-CLIPPED-NAME'"
+        ).fetchone()
+        self.assertEqual(tuple(stored), (500, 0, 0))
+        scope = visibility.scope_for(self.conn)
+        where, args = search._filters(scope, {}, "current", True, False)
+        chunk = "M-RANK-B" + "长" * 195 + "-1"
+        for text, ids in (("STRASSE-819", {"R-CLIPPED-NAME", "R-FOLDED-NAME", "R-BODY-NAME"}), (chunk, {chunk})):
+            with self.subTest(text=text):
+                query = search.Query.parse(text)
+                # A single term ranks identically with no multi-term fallback.
+                # The empty tuple disables the SQL fragment prefilter for the reference.
+                full = search._ranked(scope, replace(query, terms=()), where, args, compact=False)
+                projected = search._project(scope, full, query, original=False, card_bytes=0)
+                self.assertEqual({item["id"] for item in projected}, ids)
+                for page in range(1, len(full) + 2):
+                    result = search.search(self.conn, text, page=page, page_size=1)
+                    self.assertEqual((result["total"], result["items"]), (len(full), projected[page - 1 : page]))
+
     def test_irrelevant_overlap_is_not_an_answer(self) -> None:
         self.assertEqual(search.search(self.conn, "星际合同时差投影")["items"], [])
 

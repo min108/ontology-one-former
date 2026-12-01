@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 
 from backend import db
 from backend.ai import _FACET_EQUIVALENTS, _query_facets
-from backend.infra.search_index import EVIDENCE_SEPARATOR, chunk_doc_id, chunk_doc_id_sql
+from backend.infra.search_index import EVIDENCE_SEPARATOR, INDEX_TITLE_CHARS, chunk_doc_id, chunk_doc_id_sql
 from backend.kernel import search_cards
 from backend.kernel.kinds import element_href
 from backend.security.visibility import Scope, federation_scope, scope_for, visible_entities
@@ -199,16 +199,9 @@ def _candidates(scope: Scope, query: Query, where: str, args: list, *, compact: 
             "(COALESCE(cm.subtype,e.source_kind)='regulation' AND COALESCE(e.source_kind,'')!='demo' "
             "AND COALESCE(json_extract(e.payload,'$.is_demo'),'false') NOT IN ('1','true')) regulation"
         )
+        doc_ids = ("el:" + query.original, chunk_doc_id(query.original), query.original)
         candidates = f"{title_ft} OR {body_ft} OR i.doc_id IN (?,?,?) OR LOCATE(?,i.title)>0 OR LOCATE(?,i.aliases)>0"
-        terms = [
-            fulltext,
-            fulltext,
-            "el:" + query.original,
-            chunk_doc_id(query.original),
-            query.original,
-            query.text,
-            query.text,
-        ]
+        terms = [fulltext, fulltext, *doc_ids, query.text, query.text]
         if scope.drafts and not query.facets and len(query.terms) == 1:
             # Every surviving literal match must contain this unchanged sequence. Full-text
             # ngrams alone may retrieve thousands of unrelated rows for a numbered item.
@@ -219,9 +212,18 @@ def _candidates(scope: Scope, query: Query, where: str, args: list, *, compact: 
                     "(" + candidates + ") AND (i.doc_id IN (?,?,?) OR "
                     "LOCATE(?,i.title)>0 OR LOCATE(?,i.aliases)>0 OR LOCATE(?,i.body)>0 OR LOCATE(?,e.summary)>0)"
                 )
-                terms.extend(
-                    ("el:" + query.original, chunk_doc_id(query.original), query.original, part, part, part, part)
+                terms.extend((*doc_ids, part, part, part, part))
+                # The joined entity carries the full name and the legacy summary check.
+                # Reject impossible single-term hits on the index row first. Digits and
+                # these Han characters cannot be introduced by Unicode case folding.
+                # A clipped name or a hashed legacy chunk ID still needs its live row.
+                candidates += (
+                    f" AND (CHAR_LENGTH(i.title)={INDEX_TITLE_CHARS} OR i.doc_id IN (?,?,?) OR "
+                    "LOCATE(BINARY ?,BINARY i.entity_id)>0 OR LOCATE(BINARY ?,BINARY i.doc_id)>0 OR "
+                    "LOCATE(BINARY ?,BINARY i.title)>0 OR "
+                    "LOCATE(BINARY ?,BINARY i.aliases)>0 OR LOCATE(BINARY ?,BINARY i.body)>0)"
                 )
+                terms.extend((*doc_ids, part, part, part, part, part))
     if len(query.text) == 1:
         candidates, terms = "LEFT(e.title,1)=?", [query.text]
     sql = f"SELECT {columns}{_FROM}WHERE {where} AND ({candidates})"
