@@ -1,5 +1,6 @@
 """Resolve optional current-record read parameters before the durable gateway validates the plan."""
 
+import re
 from copy import deepcopy
 
 from backend.assistant.models import Plan, ToolRequest
@@ -46,6 +47,7 @@ def bind_scene_directory(rows: list[dict], scene: dict) -> None:
 
 def scope_scene(plan: Plan, tools: list[Capability], scene: dict) -> Plan:
     scoped = {tool.id: tool for tool in tools if tool.id.startswith("scenario.")}
+    scoped.update({tool.id.replace(".", "_", 1): tool for tool in scoped.values()})
     steps = []
     for step in plan.steps:
         tool = scoped.get(step.capability)
@@ -56,7 +58,7 @@ def scope_scene(plan: Plan, tools: list[Capability], scene: dict) -> Plan:
         for key in ("scenario_id", "version"):
             if key in tool.input.model_fields:
                 args.setdefault(key, scene[key])
-        steps.append(step.model_copy(update={"arguments": args}))
+        steps.append(step.model_copy(update={"capability": tool.id, "arguments": args}))
     return plan.model_copy(update={"steps": steps})
 
 
@@ -111,7 +113,12 @@ def resolve_properties(args: dict, properties: list[dict]) -> dict:
 
 
 def validate_reads(
-    plan: Plan, tools: list[Capability], defaults: dict[str, tuple[str, str]], record: dict | None = None
+    plan: Plan,
+    tools: list[Capability],
+    defaults: dict[str, tuple[str, str]],
+    record: dict | None = None,
+    *,
+    question: str = "",
 ) -> Plan:
     directory = {tool.id: tool for tool in tools}
     if not plan.steps and not plan.reply.strip():
@@ -163,6 +170,18 @@ def validate_reads(
             steps.append(ToolRequest(capability=tool.id, arguments=args))
         if repeatable:
             seen.add(signature)
+    operations = {step.capability for step in steps}
+    if (
+        (record or {}).get("kind") == "object_type"
+        and "object.aggregate" in directory
+        and "object.query" in operations
+        and operations <= {"object.query", "semantic.schema", "semantic.describe"}
+        and re.search(r"合计|求和|平均值|平均金额|最大值|最小值", question)
+        and not re.search(
+            r"明细|逐笔|逐行|原行|行号|编号|清单|列[出举]|哪(?:些|几|笔|份)|[高低]于平均|超过平均|重复", question
+        )
+    ):
+        raise PlanIssue("这项统计需要 object.aggregate 和所问的 measures。请保留筛选条件和指定的分组。")
     return plan.model_copy(update={"steps": steps})
 
 

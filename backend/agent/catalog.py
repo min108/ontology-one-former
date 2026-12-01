@@ -62,6 +62,7 @@ ANALYST = (
 SCENARIO = (
     "scenario.get",
     "scenario.guide",
+    "scenario.guide_record",
     "scenario.save",
     "scenario.panorama_update",
     "scenario.problem_save",

@@ -105,6 +105,8 @@ class HarnessRuntime:
                 "从档案进入时，selected_record 给出当前获准查看的对象、规则或指标，以及对象字段。"
                 "当前档案是指标时，按已有口径和用户筛选执行 metric.evaluate。"
                 "规则档案的核对执行 rule.evaluate。用户直接在对象上自定义统计时使用 object.aggregate。"
+                "只问一个汇总数时只取该量，按全表统计时 group_by 留空。金额不附加笔数，除非本人也问笔数。"
+                "多个同时成立的筛选在 where 逐项列出，同一字段的备选值用 in 配合值列表。"
                 "用户要看原行、明细、逐笔或行号时用 object.query，它同时返回总笔数和原行出处。"
                 "按多个同值字段和日期间隔找疑似重复记录对，用 object.query 的 pair_window，"
                 "same_properties 填同值属性 key 清单，date_property 填日期属性，within_days 填用户要求的自然日数。"
@@ -121,7 +123,7 @@ class HarnessRuntime:
                 "它会读取当前进度、缺口和下一问。"
                 "明确要求另做缺口分析时才安排 scenario.gap_analyze。"
                 "记本人原话用 scenario.guide_record 的 text。默认省略 answer_field。"
-                "本人要求用原话作为当前问题的答复时，将 scenario.answer_field 填为 answer_field；"
+                "本人要求用原话作为当前问题的答复时，answer_field 取上下文 scenario.answer_field 的实际值；"
                 "本人点名要填写起点、终点、范围或目标时填写相应字段。"
                 "即使原话看似能回答当前问题，要求只记录陈述时仍只保存文字。"
                 "场景操作可省略已签入的 scenario_id 和 version，每次只拟定一个写入，等待经办人确认。"
@@ -194,7 +196,11 @@ class HarnessRuntime:
                     plan = await asyncio.to_thread(
                         discovery.bind_reads, plan, context["matching_records"], tools, content["text"]
                     )
-                return planning.validate_reads(plan, tools, defaults, record), "harness", planning.usage(attempts)
+                return (
+                    planning.validate_reads(plan, tools, defaults, record, question=content["text"]),
+                    "harness",
+                    planning.usage(attempts),
+                )
             except HTTPException as error:
                 if attempt or not isinstance(error.detail, dict) or error.detail.get("code") != "HARNESS_INCOMPLETE":
                     raise

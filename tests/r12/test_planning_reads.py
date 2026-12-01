@@ -11,7 +11,7 @@ from fastapi import HTTPException
 from backend import skill_harness
 from backend.assistant import discovery, planning, runtime
 from backend.assistant.models import Plan
-from backend.capabilities.object_models import Condition, ObjectAggregate
+from backend.capabilities.object_models import Condition, ObjectAggregate, ObjectQuery
 from backend.capabilities.semantic import DescribeInput
 from backend.core.errors import ApiError
 from backend.kernel.object_values import compile_conditions, matches
@@ -28,6 +28,34 @@ class AnalyticalPlan(unittest.TestCase):
         self.tools = [self.obj, self.card]
         self.record = {"kind": "object_type", "id": "RECORD-1", "object": {"id": "RECORD-1", "properties": []}}
         self.args = {"measures": [{"agg": "count", "as": "n"}]}
+
+    def test_amount_summary_needs_a_measure_but_source_line_requests_still_allow_query(self) -> None:
+        read = SimpleNamespace(id="object.query", confirm="L0", input=ObjectQuery)
+        plan = Plan.model_validate(
+            {"steps": [{"capability": "object_query", "arguments": {"object_type": "RECORD-1"}}]}
+        )
+        for question in ("含税价合计多少钱？", "请计算上一期间的平均金额。"):
+            with self.assertRaises(planning.PlanIssue):
+                planning.validate_reads(plan, [read, self.obj], {}, self.record, question=question)
+        for question in ("列出收货明细以便核对合计。", "哪几笔超过平均金额？", "经办的有几份？"):
+            checked = planning.validate_reads(plan, [read, self.obj], {}, self.record, question=question)
+            self.assertEqual(checked.steps[0].capability, "object.query")
+
+    def test_scene_sdk_name_is_bound_before_schema_validation_and_preserves_explicit_targets(self) -> None:
+        from backend.capabilities.guidance import Narrative
+
+        write = SimpleNamespace(id="scenario.guide_record", input=Narrative, confirm="L1", title="原话", summary="原话")
+        scene = {"scenario_id": "SCN-1", "version": 6}
+        rows = runtime.planning_catalog([write], "builder", scenario=True, group=False)
+        self.assertTrue(rows[0]["core"])
+        for extra in ({}, {"scenario_id": "ANOTHER", "version": 2}):
+            plan = Plan.model_validate(
+                {"steps": [{"capability": "scenario_guide_record", "arguments": {"text": "收件后登记", **extra}}]}
+            )
+            bound = planning.scope_scene(plan, [write], scene)
+            actual = planning.validate_reads(bound, [write], {}).steps[0]
+            self.assertEqual(actual.capability, write.id)
+            self.assertEqual(actual.arguments, {"text": "收件后登记", **scene, **extra})
 
     def test_current_defaults_coalesce_equivalent_reads_and_preserve_explicit_other_targets(self) -> None:
         directory = runtime.planning_catalog(self.tools, "analyst", scenario=False, group=False)
