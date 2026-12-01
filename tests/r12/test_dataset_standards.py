@@ -107,6 +107,9 @@ class DatasetStandards(unittest.TestCase):
         self.assertTrue(col["mapping_restricted"])
         self.assertIsNone(col["standard_id"])
         self.assertEqual(limited["readiness"]["confirmed"], 0)
+        private_total = owner.get("/api/datasets").json()["stats"]["confirmed_mappings"]
+        public_total = peer.get("/api/datasets").json()["stats"]["confirmed_mappings"]
+        self.assertEqual(private_total - public_total, 1)
         profile = peer.post(
             "/api/v2/capabilities/dataset.profile:invoke", json={"entity_id": self.ledger, "sheet": self.sheet}
         )

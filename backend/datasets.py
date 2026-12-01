@@ -436,15 +436,18 @@ def list_datasets(
         rows = conn.execute(
             f"SELECT COUNT(*) FROM dataset_rows r JOIN entities e ON e.id=r.dataset_id WHERE {scope}", bound
         ).fetchone()[0]
-        confirmed = sum(
-            m["status"] == "confirmed"
-            for row in conn.execute(
-                f"SELECT DISTINCT e.id FROM entities e JOIN mappings m ON e.id=m.dataset_id WHERE {scope}", bound
-            )
-            for m in mappings_for(conn, row["id"])
-        )
+        confirmed = 0
+        on_page = {row["id"] for row in items}
+        page_mappings = {}
+        for row in conn.execute(
+            f"SELECT DISTINCT e.id FROM entities e JOIN mappings m ON e.id=m.dataset_id WHERE {scope}", bound
+        ):
+            visible = _visible_mappings(conn, mappings_for(conn, row["id"]))
+            confirmed += sum(m["status"] == "confirmed" for m in visible)
+            if row["id"] in on_page:
+                page_mappings[row["id"]] = visible
         for item in items:
-            state = readiness(conn, item["id"])
+            state = readiness(conn, item["id"], mappings=page_mappings.get(item["id"], []))
             item["payload"]["analysis_readiness"] = state["state"]
             item["payload"]["confirmed_current"] = state["confirmed"]
         orgs = [
