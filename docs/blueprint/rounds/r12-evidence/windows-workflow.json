@@ -206,6 +206,162 @@
         "status": "not_run",
         "reason": "portable_smoke_failed"
       }
+    },
+    {
+      "source_commit": "9b7139bcfe7b69d57b9240fd17f9f9a9585fc392",
+      "product_version": "2.0.0",
+      "workflow": "https://github.com/min108/ontology-one-former/actions/runs/46539020637",
+      "distribution": "https://github.com/min108/ontology-one-former/actions/runs/46539020637/artifacts/15436608838",
+      "reports": "https://github.com/min108/ontology-one-former/actions/runs/46539020637/artifacts/15438130452",
+      "reports_zip_sha256": "7c68465f3e8601b654d00b91f28f0ea3cb1298ec576e7aa5a3a6c80f71659f66",
+      "package": {
+        "filename": "ontology-one-2.0.0-windows-x64.zip",
+        "sha256": "8d1b4222dff0eb8c48996f8ef2d8904bdaae7405ba3e73663f0f04da7b8362f6",
+        "bytes": 211478710
+      },
+      "standard_user": true,
+      "passed": true,
+      "native_units": {
+        "ran": 292,
+        "skipped": 10
+      },
+      "fresh": {
+        "passed": 13,
+        "failed": 0,
+        "network_model_calls": 0,
+        "checks": [
+          {
+            "name": "offline_runtime_check",
+            "status": "passed",
+            "duration_ms": 297
+          },
+          {
+            "name": "explicit_utf8_redirected_chinese_json",
+            "status": "passed",
+            "duration_ms": 32
+          },
+          {
+            "name": "port_conflict_preserves_other_listener",
+            "status": "passed",
+            "duration_ms": 312
+          },
+          {
+            "name": "first_migration_failure_reaps_only_owned_jobs",
+            "status": "passed",
+            "duration_ms": 20188
+          },
+          {
+            "name": "interrupted_bootstrap_preserves_original_credentials",
+            "status": "passed",
+            "duration_ms": 610593
+          },
+          {
+            "name": "recover_first_start_and_health",
+            "status": "passed",
+            "duration_ms": 17407
+          },
+          {
+            "name": "crt_modules_resolve_app_local",
+            "status": "passed",
+            "duration_ms": 109
+          },
+          {
+            "name": "headquarters_login_password_change_asset_lifecycle",
+            "status": "passed",
+            "duration_ms": 1000
+          },
+          {
+            "name": "restart_preserves_account_and_asset",
+            "status": "passed",
+            "duration_ms": 18375
+          },
+          {
+            "name": "duplicate_start_reuses_instance",
+            "status": "passed",
+            "duration_ms": 453
+          },
+          {
+            "name": "stop_reaps_jobs_preserves_unrelated_process",
+            "status": "passed",
+            "duration_ms": 781
+          },
+          {
+            "name": "powershell51_chinese_batch_start_and_stop",
+            "status": "passed",
+            "duration_ms": 32219
+          },
+          {
+            "name": "duplicate_stop_is_idempotent",
+            "status": "passed",
+            "duration_ms": 109
+          }
+        ]
+      },
+      "upgrade": {
+        "source_version": "0.7.0",
+        "source_commit": "3831f9096110096912dec8f5c35fa766b0de8d39",
+        "target_version": "2.0.0",
+        "standard_user": true,
+        "network_model_calls": 0,
+        "checks": [
+          {
+            "name": "real_0_7_first_start",
+            "status": "passed",
+            "duration_ms": 397515
+          },
+          {
+            "name": "original_account_password_and_asset",
+            "status": "passed",
+            "duration_ms": 891
+          },
+          {
+            "name": "running_source_copy_refused",
+            "status": "passed",
+            "duration_ms": 359
+          },
+          {
+            "name": "old_services_stopped",
+            "status": "passed",
+            "duration_ms": 1829
+          },
+          {
+            "name": "cold_copy_keeps_source_and_credentials",
+            "status": "passed",
+            "duration_ms": 20031
+          },
+          {
+            "name": "new_version_migration_and_shared_broker",
+            "status": "passed",
+            "duration_ms": 278625
+          },
+          {
+            "name": "original_login_role_home_tenant_asset_and_version",
+            "status": "passed",
+            "duration_ms": 547
+          },
+          {
+            "name": "new_version_stop",
+            "status": "passed",
+            "duration_ms": 2484
+          },
+          {
+            "name": "existing_target_not_overwritten",
+            "status": "passed",
+            "duration_ms": 328
+          },
+          {
+            "name": "restart_preserves_copied_account_and_asset",
+            "status": "passed",
+            "duration_ms": 19047
+          },
+          {
+            "name": "upgrade_owned_process_cleanup",
+            "status": "passed",
+            "duration_ms": 1656
+          }
+        ],
+        "passed": true
+      }
     }
   ]
 }

@@ -364,7 +364,7 @@ test('R12 数据档案从映射进入原表第二页并核对同一完整原行'
       }),
     ).toContain(ds);
     await p.goto('/assets/' + standard.id);
-    const panel = p.locator('.data-instances');
+    const panel = p.getByRole('region', { name: '关联的原表数据', exact: true });
     await expect(panel.getByRole('heading', { name: '关联的原表数据' })).toBeVisible();
     await panel.getByLabel('筛选实例来源台账').selectOption(ds);
     await expect(panel.getByRole('link', { name, exact: true })).toBeVisible();
@@ -381,6 +381,7 @@ test('R12 数据档案从映射进入原表第二页并核对同一完整原行'
     await expect(modal.getByText('交接事项11', { exact: true }).first()).toBeVisible();
     await modal.locator('summary').filter({ hasText: '展开全部原字段' }).first().click();
     await expect(modal.getByText('经办11', { exact: true }).first()).toBeVisible();
+    await modal.screenshot({ path: test.info().outputPath('record-source-row.png') });
     await button(modal, '上一页数据实例').click();
     await expect(modal.getByText('交接事项1', { exact: true }).first()).toBeVisible();
   } finally {
@@ -425,7 +426,7 @@ test('R12 资产各类分面、历史口径、翻页与两份模板', async ({ b
     await p.goto('/assets/' + prior.id);
     await expect(p.getByText(c.r12_asset_previous, { exact: false })).toBeVisible();
     await expect(button(p, c.r12_asset_edit)).toHaveCount(0);
-    await expect(p.locator('.data-instances')).toHaveCount(0);
+    await expect(p.getByRole('region', { name: '关联的原表数据', exact: true })).toHaveCount(0);
     await p.getByRole('link', { name: c.r12_asset_merged }).click();
     await expect(
       p
@@ -624,7 +625,10 @@ test('R12 外部字段血缘、权责对象、技能与分析档案保留业务�
       .locator('section')
       .filter({ has: p.getByRole('heading', { name: '外部数据来源', exact: true }) })
       .last();
-    await expect(external.getByText(mapping.title, { exact: true })).toBeVisible();
+    const entry = external.getByRole('article').filter({ has: p.getByRole('heading', { name: mapping.title, exact: true }) }).first();
+    await expect(entry).toBeVisible();
+    await expect(entry).toContainText(mapping.matched_fields[0].column);
+    await expect(entry).toContainText('v' + mapping.version);
     await external.getByRole('link', { name: '查看映射与源端查询' }).first().click();
     await expect(p).toHaveURL(
       (u) => u.pathname.includes(mapping.source_id) && u.searchParams.get('mapping') === mapping.id,

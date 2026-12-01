@@ -12,7 +12,7 @@ from urllib.parse import urlencode
 from fastapi import APIRouter, HTTPException, Query
 from .db import connect, entity_json
 from .security.visibility import local_sensitivity
-from .datasets import json_path, transform_value, mapping_confirmation_version
+from .datasets import json_path, transform_value, mapping_confirmation_version, redact_batch_predecessors
 
 router = APIRouter()
 NOTE = "按各独立导入批次的当前已确认字段对应统计；同一原行对应多个字段时，记录数去重，字段取值数分别保留。候选对应、未发布或已下架的标准不计入。"
@@ -285,6 +285,7 @@ def instances(
                     "samples": _rows(c, b, page_size=3, samples=True),
                 }
             )
+        redact_batch_predecessors(c, sources)
         return {
             "standard": {k: standard[k] for k in ("id", "title", "status", "version")},
             "available": standard["status"] == "published" and _active(standard["payload"]),
@@ -321,8 +322,10 @@ def instance_rows(
             raise HTTPException(404, "该原字段已不在此标准的当前确认范围内，请刷新对应关系")
         count = _source_counts(c, [binding]).get(source_id, {"records": 0, "nonempty": 0})
         page = min(page, max(1, (count["records"] + page_size - 1) // page_size))
+        source = _clean(binding)
+        redact_batch_predecessors(c, [source])
         return {
-            "source": _clean(binding),
+            "source": source,
             "items": _rows(c, binding, page, page_size),
             "total": count["records"],
             "page": page,

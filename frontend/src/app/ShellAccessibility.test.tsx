@@ -32,7 +32,6 @@ vi.mock('../state/session', () => ({
   useSessionStore: (select?: (value: typeof identity) => unknown) => (select ? select(identity) : identity),
 }));
 
-vi.mock('@legacy/components/HarnessActivity', () => ({ default: () => null }));
 vi.mock('../api/shell', () => ({ readAssistantStatus: async () => ({ configured: true }) }));
 
 it('names the account trigger with its visible person and role and still opens account actions', async () => {

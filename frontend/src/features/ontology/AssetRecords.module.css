@@ -1,0 +1,43 @@
+.choice {
+  padding: var(--zy-space-2) var(--zy-space-3);
+  border: var(--zy-border-width) solid var(--zy-color-border-control);
+  border-radius: var(--zy-radius-tag);
+  background: var(--zy-color-surface);
+  color: var(--zy-color-text);
+  font: inherit;
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--zy-space-6);
+}
+
+.figures dt {
+  color: var(--zy-color-text-secondary);
+}
+
+.figures dd {
+  margin: var(--zy-none);
+  font-size: var(--zy-font-heading);
+  font-weight: var(--zy-weight-heading);
+}
+
+.scroll {
+  max-width: var(--zy-full);
+  overflow-x: auto;
+}
+
+.table {
+  width: var(--zy-full);
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.table th,
+.table td {
+  padding: var(--zy-space-3);
+  border-bottom: var(--zy-border-width) solid var(--zy-color-border);
+  text-align: start;
+  overflow-wrap: anywhere;
+}

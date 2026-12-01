@@ -5,12 +5,12 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { invokeCapability } from '../../api/client';
 import type { ElementListResult, ShelfChange, ShelfDetail, ShelfList } from '../../api/generated/types';
 import { terms } from '../../i18n/zh-CN';
-import { FoldRow, LegacyBlock, PageHeader, PageLayout, StatusTag } from '../../ui';
+import { FoldRow, PageHeader, PageLayout, StatusTag } from '../../ui';
 import { ResourceState, useResource } from '../admin/shared';
 import { useBuildIdentity, useLifetime } from '../build/shared';
 import styles from '../build/Build.module.css';
 
-const Visibility = lazy(() => import('@legacy/components/EntityVisibility'));
+const Visibility = lazy(() => import('./AssetVisibility'));
 const copy = terms.labels,
   base = '/ontology/collections';
 const views = {
@@ -248,14 +248,12 @@ function Shelf({ id, embedded = false }: { id: string; embedded?: boolean }) {
                 }
               >
                 <Suspense>
-                  <LegacyBlock page={false}>
-                    <Visibility
-                      entityId={id}
-                      tenantId={tenant}
-                      canEdit={identity.canEdit}
-                      onUpdated={detail.reload}
-                    />
-                  </LegacyBlock>
+                  <Visibility
+                    entityId={id}
+                    tenantId={tenant}
+                    canEdit={identity.canEdit}
+                    onUpdated={detail.reload}
+                  />
                 </Suspense>
               </FoldRow>
             )}

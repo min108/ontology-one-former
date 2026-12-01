@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activityHref, type HarnessActivityItem } from '@legacy/components/HarnessActivity';
+import { activityHref, type HarnessActivityItem } from '../features/assistant/Activity';
 import { terms } from '../i18n/zh-CN';
 
 const run = 'RCP-' + 'a'.repeat(24);

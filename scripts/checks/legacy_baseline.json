@@ -115,6 +115,11 @@
     "pages/Impact.tsx",
     "pages/impact.css",
     "pages/Materials.tsx",
-    "pages/Datasets.tsx"
+    "pages/Datasets.tsx",
+    "components/EntityVisibility.tsx",
+    "components/SourceLineage.tsx",
+    "components/HarnessActivity.tsx",
+    "components/DataInstances.tsx",
+    "components/data-instances.css"
   ]
 }

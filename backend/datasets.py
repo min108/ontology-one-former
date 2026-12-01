@@ -96,6 +96,10 @@ def get_entity(conn, dataset_id, *, lock=False):
 def _project_batch_links(conn, records):
     """Historical batch identifiers have the current access of the original ledger."""
     payloads = [record["payload"] for record in records if isinstance(record.get("payload"), dict)]
+    redact_batch_predecessors(conn, payloads)
+
+
+def redact_batch_predecessors(conn, payloads):
     previous = {p["previous_id"] for p in payloads if p.get("previous_id")}
     if previous:
         hidden = restricted_ids(conn, previous)

@@ -17,12 +17,8 @@ const copy = terms.labels;
 const Placement = lazy(async () => ({
   default: (await import('@legacy/components/AssetPlacement')).AssetPlacement,
 }));
-const Instances = lazy(async () => ({
-  default: (await import('@legacy/components/DataInstances')).DataInstances,
-}));
-const Lineage = lazy(async () => ({
-  default: (await import('@legacy/components/SourceLineage')).SourceLineage,
-}));
+const Instances = lazy(() => import('./AssetRecords'));
+const Lineage = lazy(() => import('./SourceLineage'));
 const workflows = {
   start_revision: copy.r4bl_revision,
   archive: copy.r4bl_archive,
@@ -277,10 +273,8 @@ export function ElementGovernance({ detail, disabled, saved }: Props) {
       {e.kind === 'data' && !reader && (
         <FoldRow title={copy.r4bl_data_instances} summary={copy.r4bl_view_source_record}>
           <Suspense>
-            <LegacyBlock page={false}>
-              <Lineage assetId={e.id} />
-              <Instances standardId={e.id} />
-            </LegacyBlock>
+            <Lineage assetId={e.id} />
+            <Instances standardId={e.id} />
           </Suspense>
         </FoldRow>
       )}

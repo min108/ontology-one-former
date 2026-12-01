@@ -4,6 +4,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from threading import Barrier
+from urllib.parse import quote
 
 from fastapi.testclient import TestClient
 from httpx import Response
@@ -91,3 +92,47 @@ class DatasetLibrary(unittest.TestCase):
         batches = builder.get(f"{base}/{new}/versions").json()["batches"]
         self.assertNotIn(prior, {row["id"] for row in batches})
         self.assertIn(prior, {row["id"] for row in admin.get(f"{base}/{new}/versions").json()["batches"]})
+
+    def test_standard_and_source_rows_keep_current_batch_readable_when_its_predecessor_is_restricted(self) -> None:
+        owner, peer = self.login("fixture.admin"), self.login("fixture.builder")
+        org, group = self.org(owner), uuid.uuid4().hex
+        prior = self.receive(owner, org, group, "original").json()["entity"]["id"]
+        latest = self.receive(owner, org, group, "following", previous_id=prior).json()["entity"]["id"]
+        standard = owner.get("/api/entities", params={"kind": "data", "status": "published"}).json()["items"][0]["id"]
+        detail = owner.get("/api/datasets/" + latest).json()
+        sheet = detail["sheets"][0]["name"]
+        grain = owner.put(
+            f"/api/datasets/{latest}/sheets/{quote(sheet, safe='')}/grain",
+            json={"grain": "每行一次经办签收", "confirmed": True},
+        )
+        self.assertEqual(grain.status_code, 200, grain.text)
+        mapping = owner.put(
+            f"/api/datasets/{latest}/mappings",
+            json={
+                "mappings": [
+                    {
+                        "column_name": detail["mappings"][0]["column_name"],
+                        "standard_id": standard,
+                        "status": "confirmed",
+                        "transform": "identity",
+                        "payload": {"reason": "原值逐行核对"},
+                    }
+                ],
+                "reason": "已核验原表",
+            },
+        )
+        self.assertEqual(mapping.status_code, 200, mapping.text)
+        actor = store.authenticate_session(owner.cookies.get("ontology_session"), "row-projection")[0]
+        with use_context(actor), closing(db.connect()) as conn, conn:
+            sync_meta(conn, _get(conn, prior), {"owner_user_id": actor.user_id, "sensitivity": "restricted"})
+        url = "/api/data-instances/" + standard
+        for person, expected in ((owner, prior), (peer, None)):
+            directory = person.get(url, params={"dataset_id": latest})
+            self.assertEqual(directory.status_code, 200, directory.text)
+            source = directory.json()["sources"][0]
+            self.assertEqual(source.get("previous_id"), expected)
+            self.assertEqual(source["records"], 2)
+            page = person.get(url + "/rows", params={"source_id": source["source_id"]})
+            self.assertEqual(page.status_code, 200, page.text)
+            self.assertEqual(page.json()["source"].get("previous_id"), expected)
+            self.assertEqual([r["values"]["编号"] for r in page.json()["items"]], ["签收甲", "签收乙"])
