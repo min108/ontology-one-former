@@ -47,7 +47,7 @@ export function Definition({ scene: s, act, enabled }: Props) {
     s.steps.map((step) => ({
       key: step.key,
       name: step.name,
-      actor: step.actors
+      actor: (step.actors || [])
         .map((a) => a.note)
         .filter(Boolean)
         .join('、'),

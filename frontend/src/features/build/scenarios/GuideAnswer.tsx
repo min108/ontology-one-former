@@ -1,4 +1,4 @@
-import { Alert, Button, Input, InputNumber, Select } from 'antd';
+import { Alert, Button, Input, InputNumber, Radio, Select } from 'antd';
 import { useState } from 'react';
 import { terms } from '../../../i18n/zh-CN';
 import s from '../Build.module.css';
@@ -29,7 +29,7 @@ type Props = {
 export function GuideAnswer({ question, scene, text, material, busy, act, onSaved }: Props) {
   const [actor, setActor] = useState(''),
     [keys, setKeys] = useState<string[]>([]);
-  const [priority, setPriority] = useState<number | null>(1);
+  const [priority, setPriority] = useState<number | null>(null);
   const [problems, setProblems] = useState<number[]>([]),
     [kind, setKind] = useState<string>();
   const [acceptance, setAcceptance] = useState(''),
@@ -55,7 +55,7 @@ export function GuideAnswer({ question, scene, text, material, busy, act, onSave
   }
   if (capability === 'scenario.panorama_update') {
     const supplyingActor = question.topic === 'actor';
-    const step = supplyingActor ? scene.steps.find((v) => !v.actors.length) : undefined;
+    const step = supplyingActor ? scene.steps.find((v) => !v.actors?.length) : undefined;
     if (supplyingActor && !step) return null;
     const limit = supplyingActor ? 160 : 100;
     return (
@@ -103,7 +103,7 @@ export function GuideAnswer({ question, scene, text, material, busy, act, onSave
   if (capability === 'scenario.problem_save') {
     return (
       <>
-        <label>
+        <label className={s.field}>
           {c.r6_select_step}
           <Select
             mode="multiple"
@@ -133,7 +133,7 @@ export function GuideAnswer({ question, scene, text, material, busy, act, onSave
   if (capability === 'scenario.usage_save') {
     return (
       <>
-        <label>
+        <label className={s.field}>
           {c.r6_select_problem}
           <Select
             mode="multiple"
@@ -145,15 +145,15 @@ export function GuideAnswer({ question, scene, text, material, busy, act, onSave
               .map((v) => ({ value: v.id, label: v.title }))}
           />
         </label>
-        <label>
-          {c.r6_usage_type}
-          <Select
+        <div className={s.field}>
+          <span>{c.r6_usage_type}</span>
+          <Radio.Group
             aria-label={c.r6_usage_type}
             value={kind}
-            onChange={setKind}
+            onChange={(e) => setKind(e.target.value)}
             options={['basis', 'check', 'compute', 'advise'].map((v) => ({ value: v, label: labels[v] }))}
           />
-        </label>
+        </div>
         <label>
           {c.r6_standard}
           <Input maxLength={500} value={acceptance} onChange={(e) => setAcceptance(e.target.value)} />
