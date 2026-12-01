@@ -124,9 +124,37 @@ def save(ctx: CapabilityContext, body: m.ScenarioDefinition) -> InstanceResult:
     return InstanceResult(data=service.touch(conn, record))
 
 
+def record_guide_entry(
+    ctx: CapabilityContext, conn: db.Connection, record: dict, body: m.GuidedEntry, step: int, text: str, subject: dict
+) -> None:
+    if not body.from_guide:
+        return
+    from backend.domains import consultations
+
+    TenantTarget.require_local_write(ctx.principal)
+    if ctx.binding != "rest" or not text.strip():
+        raise ApiError("VALIDATION_FAILED")
+    if record["current_step"] != step or record["lifecycle"] not in {"drafting", "building"}:
+        raise ApiError("VERSION_CONFLICT")
+    if body.source_id:
+        source = service.attach(conn, ctx.principal, record, body.source_id)
+        if source["kind"] not in {"material", "knowledge", "data", "dataset", "rule"}:
+            raise ApiError("VALIDATION_FAILED")
+        subject.update(entity_id=source["id"], version=source["version"])
+    consultations.statement(conn, ctx, record, text, service.STEPS[step - 1], subject, "guide")
+
+
 @action("panorama_update", "保存业务全景", m.Panorama, "scenario.build")
 def panorama(ctx: CapabilityContext, body: m.Panorama) -> InstanceResult:
     conn, record = service.write(ctx, body)
+    old = None
+    if record["process_id"]:
+        old = db.entity_json(
+            conn.execute("SELECT * FROM entities WHERE id=? FOR UPDATE", (record["process_id"],)).fetchone()
+        )
+        if old["status"] not in {"draft", "returned"}:
+            raise ApiError("PRECONDITION_FAILED", "请在业务流程页发起修订，再编辑全景。")
+    previous = old["payload"] if old else {}
     refs = []
     if body.source_id:
         entity = service.attach(conn, ctx.principal, record, body.source_id)
@@ -142,6 +170,29 @@ def panorama(ctx: CapabilityContext, body: m.Panorama) -> InstanceResult:
         }
         for i, s in enumerate(body.steps)
     ]
+    if body.mode != "replace":
+        part = body.steps[0]
+        change = steps[0]
+        steps = list(previous.get("steps", []))
+        existing = next((s for s in steps if s["key"] == part.key), None)
+        if body.mode == "append":
+            if existing or len(steps) >= 60:
+                raise ApiError("PRECONDITION_FAILED")
+            if steps:
+                last = steps[-1]
+                last["next"] = [*last.get("next", []), part.key]
+            steps.append(change)
+        else:
+            if not existing or existing["name"] != part.name or existing.get("actors"):
+                raise ApiError("VERSION_CONFLICT")
+            existing["actors"] = change["actors"]
+            original_refs = existing.get("source_refs", [])
+            existing["source_refs"] = [*original_refs, *(r for r in refs if r not in original_refs)]
+        original_refs = previous.get("source_refs", [])
+        refs = [*original_refs, *(r for r in refs if r not in original_refs)]
+        record_guide_entry(
+            ctx, conn, record, body, 1, part.actor if body.mode == "fill_actor" else part.name, {"step_key": part.key}
+        )
     payload = {
         "schema": "process/1",
         "definition": record["proposition"],
@@ -151,12 +202,7 @@ def panorama(ctx: CapabilityContext, body: m.Panorama) -> InstanceResult:
         "steps": steps,
         "source_refs": refs,
     }
-    if record["process_id"]:
-        old = db.entity_json(
-            conn.execute("SELECT * FROM entities WHERE id=? FOR UPDATE", (record["process_id"],)).fetchone()
-        )
-        if old["status"] not in {"draft", "returned"}:
-            raise ApiError("PRECONDITION_FAILED", "请在业务流程页发起修订，再编辑全景。")
+    if old:
         elements.update_draft(conn, old, {"version": old["version"], "payload": {**old["payload"], **payload}})
     else:
         flow = elements.create_draft(
@@ -204,6 +250,7 @@ def problem(ctx: CapabilityContext, body: m.Problem) -> InstanceResult:
             "VALUES(?,?,?,?,?,?,?,?,?)",
             (record["id"], seq, *values, ctx.principal.user_id, stamp, stamp),
         )
+    record_guide_entry(ctx, conn, record, body, 2, body.title, {"step_keys": body.step_keys})
     return InstanceResult(data=service.touch(conn, record))
 
 
@@ -289,6 +336,7 @@ def usage(ctx: CapabilityContext, body: m.Usage) -> InstanceResult:
             ),
         )
     conn.execute("UPDATE scn_usages SET cq_id=? WHERE id=? AND scenario_id=?", (cq_id, usage_id, record["id"]))
+    record_guide_entry(ctx, conn, record, body, 3, body.question, {"usage_id": usage_id})
     return InstanceResult(data=service.touch(conn, record))
 
 

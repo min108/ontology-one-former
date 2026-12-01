@@ -47,7 +47,7 @@ export type Dossier = ShortScene & {
   steps: Step[];
   people: Person[];
   members: { user_id: string; role: string; status: string }[];
-  problems: { id: number; title: string; priority: number; step_keys: string[] }[];
+  problems: { id: number; status: string; title: string; priority: number; step_keys: string[] }[];
   usages: {
     id: number;
     question: string;

@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { expect, test } from "./runtime.mjs";
 import { evidence } from "./fixture.mjs";
 import { completeGuide } from "./r12-guide-steps.mjs";
+import { capability } from "./r4b-search-support.mjs";
 import {
   a,
   button,
@@ -142,9 +143,7 @@ test("R12 reader intake from file to personal receipt and the institution constr
     await shot(builder.page, "construction-review");
     await expect(button(viewer.page, words.submit)).toHaveCount(0);
     await expect(
-      viewer.page
-        .getByRole("banner")
-        .getByText(c.r4bl_browse, { exact: true }),
+      viewer.page.getByRole("banner").getByText(c.r4bl_browse, { exact: true }),
     ).toBeVisible();
     await expect(button(viewer.page, c.r6_scene_start)).toHaveCount(0);
     await expect(viewer.page.locator("#my-materials")).toHaveCount(0);
@@ -286,6 +285,79 @@ test("R12 reader intake keeps catalog search and starts a member guide from one 
       admin.context.close(),
       analyst.context.close(),
       viewer.context.close(),
+    ]);
+  }
+});
+
+test("R12 reader guide keeps a contributor's original statement separate from registered steps", async ({
+  browser,
+}) => {
+  const admin = await login(browser, "admin");
+  const owner = await person(browser, admin.page, "analyst", "资料交接负责人");
+  const member = await person(browser, admin.page, "analyst", "资料交接补充人");
+  try {
+    const own = owner.page,
+      page = member.page;
+    const session = await read(page, "/api/auth/session");
+    const created = await capability(own, "scenario.propose", {
+      title: "资料交接",
+      proposition: "登记实际签收步骤。",
+    });
+    const ref = { scenario_id: created.data.scenario_id };
+    const snapshot = async () =>
+      (await capability(own, "scenario.get", ref)).data;
+    async function setup(name, fields) {
+      const record = await snapshot();
+      await capability(own, "scenario." + name, {
+        ...ref,
+        version: record.state_version,
+        ...fields,
+      });
+    }
+    await setup("member_invite", {
+      user_id: session.user.id,
+      role: "contributor",
+    });
+    await setup("save", {
+      proposition: "登记实际签收步骤。",
+      goal: "核对签收记录。",
+      scope_in: "本机构的签收事项。",
+      start_event: "收到原件。",
+      end_result: "回执归档。",
+    });
+    await page.goto("/build/scenarios/" + ref.scenario_id + "/guide");
+    const guide = page
+      .locator("section")
+      .filter({
+        has: page.getByRole("heading", { name: c.r8_guide, exact: true }),
+      })
+      .first();
+    await expect(
+      guide.getByRole("heading", { name: "开始办理后，经办人先做哪一步？" }),
+    ).toBeVisible();
+    await guide.getByLabel(c.r8_narrative).fill("我收到原件后先签收。");
+    await expect(button(guide, "登记办理步骤")).toHaveCount(0);
+    const result = request(page, "capabilities/scenario.guide_record:invoke");
+    await button(guide, c.r8_save_original).click();
+    expect((await result).status()).toBe(200);
+    await expect(
+      guide.getByText("我收到原件后先签收。", { exact: true }),
+    ).toBeVisible();
+    const state = await snapshot();
+    expect(state.steps).toHaveLength(0);
+    expect(state.decisions[0]).toMatchObject({
+      speaker_id: session.user.id,
+      text: "我收到原件后先签收。",
+      is_decision: 0,
+    });
+    await page.screenshot({
+      path: resolve(evidence, "guide-contributor-original.png"),
+    });
+  } finally {
+    await Promise.all([
+      admin.context.close(),
+      owner.context.close(),
+      member.context.close(),
     ]);
   }
 });

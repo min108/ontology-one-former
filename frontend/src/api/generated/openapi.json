@@ -10010,6 +10010,21 @@
       "Panorama": {
         "additionalProperties": false,
         "properties": {
+          "from_guide": {
+            "default": false,
+            "title": "From Guide",
+            "type": "boolean"
+          },
+          "mode": {
+            "default": "replace",
+            "enum": [
+              "replace",
+              "append",
+              "fill_actor"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
           "scenario_id": {
             "maxLength": 64,
             "minLength": 1,
@@ -10200,6 +10215,11 @@
             "title": "Current Practice",
             "type": "string"
           },
+          "from_guide": {
+            "default": false,
+            "title": "From Guide",
+            "type": "boolean"
+          },
           "priority": {
             "maximum": 10.0,
             "minimum": 1.0,
@@ -10223,6 +10243,19 @@
             "minLength": 1,
             "title": "Scenario Id",
             "type": "string"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
           },
           "step_keys": {
             "items": {
@@ -16033,6 +16066,11 @@
             "title": "Evidence Ids",
             "type": "array"
           },
+          "from_guide": {
+            "default": false,
+            "title": "From Guide",
+            "type": "boolean"
+          },
           "human_decisions": {
             "maxLength": 500,
             "minLength": 1,
@@ -16059,6 +16097,19 @@
             "minLength": 1,
             "title": "Scenario Id",
             "type": "string"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "maxLength": 191,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
           },
           "usage_id": {
             "anyOf": [

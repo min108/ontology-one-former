@@ -1,4 +1,4 @@
-import { Alert, Button, Input, Steps } from 'antd';
+import { Alert, Input, Steps } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useLocation } from 'react-router-dom';
 import { Guide } from './Guidance';
@@ -11,7 +11,7 @@ import { invoke } from '../../ontology/objects/model';
 import { useBuildIdentity, useLifetime } from '../shared';
 import s from '../Build.module.css';
 import { c, stepNames, labels, useSceneDossier, type Act } from './model';
-import { Definition, Problems, Usages, References, Pending } from './StepForms';
+import { AdvanceStep, Definition, Problems, Usages, References, Pending } from './StepForms';
 import { Members, Delivery, Tasks } from './PeopleAndDelivery';
 type Proposal = { name: string; body: Record<string, unknown>; title: string; impact: string };
 function Studio({ id }: { id: string }) {
@@ -136,19 +136,7 @@ function Studio({ id }: { id: string }) {
                           onChange={(e) => setReason(e.target.value)}
                         />
                       </label>
-                      <Button
-                        type="primary"
-                        disabled={active === 3 && !scene.permissions.includes('scenario.manage')}
-                        onClick={() =>
-                          act(
-                            'advance',
-                            { next_step: active + 1, confirm: active === 3, pending_reason: pendingReason },
-                            { title: c.r6_step_confirm, impact: c.r6_step_effect },
-                          )
-                        }
-                      >
-                        {active === 3 ? c.r6_next_build : c.r6_next}
-                      </Button>
+                      <AdvanceStep {...props} reason={pendingReason} />
                     </div>
                   </section>
                 )}

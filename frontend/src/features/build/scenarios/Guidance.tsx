@@ -1,5 +1,6 @@
 import { ManualAssetCreate } from '../../ontology/ManualAssetCreate';
-import { AutoComplete, Button, Input, Select } from 'antd';
+import { Button, Input, Select } from 'antd';
+import { GuideAnswer, type GuideQuestion } from './GuideAnswer';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { terms } from '../../../i18n/zh-CN';
@@ -191,6 +192,49 @@ function Consultation({ item, scene, act, me }: { item: Ask; scene: Dossier; act
     </article>
   );
 }
+function GuideMaterial({
+  scene,
+  value,
+  onChange,
+}: {
+  scene: Dossier;
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  const [q, setQ] = useState('');
+  const [chosen, setChosen] = useState<{ value: string; label: string }>();
+  const found = useRead<{ items: { id: string; title: string; kind: string }[] }>(
+    'element.list',
+    { q, page: 1, page_size: 25 },
+    Boolean(q.trim()),
+  );
+  const options = new Map<string, string>();
+  for (const item of [...scene.refs, ...(q.trim() ? found.data?.items || [] : [])]) {
+    if (['material', 'knowledge', 'data', 'dataset', 'rule'].includes(item.kind))
+      options.set(item.id, item.title);
+  }
+  if (chosen && chosen.value === value) options.set(chosen.value, chosen.label);
+  return (
+    <label className={s.field}>
+      {terms.readerIntake.guideMaterial}
+      <Select
+        showSearch
+        allowClear
+        aria-label={terms.readerIntake.guideMaterial}
+        value={value || undefined}
+        onSearch={setQ}
+        filterOption={(input, option) => Boolean(option?.label.includes(input) || option?.value === input)}
+        options={Array.from(options, ([id, title]) => ({ value: id, label: title }))}
+        onChange={(id) => {
+          onChange(id || '');
+          setChosen(id ? { value: id, label: options.get(id) || id } : undefined);
+          setQ('');
+        }}
+      />
+    </label>
+  );
+}
+
 export function Guide({
   scene,
   act,
@@ -203,7 +247,7 @@ export function Guide({
   refreshScene: () => Promise<unknown>;
 }) {
   const me = useSessionStore((v) => v.session?.user.id) || '';
-  const query = useRead<{ question: string; step: number; version: number; answer_field?: string | null }>(
+  const query = useRead<GuideQuestion>(
     'scenario.guide',
     { scenario_id: scene.id },
     true,
@@ -229,6 +273,10 @@ export function Guide({
     [summary, setSummary] = useState('');
   const contributor = scene.permissions.includes('scenario.contribute');
   const gapMap = gaps.data;
+  function clearSubmitted() {
+    setText((current) => (current === text ? '' : current));
+    setMaterial((current) => (current === material ? '' : current));
+  }
   const answerField = query.data?.version === scene.state_version ? query.data.answer_field : null;
   async function record(field?: string) {
     const saved = await act('guide_record', {
@@ -236,10 +284,7 @@ export function Guide({
       ...(material && { entity_id: material }),
       ...(field && { answer_field: field }),
     });
-    if (saved) {
-      setText((current) => (current === text ? '' : current));
-      setMaterial((current) => (current === material ? '' : current));
-    }
+    if (saved) clearSubmitted();
   }
   return (
     <>
@@ -263,17 +308,19 @@ export function Guide({
               {c.r8_narrative}
               <Input.TextArea maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} />
             </label>
-            <label className={s.field}>
-              {c.r8_material_ref}
-              <AutoComplete
-                aria-label={c.r8_material_ref}
-                value={material}
-                options={scene.refs
-                  .filter((r) => ['material', 'knowledge', 'data', 'dataset', 'rule'].includes(r.kind))
-                  .map((r) => ({ value: r.id, label: r.title }))}
-                onChange={setMaterial}
+            <GuideMaterial scene={scene} value={material} onChange={setMaterial} />
+            {query.data && (
+              <GuideAnswer
+                key={query.data.version}
+                question={query.data}
+                scene={scene}
+                text={text}
+                material={material}
+                busy={busy}
+                act={act}
+                onSaved={clearSubmitted}
               />
-            </label>
+            )}
             <div className={s.actions}>
               {answerField && (
                 <Button
@@ -285,7 +332,7 @@ export function Guide({
                 </Button>
               )}
               <Button
-                type={answerField ? 'default' : 'primary'}
+                type={answerField || scene.permissions.includes('scenario.build') ? 'default' : 'primary'}
                 disabled={busy || !text.trim()}
                 onClick={() => void record()}
               >
