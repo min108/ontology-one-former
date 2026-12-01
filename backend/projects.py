@@ -565,7 +565,7 @@ def create_task_in(c, pid, b):
     if scene_id:
         from backend.domains.scenarios import task_recipient
 
-        user = task_recipient(c, require_context(), scene_id, payload["owner"])
+        user = task_recipient(c, require_context(), scene_id, payload["owner"], account_id=b.get("owner_user_id"))
         payload.update(owner=user["display_name"], owner_user_id=user["id"], scenario_id=scene_id)
     c.execute(
         "INSERT INTO entities(id,kind,title,summary,domain,org_id,status,source_kind,payload,created_at,updated_at,version) "
@@ -619,17 +619,17 @@ def edit_task_in(c, tid, b):
                 raise HTTPException(400, "任务名称和说明不能为空。")
             e[key] = str(b[key]).strip()
     p = e["payload"]
-    if "owner" in b:
-        owner = str(b["owner"]).strip()
-        if not scene_id:
-            p["owner"] = owner
-        elif owner != p.get("owner"):
-            # Older clients send the current display name with every checklist edit.
-            # Preserve a historical assignment until an authorized editor chooses a replacement.
+    owner = str(b.get("owner", "")).strip()
+    if scene_id:
+        # Older clients echo the current display name with every checklist edit. Preserve the
+        # historical recipient unless a changed name or an explicit account requests a transfer.
+        if "owner_user_id" in b or ("owner" in b and owner != p.get("owner")):
             from backend.domains.scenarios import task_recipient
 
-            user = task_recipient(c, require_context(), scene_id, owner)
+            user = task_recipient(c, require_context(), scene_id, owner, account_id=b.get("owner_user_id"))
             p.update(owner=user["display_name"], owner_user_id=user["id"])
+    elif "owner" in b:
+        p["owner"] = owner
     for key in ("due_date", "instruction", "delivery_note"):
         if key in b:
             p[key] = str(b[key]).strip()

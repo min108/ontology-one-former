@@ -546,7 +546,7 @@ def new_task(ctx: CapabilityContext, body: m.TaskStart) -> InstanceResult:
     from backend import projects
 
     conn, record = service.write(ctx, body)
-    user = service.task_recipient(conn, ctx.principal, record["id"], body.owner_user_id)
+    user = service.task_recipient(conn, ctx.principal, record["id"], account_id=body.owner_user_id)
     template = projects.TYPE_MAP.get(body.task_type)
     if not template:
         raise ApiError("VALIDATION_FAILED", "请选择明确的任务类型。")
@@ -683,7 +683,7 @@ def save_task(ctx: CapabilityContext, body: m.TaskSave) -> InstanceResult:
             "version": body.version,
             "checklist": [{"done": done} for done in body.checklist],
             "delivery_note": body.delivery_note,
-            **({"owner": body.owner_user_id} if body.owner_user_id else {}),
+            **({"owner_user_id": body.owner_user_id} if body.owner_user_id else {}),
         },
     )
     return InstanceResult(data={"id": task["id"]})
