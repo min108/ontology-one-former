@@ -17,4 +17,4 @@ COPY --from=build /app /app
 RUN groupadd --gid 10001 ontology && useradd --uid 10001 --gid ontology --no-create-home ontology && chmod -R a+rX /app && install -d -m 0700 -o 10001 -g 10001 /app/data /app/backups
 USER 10001:10001
 EXPOSE 8765
-CMD ["python","-m","uvicorn","backend.main:app","--host","0.0.0.0","--port","8765","--workers","4"]
+CMD ["python","-m","uvicorn","backend.main:app","--http","backend.infra.http_protocol:HTTPProtocol","--host","0.0.0.0","--port","8765","--workers","4"]
