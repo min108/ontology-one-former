@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { expect, test } from "./runtime.mjs";
 import { evidence } from "./fixture.mjs";
+import { completeGuide } from "./r12-guide-steps.mjs";
 import {
   a,
   button,
@@ -225,6 +226,7 @@ test("R12 reader intake keeps catalog search and starts a member guide from one 
         u.searchParams.get("q") === "保证金退还",
     );
     await page.goto("/");
+    const startedAt = Date.now();
     const sentence = "我想让 AI 帮我们盯住保证金退还。";
     await entry.fill(sentence);
     await entry.press("Enter");
@@ -265,6 +267,7 @@ test("R12 reader intake keeps catalog search and starts a member guide from one 
     ).toBeVisible();
     await expect(nextQuestion).toBeVisible();
     await shot(page, "scenario-guide");
+    await completeGuide(page, scenario_id, startedAt);
     await viewer.page.goto("/build/scenarios/" + scenario_id + "/guide");
     await expect(
       viewer.page.getByText("经办人收到保证金到期通知。"),
