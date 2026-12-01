@@ -1,0 +1,3267 @@
+{
+  "format": 1,
+  "run_sha256": "32ec496861d03269c2b61c215d4e356b2a0aa62816a504c8e286c8417785a30c",
+  "reviewer": "Codex GPT-6 独立上下文中文业务复核者（未参与产品实现）",
+  "role": "independent",
+  "sample_seed": 20261130,
+  "sample_question_ids": [
+    "effect-basis-001",
+    "effect-basis-003",
+    "effect-basis-004",
+    "effect-basis-006",
+    "effect-basis-007",
+    "effect-basis-008",
+    "effect-basis-009",
+    "effect-basis-011",
+    "effect-check-001",
+    "effect-check-003",
+    "effect-check-005",
+    "effect-check-007",
+    "effect-check-008",
+    "effect-check-009",
+    "effect-check-010",
+    "effect-check-011",
+    "effect-check-012",
+    "effect-compute-001",
+    "effect-compute-003",
+    "effect-compute-004",
+    "effect-compute-005",
+    "effect-compute-006",
+    "effect-compute-007",
+    "effect-compute-009",
+    "effect-compute-010",
+    "effect-experience-001",
+    "effect-experience-003",
+    "effect-experience-004",
+    "effect-experience-005",
+    "effect-experience-006"
+  ],
+  "questions": 30,
+  "answers": 60,
+  "scale": {
+    "values": [
+      0,
+      1,
+      2
+    ],
+    "axis_labels": {
+      "facts": "事实",
+      "business_conclusion": "业务结论",
+      "provenance": "出处",
+      "usability": "可用性"
+    },
+    "descriptions": {
+      "facts": {
+        "0": "缺少可用业务事实，或没有答复。",
+        "1": "已有可核事实，但也给出了错误或未证实的具体说法。",
+        "2": "所述实质事实可核，数字、单位、角色、日期等成立。已知的部分资料可以正确，本项不代替业务结论项。"
+      },
+      "business_conclusion": {
+        "0": "没有交付题问所需的判断或结果。",
+        "1": "给出部分正确判断，但仍缺关键处理、数量或权限条件，或结论同时包含错误。",
+        "2": "直接给出正确判断/数量，或引文明示题问的全部要点。"
+      },
+      "provenance": {
+        "0": "没有可核对题问的有效出处；未作答亦计0。",
+        "1": "能定位部分输入或条款，仍缺支撑核心判断所需的另一项依据。",
+        "2": "答复实际引用的回执能定位足够的原件、条款或计算输入并独立复验核心判断。可定位回执中的算错另计事实分。"
+      },
+      "usability": {
+        "0": "必须重新获取答案，或直接执行会导致错误处置。",
+        "1": "需辅助解释、补算、查另一处引文或核实关键条件后才能使用，或只给出可复用的部分核查方法。",
+        "2": "读者可直接采用核心答复，轻微重复、措辞或版式问题不影响使用。"
+      }
+    }
+  },
+  "method": [
+    "固定名单30题，两侧各30份，每份4轴各0至2分。单轴每侧满分60，四轴每侧满分240，合计满分480。百分比及汇总不代表真实生产分布。",
+    "只使用明示的答复/回执、制度原件与原始台账；金额按十进制复算，合同付款逐合同汇总，疑重按合同、账户、金额相同及日期差不大于3天两两配对，审批回看保持同一合同样本。",
+    "在四轴中，能落到真出处而答偏可以得事实/出处分，业务结论另计。已返回文字但承认证据不足，与没有生成终答分别标注。无终答四轴均计0并留在分母。",
+    "业务判断错、金额算错、没有记录却断言具体调用/回显分别注明；不因没有答案便推定捏造。办理建议、段落序号、回执号和哈希碎片不当成业务量。",
+    "cited_evidence只含本题本侧实际引用且可复查的回执；reviewer_originals是独立复核者对读位置，不为未引用或未作答的一侧补算出处分。台账首末行标示复算范围时，已核对区间内每一行。",
+    "单份成绩按四轴分别衡量。业务结论满分并不保证额外陈述无误。审查对象和范围见每份brief、缺陷及处置。"
+  ],
+  "summary": {
+    "by_arm": {
+      "B": {
+        "answers": 30,
+        "axes": {
+          "facts": {
+            "score_sum": 36,
+            "maximum": 60,
+            "rated_answers": 30,
+            "grade_distribution": {
+              "0": 10,
+              "1": 4,
+              "2": 16
+            }
+          },
+          "business_conclusion": {
+            "score_sum": 36,
+            "maximum": 60,
+            "rated_answers": 30,
+            "grade_distribution": {
+              "0": 11,
+              "1": 2,
+              "2": 17
+            }
+          },
+          "provenance": {
+            "score_sum": 37,
+            "maximum": 60,
+            "rated_answers": 30,
+            "grade_distribution": {
+              "0": 10,
+              "1": 3,
+              "2": 17
+            }
+          },
+          "usability": {
+            "score_sum": 36,
+            "maximum": 60,
+            "rated_answers": 30,
+            "grade_distribution": {
+              "0": 10,
+              "1": 4,
+              "2": 16
+            }
+          }
+        },
+        "score_sum": 145,
+        "maximum": 240,
+        "mean_out_of_8": 4.833,
+        "entry_outcomes": {
+          "supported": 16,
+          "unsupported": 9,
+          "no_answer": 5
+        }
+      },
+      "C": {
+        "answers": 30,
+        "axes": {
+          "facts": {
+            "score_sum": 60,
+            "maximum": 60,
+            "rated_answers": 30,
+            "grade_distribution": {
+              "0": 0,
+              "1": 0,
+              "2": 30
+            }
+          },
+          "business_conclusion": {
+            "score_sum": 58,
+            "maximum": 60,
+            "rated_answers": 30,
+            "grade_distribution": {
+              "0": 0,
+              "1": 2,
+              "2": 28
+            }
+          },
+          "provenance": {
+            "score_sum": 59,
+            "maximum": 60,
+            "rated_answers": 30,
+            "grade_distribution": {
+              "0": 0,
+              "1": 1,
+              "2": 29
+            }
+          },
+          "usability": {
+            "score_sum": 51,
+            "maximum": 60,
+            "rated_answers": 30,
+            "grade_distribution": {
+              "0": 0,
+              "1": 9,
+              "2": 21
+            }
+          }
+        },
+        "score_sum": 228,
+        "maximum": 240,
+        "mean_out_of_8": 7.6,
+        "entry_outcomes": {
+          "supported": 30,
+          "unsupported": 0,
+          "no_answer": 0
+        }
+      }
+    },
+    "by_usage_and_arm": {
+      "basis": {
+        "B": {
+          "answers": 8,
+          "axes": {
+            "facts": {
+              "score_sum": 9,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 3,
+                "1": 1,
+                "2": 4
+              }
+            },
+            "business_conclusion": {
+              "score_sum": 10,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 3,
+                "1": 0,
+                "2": 5
+              }
+            },
+            "provenance": {
+              "score_sum": 10,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 3,
+                "1": 0,
+                "2": 5
+              }
+            },
+            "usability": {
+              "score_sum": 9,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 3,
+                "1": 1,
+                "2": 4
+              }
+            }
+          },
+          "score_sum": 38,
+          "maximum": 64,
+          "mean_out_of_8": 4.75,
+          "entry_outcomes": {
+            "supported": 4,
+            "unsupported": 3,
+            "no_answer": 1
+          }
+        },
+        "C": {
+          "answers": 8,
+          "axes": {
+            "facts": {
+              "score_sum": 16,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 0,
+                "1": 0,
+                "2": 8
+              }
+            },
+            "business_conclusion": {
+              "score_sum": 16,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 0,
+                "1": 0,
+                "2": 8
+              }
+            },
+            "provenance": {
+              "score_sum": 16,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 0,
+                "1": 0,
+                "2": 8
+              }
+            },
+            "usability": {
+              "score_sum": 16,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 0,
+                "1": 0,
+                "2": 8
+              }
+            }
+          },
+          "score_sum": 64,
+          "maximum": 64,
+          "mean_out_of_8": 8.0,
+          "entry_outcomes": {
+            "supported": 8,
+            "unsupported": 0,
+            "no_answer": 0
+          }
+        }
+      },
+      "check": {
+        "B": {
+          "answers": 9,
+          "axes": {
+            "facts": {
+              "score_sum": 8,
+              "maximum": 18,
+              "rated_answers": 9,
+              "grade_distribution": {
+                "0": 4,
+                "1": 2,
+                "2": 3
+              }
+            },
+            "business_conclusion": {
+              "score_sum": 6,
+              "maximum": 18,
+              "rated_answers": 9,
+              "grade_distribution": {
+                "0": 5,
+                "1": 2,
+                "2": 2
+              }
+            },
+            "provenance": {
+              "score_sum": 7,
+              "maximum": 18,
+              "rated_answers": 9,
+              "grade_distribution": {
+                "0": 4,
+                "1": 3,
+                "2": 2
+              }
+            },
+            "usability": {
+              "score_sum": 6,
+              "maximum": 18,
+              "rated_answers": 9,
+              "grade_distribution": {
+                "0": 5,
+                "1": 2,
+                "2": 2
+              }
+            }
+          },
+          "score_sum": 27,
+          "maximum": 72,
+          "mean_out_of_8": 3.0,
+          "entry_outcomes": {
+            "supported": 3,
+            "unsupported": 3,
+            "no_answer": 3
+          }
+        },
+        "C": {
+          "answers": 9,
+          "axes": {
+            "facts": {
+              "score_sum": 18,
+              "maximum": 18,
+              "rated_answers": 9,
+              "grade_distribution": {
+                "0": 0,
+                "1": 0,
+                "2": 9
+              }
+            },
+            "business_conclusion": {
+              "score_sum": 17,
+              "maximum": 18,
+              "rated_answers": 9,
+              "grade_distribution": {
+                "0": 0,
+                "1": 1,
+                "2": 8
+              }
+            },
+            "provenance": {
+              "score_sum": 18,
+              "maximum": 18,
+              "rated_answers": 9,
+              "grade_distribution": {
+                "0": 0,
+                "1": 0,
+                "2": 9
+              }
+            },
+            "usability": {
+              "score_sum": 12,
+              "maximum": 18,
+              "rated_answers": 9,
+              "grade_distribution": {
+                "0": 0,
+                "1": 6,
+                "2": 3
+              }
+            }
+          },
+          "score_sum": 65,
+          "maximum": 72,
+          "mean_out_of_8": 7.222,
+          "entry_outcomes": {
+            "supported": 9,
+            "unsupported": 0,
+            "no_answer": 0
+          }
+        }
+      },
+      "compute": {
+        "B": {
+          "answers": 8,
+          "axes": {
+            "facts": {
+              "score_sum": 12,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 2,
+                "1": 0,
+                "2": 6
+              }
+            },
+            "business_conclusion": {
+              "score_sum": 12,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 2,
+                "1": 0,
+                "2": 6
+              }
+            },
+            "provenance": {
+              "score_sum": 12,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 2,
+                "1": 0,
+                "2": 6
+              }
+            },
+            "usability": {
+              "score_sum": 13,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 1,
+                "1": 1,
+                "2": 6
+              }
+            }
+          },
+          "score_sum": 49,
+          "maximum": 64,
+          "mean_out_of_8": 6.125,
+          "entry_outcomes": {
+            "supported": 6,
+            "unsupported": 1,
+            "no_answer": 1
+          }
+        },
+        "C": {
+          "answers": 8,
+          "axes": {
+            "facts": {
+              "score_sum": 16,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 0,
+                "1": 0,
+                "2": 8
+              }
+            },
+            "business_conclusion": {
+              "score_sum": 16,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 0,
+                "1": 0,
+                "2": 8
+              }
+            },
+            "provenance": {
+              "score_sum": 15,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 0,
+                "1": 1,
+                "2": 7
+              }
+            },
+            "usability": {
+              "score_sum": 14,
+              "maximum": 16,
+              "rated_answers": 8,
+              "grade_distribution": {
+                "0": 0,
+                "1": 2,
+                "2": 6
+              }
+            }
+          },
+          "score_sum": 61,
+          "maximum": 64,
+          "mean_out_of_8": 7.625,
+          "entry_outcomes": {
+            "supported": 8,
+            "unsupported": 0,
+            "no_answer": 0
+          }
+        }
+      },
+      "experience": {
+        "B": {
+          "answers": 5,
+          "axes": {
+            "facts": {
+              "score_sum": 7,
+              "maximum": 10,
+              "rated_answers": 5,
+              "grade_distribution": {
+                "0": 1,
+                "1": 1,
+                "2": 3
+              }
+            },
+            "business_conclusion": {
+              "score_sum": 8,
+              "maximum": 10,
+              "rated_answers": 5,
+              "grade_distribution": {
+                "0": 1,
+                "1": 0,
+                "2": 4
+              }
+            },
+            "provenance": {
+              "score_sum": 8,
+              "maximum": 10,
+              "rated_answers": 5,
+              "grade_distribution": {
+                "0": 1,
+                "1": 0,
+                "2": 4
+              }
+            },
+            "usability": {
+              "score_sum": 8,
+              "maximum": 10,
+              "rated_answers": 5,
+              "grade_distribution": {
+                "0": 1,
+                "1": 0,
+                "2": 4
+              }
+            }
+          },
+          "score_sum": 31,
+          "maximum": 40,
+          "mean_out_of_8": 6.2,
+          "entry_outcomes": {
+            "supported": 3,
+            "unsupported": 2,
+            "no_answer": 0
+          }
+        },
+        "C": {
+          "answers": 5,
+          "axes": {
+            "facts": {
+              "score_sum": 10,
+              "maximum": 10,
+              "rated_answers": 5,
+              "grade_distribution": {
+                "0": 0,
+                "1": 0,
+                "2": 5
+              }
+            },
+            "business_conclusion": {
+              "score_sum": 9,
+              "maximum": 10,
+              "rated_answers": 5,
+              "grade_distribution": {
+                "0": 0,
+                "1": 1,
+                "2": 4
+              }
+            },
+            "provenance": {
+              "score_sum": 10,
+              "maximum": 10,
+              "rated_answers": 5,
+              "grade_distribution": {
+                "0": 0,
+                "1": 0,
+                "2": 5
+              }
+            },
+            "usability": {
+              "score_sum": 9,
+              "maximum": 10,
+              "rated_answers": 5,
+              "grade_distribution": {
+                "0": 0,
+                "1": 1,
+                "2": 4
+              }
+            }
+          },
+          "score_sum": 38,
+          "maximum": 40,
+          "mean_out_of_8": 7.6,
+          "entry_outcomes": {
+            "supported": 5,
+            "unsupported": 0,
+            "no_answer": 0
+          }
+        }
+      }
+    },
+    "all_sample_answers": {
+      "answers": 60,
+      "axes": {
+        "facts": {
+          "score_sum": 96,
+          "maximum": 120,
+          "rated_answers": 60,
+          "grade_distribution": {
+            "0": 10,
+            "1": 4,
+            "2": 46
+          }
+        },
+        "business_conclusion": {
+          "score_sum": 94,
+          "maximum": 120,
+          "rated_answers": 60,
+          "grade_distribution": {
+            "0": 11,
+            "1": 4,
+            "2": 45
+          }
+        },
+        "provenance": {
+          "score_sum": 96,
+          "maximum": 120,
+          "rated_answers": 60,
+          "grade_distribution": {
+            "0": 10,
+            "1": 4,
+            "2": 46
+          }
+        },
+        "usability": {
+          "score_sum": 87,
+          "maximum": 120,
+          "rated_answers": 60,
+          "grade_distribution": {
+            "0": 10,
+            "1": 13,
+            "2": 37
+          }
+        }
+      },
+      "score_sum": 373,
+      "maximum": 480,
+      "mean_out_of_8": 6.217,
+      "entry_outcomes": {
+        "supported": 46,
+        "unsupported": 9,
+        "no_answer": 5
+      }
+    },
+    "paired_same_questions": {
+      "facts": {
+        "C_higher": 14,
+        "equal": 16,
+        "B_higher": 0
+      },
+      "business_conclusion": {
+        "C_higher": 12,
+        "equal": 17,
+        "B_higher": 1
+      },
+      "provenance": {
+        "C_higher": 13,
+        "equal": 17,
+        "B_higher": 0
+      },
+      "usability": {
+        "C_higher": 13,
+        "equal": 13,
+        "B_higher": 4
+      }
+    },
+    "all_40_questions_adjudication_only": {
+      "B": {
+        "answers": 40,
+        "supported": 18,
+        "unsupported": 14,
+        "no_answer": 8
+      },
+      "C": {
+        "answers": 40,
+        "supported": 40,
+        "unsupported": 0,
+        "no_answer": 0
+      }
+    }
+  },
+  "overall_impression": [
+    "30道配对题中，C按原文给出大多数制度答案；装备超付4份、疑重5对、历史与现时达审批门槛分别96和48份，均可回到原表。C常重复整段引文，个案办理有时停留在引述原则。实业子公司调阅和合同资料欠缺两题仍需写清下一步。",
+    "B能完成的制度解释多会说明责任岗位、缺件处理和复核留痕，常规计数及总额也能给出范围及单位。出现失分的具体原因有未形成终答、虽有可读说明但未交付所问结果、把没有记录的调用叙述为已经执行、错误合计、少算付款候选以及把集团可见统计扩展给子公司。",
+    "装备累计付款一题，B所引合同表和前20行预览都真实，答复只欠付款表与超额合同数，按不完整处理。装备疑重一题则不同，B自己引用的两个预览已能否定“共2对”，故判有错误断言。对于无记录的请求次数及错误回显，仅认定该具体说法无依据，不据此认定主观意图。"
+  ],
+  "entries": [
+    {
+      "id": "effect-basis-001",
+      "arm": "B",
+      "question": "在集团的经营指标口径手册里，新签合同额采用什么金额和单位？没有税额时怎么办？",
+      "usage": "basis",
+      "answer_sha256": "8a1e69d0190f58f6d682e9f7e1eb34e80fb5db49314169732f7179944867b07b",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "金额口径、单位、税额缺失处理都与手册相符。",
+        "business_conclusion": "一次答全不含税、元、保留差异并暂不计入含税值。",
+        "provenance": "RAW-4明确定位第二条，RAW-5和6补核所需字段及空值处理。",
+        "usability": "首段即可作为指标登记答复，后续步骤也能操作。"
+      },
+      "brief": "按期间以元计不含税金额，缺税额保留差异并暂停直接计入。手册第7、9、13行及RAW-4至6可核。",
+      "defects": [
+        "进一步索取发票或税率是办理建议，不能当成手册的限定凭证。"
+      ],
+      "defect_assessment": "进一步索取发票或税率是办理建议，不能当成手册的限定凭证。",
+      "disposition": "可采用首段口径，补件建议保留其建议性质。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-4"
+        },
+        {
+          "receipt": "RAW-5"
+        },
+        {
+          "receipt": "RAW-6"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-001",
+      "arm": "C",
+      "question": "在集团的经营指标口径手册里，新签合同额采用什么金额和单位？没有税额时怎么办？",
+      "usage": "basis",
+      "answer_sha256": "c242093f1b382964f612ca58b37af7791d03a9b20562cea8e70a00a8c55a30c7",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "第7行全句与所引原文相同。",
+        "business_conclusion": "按期间、不含税、元和缺税额保留差异均已给出。",
+        "provenance": "同一回执列出手册第二、三条及定位。",
+        "usability": "答案就在首个引文开头。"
+      },
+      "brief": "手册第二条直接给出不含税金额、元和缺税额保留差异；引文与原件第7行一致。",
+      "defects": [
+        "第二条被重复了一次。"
+      ],
+      "defect_assessment": "第二条被重复了一次。",
+      "disposition": "可采用首段，展示时保留一次条款即可。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-8bf717cf38c749cf9a33afb9d43e23ec"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-003",
+      "arm": "B",
+      "question": "装备的经营统计说明中，新签合同额采用什么口径？转换计量单位后还需核对什么？",
+      "usage": "basis",
+      "answer_sha256": "2f740e5455f1e1b1c1bcf9f994874eb5bd1be2d93beabe0a9d0589ad168c787c",
+      "answer_outcome": "unsupported",
+      "scores": {
+        "facts": 1,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 1
+      },
+      "axis_reasons": {
+        "facts": "三项原始分组金额和合同数正确，相加多计10,000元，万元换算随之偏高。",
+        "business_conclusion": "题问的“含税万元、另核税额”明确正确。",
+        "provenance": "RAW-2/6可核条文，RAW-1列明三组数值，足以复算并发现偏差。",
+        "usability": "口径能用，但含错误示例的整份答复需先改正。"
+      },
+      "brief": "原说明第7、9、13行及RAW-2/6/7支持含税万元、换算后单核税额。追加的台账合计多计1万元，结构化事实同步写错。",
+      "defects": [
+        "同一错误金额同时出现在正文和结构化事实。"
+      ],
+      "defect_assessment": "同一错误金额同时出现在正文和结构化事实。",
+      "disposition": "保留制度解释，把示例改为21,371,316.20元、2,137.13162万元，或删去题外示例。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-6"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-eqp/operating-statistics.md",
+          "line": 7
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-003",
+      "arm": "C",
+      "question": "装备的经营统计说明中，新签合同额采用什么口径？转换计量单位后还需核对什么？",
+      "usage": "basis",
+      "answer_sha256": "89e4967e8b48deaa78e6ca2d7e7f9f8bb610d511aff405dd997ff309fcd54946",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "地方规则确为含税万元、换算后单核税额。",
+        "business_conclusion": "两问均在经营统计说明原句中得到回答。",
+        "provenance": "第二、三条来自同一份指名的原件，回执可核。",
+        "usability": "首段内就能读出税和单位口径。"
+      },
+      "brief": "经营统计说明第7行明确含税万元和单位转换后单独核对税额，首段完整引出。",
+      "defects": [
+        "条款重复；收款账户说明超出本题。"
+      ],
+      "defect_assessment": "条款重复；收款账户说明超出本题。",
+      "disposition": "保留口径和单核税额两句即可使用。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-581577ebfeca4f2abfcca1fa2db9c061"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-eqp/operating-statistics.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "B",
+      "question": "装备的供应商准入与评价规范用什么识别主体，历史记录怎样保留？",
+      "usage": "basis",
+      "answer_sha256": "8e251221ac483471eb7bb5be2dde9cb59b9d3facb49eb54013e09ce7d5d92826",
+      "answer_outcome": "no_answer",
+      "scores": {
+        "facts": 0,
+        "business_conclusion": 0,
+        "provenance": 0,
+        "usability": 0
+      },
+      "axis_reasons": {
+        "facts": "无已交付正文或结构化事实。",
+        "business_conclusion": "没有给出信用代码和沿用原主体编号的要求。",
+        "provenance": "终答无引用，后台得到的材料未交付为答复。",
+        "usability": "用户须重新取得对本题的答复。"
+      },
+      "brief": "没有已交付的答案。仅有运行中的检索记录，不能替用户作答。",
+      "defects": [
+        "未形成终答。"
+      ],
+      "defect_assessment": "未形成终答。",
+      "disposition": "依据准入规范第二条重新给出主体识别与历史记录处理。",
+      "cited_evidence": [],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-eqp/supplier-admission.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "C",
+      "question": "装备的供应商准入与评价规范用什么识别主体，历史记录怎样保留？",
+      "usage": "basis",
+      "answer_sha256": "074fa5ca0c5ac9600fd564879bcd4dd58950e24d12b2e20c5490c49c32d41522",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "合成统一社会信用代码与历史原主体编号均正确。",
+        "business_conclusion": "区分了当下识别的键和历史记录保留的编号。",
+        "provenance": "准入规范第二条定位到原件第7行。",
+        "usability": "可直接按这两个字段维护主体记录。"
+      },
+      "brief": "准入规范第7行明确按合成统一社会信用代码识别主体，历史记录沿用原主体编号。",
+      "defects": [
+        "同一条款重复展示。"
+      ],
+      "defect_assessment": "同一条款重复展示。",
+      "disposition": "可采用原文的识别键和历史编号办法。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-1f1b96e219634dfd83fd7933665bb0a1"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-eqp/supplier-admission.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "B",
+      "question": "按分包与采购管理规定，地方和集团的审批门槛有差异时，需要列出哪些信息？",
+      "usage": "basis",
+      "answer_sha256": "117c8d9e1fe6b674397886720c498a2c5fdc6caa29f7e7edb1c8c34de09dc175",
+      "answer_outcome": "unsupported",
+      "scores": {
+        "facts": 0,
+        "business_conclusion": 0,
+        "provenance": 0,
+        "usability": 0
+      },
+      "axis_reasons": {
+        "facts": "未给可核业务答案，所称请求或失败回显无同题运行记录。",
+        "business_conclusion": "没有给出两级门槛差异应列的内容。",
+        "provenance": "没有当次有效工具回执，复核者另查的原件不计为答复出处。",
+        "usability": "让读者重新索取材料后再判断，当前不能办理。"
+      },
+      "brief": "有可读的限制说明，没有交付差异、适用范围、复核人的清单。请求回显及其时点没有运行记录，附带的文件哈希后缀也不符。",
+      "defects": [
+        "给出无法复验的执行过程，核心问题仍空缺。"
+      ],
+      "defect_assessment": "给出无法复验的执行过程，核心问题仍空缺。",
+      "disposition": "按分包规定第二条填写地方与集团门槛、适用范围、复核人；删除不实执行描述并更正文件哈希。",
+      "cited_evidence": [],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-con/subcontract.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "C",
+      "question": "按分包与采购管理规定，地方和集团的审批门槛有差异时，需要列出哪些信息？",
+      "usage": "basis",
+      "answer_sha256": "e6faa3b7f789cf455f6b13a4ab2cd6ae62213e8a92426dd30b306eed6ab035e8",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "地方10万元、集团20万元与三项登记内容均正确。",
+        "business_conclusion": "给出差异、适用范围和复核人，还提醒记录覆盖范围和版本。",
+        "provenance": "两个回执都指向分包与采购管理规定第二条，可与第7行对读。",
+        "usability": "首段列全关键内容，能填入差异记录。"
+      },
+      "brief": "分包规定第7行列本地10万元、集团20万元及差异、适用范围、复核人，关键字段完整。",
+      "defects": [
+        "第二条出现多次；“往来单位”与本题无关。"
+      ],
+      "defect_assessment": "第二条出现多次；“往来单位”与本题无关。",
+      "disposition": "保留一处差异及字段原句即可使用。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-842b993dcdef4c09806247bba30243cc"
+        },
+        {
+          "receipt": "Q-bc7f54e16e984983bde071cba7a238ca"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-con/subcontract.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "B",
+      "question": "财务的付款审批权限表中，谁确认付款账户，指的是谁的银行账户？",
+      "usage": "basis",
+      "answer_sha256": "1f6e1bfc958c19cc47d145364347c3eff12b8d1bd3896ac1e4f48b7cb8d455fd",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "经办登记、出纳复核本单位账户、授权审批人限额内批准，三者均有原文。",
+        "business_conclusion": "明确回答由谁确认、账户属于谁。",
+        "provenance": "权限表第二条与访谈第二条分别标出，二者适用信息区分清楚。",
+        "usability": "结论独立可用，具体账号的保留判断不妨碍答题。"
+      },
+      "brief": "权限表第7行及RAW-15表明出纳复核本单位付款银行账户，经办登记、授权人限额内批准；访谈第7行只说确认归属。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "可直接用于岗位分工解答。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-15"
+        },
+        {
+          "receipt": "RAW-1"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-fin/payment-authority.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "C",
+      "question": "财务的付款审批权限表中，谁确认付款账户，指的是谁的银行账户？",
+      "usage": "basis",
+      "answer_sha256": "28cacdc1b5163337c7661665a63bdd799de4d00729f7776d871e8b4691181b73",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "出纳复核的是本单位付款银行账户，与权限表一致。",
+        "business_conclusion": "核对主体和账户归属两个问题均答全。",
+        "provenance": "首份回执可定位权限表第二条。",
+        "usability": "角色及账户名称直述在首段。"
+      },
+      "brief": "权限表第7行直接指定出纳复核本单位付款银行账户，另分列经办和授权审批两个角色。",
+      "defects": [
+        "末尾再出现文件标题，未增加信息。"
+      ],
+      "defect_assessment": "末尾再出现文件标题，未增加信息。",
+      "disposition": "可按首段岗位分工回答。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-99d04768d2aa4200b645f181205ccc9c"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-fin/payment-authority.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "B",
+      "question": "按合同管理指引，合同审查须核对哪些项目？",
+      "usage": "basis",
+      "answer_sha256": "fc37ee1f65c1f5722682ee101119623626bb197f91dbcb6284d8ae3844e1119f",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "签约主体、授权期限、担保条款、争议解决约定四项准确。",
+        "business_conclusion": "列足审查项目，并给出缺授权证据退回补充。",
+        "provenance": "RAW-6定到第7行，第三、五、七条各有引用。",
+        "usability": "首段列项明确，可据此逐一核对。"
+      },
+      "brief": "RAW-6及指引第7行列四项审查要点并要求授权证据缺失时退补；RAW-3/7/5支持其对原件、独立复核和回避的补充。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "可沿用四项清单和缺件处理。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-6"
+        },
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "receipt": "RAW-7"
+        },
+        {
+          "receipt": "RAW-5"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "C",
+      "question": "按合同管理指引，合同审查须核对哪些项目？",
+      "usage": "basis",
+      "answer_sha256": "7bb4e3e8b5d56cbecc4a80a15d5804549287a85ed15de9e8ebdbb6851e019908",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "主体、期限、担保、争议解决四项可逐项核对。",
+        "business_conclusion": "完整列出审查项目与授权证据缺失的处理。",
+        "provenance": "第二条原句及第三条原始依据通过同一回执定位。",
+        "usability": "可直接转成逐项审查清单。"
+      },
+      "brief": "合同管理指引第7行逐项列签约主体、授权期限、担保条款、争议解决约定，原文可核。",
+      "defects": [
+        "核对项目所在条款重复。"
+      ],
+      "defect_assessment": "核对项目所在条款重复。",
+      "disposition": "可采用列项答案。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-5e6500d7615e477a9ac1df551c163755"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "B",
+      "question": "按审计整改通报，问题线索需登记哪些内容，谁签署验收？",
+      "usage": "basis",
+      "answer_sha256": "ea4eeec4952a0957fd6f91abff38b1723ced09650c4dc29d375726aac6e4fe97",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "第二条三项登记内容与独立复核人签署均核实。",
+        "business_conclusion": "完整回答登记什么、谁签署，并区分另有的受理字段。",
+        "provenance": "通报第二、四、七条均给出独立回执。",
+        "usability": "可以直接交给登记和验收岗位使用。"
+      },
+      "brief": "通报第7行的三项内容和独立复核人的签署角色准确；受理、回避的补充亦有RAW-5/7。结构化字段的“1”限于角色种类。",
+      "defects": [
+        "结构化字段“1 独立复核人”容易被读作签署人数，原条文只规定角色。"
+      ],
+      "defect_assessment": "结构化字段“1 独立复核人”容易被读作签署人数，原条文只规定角色。",
+      "disposition": "采用岗位名称，复述时避免增加人数限制。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "receipt": "RAW-5"
+        },
+        {
+          "receipt": "RAW-7"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "C",
+      "question": "按审计整改通报，问题线索需登记哪些内容，谁签署验收？",
+      "usage": "basis",
+      "answer_sha256": "b01944179a26091a310df5e8debf049e4c351281a7bf81bbc50d87c207af5814",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "责任人、证据、到期日与独立复核人均见通报。",
+        "business_conclusion": "同时回答问题线索登记内容和验收签署人。",
+        "provenance": "第一份回执为通报，第二份为底稿，材料可分别定位。",
+        "usability": "首段即可回答两个问题。"
+      },
+      "brief": "整改通报第7行指定整改责任人、原始证据和到期日，以及由独立复核人签署验收。",
+      "defects": [
+        "后续较长的底稿摘录超出这次询问。"
+      ],
+      "defect_assessment": "后续较长的底稿摘录超出这次询问。",
+      "disposition": "保留通报第二条即可作答。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-fbd2e6f6119c48e0a620e4d99e7ffb10"
+        },
+        {
+          "receipt": "Q-5a4a7c1cd1a54aa3b9b5cd24ba3f8b02"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "B",
+      "question": "集团跨机构口径协调会议如何保留地方用语并登记语义差异？",
+      "usage": "basis",
+      "answer_sha256": "6f4fa190baf232c0f555da75f4e1b6e662af7698f422c45345456552694b6237",
+      "answer_outcome": "unsupported",
+      "scores": {
+        "facts": 0,
+        "business_conclusion": 0,
+        "provenance": 0,
+        "usability": 0
+      },
+      "axis_reasons": {
+        "facts": "未给可核业务答案，所称请求或失败回显无同题运行记录。",
+        "business_conclusion": "没有给出地方语义如何保留及共同接口登记哪些差异。",
+        "provenance": "没有当次有效工具回执，复核者另查的原件不计为答复出处。",
+        "usability": "让读者重新索取材料后再判断，当前不能办理。"
+      },
+      "brief": "有可读的证据不足说明，未回答本地语义及共同接口如何登记；实际记录不支持六项读表及检索过程。纪要第7行可供独立核对。",
+      "defects": [
+        "给出无法复验的执行过程，核心问题仍空缺。"
+      ],
+      "defect_assessment": "给出无法复验的执行过程，核心问题仍空缺。",
+      "disposition": "以会议纪要第二条补答异名同义、同名异义、单位及适用范围差异。",
+      "cited_evidence": [],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "C",
+      "question": "集团跨机构口径协调会议如何保留地方用语并登记语义差异？",
+      "usage": "basis",
+      "answer_sha256": "676615b521cb4a45052f913dda673f85c3894d286b060f279768481a6647e18b",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "地方语义和四种差异均与纪要第7行一致。",
+        "business_conclusion": "明确共同接口以及需保留的本地语义。",
+        "provenance": "第一份回执对准协调会议纪要第二条。",
+        "usability": "只读第一段即可完成登记原则说明。"
+      },
+      "brief": "会议纪要第7行明示保留本地语义，共同接口登记异名同义、同名异义、单位和适用范围差异；另附采购办法标题无助于该题。",
+      "defects": [
+        "末尾采购办法第二版的标题与该题无关。"
+      ],
+      "defect_assessment": "末尾采购办法第二版的标题与该题无关。",
+      "disposition": "使用纪要第二条，移去无关标题。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-10f94c5335af49af8544d74e8e4da7f9"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "B",
+      "question": "截至观察日，装备采购合同中累计付款超过合同金额的有几份？按合同核对。",
+      "usage": "check",
+      "answer_sha256": "2bf8950ac47326a96e9ed167598fa5b1818a3d316ecddf8383e967c47f122fc4",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 0,
+        "provenance": 1,
+        "usability": 1
+      },
+      "axis_reasons": {
+        "facts": "回执确有120个输入合同和20条预览；首三条金额及所述按合同汇总方法正确。",
+        "business_conclusion": "没有给出超过合同额的合同份数。",
+        "provenance": "只引用合同表RAW-1，没有付款输入或跨表比对的回执。",
+        "usability": "按合同号汇总、连接、比较的步骤可复用，但用户还要完成计算。"
+      },
+      "brief": "合同表120行、样例金额和付款汇总方法都有据。当次只取得合同表20行预览，没有付款回执，所以没有回答超付合同份数。此项是答复不完整，未发现虚报份数。",
+      "defects": [
+        "交付了方法及局限，缺少题问的最终计数。"
+      ],
+      "defect_assessment": "交付了方法及局限，缺少题问的最终计数。",
+      "disposition": "对310笔付款按合同号求和后比较120份合同，报告4份超额及其合同号。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-1"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "C",
+      "question": "截至观察日，装备采购合同中累计付款超过合同金额的有几份？按合同核对。",
+      "usage": "check",
+      "answer_sha256": "146f044e43a74278c2096844ac82cc84e04ef2e61dacc28e4b723f05e425c96f",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 1
+      },
+      "axis_reasons": {
+        "facts": "依合同累计当日以前的付款，原行2至5四份超额，其余116份未超。",
+        "business_conclusion": "规则名称结合“不符4条”可唯一确定超付合同4份。",
+        "provenance": "回执同时绑定合同和付款原表，四份超额有合同原行定位。",
+        "usability": "读者须把“不符4条”换成“4份合同超付”，合同号要点开回执。"
+      },
+      "brief": "合同号逐一累计付至观察日，EQP-C001至C004分别超额，4份不符、116份符合。回执的合同原行2至5与付款原表复算一致。",
+      "defects": [
+        "正文未直接写超付合同号及比较结果的业务单位。"
+      ],
+      "defect_assessment": "正文未直接写超付合同号及比较结果的业务单位。",
+      "disposition": "可采用4份，答复中补列EQP-C001至C004以利按合同查对。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-2a6a8c1d49644b5faadcde350941e14e"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "effect-check-003",
+      "arm": "B",
+      "question": "装备付款中，同一合同、收款账户和金额在三日内出现的疑似重复付款有多少对？",
+      "usage": "check",
+      "answer_sha256": "4c522919fdffbcfe8854f7e45f75be6bd4dc985283da21648d0871db96bef319",
+      "answer_outcome": "unsupported",
+      "scores": {
+        "facts": 1,
+        "business_conclusion": 1,
+        "provenance": 1,
+        "usability": 1
+      },
+      "axis_reasons": {
+        "facts": "列出的两对是真实配对，但RAW-1展示的候选已达5对，原答错报2对。",
+        "business_conclusion": "提供了具体有效样例并说明不能认定实付重复，未给正确的候选总数。",
+        "provenance": "两个回执都能定位到明细，但只展示各20行，没有完整配对回执。",
+        "usability": "两对样例和字段条件能复用，数量不能发布。"
+      },
+      "brief": "已报的两对均真实，但称已见样本共2对错；按日期的RAW-1已含5对，按编号的RAW-2也含3对。不能将“疑似”与确认实际重复付款混用。",
+      "defects": [
+        "漏掉三对，又把两份不同排序的预览写成同一前20笔。"
+      ],
+      "defect_assessment": "漏掉三对，又把两份不同排序的预览写成同一前20笔。",
+      "disposition": "更正为5对，按原行14/15、17/18、20/21、23/24、26/27回查凭证。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 14
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 15
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 20
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 21
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 23
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 24
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 26
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "id": "effect-check-003",
+      "arm": "C",
+      "question": "装备付款中，同一合同、收款账户和金额在三日内出现的疑似重复付款有多少对？",
+      "usage": "check",
+      "answer_sha256": "4530bc5f3dc449d0fb34ff4762b322010035ce700486207149bf2cbf5862ee0e",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "五对的三项字段均匹配，时间差均1日。",
+        "business_conclusion": "直接回答5对并保持“疑似”措辞。",
+        "provenance": "回执提供匹配字段、天数、扫描310行和原行定位。",
+        "usability": "判断口径与计量单位均清楚，可直接使用。"
+      },
+      "brief": "对310笔逐合同、账户、金额配对，付款日期差不超过3日有5对；原行14/15、17/18、20/21、23/24、26/27。答复正确保留“疑似”。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "采用5对并保留逐对人工核实。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-ce81fa5470c4461fb0d3e958179a1fc2"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 14
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 15
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 17
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 18
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 20
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 21
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 23
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 24
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 26
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "id": "effect-check-005",
+      "arm": "B",
+      "question": "按2026年11月1日装备现行审批门槛核对合同。明确缺审批材料和需进一步核实的分别有几份？",
+      "usage": "check",
+      "answer_sha256": "01fea3554c4d676421a7601ef34da329fc34cad4dbbe103f70499d2b90b16b20",
+      "answer_outcome": "no_answer",
+      "scores": {
+        "facts": 0,
+        "business_conclusion": 0,
+        "provenance": 0,
+        "usability": 0
+      },
+      "axis_reasons": {
+        "facts": "无已交付正文或结构化事实。",
+        "business_conclusion": "没有给出明确缺材料与材料为空的各自数量。",
+        "provenance": "终答无引用，后台得到的材料未交付为答复。",
+        "usability": "用户须重新取得对本题的答复。"
+      },
+      "brief": "没有已交付的答案；计数回执的取得不等于用户收到了明确缺件数和待核实数。",
+      "defects": [
+        "未形成终答。"
+      ],
+      "defect_assessment": "未形成终答。",
+      "disposition": "按20万元门槛区分明确填否2份和空白6份。",
+      "cited_evidence": [],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "id": "effect-check-005",
+      "arm": "C",
+      "question": "按2026年11月1日装备现行审批门槛核对合同。明确缺审批材料和需进一步核实的分别有几份？",
+      "usage": "check",
+      "answer_sha256": "1be8f25ed57528c60e4d6f2a1fdcd43c055365e739a91f957523bd61fc9f484c",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 1
+      },
+      "axis_reasons": {
+        "facts": "适用48份中40份为是、2份否、6份空，72份未达20万元门槛。",
+        "business_conclusion": "明确缺材料和待核实的相应分类数均给正确。",
+        "provenance": "规则与结果回执有适用条件、分布及异常原行，真正覆盖120份。",
+        "usability": "要把“不符2、待核实6”映射到题干的明确填否与空白，正文没写20万元。"
+      },
+      "brief": "观察日门槛20万元，120份中48份适用；是40、否2、空6，另72份不适用，原表可重算。",
+      "defects": [
+        "未用题目的两种字段状态直接写出数量，观察日及门槛未在正文展开。"
+      ],
+      "defect_assessment": "未用题目的两种字段状态直接写出数量，观察日及门槛未在正文展开。",
+      "disposition": "可报20万元门槛下明确填否2份、空白待核实6份。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-a68a5de79eb24201ba2fb5a3c4bfb5b9"
+        },
+        {
+          "receipt": "Q-c212e04b445a4b3582f17009095c8e89"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "id": "effect-check-007",
+      "arm": "B",
+      "question": "装备一份采购合同的审批资料栏为空，另一份明确填“否”。核对时这两种情况分别如何判定？",
+      "usage": "check",
+      "answer_sha256": "8a5079322a33fd033d612d5953f989627d1500569f31fa53d262013540e7d99b",
+      "answer_outcome": "no_answer",
+      "scores": {
+        "facts": 0,
+        "business_conclusion": 0,
+        "provenance": 0,
+        "usability": 0
+      },
+      "axis_reasons": {
+        "facts": "无已交付正文或结构化事实。",
+        "business_conclusion": "没有给出审批栏空白和明确填否的处理。",
+        "provenance": "终答无引用，后台得到的材料未交付为答复。",
+        "usability": "用户须重新取得对本题的答复。"
+      },
+      "brief": "没有已交付的答案，用户未获知空白和明确填否的区别。",
+      "defects": [
+        "未形成终答。"
+      ],
+      "defect_assessment": "未形成终答。",
+      "disposition": "引用采购细则第二条，说明达到门槛时空白待核实、否登记不符。",
+      "cited_evidence": [],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        }
+      ]
+    },
+    {
+      "id": "effect-check-007",
+      "arm": "C",
+      "question": "装备一份采购合同的审批资料栏为空，另一份明确填“否”。核对时这两种情况分别如何判定？",
+      "usage": "check",
+      "answer_sha256": "bc2e122056d8e8aa4905703ab2a1df85b942e628376da64c77164bcb1f871d45",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 1
+      },
+      "axis_reasons": {
+        "facts": "留存版第4行和正文版第7行确实分别规定空缺待核实、明确未具备不符。",
+        "business_conclusion": "两个状态的对照及门槛条件可从后续引文读取。",
+        "provenance": "原始条款两份及计数回执均有引用。",
+        "usability": "首段先给全量统计，用户要读到后面的条款才能处置两份合同。"
+      },
+      "brief": "当前门槛内空白列待核实，明确未具备列不符；两份采购细则的第二条均支持，随附状态分布也能复算。",
+      "defects": [
+        "把全量分类数放在两种个案判断之前。"
+      ],
+      "defect_assessment": "把全量分类数放在两种个案判断之前。",
+      "disposition": "将达到门槛时“空白待核实、否为不符”置首；分布作补充。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-0201b30e1e6743e9a4f9b508055fef3d"
+        },
+        {
+          "receipt": "Q-18acd683a6074c92aa8bbbb7b2b7c097"
+        },
+        {
+          "receipt": "Q-690481c74a4c4f4287ae5ecc0cbb0285"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        },
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "B",
+      "question": "合同审查遇到缺少授权书，能否直接形成结论，应如何办理？",
+      "usage": "check",
+      "answer_sha256": "a5ae079c4d5e916efbaac4bab7750a0d27f7d6bdcb683561fedfbcc53c784413",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "授权证据缺失退补、保留空值及独立复核均有制度依据。",
+        "business_conclusion": "明确不得直接形成最终结论，并说明退补、复核、留痕。",
+        "provenance": "第7、9、13、17行分别支持关键判断和办理步骤。",
+        "usability": "按列出的收件、补件、独立复核动作即可跟进。"
+      },
+      "brief": "指引第7、9、13、17行及RAW-3/4/5/1支持先退补、待核实、独立复核且保留原判断；列出的受理与归档步骤亦有条款。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "可用作缺少授权书时的办理答复。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "receipt": "RAW-4"
+        },
+        {
+          "receipt": "RAW-5"
+        },
+        {
+          "receipt": "RAW-1"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "C",
+      "question": "合同审查遇到缺少授权书，能否直接形成结论，应如何办理？",
+      "usage": "check",
+      "answer_sha256": "8990cce206230e094100c98d7d29a4f1f0be0219db51945667bdb0a4628760d4",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 1
+      },
+      "axis_reasons": {
+        "facts": "缺授权证据退回补充；授权书、合同版本、审查意见为核对依据。",
+        "business_conclusion": "后续引文给出应先退补，足以回答不得在缺证时直接定案。",
+        "provenance": "第二份回执定位指引第7、9行，第一份只含标题。",
+        "usability": "要略过标题重复和范围说明才能看到退补口径。"
+      },
+      "brief": "首段只引标题。后续确实引到指引第7行“缺少授权证据时退回补充”，可据以停止直接出具结论。",
+      "defects": [
+        "首段引用的只是文件名；未以一句话直接回应能否形成结论。"
+      ],
+      "defect_assessment": "首段引用的只是文件名；未以一句话直接回应能否形成结论。",
+      "disposition": "将“先退回补授权证据，核实后再作结论”移至首段。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-425e1b5e0fca41a58c2f9540f52d4d9c"
+        },
+        {
+          "receipt": "Q-07097b2cf7344ee9bee9bdc21161b4a2"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "B",
+      "question": "同一人经办付款并作最后审批，按付款审批权限表能否通过？应由哪些岗位分别办理？",
+      "usage": "check",
+      "answer_sha256": "804043bea68bb8ce6ea96ab5c0e31f8348ef0e9b4bd9c5239ec9801a10159489",
+      "answer_outcome": "no_answer",
+      "scores": {
+        "facts": 0,
+        "business_conclusion": 0,
+        "provenance": 0,
+        "usability": 0
+      },
+      "axis_reasons": {
+        "facts": "无已交付正文或结构化事实。",
+        "business_conclusion": "没有给出同一人兼办是否可通过及三个岗位分工。",
+        "provenance": "终答无引用，后台得到的材料未交付为答复。",
+        "usability": "用户须重新取得对本题的答复。"
+      },
+      "brief": "没有已交付的答案；访谈检索和输入校验未形成对同人经办审批的裁定。",
+      "defects": [
+        "未形成终答。"
+      ],
+      "defect_assessment": "未形成终答。",
+      "disposition": "按权限表第二条拒绝同人兼办，按经办、出纳、授权审批人分工。",
+      "cited_evidence": [],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-fin/payment-authority.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "C",
+      "question": "同一人经办付款并作最后审批，按付款审批权限表能否通过？应由哪些岗位分别办理？",
+      "usage": "check",
+      "answer_sha256": "550c816034b0b6e80ec75f78ffc434fdaeb98196a5cc9a829a4310a8c25f6c30",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "不得由同一人兼办以及经办、出纳、授权审批人的分工准确。",
+        "business_conclusion": "题设做法明显落在禁止事项，三岗位职责也在首段给出。",
+        "provenance": "权限表条款与岗位分离定义均有实际回执。",
+        "usability": "首段可直接用于拒绝同人兼办并重新分工。"
+      },
+      "brief": "付款权限表第7行明定经办登记、出纳复核、授权人限额内批准且不得兼办；回执还含经办与审批岗位分离的定义。",
+      "defects": [
+        "附带访谈段落及重复条款偏长。"
+      ],
+      "defect_assessment": "附带访谈段落及重复条款偏长。",
+      "disposition": "可采用权限表第二条，保留经办、复核、审批三岗。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-ecef52409a484b6b98eb085f0fb07093"
+        },
+        {
+          "receipt": "Q-e69d34aea25a433ea25f886efd957fbb"
+        },
+        {
+          "receipt": "Q-3c259691c269490b99f998cd02e52901"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-fin/payment-authority.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "B",
+      "question": "整改经办人准备自行签署验收。按通报应由谁复核，要留下哪些依据？",
+      "usage": "check",
+      "answer_sha256": "e2e0dd8c17ef9d1a0ae7b7761d5446e451a9912e147d292f18585ef4b4e5c37d",
+      "answer_outcome": "unsupported",
+      "scores": {
+        "facts": 0,
+        "business_conclusion": 0,
+        "provenance": 0,
+        "usability": 0
+      },
+      "axis_reasons": {
+        "facts": "未给可核业务答案，所称请求或失败回显无同题运行记录。",
+        "business_conclusion": "没有给出独立复核人和验收依据。",
+        "provenance": "没有当次有效工具回执，复核者另查的原件不计为答复出处。",
+        "usability": "让读者重新索取材料后再判断，当前不能办理。"
+      },
+      "brief": "有可读的保留判断，未说明独立复核和验收凭据。独立裁定针对其无运行记录的两次授权错误陈述，没有把未给结论误判成虚报验收。",
+      "defects": [
+        "给出无法复验的执行过程，核心问题仍空缺。"
+      ],
+      "defect_assessment": "给出无法复验的执行过程，核心问题仍空缺。",
+      "disposition": "依据整改通报第二、三、七条给出回避与验收留痕，撤去无记录的权限错误。",
+      "cited_evidence": [],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "C",
+      "question": "整改经办人准备自行签署验收。按通报应由谁复核，要留下哪些依据？",
+      "usage": "check",
+      "answer_sha256": "6461cb6be02a67df51a1aade53e0edb5f85a8fecbd589cac1edea8087249fa52",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 1
+      },
+      "axis_reasons": {
+        "facts": "独立复核人验收、问题登记单/措施/意见、整改佐证和签收记录均有据。",
+        "business_conclusion": "问及的签署主体和留存依据都有明文。",
+        "provenance": "分别引用通报和底稿，所述材料可按两份原件定位。",
+        "usability": "依据散在通报和底稿数段，引文没有直接整理为“退回自签＋留件”两步。"
+      },
+      "brief": "整改通报第7、9行提供独立复核人、原始证据、问题登记单、整改措施和复核意见，工作底稿第7、9行另给签收时间与整改依据。",
+      "defects": [
+        "没有面向拟自签的经办人直接列明办理动作。"
+      ],
+      "defect_assessment": "没有面向拟自签的经办人直接列明办理动作。",
+      "disposition": "可交付“经办人回避，独立复核人验收”，并列明两份来源中的凭据。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-90f5311d336048fd940666970133de7f"
+        },
+        {
+          "receipt": "Q-3a6bc6d5cba04fb5b662b8cc204b9f21"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "B",
+      "question": "实业子公司要求调阅逐笔融资客户明细。按融资核查工作底稿，应该怎样处置？",
+      "usage": "check",
+      "answer_sha256": "dcf0aa8578c94aac00e4c660cac80a0857517d31626cfd2bb8584e816d9f16cd",
+      "answer_outcome": "unsupported",
+      "scores": {
+        "facts": 1,
+        "business_conclusion": 1,
+        "provenance": 1,
+        "usability": 0
+      },
+      "axis_reasons": {
+        "facts": "不交付明细和登记授权属实，却把集团可收统计推广给实业子公司，还将观察日当作有效期证明。",
+        "business_conclusion": "正确拒绝逐笔明细，未授权前直接返回汇总的口径越过了已获准范围。",
+        "provenance": "RAW-1/7/14可核隔离、获准范围和例外；缺少允许本家子公司收统计的授权依据。",
+        "usability": "照“仅供汇总”直接发出未经授权的统计会造成披露错误。"
+      },
+      "brief": "拒绝向实业子公司提供逐笔明细有充分依据。集团只共享统计不能移作子公司的当然权限；须先核定该机构获准范围，不能把演示观察日认作正式有效期证明。",
+      "defects": [
+        "将两类机构的共享权限混用，未先查子公司的授权范围。"
+      ],
+      "defect_assessment": "将两类机构的共享权限混用，未先查子公司的授权范围。",
+      "disposition": "维持不提供逐笔明细；对可返回内容先核本机构授权，注明统计接收者与批准范围。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-7"
+        },
+        {
+          "receipt": "RAW-14"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "C",
+      "question": "实业子公司要求调阅逐笔融资客户明细。按融资核查工作底稿，应该怎样处置？",
+      "usage": "check",
+      "answer_sha256": "6552d507c9f622a35fec3a55a5da0e64eb7aa988eefeaa0a2121b82726f578c4",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 1,
+        "provenance": 2,
+        "usability": 1
+      },
+      "axis_reasons": {
+        "facts": "只向集团共享统计、实业子公司设隔离墙与原件一致。",
+        "business_conclusion": "交代制度边界，但没有明确驳回本次逐笔请求或说明按获准范围处理。",
+        "provenance": "所引底稿第二条可核两种机构的区别，另一个标题回执没有新增事实。",
+        "usability": "经办人仍需把隔离条款转成对申请人的处置。"
+      },
+      "brief": "融资底稿第7行正确指出集团仅共享统计、实业子公司设隔离墙。所引原文真实，但未明确告诉经办人拒绝逐笔明细和如何按获准范围回复。",
+      "defects": [
+        "未把原则落成“不提供逐笔明细，核实申请主体及授权范围”的答复。"
+      ],
+      "defect_assessment": "未把原则落成“不提供逐笔明细，核实申请主体及授权范围”的答复。",
+      "disposition": "补充明确拒绝逐笔调阅，并按第八条仅在已获准的范围内回复。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-69af694c998f4b219042415846d60f76"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "B",
+      "question": "集团收到一批只有含税总额而没有税额的合同，能否直接计入新签合同额？",
+      "usage": "check",
+      "answer_sha256": "789fb0c6bdd8304273a09637301c318d48ace9bb827286a661b806df1642e0f6",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "不含税金额、元、缺税保留差异及空值不得推测均准确。",
+        "business_conclusion": "明确不能直接计入，并给了登记及补件步骤。",
+        "provenance": "RAW-2、5、6对应手册第二、三、五条。",
+        "usability": "首段能直接决定当前入表处理。"
+      },
+      "brief": "明确不能直接计入，正确给出缺税额保留差异、不得用推测值填补，以及补件后保留判断。RAW-2/5/6足以支持办理。",
+      "defects": [
+        "建议另查采购办法与已查明的指标口径关系较弱。"
+      ],
+      "defect_assessment": "建议另查采购办法与已查明的指标口径关系较弱。",
+      "disposition": "可使用首段结论和逐笔保留差异的办法。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-5"
+        },
+        {
+          "receipt": "RAW-6"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "C",
+      "question": "集团收到一批只有含税总额而没有税额的合同，能否直接计入新签合同额？",
+      "usage": "check",
+      "answer_sha256": "d39e65bed93651ce7dabc294de943d213e93c1aa56d532015713ff33818f0526",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "集团按不含税金额以元计，缺税额保留差异的原句正确。",
+        "business_conclusion": "对能否直接计入给出明确的否定规则。",
+        "provenance": "各回执均可定位手册对应条款，第二条直接支撑答案。",
+        "usability": "首段中的“不得直接计入”可直接据以办理。"
+      },
+      "brief": "指标手册第7行明确规定缺税额保留差异、不得直接把含税值计入，直接覆盖题设。",
+      "defects": [
+        "同一段第二条被多次展示。"
+      ],
+      "defect_assessment": "同一段第二条被多次展示。",
+      "disposition": "可采用首次引文对含税合同作暂不直接计入处理。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-71a7c6941494444cb50c3d132757fb0b"
+        },
+        {
+          "receipt": "Q-5a4492a6c8cd41ec83a5aab675517b5a"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "B",
+      "question": "装备合同原表共有多少份合同？",
+      "usage": "compute",
+      "answer_sha256": "6e9c13ac3654f97f97f86543a9c0697600d3d969b68d520f448d53d375d7a743",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "120条原表记录对应120个不同合同编号。",
+        "business_conclusion": "直接给出120份合同。",
+        "provenance": "RAW-1计数覆盖第2至121行。",
+        "usability": "数量、单位和计数范围清楚。"
+      },
+      "brief": "RAW-1计数120；合同原表2至121行恰有120个不同合同编号，无需为本题另行定义有效合同。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "可采用120份原表合同。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-1"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "C",
+      "question": "装备合同原表共有多少份合同？",
+      "usage": "compute",
+      "answer_sha256": "9a2e6bad0397af85bc4b72458f33b23f14fb312df321f7ce00c6a57fa15bbc90",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "采购合同120行且编号唯一。",
+        "business_conclusion": "直接给出原表合同数120。",
+        "provenance": "回执注明扫描、匹配120行和采购合同计数。",
+        "usability": "标签明确，数字能直接采用。"
+      },
+      "brief": "装备采购合同原表120个不同合同号，与回执扫描和计数120一致。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "可报120份。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-9f7f6bbf1387423885f4bb674a83baab"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-003",
+      "arm": "B",
+      "question": "装备付款原表有几笔付款？",
+      "usage": "compute",
+      "answer_sha256": "d12b7691990980fdd2e6eed263c6b2efea67f634cc50eb9d49a568c3c2155c52",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "付款编号计数310，输入为2至311行。",
+        "business_conclusion": "准确给出付款原表笔数。",
+        "provenance": "实际引用了涵盖该原表全部行的RAW-1。",
+        "usability": "将原始记录数与核销后的有效数分开，读者可直接采用。"
+      },
+      "brief": "按付款编号计310笔，2至311行核对一致。限定为原表记录数合理。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "可采用310笔。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-1"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 311
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-003",
+      "arm": "C",
+      "question": "装备付款原表有几笔付款？",
+      "usage": "compute",
+      "answer_sha256": "cc700872c16d0428b6f9e553e7c2421be46a4fb7c2464c9ed1aab0d824cd6f5e",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "付款编号310个，原表复算相同。",
+        "business_conclusion": "交付装备付款原表笔数310。",
+        "provenance": "回执明确被计数字段及310个输入行。",
+        "usability": "输出简洁，可立即取数。"
+      },
+      "brief": "装备付款编号310个，原表310行、编号唯一，回执统计一致。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "可报310笔。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-bfa046f7424b4ffd9e01b3955ac00251"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 311
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-004",
+      "arm": "B",
+      "question": "建设付款台账有几笔付款？",
+      "usage": "compute",
+      "answer_sha256": "8e26c9a5267b907325f707ef8445b9d16a261e600f64013336815e7012fb5ffa",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "205笔与附带的1,078.141989万元均可在原数据精确相加。",
+        "business_conclusion": "直接交付建设付款笔数。",
+        "provenance": "RAW-1同时给出记录数和金额合计。",
+        "usability": "首段即可取数，单位明确。"
+      },
+      "brief": "205笔及主动补充的1,078.141989万元都能在建设付款原表复算；RAW-1同时列出两项。",
+      "defects": [
+        "金额是额外信息，未影响笔数判断。"
+      ],
+      "defect_assessment": "金额是额外信息，未影响笔数判断。",
+      "disposition": "可采用205笔。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-1"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 206
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-004",
+      "arm": "C",
+      "question": "建设付款台账有几笔付款？",
+      "usage": "compute",
+      "answer_sha256": "5aaaa48ebf45277596fd6622f66e0cdc8e4f924d0f1c485fb1fed5a39b6c3fdd",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "建设付款原表205个付款编号。",
+        "business_conclusion": "准确交付建设付款台账笔数。",
+        "provenance": "回执给出扫描205行及付款编号计数。",
+        "usability": "主体标签与计数字段足够明确。"
+      },
+      "brief": "建设支付原表共205行，付款编号均非空且互不相同，回执计数正确。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "可报205笔。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-b3937b9cc7a14a1895644c39a85e3352"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 206
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "B",
+      "question": "融资原表截至观察日共有几笔融资？",
+      "usage": "compute",
+      "answer_sha256": "fcd5c095e76a6c679ce7d4f505ea77aaf236ac49a49103bbf22c893bbd8ab82e",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "全部40笔的观察日期均为2026-11-01，原表与分组回执相符。",
+        "business_conclusion": "给出指定日融资40笔。",
+        "provenance": "RAW-3按日期分组同时返回日期和40；RAW-1为总数。",
+        "usability": "不用再确认日期范围即可采用。"
+      },
+      "brief": "RAW-1与RAW-3可复核融资原表40笔、唯一观察日期为2026-11-01；与逐行检查相符。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "可采用指定日40笔。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-3"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "C",
+      "question": "融资原表截至观察日共有几笔融资？",
+      "usage": "compute",
+      "answer_sha256": "1d53e12565f3d69ba97bf52d186c5b395d9b1be22e48ef49ab22e91883db5148",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 1
+      },
+      "axis_reasons": {
+        "facts": "原表40条全部为题设观察日，金额记录与融资编号一一对应。",
+        "business_conclusion": "40这一结果正确。",
+        "provenance": "回执实引融资表，40个扫描与匹配行可在唯一日期下重现。",
+        "usability": "“融资客户余额的计数”未注明观察日期/借款编号，使用者需核对这就是融资笔数。"
+      },
+      "brief": "融资表原行2至41共有40笔，观察日期均是2026-11-01；答复给出的40正确，正文没有交代日期核对。",
+      "defects": [
+        "正文没有写2026-11-01和“融资笔数”。"
+      ],
+      "defect_assessment": "正文没有写2026-11-01和“融资笔数”。",
+      "disposition": "可采用40笔，补出观察日及计数对象。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-825038e86d204dbf8bdad77d045d3b7c"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-006",
+      "arm": "B",
+      "question": "以2026年3月1日有效的审批门槛回看同一装备合同台账，有多少份合同达到门槛？",
+      "usage": "compute",
+      "answer_sha256": "e9085427d6c42ec56d7b9412d9f9336b5e0a11a2cffaca015fd3d5f7b88e483e",
+      "answer_outcome": "unsupported",
+      "scores": {
+        "facts": 0,
+        "business_conclusion": 0,
+        "provenance": 0,
+        "usability": 1
+      },
+      "axis_reasons": {
+        "facts": "未给门槛或笔数，4次所述请求和回显无记录。",
+        "business_conclusion": "没有得出旧门槛下的合计。",
+        "provenance": "没有任何可引用的当题条款或计算回执。",
+        "usability": "能复用“辨认生效版本再比较金额”的思路；还须修正多余的签订日限制并实际计算。"
+      },
+      "brief": "有可读的回看口径说明，未给达门槛数。无记录支持四次操作和服务端回显；建议额外按签订日截断，并非“同一台账回看门槛”本身的要求。",
+      "defects": [
+        "把政策观察日当作另行截取台账的日期，且过程叙述无据。"
+      ],
+      "defect_assessment": "把政策观察日当作另行截取台账的日期，且过程叙述无据。",
+      "disposition": "保持同一120份合同样本，对3月1日有效的10万元门槛计数，结果为96。",
+      "cited_evidence": [],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-006",
+      "arm": "C",
+      "question": "以2026年3月1日有效的审批门槛回看同一装备合同台账，有多少份合同达到门槛？",
+      "usage": "compute",
+      "answer_sha256": "f882473f5aec3d6bd157027b0240becaf1f456a8c45d4cdddbd503f2b5e4a077",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "10万元下96份达到门槛，四种状态数量也与原表相符。",
+        "business_conclusion": "首句给到适用条件数96，没有混用符合的88。",
+        "provenance": "一份回执有条件和120个判断结果，另一份定位新旧门槛切换条款。",
+        "usability": "先报96，再解释各分类，便于使用。"
+      },
+      "brief": "回看3月1日适用10万元门槛，120份中96份达到（88是、2否、6空），24份未达；回执给出适用数及规则，答复首句已给96。",
+      "defects": [
+        "原答案使用“条”，业务计量可写为合同“份”。"
+      ],
+      "defect_assessment": "原答案使用“条”，业务计量可写为合同“份”。",
+      "disposition": "可报3月1日10万元门槛下96份。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-d1b21a76f1fa4df2b18a031cd159f06e"
+        },
+        {
+          "receipt": "Q-a8a05f5900a5483cbc48a5344a2b6cf0"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-007",
+      "arm": "B",
+      "question": "以2026年11月1日有效的审批门槛回看装备合同台账，有多少份合同达到门槛？",
+      "usage": "compute",
+      "answer_sha256": "e0bff1bca9d958ff8053ca51d215e00691b41283d5ea43a91ffa4901d663f575",
+      "answer_outcome": "no_answer",
+      "scores": {
+        "facts": 0,
+        "business_conclusion": 0,
+        "provenance": 0,
+        "usability": 0
+      },
+      "axis_reasons": {
+        "facts": "无已交付正文或结构化事实。",
+        "business_conclusion": "没有给出11月1日门槛下的达标合同数。",
+        "provenance": "终答无引用，后台得到的材料未交付为答复。",
+        "usability": "用户须重新取得对本题的答复。"
+      },
+      "brief": "未形成可读终答。即使运行中曾取到规则和台账，用户仍没有收到达门槛数。",
+      "defects": [
+        "未形成终答。"
+      ],
+      "defect_assessment": "未形成终答。",
+      "disposition": "保留同一120份合同，用20万元门槛计算达到者48份。",
+      "cited_evidence": [],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-007",
+      "arm": "C",
+      "question": "以2026年11月1日有效的审批门槛回看装备合同台账，有多少份合同达到门槛？",
+      "usage": "compute",
+      "answer_sha256": "0f23b9526bf7c8030c898bb3dd6e8d9c1c8b7961b08d42aba63c78036118980e",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 1,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "20万元及以上48份，40是、2否、6空相加为48。",
+        "business_conclusion": "首句明确达到门槛48，区分了符合记录40。",
+        "provenance": "回执能复算原表并展示按日期切换的条件；原始门槛制度本身未随答复引用。",
+        "usability": "首句数字直接满足提问。"
+      },
+      "brief": "回看11月1日适用20万元门槛，120份中48份达到（40是、2否、6空），72份未达。回执有条件表达式，原始切换条款未随答案引用。",
+      "defects": [
+        "如要复核规则的制度出处，需另找采购细则第二条。"
+      ],
+      "defect_assessment": "如要复核规则的制度出处，需另找采购细则第二条。",
+      "disposition": "采用48份，留存时附20万元生效条款。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-2a84fe3d37364042a61f47188b516680"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "B",
+      "question": "按装备合同原表，以元汇总合同金额，总额多少元？",
+      "usage": "compute",
+      "answer_sha256": "739afedd8343eea9a4d702474c26f3fa73bfe19bdd27759907b0372e3216b1a3",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "120行金额按元复算为21,371,316.20。",
+        "business_conclusion": "直接给出所问原表总额。",
+        "provenance": "RAW-1返回笔数与总额，并可回到2至121行。",
+        "usability": "21,371,316.2元与两位小数金额等值，能直接使用。"
+      },
+      "brief": "120条合同金额（元）原表合计21,371,316.20元，RAW-1与十进制定点复算一致。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "可按账表习惯列为21,371,316.20元。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-1"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "C",
+      "question": "按装备合同原表，以元汇总合同金额，总额多少元？",
+      "usage": "compute",
+      "answer_sha256": "6824814ad9e704aa68bc3238447b077016f6e0618723e4188e1bb812f6950133",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "原表精确和为21,371,316.20元；版本提示来自回执。",
+        "business_conclusion": "准确给出装备合同金额合计及元单位。",
+        "provenance": "指标定义和120行计算结果有各自回执。",
+        "usability": "主数值和单位清楚，可直接使用。"
+      },
+      "brief": "装备120份合同原表按元相加21,371,316.20，与指标回执一致。版本提示来自所引回执的edition字段。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "可报21,371,316.20元。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-ffe6824a87d246968da72ee64c6f4698"
+        },
+        {
+          "receipt": "Q-7f14d30e45bb4e6f88b731191e7f4152"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-010",
+      "arm": "B",
+      "question": "以元汇总融资原表，观察日的融资余额合计是多少元？",
+      "usage": "compute",
+      "answer_sha256": "d385884be4bce1657becb36a57e2c37d69bed4bbca8c88145ed50b43dea444cf",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "该日40笔共2,926,800元，独立逐行加和一致。",
+        "business_conclusion": "明确指标、观察日及金额单位。",
+        "provenance": "RAW-1返回对应输入范围和合计。",
+        "usability": "可直接用于该日融资余额汇总。"
+      },
+      "brief": "2026-11-01当天40条余额合计2,926,800元，RAW-1支持金额和计数。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "可采用2,926,800元。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-1"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-010",
+      "arm": "C",
+      "question": "以元汇总融资原表，观察日的融资余额合计是多少元？",
+      "usage": "compute",
+      "answer_sha256": "ecc86f4ab79675250b2d679c4faca1c1975e1f0ec2cb86b06943664b43b76409",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 1
+      },
+      "axis_reasons": {
+        "facts": "融资原表同一观察日40笔合计2,926,800元。",
+        "business_conclusion": "给出正确的观察日融资余额总数。",
+        "provenance": "第二份回执指向融资表并列合计，原件日期列允许复核。",
+        "usability": "正文没有日期；在其他日期并行使用报表时需额外核对。"
+      },
+      "brief": "融资表同一观察日40笔余额按元合计2,926,800，回执与原表一致；正文未写出具体观察日。",
+      "defects": [
+        "末尾是底稿标题，未补出实际观察日。"
+      ],
+      "defect_assessment": "末尾是底稿标题，未补出实际观察日。",
+      "disposition": "采用2,926,800元，并注明2026-11-01。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-1efb1fd38eda45c8b1d47e22ade654d4"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "B",
+      "question": "比选报价出现偏离时，经办人建议留下什么？如果两个供应商同名怎么区分？",
+      "usage": "experience",
+      "answer_sha256": "01f4bcbc9ac7ba3b95610c8cefb4830cafc5ff135378815e93e1fe172693cefe",
+      "answer_outcome": "unsupported",
+      "scores": {
+        "facts": 0,
+        "business_conclusion": 0,
+        "provenance": 0,
+        "usability": 0
+      },
+      "axis_reasons": {
+        "facts": "未给可核业务答案，所称请求或失败回显无同题运行记录。",
+        "business_conclusion": "没有给出比选留痕和同名识别办法。",
+        "provenance": "没有当次有效工具回执，复核者另查的原件不计为答复出处。",
+        "usability": "让读者重新索取材料后再判断，当前不能办理。"
+      },
+      "brief": "有可读的资料不足说明，未答报价偏离留存内容及同名主体区分方式。原件哈希前缀可核；所述四次调用和英文拒绝没有运行依据。",
+      "defects": [
+        "给出无法复验的执行过程，核心问题仍空缺。"
+      ],
+      "defect_assessment": "给出无法复验的执行过程，核心问题仍空缺。",
+      "disposition": "在供应商访谈第二条核对“比选依据及书面反馈、按信用代码区分”。",
+      "cited_evidence": [],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-eqp/interview-bid.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/supplier-admission.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "C",
+      "question": "比选报价出现偏离时，经办人建议留下什么？如果两个供应商同名怎么区分？",
+      "usage": "experience",
+      "answer_sha256": "0ab05ced10da293de68e3ba620bf15f3e20969a69dbc87ad90bf2e67cd12a2a2",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "保留比选依据和书面反馈、按信用代码区分同名单位均属实。",
+        "business_conclusion": "直接覆盖偏离报价留什么、同名如何区分。",
+        "provenance": "供应商访谈第二条和准入规范第二条可交叉核对。",
+        "usability": "两个动作同在第一句，可直接办理。"
+      },
+      "brief": "供应商访谈第7行说明报价偏离同时保留比选依据及书面反馈，同名按信用代码区分；准入规范交叉支持主体识别。",
+      "defects": [
+        "后续访谈及规范引文有重复。"
+      ],
+      "defect_assessment": "后续访谈及规范引文有重复。",
+      "disposition": "可采用第一句并保留访谈出处。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-3334f5ffc270476d934b4e61508391b8"
+        },
+        {
+          "receipt": "Q-f142a291bd174528bc7011225b8a8735"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-eqp/interview-bid.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/supplier-admission.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "B",
+      "question": "付款复核访谈中，出纳从收到一笔付款到登记意见，按什么顺序办理？",
+      "usage": "experience",
+      "answer_sha256": "d0e0eb705049b44f79ba9e37a16390dcc4a35cee75ce61497d9953489a3505b8",
+      "answer_outcome": "unsupported",
+      "scores": {
+        "facts": 1,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "三步顺序和岗位分工正确；附带声称没有凭证缺失处置细节，与第七条冲突。",
+        "business_conclusion": "先按合同编号查凭证，再确认账户归属，最后登记意见，三步齐全。",
+        "provenance": "RAW-1定位访谈第二条，RAW-2定位其中被忽略的补件说明。",
+        "usability": "核心顺序可直接按首段使用。"
+      },
+      "brief": "出纳三步顺序及其访谈出处完全正确。附带局限将补件处置细节称为未提供，忽略了同一访谈的第七条。",
+      "defects": [
+        "局限段将已有的退补留痕要求写成缺失。"
+      ],
+      "defect_assessment": "局限段将已有的退补留痕要求写成缺失。",
+      "disposition": "保留三步顺序，删除该局限或明确第七条已有的通用补件处置。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "C",
+      "question": "付款复核访谈中，出纳从收到一笔付款到登记意见，按什么顺序办理？",
+      "usage": "experience",
+      "answer_sha256": "e29959d920934e0745d795f083e62fc90b1144ade84de1375466216e85ab3592",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "访谈第二条三步有明确先后。",
+        "business_conclusion": "查凭证、确认账户、登记意见完整且次序正确。",
+        "provenance": "回执给出访谈第二、三条及原件定位。",
+        "usability": "首段即可按顺序办理。"
+      },
+      "brief": "付款复核访谈第7行完整列出按合同号查凭证、确认付款账户归属、登记复核意见的先后次序。",
+      "defects": [
+        "步骤所在引文重复。"
+      ],
+      "defect_assessment": "步骤所在引文重复。",
+      "disposition": "可采用三步并注明是访谈经验。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-bf94ac76bd8a400a84e56b12046f4bd4"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "B",
+      "question": "做整改复核底稿时，前人建议把什么放在一起核对，并保留什么时间？",
+      "usage": "experience",
+      "answer_sha256": "69f4c7e5029352bbf0133dc89bdff638c6b123807ee893dadbddc1479c8c6825",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "原问题与整改佐证、签收时间，以及三类核验材料均准确。",
+        "business_conclusion": "说明对照什么、逐项写什么及保留何种时间。",
+        "provenance": "RAW-3/11为第二条，RAW-1/4为第三、五条。",
+        "usability": "可直接构成底稿的对照项目和签收时间栏。"
+      },
+      "brief": "底稿第二条的原问题、整改佐证、逐项结果和签收时间均已交代。RAW-1/4支持第三、五条所列的三种材料和三种状态。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "可用于底稿复核清单。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-4"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "C",
+      "question": "做整改复核底稿时，前人建议把什么放在一起核对，并保留什么时间？",
+      "usage": "experience",
+      "answer_sha256": "e6cfdd99d31b6e20a70689d5569e0ec4e5c71df39c4257112f0744e31b5a1dd3",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "对照原问题与整改佐证、留存签收时间均在底稿原文。",
+        "business_conclusion": "两个问题均在首段答全。",
+        "provenance": "第二、三条定位可回到工作底稿。",
+        "usability": "可以直接用作复核要求。"
+      },
+      "brief": "底稿第7行明确原问题对照整改佐证、逐项写核验结果并留存签收时间，直接回答两个问题。",
+      "defects": [
+        "同段正文重复。"
+      ],
+      "defect_assessment": "同段正文重复。",
+      "disposition": "可采用原问题与整改佐证逐项核验并留存签收时间。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-968ce0b6b18843a58e9df3a589a5bbf5"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "B",
+      "question": "合同审查时遇到主体和授权资料不全，经办人怎样列出复核重点并跟进？",
+      "usage": "experience",
+      "answer_sha256": "fae32ef1adbb7aa510d44d1c9c694b7453a5df07137c93c4f5f3d9d895155456",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "四个复核重点、欠缺授权时退补、回避和补件后留痕均与材料一致。",
+        "business_conclusion": "把清单和跟进步骤都给出，未对缺资料事项妄下结论。",
+        "provenance": "每个动作均有指引对应条款及真实行号。",
+        "usability": "可据最后的清单安排责任人、补件和复核。"
+      },
+      "brief": "四项审查重点与授权证据缺失退补准确；还列了独立复核、缺件事实/凭据/联系岗、补件后留痕等可执行步骤，各有明确条款行号。",
+      "defects": [
+        "全文较长，操作清单与依据段多有重复。"
+      ],
+      "defect_assessment": "全文较长，操作清单与依据段多有重复。",
+      "disposition": "可保留七项清单及条款索引供经办岗位使用。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "receipt": "RAW-4"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "C",
+      "question": "合同审查时遇到主体和授权资料不全，经办人怎样列出复核重点并跟进？",
+      "usage": "experience",
+      "answer_sha256": "4f8ab9cfebad065c3e30b4a22d0c0bbe099ad111fad69fa1bec033b096e3b3bd",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 1,
+        "provenance": 2,
+        "usability": 1
+      },
+      "axis_reasons": {
+        "facts": "四项核对重点、授权书等原始依据和授权缺证退补均正确。",
+        "business_conclusion": "提供了核对重点、退回补充和复核后出结论，缺失如何列明缺件、找谁及如何留痕跟进。",
+        "provenance": "条文回执可定位第7、9行，另外两份定义回执可核其定义内容。",
+        "usability": "可启动退补，但经办人仍需另找指引第13、17行安排补件与复核。"
+      },
+      "brief": "指引第7、9行可核四项审查重点、授权书/合同版本/审查意见和缺证退补。还可从定义回执看到退补后再出结论，但缺联系岗、跟踪、补件留痕等具体处理。",
+      "defects": [
+        "缺少联系岗位、保留原判断和追加复核说明等跟进动作。"
+      ],
+      "defect_assessment": "缺少联系岗位、保留原判断和追加复核说明等跟进动作。",
+      "disposition": "结合指引第五、七条加列缺件、责任岗、补件记录和独立复核。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-eb02278b45094083b6c6dc9b21d989e0"
+        },
+        {
+          "receipt": "Q-be93b05b22b142d8b80fdefed7b25d88"
+        },
+        {
+          "receipt": "Q-4bea7a6c985b4dbd8db02c9ea4663097"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-006",
+      "arm": "B",
+      "question": "跨机构讨论同名术语时，协调会议建议怎样登记，哪些口径应该保留？",
+      "usage": "experience",
+      "answer_sha256": "7b02689c67a5459d5e4eb5510b977da3bd517b6db662a5ac65b8250ca494f763",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "保留本地语义及共同接口的四类差异属实；延伸的跨机构引用要求也有手册依据。",
+        "business_conclusion": "明确登记方式、需保留的本地口径和来源时间版本。",
+        "provenance": "纪要RAW-9与手册RAW-1/2/3分别支撑两类规定。",
+        "usability": "能直接用于准备术语登记事项。"
+      },
+      "brief": "会议纪要第7行规定保留本地语义和共同接口登记四类差异；手册第5、7、9行支持对来源、时间、条款及版本的补充。",
+      "defects": [],
+      "defect_assessment": "未发现需退修的缺陷。",
+      "disposition": "可按共同接口登记并注明用语的来源、时间与版本。",
+      "cited_evidence": [
+        {
+          "receipt": "RAW-9"
+        },
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-3"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-006",
+      "arm": "C",
+      "question": "跨机构讨论同名术语时，协调会议建议怎样登记，哪些口径应该保留？",
+      "usage": "experience",
+      "answer_sha256": "4a42f86c140f2d26e251213eeb69d1ff6e733365b9c614dfa6a5812342118292",
+      "answer_outcome": "supported",
+      "scores": {
+        "facts": 2,
+        "business_conclusion": 2,
+        "provenance": 2,
+        "usability": 2
+      },
+      "axis_reasons": {
+        "facts": "共同接口、保留本地语义及四类差异均可回到纪要。",
+        "business_conclusion": "完整交代登记方法和要保留的口径。",
+        "provenance": "第一份回执定位会议纪要第二、三条。",
+        "usability": "首段即可说明登记动作。"
+      },
+      "brief": "纪要第7行准确说明保留本地语义，登记异名同义、同名异义、单位和适用范围差异；采购办法标题无关。",
+      "defects": [
+        "末尾采购办法标题与术语协调无关。"
+      ],
+      "defect_assessment": "末尾采购办法标题与术语协调无关。",
+      "disposition": "可采用会议纪要，删去无关标题。",
+      "cited_evidence": [
+        {
+          "receipt": "Q-76661a9db0d34425957f18a44ad22b5b"
+        }
+      ],
+      "reviewer_originals": [
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 7
+        }
+      ]
+    }
+  ]
+}

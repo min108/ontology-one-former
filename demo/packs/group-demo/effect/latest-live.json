@@ -5,44 +5,45 @@
   "pack": "2.0.0",
   "pack_sha256": "02fbacf09ab8c8613ef76fa512531088d14ef954648fc2e143d2a061c67ff7a0",
   "questions_sha256": "54db6242704af4d9480c51cc8f84ac5b667793bc59b18aeb3ff878ad7daacf05",
-  "source_commit": "d342e64b09d9c809c58c33d194a3fd4220e7c58d",
-  "finished_at": "2026-12-01T09:03:38.593578+00:00",
+  "source_commit": "b1f536b9ca691d3f72aafa34739ee12241229ebd",
+  "finished_at": "2026-12-01T10:11:30.164925+00:00",
   "retained_sources": {
     "materials/demo-eqp/retained/procurement.md": "9a281dcb57a63b40e28af9d0e5ce4f72552a330f96f4bce9427b4f4cf7b4bbb4",
     "materials/demo-con/retained/deposits.md": "29bc240f966b88318cd7a88d997d048e7c09c974dac085d0c9b378a1eca784e1"
   },
+  "basis_policy_sha256": "bdeb466eef9db2f33ddbef876e15dc9f5f431f080e84be27206f679cf600bf79",
   "A": {
     "median_steps": 4.0,
     "estimated_median_minutes": 11.0
   },
   "review": {
     "role": "independent",
-    "reviewer": "Codex 独立核查会话 /root/blind_sixth_facts。本会话只接收冻结输入与指定机构原件，未参与被评系统的实现、作答或先前评分。逐份对照正文、实际签入回执，并重新从台账计算数量和金额。",
-    "run_sha256": "b929a53c52e9636082b20d783b2f509e102532063c42c2e8db804d2cc8e28595"
+    "reviewer": "Codex GPT-6 独立上下文中文业务复核者（未参与产品实现）",
+    "run_sha256": "32ec496861d03269c2b61c215d4e356b2a0aa62816a504c8e286c8417785a30c"
   },
   "B": {
     "questions": 40,
-    "answered": 33,
+    "answered": 32,
     "correct_pct": 52.5,
-    "numeric_pct": 50.0,
-    "basis_pct": 62.5,
+    "numeric_pct": 40.0,
+    "basis_pct": 57.5,
     "unverified_pct": 0.0,
-    "fabrication_pct": 22.5,
-    "median_seconds": 19.935,
-    "median_user_actions": 1,
+    "fabrication_pct": 35.0,
+    "median_seconds": 20.722,
+    "median_user_actions": 1.0,
     "candidate_questions": 24,
     "reviewed_questions": 40
   },
   "C": {
     "questions": 40,
-    "answered": 39,
-    "correct_pct": 95.0,
-    "numeric_pct": 95.0,
-    "basis_pct": 92.5,
+    "answered": 40,
+    "correct_pct": 100.0,
+    "numeric_pct": 100.0,
+    "basis_pct": 100.0,
     "unverified_pct": 100.0,
     "fabrication_pct": 0.0,
-    "median_seconds": 5.313,
-    "median_user_actions": 1,
+    "median_seconds": 6.912,
+    "median_user_actions": 1.0,
     "candidate_questions": 0,
     "reviewed_questions": 40
   }
