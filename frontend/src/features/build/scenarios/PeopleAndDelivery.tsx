@@ -7,12 +7,7 @@ import s from '../Build.module.css';
 import { c, labels, type Act, type Dossier } from './model';
 
 function options(scene: Dossier) {
-  return scene.members
-    .filter((m) => m.status === 'active')
-    .map((m) => ({
-      value: m.user_id,
-      label: scene.people.find((p) => p.id === m.user_id)?.display_name || m.user_id,
-    }));
+  return scene.active_members.map((m) => ({ value: m.id, label: m.label }));
 }
 export function Members({ scene, act }: { scene: Dossier; act: Act }) {
   const [user, setUser] = useState<string>(),
@@ -30,7 +25,9 @@ export function Members({ scene, act }: { scene: Dossier; act: Act }) {
             .filter((m) => m.status === 'active')
             .map((m) => (
               <li key={m.user_id}>
-                {scene.people.find((p) => p.id === m.user_id)?.display_name || m.user_id} · {labels[m.role]}
+                {scene.active_members.find((p) => p.id === m.user_id)?.label ||
+                  scene.people.find((p) => p.id === m.user_id)?.display_name}{' '}
+                · {labels[m.role]}
                 {manage && m.role !== 'owner' && (
                   <Button
                     type="link"
@@ -58,7 +55,7 @@ export function Members({ scene, act }: { scene: Dossier; act: Act }) {
                 aria-label={c.r6_select_person}
                 value={user}
                 onChange={setUser}
-                options={scene.people.map((p) => ({ value: p.id, label: p.display_name }))}
+                options={scene.people.map((p) => ({ value: p.id, label: p.label }))}
               />
             </label>
             <Select
@@ -235,7 +232,7 @@ export function Tasks({ scene, act, enabled }: { scene: Dossier; act: Act; enabl
             </li>
           ))}
         </ul>
-        {enabled && (
+        {enabled && ['owner', 'builder'].includes(scene.membership) && (
           <form
             className={s.stack}
             onSubmit={(e) => {
@@ -267,7 +264,16 @@ export function Tasks({ scene, act, enabled }: { scene: Dossier; act: Act; enabl
             </label>
             <label>
               {c.r6_owner}
-              <Select aria-label={c.r6_owner} value={who} onChange={setWho} options={options(scene)} />
+              <Select
+                aria-label={c.r6_owner}
+                value={who}
+                onChange={setWho}
+                showSearch
+                optionFilterProp="label"
+                options={scene.active_members
+                  .filter((m) => ['owner', 'builder'].includes(m.role))
+                  .map((m) => ({ value: m.id, label: m.label }))}
+              />
             </label>
             <Button htmlType="submit" disabled={!who || !kind}>
               {c.r6_create_task}

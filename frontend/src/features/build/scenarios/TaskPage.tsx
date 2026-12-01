@@ -16,6 +16,8 @@ type Task = {
   status: string;
   scene_title: string;
   owner: string;
+  owner_user_id?: string;
+  task_assignees: { id: string; label: string }[];
   instruction: string;
   delivery_note: string;
   checklist: { item: string; done: boolean }[];
@@ -49,7 +51,11 @@ function Form({ task, scene, reload }: { task: Task; scene: string; reload: () =
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     life = useLifetime();
-  const dirty = delivery !== task.delivery_note || check.some((v, i) => v !== task.checklist[i].done);
+  const [newOwner, setNewOwner] = useState<string>();
+  const dirty =
+    Boolean(newOwner && newOwner !== task.owner_user_id) ||
+    delivery !== task.delivery_note ||
+    check.some((v, i) => v !== task.checklist[i].done);
   useWorkspaceGuard(dirty || busy);
   const options = useRead<{ items: { id: string; title: string }[] }>(
     'element.list',
@@ -93,6 +99,20 @@ function Form({ task, scene, reload }: { task: Task; scene: string; reload: () =
         <p>
           {c.r6_owner} · {task.owner}
         </p>
+        {editable && (
+          <label>
+            {c.r6_owner}
+            <Select
+              aria-label={c.r6_owner}
+              showSearch
+              optionFilterProp="label"
+              placeholder={task.owner}
+              value={newOwner || task.task_assignees.find((m) => m.id === task.owner_user_id)?.id}
+              options={task.task_assignees.map((m) => ({ value: m.id, label: m.label }))}
+              onChange={setNewOwner}
+            />
+          </label>
+        )}
         <ul>
           {task.checklist.map((x, i) => (
             <li key={x.item}>
@@ -118,7 +138,13 @@ function Form({ task, scene, reload }: { task: Task; scene: string; reload: () =
         {editable && (
           <Button
             disabled={!dirty || busy}
-            onClick={() => void save('save', { checklist: check, delivery_note: delivery })}
+            onClick={() =>
+              void save('save', {
+                checklist: check,
+                delivery_note: delivery,
+                ...(newOwner && newOwner !== task.owner_user_id ? { owner_user_id: newOwner } : {}),
+              })
+            }
           >
             {c.r6_save_record}
           </Button>

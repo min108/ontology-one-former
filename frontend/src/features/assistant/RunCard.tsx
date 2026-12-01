@@ -2,18 +2,50 @@ import { Link } from 'react-router-dom';
 import { Button } from 'antd';
 import { terms } from '../../i18n/zh-CN';
 import { ConfirmCard } from '../../ui/ConfirmCard';
-import { labels, nameOf, routeFor, scalar, type Run, type Tool, type Value } from './model';
+import {
+  labels,
+  nameOf,
+  routeFor,
+  scalar,
+  type AssistantScene,
+  type Pending,
+  type Run,
+  type Tool,
+  type Value,
+} from './model';
 import styles from './Workspace.module.css';
 const c = terms.labels;
+function consultationGates(action: Pending, scene?: AssistantScene) {
+  const args = action.arguments;
+  if (!scene || action.capability_id !== 'scenario.ask_draft' || !args) return;
+  const member = scene.consultation_members.find((m) => m.id === args.assignee_id);
+  const items = Array.isArray(args.items) ? args.items : [];
+  return [
+    member ? c.r8_ask_who + ' · ' + member.label : c.r7_unavailable,
+    ...items.flatMap((row) =>
+      row && typeof row === 'object' && !Array.isArray(row)
+        ? [
+            c.r8_question + ' · ' + scalar(row.question),
+            c.r8_why + ' · ' + scalar(row.why),
+            ...(Array.isArray(row.options) && row.options.length
+              ? [c.r8_answer + ' · ' + row.options.map(scalar).join(' / ')]
+              : []),
+          ]
+        : [],
+    ),
+  ];
+}
 export function RunCard({
   run,
   tools,
+  scene,
   decide,
   renew,
   busy,
 }: {
   run: Run;
   tools: Tool[];
+  scene?: AssistantScene;
   decide: (id: string, choice: string) => void;
   renew: (id: string) => void;
   busy: boolean;
@@ -55,12 +87,22 @@ export function RunCard({
                   ? c.r7_state_impact
                   : c.r7_draft_impact
             }
-            confirmDisabled={!!a.impact_changed}
-            gates={Object.entries(a.arguments || {}).flatMap(([k, v]) =>
-              k === 'entrypoint_edit' && v && typeof v === 'object' && !Array.isArray(v)
-                ? ['version', 'before', 'after', 'reason'].map((key) => nameOf(key) + ' · ' + scalar(v[key]))
-                : [nameOf(k) + ' · ' + scalar(v)],
-            )}
+            confirmDisabled={
+              !!a.impact_changed ||
+              (Boolean(scene) &&
+                a.capability_id === 'scenario.ask_draft' &&
+                !scene?.consultation_members.some((m) => m.id === a.arguments?.assignee_id))
+            }
+            gates={
+              consultationGates(a, scene) ||
+              Object.entries(a.arguments || {}).flatMap(([k, v]) =>
+                k === 'entrypoint_edit' && v && typeof v === 'object' && !Array.isArray(v)
+                  ? ['version', 'before', 'after', 'reason'].map(
+                      (key) => nameOf(key) + ' · ' + scalar(v[key]),
+                    )
+                  : [nameOf(k) + ' · ' + scalar(v)],
+              )
+            }
             onConfirm={() => decide(a.id, 'confirm')}
             onCancel={() => decide(a.id, 'reject')}
             confirmLabel={c.r7_confirm}
@@ -137,16 +179,31 @@ export function RunCard({
                     })}
                   </ul>
                 )}
-                {resultId && (
+                {r.capability === 'scenario.ask_draft' && typeof data.scenario_id === 'string' ? (
                   <Link
-                    to={routeFor(
-                      r.capability || '',
-                      resultId,
-                      typeof data.object_type_id === 'string' ? data.object_type_id : undefined,
-                    )}
+                    to={
+                      '/build/scenarios/' +
+                      encodeURIComponent(data.scenario_id) +
+                      '/guide#' +
+                      (typeof data.ask_id === 'string'
+                        ? 'ask-' + encodeURIComponent(data.ask_id)
+                        : 'consultations')
+                    }
                   >
-                    {c.r7_open_result}
+                    {c.r8_send}
                   </Link>
+                ) : (
+                  resultId && (
+                    <Link
+                      to={routeFor(
+                        r.capability || '',
+                        resultId,
+                        typeof data.object_type_id === 'string' ? data.object_type_id : undefined,
+                      )}
+                    >
+                      {c.r7_open_result}
+                    </Link>
+                  )
                 )}
                 <details>
                   <summary>{c.r7_receipt}</summary>

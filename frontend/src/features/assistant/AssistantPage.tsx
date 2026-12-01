@@ -93,6 +93,11 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
   const title = assistant === 'builder' ? c.r7_builder : c.r7_analyst;
   const tools = directory.data?.tools || [],
     tool = tools.find((t) => t.id === picked);
+  const sceneState = directory.data?.scene;
+  const draftAsk = Boolean(sceneState && picked === 'scenario.ask_draft');
+  const sendAsk = Boolean(sceneState && picked === 'scenario.ask_send');
+  const assignee = sceneState?.consultation_members.find((m) => m.id === values.assignee_id);
+  const askQuestion = draftAsk ? c.r8_question : c.r7_question;
   const entity = params.get('entity_id') || '';
   function select(id: string) {
     setFresh(!id);
@@ -151,7 +156,17 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
   }
   function send() {
     void act(async (signal) => {
-      const args = argumentsFor(tool, values);
+      if (sendAsk) return;
+      if (draftAsk && (!assignee || !text.trim() || !values.why?.trim())) throw Error(c.r7_check_fields);
+      const args =
+        draftAsk && sceneState && assignee
+          ? {
+              scenario_id: sceneState.scenario_id,
+              version: sceneState.version,
+              assignee_id: assignee.id,
+              items: [{ question: text.trim(), why: values.why.trim() }],
+            }
+          : argumentsFor(tool, values);
       const message = text.trim() || tool?.title || '';
       if (!message) throw Error(c.r7_enter);
       let id = chosen;
@@ -234,7 +249,12 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
           <h2>{current?.title || (dock ? title : c.r7_empty_chat)}</h2>
           {dock ? (
             <Link
-              to={assistantHref(assistant) + (chosen ? '?conversation=' + encodeURIComponent(chosen) : '')}
+              to={{
+                pathname: scene
+                  ? '/build/scenarios/' + encodeURIComponent(scene) + '/assistant'
+                  : assistantHref(assistant),
+                search: chosen ? '?conversation=' + encodeURIComponent(chosen) : '',
+              }}
             >
               {c.r7_fullscreen}
             </Link>
@@ -357,7 +377,14 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
                 .filter((r) => r.id === m.run_id)
                 .map((run) => (
                   <div key={run.id}>
-                    <RunCard run={run} busy={busy} tools={tools} decide={decide} renew={renew} />
+                    <RunCard
+                      run={run}
+                      busy={busy}
+                      tools={tools}
+                      scene={sceneState}
+                      decide={decide}
+                      renew={renew}
+                    />
                     {assistant === 'analyst' && <Answer run={run} cid={chosen} />}
                   </div>
                 ))}
@@ -372,11 +399,11 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
             }}
           >
             <label className={styles.field}>
-              {c.r7_question}
+              {askQuestion}
               <Input.TextArea
                 rows={dock ? 2 : 3}
-                maxLength={6000}
-                aria-label={c.r7_question}
+                maxLength={draftAsk ? 500 : 6000}
+                aria-label={askQuestion}
                 value={text}
                 onChange={(e) => {
                   token.current = '';
@@ -410,15 +437,50 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
                 }}
               />
             </label>
-            {tool && (
-              <ToolForm
-                tool={tool}
-                values={values}
-                change={(v) => {
-                  setValues(v);
-                  token.current = '';
-                }}
-              />
+            {draftAsk && sceneState ? (
+              <div className={styles.fields}>
+                <label className={styles.field}>
+                  {c.r8_ask_who}
+                  <Select
+                    aria-label={c.r8_ask_who}
+                    showSearch
+                    optionFilterProp="label"
+                    value={assignee?.id}
+                    options={sceneState.consultation_members.map((m) => ({ value: m.id, label: m.label }))}
+                    onChange={(v) => {
+                      token.current = '';
+                      setValues({ ...values, assignee_id: v });
+                    }}
+                  />
+                </label>
+                <label className={styles.field}>
+                  {c.r8_why}
+                  <Input
+                    aria-label={c.r8_why}
+                    maxLength={500}
+                    value={values.why || ''}
+                    onChange={(e) => {
+                      token.current = '';
+                      setValues({ ...values, why: e.target.value });
+                    }}
+                  />
+                </label>
+              </div>
+            ) : sendAsk ? (
+              <Link to={'/build/scenarios/' + encodeURIComponent(scene) + '/guide#consultations'}>
+                {c.r8_asks}
+              </Link>
+            ) : (
+              tool && (
+                <ToolForm
+                  tool={tool}
+                  values={values}
+                  change={(v) => {
+                    setValues(v);
+                    token.current = '';
+                  }}
+                />
+              )
             )}
             <div className={styles.row}>
               <label>
@@ -452,8 +514,14 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
                 <Button
                   type="primary"
                   htmlType="submit"
+                  aria-label={c.r7_send}
                   loading={busy}
-                  disabled={directory.isLoading || (!text.trim() && !tool)}
+                  disabled={
+                    directory.isLoading ||
+                    sendAsk ||
+                    (draftAsk && (!assignee || !text.trim() || !values.why?.trim())) ||
+                    (!text.trim() && !tool)
+                  }
                 >
                   {c.r7_send}
                 </Button>

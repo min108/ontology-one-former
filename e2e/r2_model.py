@@ -137,6 +137,19 @@ def reply(body: dict) -> dict:
                 "reply": "将查询已发布的合同内容。",
                 "steps": [{"capability": "semantic.search", "arguments": {"q": "合同"}}],
             }
+            if source["untrusted_data"].get("question") == "请财务部的王某帮忙确认退还审批的规定。":
+                plan = {
+                    "reply": "请核对收件人和问题。",
+                    "steps": [
+                        {
+                            "capability": "scenario.ask_draft",
+                            "arguments": {
+                                "assignee_id": "财务部王某",
+                                "items": [{"question": "保证金退还审批需要哪份依据？", "why": "核实退还审批规定。"}],
+                            },
+                        }
+                    ],
+                }
             return {
                 "type": "tool_use",
                 "id": "assistant_plan",

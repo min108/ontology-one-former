@@ -8,7 +8,7 @@ from fastapi import APIRouter, Request, UploadFile
 from fastapi.responses import StreamingResponse
 
 from backend import agent_tasks
-from backend.assistant import expiry, gateway, store
+from backend.assistant import expiry, gateway, runtime, store
 from backend.assistant.models import Assistant, ConversationStart, Decision, Erase, Rename, RenewAction, RunId, Turn
 from backend.capabilities.object_models import InstanceResult
 from backend.capabilities.read import ReadinessOutput
@@ -22,11 +22,21 @@ router = APIRouter(prefix="/agent")
 @router.get("/workspaces/{assistant}", response_model=InstanceResult)
 def workspace(assistant: Assistant, scenario_id: str | None = None) -> InstanceResult:
     p = require_context()
+    conversations = store.conversations(p, assistant, scenario_id)
+    scene = {}
+    if scenario_id:
+        state = runtime.scenario_state(p, scenario_id)
+        scene = {
+            "scenario_id": scenario_id,
+            "version": state["version"],
+            "consultation_members": [{k: m[k] for k in ("id", "label")} for m in state["consultation_members"]],
+        }
     return InstanceResult(
         data={
-            **store.conversations(p, assistant, scenario_id),
+            **conversations,
             "tools": gateway.public_tools(p, assistant, scenario_id),
             "table_analysis_enabled": analysis_enabled(),
+            **({"scene": scene} if scene else {}),
         }
     )
 

@@ -182,6 +182,7 @@ class TaskVersion(TaskRef):
 
 
 class TaskSave(TaskVersion):
+    owner_user_id: Id | None = None
     checklist: list[bool] = Field(max_length=32)
     delivery_note: str = Field(max_length=4000)
 

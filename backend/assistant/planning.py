@@ -45,7 +45,40 @@ def bind_scene_directory(rows: list[dict], scene: dict) -> None:
                 schema["required"] = [field for field in schema.get("required", []) if field != key]
 
 
-def scope_scene(plan: Plan, tools: list[Capability], scene: dict) -> Plan:
+def spoken_name(value: str) -> str:
+    # Spoken department and name may be joined by spaces or 的.
+    return re.sub(r"[\s的]", "", value)
+
+
+def mentions_account(text: str, username: str) -> bool:
+    return bool(re.search(r"(?<![a-zA-Z0-9_.@-])" + re.escape(username) + r"(?![a-zA-Z0-9_.@-])", text))
+
+
+def mentions_member(text: str, member: dict) -> bool:
+    return mentions_account(text, member["username"]) or spoken_name(member["display_name"]) in spoken_name(text)
+
+
+def consultation_recipient(people: list[dict], selected: object, question: str) -> str | None:
+    named = [m for m in people if mentions_member(question, m)]
+    qualified = [m for m in named if mentions_account(question, m["username"])]
+    named = qualified or named
+    if len(named) > 1:
+        return None
+    if selected in (None, ""):
+        return named[0]["id"] if named else None
+    if not isinstance(selected, str):
+        return None
+    matches = [
+        m
+        for m in people
+        if selected in (m["id"], m["label"], m["username"]) or spoken_name(selected) == spoken_name(m["display_name"])
+    ]
+    if named:
+        matches = [m for m in matches if m["id"] == named[0]["id"]]
+    return matches[0]["id"] if len(matches) == 1 else None
+
+
+def scope_scene(plan: Plan, tools: list[Capability], scene: dict, question: str = "") -> Plan:
     scoped = {tool.id: tool for tool in tools if tool.id.startswith("scenario.")}
     scoped.update({tool.id.replace(".", "_", 1): tool for tool in scoped.values()})
     steps = []
@@ -58,6 +91,11 @@ def scope_scene(plan: Plan, tools: list[Capability], scene: dict) -> Plan:
         for key in ("scenario_id", "version"):
             if key in tool.input.model_fields:
                 args.setdefault(key, scene[key])
+        if tool.id == "scenario.ask_draft" and args.get("scenario_id") == scene["scenario_id"]:
+            member = consultation_recipient(scene.get("consultation_members", []), args.get("assignee_id"), question)
+            if not member:
+                return Plan(reply="请在“选择业务操作”中选择“草拟成员请教”，从当前场景的受请教成员名单选定要联系的人。")
+            args["assignee_id"] = member
         steps.append(step.model_copy(update={"capability": tool.id, "arguments": args}))
     return plan.model_copy(update={"steps": steps})
 

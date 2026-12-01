@@ -1,7 +1,7 @@
 import { ManualAssetCreate } from '../../ontology/ManualAssetCreate';
 import { AutoComplete, Button, Input, Select } from 'antd';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { terms } from '../../../i18n/zh-CN';
 import { useSessionStore } from '../../../state/session';
 import { invoke, useRead } from '../../ontology/objects/model';
@@ -67,7 +67,14 @@ export function AskInbox() {
       <ul>
         {data.data.items.map((item) => (
           <li key={item.id}>
-            <Link to={'/build/scenarios/' + encodeURIComponent(item.scenario_id) + '/guide#consultations'}>
+            <Link
+              to={
+                '/build/scenarios/' +
+                encodeURIComponent(item.scenario_id) +
+                '/guide#ask-' +
+                encodeURIComponent(item.id)
+              }
+            >
               {item.scenario_title} · {item.items[0]?.question}
             </Link>
             {' · '}
@@ -82,11 +89,17 @@ function Consultation({ item, scene, act, me }: { item: Ask; scene: Dossier; act
   const [text, setText] = useState(''),
     [target, setTarget] = useState(''),
     [date, setDate] = useState('');
+  const recipient = scene.active_members.find((m) => m.id === item.assignee_id);
   const open = ['open', 'partly', 'expired'].includes(item.status);
   const confirm = (title: string) => ({ title, impact: c.r8_ask_effect });
   return (
-    <article>
+    <article id={'ask-' + item.id}>
       <h3>{item.items[0]?.question}</h3>
+      {recipient && (
+        <p>
+          {c.r8_ask_who} · {recipient.label}
+        </p>
+      )}
       <p>
         {phrases[item.status] || item.status} · {c.r8_due} {item.due_at.slice(0, 10)}
       </p>
@@ -152,12 +165,11 @@ function Consultation({ item, scene, act, me }: { item: Ask; scene: Dossier; act
                 value={target || undefined}
                 onChange={setTarget}
                 placeholder={c.r8_forward_to}
-                options={scene.members
-                  .filter((m) => m.status === 'active' && m.user_id !== me && m.user_id !== item.asker_id)
-                  .map((m) => ({
-                    value: m.user_id,
-                    label: scene.people.find((p) => p.id === m.user_id)?.display_name || m.user_id,
-                  }))}
+                showSearch
+                optionFilterProp="label"
+                options={scene.active_members
+                  .filter((m) => m.id !== me && m.id !== item.asker_id)
+                  .map((m) => ({ value: m.id, label: m.label }))}
               />
               <Button
                 disabled={!target}
@@ -227,6 +239,11 @@ export function Guide({
     [question, setQuestion] = useState(''),
     [why, setWhy] = useState(''),
     [summary, setSummary] = useState('');
+  const { hash } = useLocation();
+  const hasLinkedAsk = scene.asks.some((ask) => hash === '#ask-' + ask.id);
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash, scene.id, hasLinkedAsk]);
   const contributor = scene.permissions.includes('scenario.contribute');
   const gapMap = gaps.data;
   const answerField = query.data?.version === scene.state_version ? query.data.answer_field : null;
@@ -312,12 +329,11 @@ export function Guide({
                 aria-label={c.r8_ask_who}
                 value={person || undefined}
                 onChange={setPerson}
-                options={scene.members
-                  .filter((m) => m.status === 'active' && m.user_id !== me)
-                  .map((m) => ({
-                    value: m.user_id,
-                    label: scene.people.find((p) => p.id === m.user_id)?.display_name || m.user_id,
-                  }))}
+                showSearch
+                optionFilterProp="label"
+                options={scene.active_members
+                  .filter((m) => m.id !== me)
+                  .map((m) => ({ value: m.id, label: m.label }))}
               />
             </label>
             <label>

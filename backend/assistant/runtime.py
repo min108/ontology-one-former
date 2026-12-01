@@ -36,6 +36,9 @@ def scenario_state(person: Principal, ident: str) -> dict:
             "scenario_id": ident,
             "version": scene["state_version"],
             "step": scene["current_step"],
+            "consultation_members": [
+                m for m in scenarios.active_members(conn, person, ident) if m["id"] != person.user_id
+            ],
             "answer_field": field[0] if field else None,
         }
 
@@ -127,6 +130,9 @@ class HarnessRuntime:
                 "本人点名要填写起点、终点、范围或目标时填写相应字段。"
                 "即使原话看似能回答当前问题，要求只记录陈述时仍只保存文字。"
                 "场景操作可省略已签入的 scenario_id 和 version，每次只拟定一个写入，等待经办人确认。"
+                "为经办人请成员确认规定时，用 scenario.ask_draft 草拟。assignee_id 可填写当事人点名的成员姓名，"
+                "consultation_members 给出的 label 是当前可请教的成员。无需向经办人索要内部编号。"
+                "同名又未点明账号时提示从受请教成员名单选择。草稿核对后，在场景向导点发送请教才会送达。"
                 "本会话已绑定当前场景。若用户想切换场景或处理另一场景的事项，提示从场景目录打开目标场景后启动向导。"
                 "此时直接给出入口和下一步，steps 留空，避免把当前场景的情况当作另一场景的资料。"
             )
@@ -136,7 +142,16 @@ class HarnessRuntime:
         scene = None
         if capsule.get("scenario_id"):
             scene = await asyncio.to_thread(scenario_state, person, capsule["scenario_id"])
-            context["scenario"] = scene
+            # Share only member labels relevant to this question with the model. The full authorized
+            # roster stays on the server for validation and in the signed business user's selector.
+            context["scenario"] = {
+                **scene,
+                "consultation_members": [
+                    {"label": member["label"]}
+                    for member in scene["consultation_members"]
+                    if planning.mentions_member(content["text"], member)
+                ],
+            }
             planning.bind_scene_directory(directory, scene)
         defaults = {}
         record = None
@@ -190,7 +205,7 @@ class HarnessRuntime:
                 attempts.append(response["usage"])
                 plan = Plan.model_validate_json(response["text"])
                 if scene:
-                    plan = planning.scope_scene(plan, tools, scene)
+                    plan = planning.scope_scene(plan, tools, scene, content["text"])
                 if "matching_records" in context:
                     plan = discovery.reference_plan(content["text"], plan, context["matching_records"], tools)
                     plan = await asyncio.to_thread(
