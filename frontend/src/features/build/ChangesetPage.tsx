@@ -1,7 +1,7 @@
 import { ConfirmCard } from '../../ui/ConfirmCard';
 import { Alert, Button, DatePicker, Input, Modal, Select } from 'antd';
 import dayjs from 'dayjs';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { api, invokeCapability } from '../../api/client';
 import type {
@@ -44,6 +44,7 @@ import {
   isHandledElsewhere,
   isAnchoredEvidence,
   isSubmitted,
+  nextReviewItem,
   readyForBulkAccept,
   sentence,
 } from './model';
@@ -81,11 +82,23 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
   const [judgementText, setJudgementText] = useState('');
   const [judgementError, setJudgementError] = useState('');
   const [tierFilter, setTierFilter] = useState('all');
+  const focusNextHeading = useRef(false);
+  const focusItemHeading = useCallback((heading: HTMLHeadingElement | null) => {
+    if (heading && focusNextHeading.current) {
+      focusNextHeading.current = false;
+      heading.focus();
+    }
+  }, []);
   const [stateConfirmation, setStateConfirmation] = useState(false);
   const [undo, setUndo] = useState<Item[]>();
   const [draft, setDraft] = useState<CandidatePatch>({ title: '', content: '', kind: 'rule' });
   const lifetime = useLifetime();
   const proposal = resource.data?.data;
+  const selectedItem = proposal?.items.find((item) => item.id === selected);
+  const selectedTier = selectedItem?.tier;
+  useEffect(() => {
+    if (selectedTier && tierFilter !== 'all' && tierFilter !== selectedTier) setTierFilter('all');
+  }, [selectedTier, tierFilter]);
   useEffect(() => {
     if (!undo) return;
     const timer = setTimeout(() => {
@@ -122,11 +135,13 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
     edit?: CandidatePatch,
     onlyReady = false,
   ) {
+    const adopting = decision === 'accepted' || decision === 'edited';
     const confirmRuleTarget =
       edit?.kind === 'rule' &&
       items.some((item) => item.after_data.kind !== 'rule' && !item.applied_entity_id);
     return perform(
       async () => {
+        if (adopting && !onlyReady && items.length === 1) setSelected(items[0].id);
         const candidateEdit = edit ? { ...edit } : undefined;
         if (confirmRuleTarget && candidateEdit && !candidateEdit.applies_to_id)
           delete candidateEdit.applies_to_id;
@@ -146,7 +161,7 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
         };
         const options = { signal: lifetime.current?.signal };
         await invokeCapability('changeset.decide_items', body, options);
-        if (['accepted', 'edited'].includes(decision) && !confirmRuleTarget)
+        if (adopting && !confirmRuleTarget)
           await invokeCapability('changeset.apply', { changeset_id: id } satisfies ChangesetGet, options);
         setUndo(decision === 'rejected' && !items.some((item) => item.applied_entity_id) ? items : undefined);
       },
@@ -225,8 +240,8 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
   const filteredItems =
     tierFilter === 'all' ? proposal.items : proposal.items.filter((i) => i.tier === tierFilter);
   const groups = groupItems(filteredItems);
-  const current =
-    filteredItems.find((item) => item.id === selected) || groups.flatMap((group) => group.items)[0];
+  const current = selectedItem || groups.flatMap((group) => group.items)[0];
+  const next = nextReviewItem(proposal.items, current, gate.remaining, tierFilter);
   const submitBlockers = proposal.submit_blockers || [];
   const submitted =
     !proposal.can_submit &&
@@ -286,7 +301,14 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
       <FoldRow title={copy.r6_proposal_control} summary={closed ? copy.r6_abandoned : copy.r6_tier_filter}>
         <label>
           {copy.r6_tier_filter}
-          <select value={tierFilter} onChange={(e) => setTierFilter(e.target.value)}>
+          <select
+            value={tierFilter}
+            onChange={(e) => {
+              const tier = e.target.value;
+              setTierFilter(tier);
+              if (tier !== 'all' && selectedItem?.tier !== tier) setSelected('');
+            }}
+          >
             <option value="all">{copy.r6_all_tiers}</option>
             {(['sure', 'check', 'doubt'] as const).map((t) => (
               <option key={t} value={t}>
@@ -607,7 +629,9 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
                   }
                 />
               </div>
-              <h2>{current.after_data.title}</h2>
+              <h2 key={'heading:' + current.id} ref={focusItemHeading} tabIndex={-1}>
+                {current.after_data.title}
+              </h2>
               <p className={styles.statement}>{current.one_liner}</p>
               <OriginTag
                 origin={
@@ -806,6 +830,19 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
                   {actions.catalog_1_2}
                 </Button>
               )}
+              {canEdit && !closed && next && (
+                <Button
+                  disabled={blocked}
+                  title={next.after_data.title}
+                  onClick={() => {
+                    if (tierFilter !== 'all' && next.tier !== tierFilter) setTierFilter('all');
+                    focusNextHeading.current = true;
+                    setSelected(next.id);
+                  }}
+                >
+                  {copy.r12_review_next_item}
+                </Button>
+              )}
             </div>
           </div>
         ) : (
@@ -866,7 +903,11 @@ function Changeset({ id, canEdit }: { id: string; canEdit: boolean }) {
         {gate.ready ? (
           <>
             <p>{sentence(copy.r3_main_submit_count, { count: gate.ready })}</p>
-            <p>{copy.r3_main_submit_checks}</p>
+            <p>
+              {gate.pending || gate.remaining.length
+                ? sentence(copy.r12_review_remaining_counts, { p: gate.pending, r: gate.remaining.length })
+                : copy.r3_main_submit_checks}
+            </p>
             <p>{copy.r3_main_submit_impact}</p>
           </>
         ) : (

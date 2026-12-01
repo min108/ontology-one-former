@@ -46,6 +46,19 @@ export function changesetGate(proposal: Proposal, canEdit: boolean) {
     allowed: canEdit && proposal.can_submit && ready.length > 0,
   };
 }
+export function nextReviewItem(items: Item[], current: Item | undefined, remaining: Item[], tier: string) {
+  if (!current) return undefined;
+  const index = items.indexOf(current);
+  const following = [...items.slice(index + 1), ...items.slice(0, index)];
+  const outstanding = following.filter(
+    (item) =>
+      !isHandledElsewhere(item) &&
+      !isSubmitted(item) &&
+      item.applied_status !== 'archived' &&
+      (item.decision === 'pending' || remaining.includes(item)),
+  );
+  return outstanding.find((item) => item.tier === tier) || outstanding[0];
+}
 export const askHref = (id: string) => '/apply/assistant?' + new URLSearchParams({ element: id });
 
 /** Legacy sources can describe datasets or imported excerpts without a material anchor. */
