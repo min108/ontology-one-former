@@ -399,6 +399,46 @@ class AssistantRuns(unittest.TestCase):
         self.assertEqual(fingerprint(base), fingerprint(base | {"receipt": {"id": "b", "matched_rows": 1}}))
         self.assertNotEqual(fingerprint(base), fingerprint(base | {"items": [{"values": {"amount": 11}}]}))
 
+    def test_frozen_rule_receipt_still_requires_the_same_outcomes_rows_and_sources(self) -> None:
+        from copy import deepcopy
+
+        from backend.assistant.receipts import fingerprint, matches_fingerprint
+
+        original = {
+            "counts": {"pass": 1, "violate": 1, "not_applicable": 0, "needs_review": 0},
+            "items": [{"outcome": "violate", "reason": "超期", "object_ref": "R-42"}],
+            "receipt": {
+                "operation": "rule.evaluate",
+                "id": "old",
+                "matched_rows": 2,
+                "source_version": 3,
+                "truncated": False,
+            },
+        }
+        saved = fingerprint(original)
+        result = original | {"evaluated_rows": 2, "receipt": original["receipt"] | {"id": "new", "evaluated_rows": 2}}
+        intact = deepcopy(result)
+        self.assertTrue(matches_fingerprint("rule.evaluate", result, saved))
+        self.assertTrue(matches_fingerprint("rule.evaluate", result, fingerprint(result)))
+        self.assertEqual(result, intact)
+        self.assertFalse(matches_fingerprint("metric.evaluate", result, saved))
+        for changed in (
+            {"counts": original["counts"] | {"pass": 0, "violate": 2}},
+            {"items": [original["items"][0] | {"object_ref": "R-43"}]},
+            {"receipt": result["receipt"] | {"source_version": 4}},
+            {"receipt": result["receipt"] | {"truncated": True}},
+            {"receipt": result["receipt"] | {"evaluated_rows": 1}},
+        ):
+            with self.subTest(changed=changed):
+                self.assertFalse(matches_fingerprint("rule.evaluate", result | changed, saved))
+        # Removing the new fields must never make a partial run look like a complete old run.
+        partial = original | {
+            "counts": original["counts"] | {"pass": 0},
+            "receipt": original["receipt"] | {"truncated": True},
+        }
+        live = partial | {"evaluated_rows": 1, "receipt": partial["receipt"] | {"evaluated_rows": 1}}
+        self.assertFalse(matches_fingerprint("rule.evaluate", live, fingerprint(partial)))
+
     def test_lost_key_never_silently_replaces_existing_conversation_key(self) -> None:
         import tempfile
         from pathlib import Path

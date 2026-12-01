@@ -49,6 +49,32 @@ def fingerprint(result: dict) -> str:
     return store.derived(stable)
 
 
+def matches_fingerprint(capability: str, result: dict, saved: str) -> bool:
+    if fingerprint(result) == saved:
+        return True
+    if capability != "rule.evaluate":
+        return False
+    # Earlier rule receipts evaluated every matched row, including when the
+    # input scan was capped. They recorded all four outcome counts but lacked
+    # the two explicit copies of evaluated_rows introduced for partial work.
+    receipt = result.get("receipt") or {}
+    evaluated = result.get("evaluated_rows")
+    counts = result.get("counts") or {}
+    if (
+        receipt.get("operation") != capability
+        or type(evaluated) is not int
+        or evaluated != receipt.get("evaluated_rows")
+        or evaluated != receipt.get("matched_rows")
+        or set(counts) != {"pass", "violate", "not_applicable", "needs_review"}
+        or any(type(count) is not int or count < 0 for count in counts.values())
+        or evaluated != sum(counts.values())
+    ):
+        return False
+    old = {key: value for key, value in result.items() if key != "evaluated_rows"}
+    old["receipt"] = {key: value for key, value in receipt.items() if key != "evaluated_rows"}
+    return fingerprint(old) == saved
+
+
 def save(conn: db.Connection, person: Principal, assistant: str, rid: str, step: dict, args: dict, result: dict) -> str:
     name = step["capability_id"]
     ident = store.identifier("Q")
@@ -168,5 +194,5 @@ def requery(person: Principal, cid: str, ident: str) -> dict:
             "receipt_id": ident,
             "as_of": db.now(),
             "summary": gateway.describe_result(item.id, result),
-            "changed": fingerprint(result) != row["result_hash"],
+            "changed": not matches_fingerprint(item.id, result, row["result_hash"]),
         }
