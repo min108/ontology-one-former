@@ -53,7 +53,8 @@ test('R6 manually build a scenario from proposition to fifth-step acceptance',as
  const memberContext=await browser.newContext({viewport:{width:1366,height:768},baseURL:process.env.E2E_BASE_URL});
  try{
   const username = unique('r12.gap');
-  await createUser(page, username, { name: username, role: 'analyst', org: 'hq' });
+  const memberName = '保证金核对经办人';
+  await createUser(page, username, { name: memberName, role: 'analyst', org: 'hq' });
   const member = await memberContext.newPage();
   await loginCredentials(member, username, initialPassword);
   const memberSession = await read(member, '/api/auth/session');
@@ -87,11 +88,14 @@ test('R6 manually build a scenario from proposition to fifth-step acceptance',as
   await expect(page.getByRole('heading', { name: c.r6_references, exact: true })).toBeVisible();
   const guideUrl = await page.getByRole('link', { name: c.r8_guide, exact: true }).getAttribute('href');
   async function invite(role) {
-    await page.locator('summary').filter({ hasText: c.r6_members }).click();
+    const members = page.locator('details').filter({ has: page.locator('summary').filter({ hasText: c.r6_members }) });
+    if (!(await members.evaluate((details) => details.open))) await members.locator('summary').click();
+    await expect(members).toHaveJSProperty('open', true);
     const person = page.getByRole('combobox', { name: c.r6_select_person, exact: true });
-    await person.click();
-    await person.fill(username);
-    await page.locator('.ant-select-item-option-content').filter({ hasText: username }).click();
+    await members.locator('.ant-select').filter({ has: person }).click();
+    await expect(person).toBeFocused();
+    await page.keyboard.insertText(memberName);
+    await page.locator('.ant-select-item-option-content').filter({ hasText: memberName }).click();
     await option(page, c.r6_my_role, role);
     await button(page, c.r6_invite).click();
     await commit(page, 'scenario.member_invite', () => button(page, c.r6_confirm_action).click());
