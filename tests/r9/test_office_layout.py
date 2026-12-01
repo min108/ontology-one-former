@@ -99,9 +99,7 @@ class OfficeLayout(unittest.TestCase):
             "md": "6303b5de17ae58d40138f6439ec745946d432ac6851e4e0128be054c4162506c",
         }
         source = current()
-        self.assertEqual(
-            {fmt: hashlib.sha256(editions.produce(source, fmt)).hexdigest() for fmt in expected}, expected
-        )
+        self.assertEqual({fmt: hashlib.sha256(editions.produce(source, fmt)).hexdigest() for fmt in expected}, expected)
         upgraded = source | {"_office_layout": 3}
         document = Document(io.BytesIO(editions.produce(upgraded, "docx")))
         for part in (document.element, document.sections[0].footer._element):
@@ -110,6 +108,23 @@ class OfficeLayout(unittest.TestCase):
             self.assertTrue(all(run.xpath('./w:lang[@w:eastAsia="zh-CN"]') for run in runs))
         for fmt in ("html", "xlsx", "md"):
             self.assertEqual(editions.produce(source, fmt), editions.produce(upgraded, fmt))
+
+    def test_layout_four_retains_text_and_marks_punctuation_without_changing_the_official_font(self) -> None:
+        source = current() | {"_office_layout": 3}
+        self.assertEqual(
+            hashlib.sha256(editions.produce(source, "docx")).hexdigest(),
+            "b72ff7b44f27ce42457e32b8721396cba056d1366de5cf8e48223a56be40c4f1",
+        )
+        value = "仅覆盖当前身份可读取的来源，统计范围固定在本次查询时点。"
+        source["blocks"][2]["text"] = value
+        word = Document(io.BytesIO(editions.produce(source | {"_office_layout": 4}, "docx")))
+        paragraph = next(p for p in word.paragraphs if p.text == value)
+        self.assertEqual(
+            [r.text for r in paragraph.runs], ["仅覆盖当前身份可读取的来源", "，", "统计范围固定在本次查询时点", "。"]
+        )
+        for run in paragraph.runs[1::2]:
+            self.assertTrue(run._element.xpath('./w:rPr/w:lang[@w:val="zh-CN" and @w:eastAsia="zh-CN"]'))
+            self.assertTrue(run._element.xpath('./w:rPr/w:rFonts[@w:eastAsia="仿宋_GB2312"]'))
 
     def test_office_rows_have_same_version_appendix_and_figure_labels(self) -> None:
         source = current()
