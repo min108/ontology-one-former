@@ -214,6 +214,14 @@ class SceneAssignees(unittest.TestCase):
 
         self.assertEqual(scene_save("analyst", self.peer).status_code, 403)
         self.assertEqual(scene_save("owner", self.finance).status_code, 422)
+        # The raw legacy editor also accepts stable account references. A conflicting name
+        # cannot switch the assignment, and an ineligible account cannot create a phantom success.
+        for aliases in (
+            {"owner_user_id": self.finance},
+            {"owner_user_id": self.peer, "owner": self.site.owner.username},
+        ):
+            denied_alias = self.owner.patch(f"/api/tasks/{tid}/workspace", json={"version": old["version"], **aliases})
+            self.assertEqual(denied_alias.status_code, 422)
         # Existing clients echo the old display name while changing unrelated notes.
         self.site.fixture.receipt(
             self.owner.patch(

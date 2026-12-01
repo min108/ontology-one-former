@@ -128,19 +128,29 @@ def task_assignees(conn: db.Connection, person: Principal, scenario_id: str) -> 
     ]
 
 
-def task_recipient(conn: db.Connection, person: Principal, scenario_id: str, value: str) -> dict:
+def task_recipient(
+    conn: db.Connection, person: Principal, scenario_id: str, legacy_owner: str = "", *, account_id: str | None = None
+) -> dict:
     _, scope = scoped(conn, person, scenario_id, lock=True)
     if not can_edit_tasks(person, scope):
         raise ApiError("PERMISSION_DENIED")
     # A canonical account id is authoritative. A legacy name may identify exactly one active member.
     people = active_members(conn, person, scenario_id)
-    exact = [m for m in people if m["id"] == value]
-    matches = exact or [m for m in people if value in {m["display_name"], m["username"], m["label"]}]
+    reference = legacy_owner if account_id is None else account_id
+    matches = [m for m in people if m["id"] == reference]
+    if account_id is None and not matches:
+        matches = [m for m in people if legacy_owner in {m["display_name"], m["username"], m["label"]}]
     if not matches:
         raise ApiError("NOT_SCENARIO_MEMBER", "请选择本场景的负责人或共建人。")
     if len(matches) != 1:
         raise ApiError("VALIDATION_FAILED", "有同名成员，请从本场景的办理人名单中选择。")
     selected = matches[0]
+    if (
+        account_id is not None
+        and legacy_owner
+        and legacy_owner not in (selected["id"], selected["username"], selected["display_name"], selected["label"])
+    ):
+        raise ApiError("VALIDATION_FAILED", "办理人姓名和选定的成员不一致，请重新选择。")
     # The legacy task editor may already hold a read snapshot. Lock the *current*
     # membership before persisting the assignment, just as the consultation sender does.
     role = conn.execute(
