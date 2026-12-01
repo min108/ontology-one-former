@@ -78,7 +78,9 @@ export function EffectComparison({ result }: { result: Effect }) {
       <p>{c.r12_effect_notice}</p>
       {result.review && (
         <p>
-          {result.review.role === 'independent' ? terms.effectReview.independent : terms.effectReview.implementation}
+          {result.review.role === 'independent'
+            ? terms.effectReview.independent
+            : terms.effectReview.implementation}
         </p>
       )}
     </section>

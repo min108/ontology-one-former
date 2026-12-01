@@ -54,6 +54,20 @@ class EffectComparison(unittest.TestCase):
         self.assertFalse(effect_scoring.correct_number(201001, amount, "元"))
         self.assertFalse(effect_scoring.correct_number(20, amount, ""))
 
+    def test_business_threshold_count_uses_the_signed_applicability_label(self) -> None:
+        cases, _, _ = effect_scoring.checked_cases(effect.PACK)
+        q = next(q for q in cases if q["id"] == "effect-compute-006")
+        value = q["expected"]["numbers"][0]["value"]
+
+        def scored(label: str, result: str | int) -> list[bool]:
+            return effect_scoring.score(q, {"completed": True, "facts": [{"label": label, "value": result}]}, {})[
+                "numbers"
+            ]
+
+        self.assertEqual(scored("满足适用条件（合同金额大于或等于审批金额）", value), [True])
+        self.assertEqual(scored("原表总数", value), [False])
+        self.assertEqual(scored("满足适用条件", int(value) + 1), [False])
+
     def test_numbers_in_cited_prose_remain_attached_to_the_right_clause(self) -> None:
         cases, _, _ = effect_scoring.checked_cases(effect.PACK)
         q = next(q for q in cases if q["id"] == "effect-basis-005")

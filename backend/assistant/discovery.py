@@ -2,9 +2,10 @@
 
 import re
 from contextlib import closing
+from difflib import SequenceMatcher
 
 from backend import db
-from backend.assistant.models import Plan
+from backend.assistant.models import Plan, ToolRequest
 from backend.capabilities.registry import Capability
 from backend.core.errors import ApiError
 from backend.kernel import bindings
@@ -14,6 +15,8 @@ from backend.security import visibility
 def record_fields(conn: db.Connection, scope: visibility.Scope, ident: str) -> dict:
     entity = visibility.visible_entity(conn, ident, scope=scope)
     record = {key: entity[key] for key in ("id", "kind", "title", "version")}
+    if entity["kind"] == "knowledge":
+        record["summary"] = (entity.get("summary") or "")[:480]
     if entity["kind"] not in {"object_type", "rule", "metric"}:
         return record
     target = ident
@@ -30,6 +33,7 @@ def record_fields(conn: db.Connection, scope: visibility.Scope, ident: str) -> d
             record["object"] = {
                 "id": obj["id"],
                 "title": obj["title"],
+                "version": obj["version"],
                 "properties": [
                     {key: item[key] for key in ("key", "name", "datatype", "unit") if key in item}
                     for item in list(fields.values())[:100]
@@ -49,7 +53,7 @@ def words(text: str) -> set[str]:
 
 
 def shortlist(question: str) -> list[dict]:
-    """Match published names in the local name index. Hidden citation text never enters this lookup."""
+    """Match published names and authorized knowledge summaries, without indexing adjacent source text."""
     query = question.strip()[:500]
     tokens = words(query)
     if not tokens:
@@ -74,13 +78,91 @@ def shortlist(question: str) -> list[dict]:
                 continue
             score = (3 if name in query.casefold() else 0) + overlap / max(len(parts), 1) + min(overlap, 8) / 4
             ranked.append((score, row["relevance"], row["id"], row["kind"]))
+        # Only the published card's own visible summary participates in clause discovery. The mixed full-text
+        # body also includes quotations whose original may have narrower access than the published card.
+        # A fixed query budget bounds parameter count even for a pasted paragraph.
+        terms = sorted(tokens)[:48]
+        relevance = " + ".join("IF(LOCATE(?, LEFT(e.summary, 480)) > 0, 1, 0)" for _ in terms)
+        summaries = conn.execute(
+            f"SELECT e.id,({relevance}) AS hits FROM entities e WHERE e.kind='knowledge' AND {where} "
+            "AND e.status='published' HAVING hits>=3 ORDER BY hits DESC,e.id LIMIT 4",
+            (*terms, *params),
+        ).fetchall()
         ranked.sort(key=lambda entry: (-entry[0], -entry[1], entry[2]))
         # Give an applicable calculation and an applicable source a place even in a crowded name search.
         heads = [
             next((r for r in ranked if r[3] == kind), None) for kind in ("object_type", "metric", "rule", "knowledge")
         ]
-        ids = list(dict.fromkeys(r[2] for r in [*ranked[:4], *heads, *ranked] if r))[:8]
-        return [record_fields(conn, scope, ident) for ident in ids]
+        ordered = [r[2] for r in [*ranked[:4], *heads] if r]
+        ordered.extend(row["id"] for row in summaries[:2])
+        ordered.extend(r[2] for r in ranked)
+        ids = list(dict.fromkeys(ordered))[:10]
+        records = [record_fields(conn, scope, ident) for ident in ids]
+        # A metric can name a payment ledger even when the ledger uses another local term for payment.
+        for record in records.copy():
+            obj = record.get("object")
+            if obj and obj["id"] not in ids:
+                records.append(
+                    {**{key: obj[key] for key in ("id", "title", "version")}, "kind": "object_type", "object": obj}
+                )
+                ids.append(obj["id"])
+        return records
+
+
+def reference_plan(question: str, plan: Plan, records: list[dict], directory: list[Capability]) -> Plan:
+    """For an explicit document question, read its signed source even if the model guessed a lookup ID."""
+    reference = {"semantic.search", "semantic.describe", "evidence.trace"}
+    canonical = {t.id.replace(".", "_", 1): t.id for t in directory}
+    if (
+        "evidence.trace" not in canonical.values()
+        or not plan.steps
+        or any(canonical.get(s.capability, s.capability) not in reference for s in plan.steps)
+        or any(
+            set(s.arguments)
+            & {
+                "as_of",
+                "tenant_id",
+                "receipt_id",
+                "relation_id",
+                "source_page",
+                "source_version",
+                "anchor_id",
+                "chunk_id",
+            }
+            for s in plan.steps
+        )
+        or re.search(
+            r"回看|旧版|历史版本|当时有效|截至|生效时|[年月日].{0,3}(?:生效|有效|适用)|只[要需看]|检索|搜索|请列出.{0,6}(?:资料|文件)",
+            question,
+        )
+        or not re.search(r"如何|怎样|怎么|什么|哪些|哪种|能否|谁|是否|哪[个位项]|[?？]", question)
+    ):
+        return plan
+    matched = []
+    for row in records:
+        if row["kind"] != "knowledge":
+            continue
+        name = re.sub(r"^【[^】]{1,16}】", "", row["title"]).casefold()
+        if not name:
+            continue
+        exact = name in question.casefold()
+        common = SequenceMatcher(None, name, question.casefold(), autojunk=False).find_longest_match().size
+        if exact or (common >= 5 and common / len(name) >= 0.5):
+            matched.append((exact, common, row["id"]))
+    if not matched:
+        return plan
+    # Abbreviated references must identify a single document. Preserve every explicitly named document.
+    exact_ids = [v[2] for v in matched if v[0]]
+    ids = exact_ids or ([matched[0][2]] if len(matched) == 1 else [])
+    if not 1 <= len(ids) <= 4:
+        return plan
+    steps = [ToolRequest(capability="evidence.trace", arguments={"entity_id": ident}) for ident in ids]
+    other = {r["id"] for r in records} - set(ids)
+    # A second real target can contribute its own approved definition to a multi-part question.
+    steps.extend(
+        s for s in plan.steps if isinstance(s.arguments.get("entity_id"), str) and s.arguments["entity_id"] in other
+    )
+    return plan.model_copy(update={"steps": steps[:4]})
 
 
 def bind_reads(plan: Plan, candidates: list[dict], directory: list[Capability]) -> Plan:

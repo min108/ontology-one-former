@@ -1,0 +1,126 @@
+{
+  "model": "deepseek-flash",
+  "source_commit": "f84e13f4287ee4cab390a298b18c18c9b1c2df72",
+  "fixture": "虚构柜台交接，使用隔离数据库及两个签入岗位。",
+  "passed": true,
+  "scenario": "SCN-cd6b2c0359760809fb80",
+  "proposition": "柜台交接双方要能从登记的一份回单追溯双方签收的原件。",
+  "checkpoints": [
+    {
+      "step": 1,
+      "run": "daf04aeb68714707651a2e41e78e086c4c4a1f80a1ca8edbd013ebdf6d154b99",
+      "status": "completed",
+      "capabilities": [
+        "scenario.guide"
+      ],
+      "commercial_calls": 1,
+      "origin": "harness",
+      "error": null
+    },
+    {
+      "step": 2,
+      "run": "6be095894b60b5193bec6c6d2bbaec775756f81fed75bed5ed4fc7d737162b03",
+      "status": "completed",
+      "capabilities": [
+        "scenario.guide"
+      ],
+      "commercial_calls": 1,
+      "origin": "harness",
+      "error": null
+    },
+    {
+      "step": 3,
+      "run": "6b9a0b116d6364338c8c2eae001bbd31c180e1cf693624b40f92063401d77350",
+      "status": "completed",
+      "capabilities": [
+        "scenario.guide"
+      ],
+      "commercial_calls": 1,
+      "origin": "harness",
+      "error": null
+    },
+    {
+      "step": 4,
+      "run": "ebe2c0e28d9cdc1246c8b17dc71c3c19157256915c6b0b20d1a9b00f70a97994",
+      "status": "completed",
+      "capabilities": [
+        "scenario.guide"
+      ],
+      "commercial_calls": 1,
+      "origin": "harness",
+      "error": null
+    },
+    {
+      "step": 5,
+      "run": "493a92f3c3a0c1d695e5a1d966a8a890e5f0aa8f86e34e633cad0100d8718cca",
+      "status": "completed",
+      "capabilities": [
+        "scenario.guide"
+      ],
+      "commercial_calls": 1,
+      "origin": "harness",
+      "error": null
+    }
+  ],
+  "basis": {
+    "material_id": "material_213c7ab4752544c9",
+    "source_version": "source_edecd6dd22f9429f9af2",
+    "anchor_id": "anchor_6e86dc21994a4d24b70b",
+    "quote": "柜台每收到一张双方签收的纸质交接回单，逐份登记；签收登记的单位为份。"
+  },
+  "source_sha256": "3f7555802a696aa588c61219164717f3edcd133d403013754937022b65881853",
+  "asset": {
+    "id": "DATA-USER-edc221b48a",
+    "version": 4,
+    "status": "published"
+  },
+  "question": {
+    "id": "CQ-c73bcd9e06921df9e731692d6e22",
+    "result": {
+      "id": "CQ-c73bcd9e06921df9e731692d6e22",
+      "actual": 1,
+      "expected": "1",
+      "result": "pass",
+      "at": "2026-12-01T07:27:25.902166+00:00",
+      "receipt_id": "QRY-66e3caa0384f4bebb323bf8e3ec46804"
+    }
+  },
+  "acceptance": "passed",
+  "gates": [
+    {
+      "key": "step",
+      "label": "已经进入第五步",
+      "passed": true
+    },
+    {
+      "key": "questions",
+      "label": "有实测通过的必答问题",
+      "passed": true
+    },
+    {
+      "key": "trial",
+      "label": "已留存试跑与一致性验收",
+      "passed": true
+    },
+    {
+      "key": "requirements",
+      "label": "核心要素已有依据",
+      "passed": true
+    },
+    {
+      "key": "open",
+      "label": "待确认与阻断事项已处理",
+      "passed": true
+    }
+  ],
+  "release": {
+    "id": "RLS-B0D2B438",
+    "status": "published",
+    "version": "1.0.0"
+  },
+  "lifecycle": "online",
+  "users": {
+    "author": "40ec0fccabe141558195562a07ec03f0",
+    "reviewer": "826bf2594b914d72afda2c47ff20fcb0"
+  }
+}

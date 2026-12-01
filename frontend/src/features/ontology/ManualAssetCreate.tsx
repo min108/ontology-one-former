@@ -10,7 +10,11 @@ import styles from '../build/Build.module.css';
 const copy = terms.labels;
 const newKinds = ['term', 'object_type', 'link_type', 'metric', 'process', 'position', 'party'] as const;
 const manualKinds = ['data', 'rule', 'knowledge', 'skill', ...newKinds] as const;
-export function ManualAssetCreate({ kind, catalog = false, scenario }: {
+export function ManualAssetCreate({
+  kind,
+  catalog = false,
+  scenario,
+}: {
   kind: string;
   catalog?: boolean;
   scenario?: NonNullable<ElementCreate['scenario']>;

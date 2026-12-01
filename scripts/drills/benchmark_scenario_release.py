@@ -153,6 +153,7 @@ def rehearse(site: Site, evidence: dict, output: Path) -> None:
         evidence["users"]["author"] != evidence["users"]["reviewer"]
         and after["lifecycle"] == "online"
         and published["status"] == "published"
+        and published["version"] == "1.0.0"
     )
     evidence["passed"] = True
 

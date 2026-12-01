@@ -153,10 +153,11 @@ class HarnessRuntime:
         elif assistant == "analyst" and any(t.id == "semantic.search" for t in tools):
             context["matching_records"] = await asyncio.to_thread(discovery.shortlist, content["text"])
             system += (
-                "matching_records 是当前机构已发布、本人可读且名称与问题相近的档案。每个编号来自实际目录。"
+                "matching_records 是当前机构已发布、本人可读且名称或已发布摘要与问题相关的档案。每个编号来自实际目录。"
                 "所问对象明确时，直接使用匹配档案的编号和字段执行核对或汇总；字段用 key。"
                 "问制度、访谈、工作底稿的具体做法，用相应知识档案的 evidence.trace 取得已审核的原文段落。"
-                "问笔数和金额时，以对象执行 object.aggregate 或以适用指标执行 metric.evaluate。"
+                "问几笔、几份时，对业务对象按行做 count，不用金额指标。对象可能采用当地的别称，可按字段辨认。"
+                "问合计金额时根据正式字段执行 object.aggregate 或 metric.evaluate，取得实际计算回执。"
                 "问违反规则、达到适用条件或缺少材料时用适用的 rule.evaluate，as_of 取问题要求核对的日期。"
                 "已发布规则自身负责判断条件、例外和缺失值。核对全表时 where 留空，日期放在 as_of；"
                 "仅用户点名另取某批、某单位或某记录时，才另填 where，否则会漏掉待核实业务。"
@@ -187,6 +188,7 @@ class HarnessRuntime:
                 if scene:
                     plan = planning.scope_scene(plan, tools, scene)
                 if "matching_records" in context:
+                    plan = discovery.reference_plan(content["text"], plan, context["matching_records"], tools)
                     plan = await asyncio.to_thread(discovery.bind_reads, plan, context["matching_records"], tools)
                 return planning.validate_reads(plan, tools, defaults, record), "harness", planning.usage(attempts)
             except HTTPException as error:

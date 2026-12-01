@@ -6,7 +6,12 @@ import { useRead } from '../ontology/objects/model';
 import { EffectComparison, type Effect } from '../showcase/EffectComparison';
 
 const c = terms.labels;
-const categories = { qa: c.r9_qa, analysis: c.r9_analysis_event, check_run: c.r9_check_run, artifact: c.r9_artifact };
+const categories = {
+  qa: c.r9_qa,
+  analysis: c.r9_analysis_event,
+  check_run: c.r9_check_run,
+  artifact: c.r9_artifact,
+};
 type Ledger = { counts: Partial<Record<keyof typeof categories, number>>; effect: Effect | null };
 
 export default function ValueLedger() {
@@ -25,9 +30,14 @@ export default function ValueLedger() {
               rowKey="id"
               pagination={false}
               dataSource={(Object.keys(categories) as Array<keyof typeof categories>).map((id) => ({
-                id, title: categories[id], count: data.counts[id] ?? 0,
+                id,
+                title: categories[id],
+                count: data.counts[id] ?? 0,
               }))}
-              columns={[{ title: c.r9_type, dataIndex: 'title' }, { title: terms.valueLedger.count, dataIndex: 'count' }]}
+              columns={[
+                { title: c.r9_type, dataIndex: 'title' },
+                { title: terms.valueLedger.count, dataIndex: 'count' },
+              ]}
             />
             <Link to="/apply/events">{terms.valueLedger.events}</Link>
           </section>

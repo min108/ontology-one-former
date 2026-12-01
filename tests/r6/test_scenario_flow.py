@@ -127,6 +127,55 @@ class ScenarioFlow(unittest.TestCase):
         )
         self.assertEqual(stale.status_code, 409)
 
+    def test_draft_and_scenario_membership_share_one_write(self) -> None:
+        from contextlib import closing
+
+        from backend import db
+        from backend.security.context import use_context
+
+        owner = self.login("b1.modeler")
+        outsider = self.login("b1.nonowner")
+        contributor = self.login("b1.analyst")
+        scene = self.business(owner, "scenario.propose", {"title": "回单签收", "proposition": "核对签收原件"})["data"][
+            "scenario_id"
+        ]
+
+        def dossier() -> dict:
+            return self.business(owner, "scenario.get", {"scenario_id": scene})["data"]
+
+        self.business(
+            owner,
+            "scenario.member_invite",
+            {
+                "scenario_id": scene,
+                "version": dossier()["state_version"],
+                "user_id": self.identity(contributor).user_id,
+                "role": "contributor",
+            },
+        )
+        state = dossier()
+        path = "/api/v2/capabilities/element.create_draft:invoke"
+        body = {
+            "kind": "data",
+            "title": "场景内签收登记",
+            "scenario": {"scenario_id": scene, "version": state["state_version"]},
+        }
+        self.assertIn(outsider.post(path, json=body).status_code, {403, 404})
+        self.assertEqual(contributor.post(path, json=body).status_code, 403)
+        saved = self.receipt(owner.post(path, json=body))["data"]["entity"]
+        self.assertEqual(saved["_meta"]["module_id"], state["module_id"])
+        self.assertEqual(owner.post(path, json=body).status_code, 409)
+        after = dossier()
+        self.assertEqual(after["state_version"], state["state_version"] + 1)
+        self.assertEqual([r["id"] for r in after["refs"] if r["title"] == body["title"]], [saved["id"]])
+        with use_context(self.identity(owner)), closing(db.connect()) as conn:
+            self.assertEqual(
+                conn.execute("SELECT COUNT(*) FROM entities WHERE title=?", (body["title"],)).fetchone()[0], 1
+            )
+        generic = self.receipt(owner.post(path, json={"kind": "data", "title": "常规签收登记"}))["data"]["entity"]
+        self.assertNotEqual(generic["_meta"]["module_id"], state["module_id"])
+        self.assertEqual(dossier()["state_version"], after["state_version"])
+
     def test_historical_project_keeps_its_tasks_and_submitted_work_has_one_inbox(self) -> None:
         import json
         from contextlib import closing

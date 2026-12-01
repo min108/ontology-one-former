@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, patch
 from fastapi import HTTPException
 
 from backend import skill_harness
-from backend.assistant import planning, runtime
+from backend.assistant import discovery, planning, runtime
 from backend.assistant.models import Plan
 from backend.capabilities.object_models import Condition, ObjectAggregate
 from backend.capabilities.semantic import DescribeInput
@@ -66,6 +66,23 @@ class AnalyticalPlan(unittest.TestCase):
         self.assertEqual(outcome.steps[0].arguments["where"], filters)
         with self.assertRaises(planning.PlanIssue):
             planning.validate_reads(Plan(reply=" "), self.tools, defaults)
+
+    def test_named_source_replaces_only_lookup_steps_and_preserves_historical_or_specialized_reads(self) -> None:
+        trace = SimpleNamespace(id="evidence.trace")
+        tools = [*self.tools, trace, SimpleNamespace(id="semantic.search")]
+        record = {"kind": "knowledge", "id": "DOC-7", "title": "【演示】货物签收办法"}
+        search = Plan.model_validate({"steps": [{"capability": "semantic.search", "arguments": {"q": "货物"}}]})
+        question = "货物签收办法规定谁签收？"
+        got = discovery.reference_plan(question, search, [record], tools)
+        self.assertEqual([(s.capability, s.arguments) for s in got.steps], [("evidence.trace", {"entity_id": "DOC-7"})])
+        for different in ["检索货物签收办法", "回看货物签收办法，旧版怎样签收？", "另一份规范由谁签收？"]:
+            self.assertEqual(discovery.reference_plan(different, search, [record], tools), search)
+        historical = Plan.model_validate(
+            {"steps": [{"capability": "semantic.describe", "arguments": {"entity_id": "DOC-7", "as_of": "2020-01-01"}}]}
+        )
+        self.assertEqual(discovery.reference_plan(question, historical, [record], tools), historical)
+        calc = Plan.model_validate({"steps": [{"capability": "object.aggregate", "arguments": self.args}]})
+        self.assertEqual(discovery.reference_plan(question, calc, [record], tools), calc)
 
     def test_only_unique_current_field_labels_are_resolved(self) -> None:
         properties = [
