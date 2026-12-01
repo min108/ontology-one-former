@@ -1,5 +1,5 @@
 import { ManualAssetCreate } from '../../ontology/ManualAssetCreate';
-import { AutoComplete, Button, Input, Select } from 'antd';
+import { Button, Input, Select } from 'antd';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { GuideAnswer, type GuideQuestion } from './GuideAnswer';
