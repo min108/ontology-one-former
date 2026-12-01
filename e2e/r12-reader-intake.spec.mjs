@@ -92,7 +92,10 @@ test("R12 reader intake from file to personal receipt and the institution constr
     await expect(receipts).toContainText(title);
     await expect(receipts.getByRole("link")).toHaveCount(0);
     await shot(page, "material-receipt");
-    await page.goto("/ontology/catalog");
+    await page.getByRole("link", { name: c.r4bl_browse, exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: c.r2_catalog_title, exact: true }),
+    ).toBeVisible();
     const transfer = await page.evaluateHandle(() => {
       const drag = new DataTransfer();
       drag.items.add(
@@ -102,6 +105,10 @@ test("R12 reader intake from file to personal receipt and the institution constr
       );
       return drag;
     });
+    await page.dispatchEvent("body", "dragenter", { dataTransfer: transfer });
+    await expect(
+      page.getByRole("heading", { name: c.drop_title, exact: true }),
+    ).toBeVisible();
     await page.dispatchEvent("body", "drop", { dataTransfer: transfer });
     await expect(form.getByText("暂存清单.txt", { exact: true })).toBeVisible();
     await expect(page).toHaveURL(
