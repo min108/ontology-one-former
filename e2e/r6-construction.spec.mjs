@@ -102,6 +102,8 @@ test('R6 manually build a scenario from proposition to fifth-step acceptance',as
     basisGap = gap(member, basisQuestion);
   await expect(ruleGap).toBeVisible();
   await expect(button(ruleGap, c.r4a1_legacy_create)).toHaveCount(0);
+  await ruleGap.scrollIntoViewIfNeeded();
+  await capture(member, 'scenario-gap-contributor');
   await invite(c.r6_builder);
   await member.reload();
   await basisGap.getByRole('combobox', { name: c.r8_gap_status, exact: true }).click();
@@ -139,6 +141,7 @@ test('R6 manually build a scenario from proposition to fifth-step acceptance',as
   await expect(ruleGap.getByText(ruleTitle, { exact: true })).toBeVisible();
   await expect(ruleGap.getByRole('textbox', { name: c.r8_linked, exact: true })).toHaveValue(ruleId);
   await expect(basisGap.getByText(basisTitle, { exact: true })).toBeVisible();
+  await ruleGap.scrollIntoViewIfNeeded();
   await capture(member, 'scenario-gap-draft');
   await page.reload();
   await page.getByRole('link', { name: c.r8_guide, exact: true }).click();
