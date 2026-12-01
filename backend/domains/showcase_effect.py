@@ -28,6 +28,8 @@ def publication(report: dict) -> dict | None:
     }
     if "retained_sources" in report:
         result["retained_sources"] = report["retained_sources"]
+    if "basis_policy_sha256" in report:
+        result["basis_policy_sha256"] = report["basis_policy_sha256"]
     metrics = report["metrics"]
     if any(group.get("all", {}).get("questions") != 40 for group in metrics.values()):
         return None
@@ -88,6 +90,11 @@ def read(pack: Path = PACK, registered: Path = ROOT / "data/effect/latest.json")
                 from backend.demo_blueprints import RETAINED_MATERIALS
 
                 if result["retained_sources"] != {file: digest for _, file, digest in RETAINED_MATERIALS.values()}:
+                    continue
+            if "basis_policy_sha256" in result:
+                from backend.agent.effect_basis import POLICY
+
+                if result["basis_policy_sha256"] != file_hash(pack / POLICY):
                     continue
             if not all(
                 type(result[a].get("answered")) is int

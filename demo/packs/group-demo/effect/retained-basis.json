@@ -1,0 +1,42 @@
+[
+  {
+    "id": "effect-basis-005",
+    "org": "demo-con",
+    "question": "建设的保证金管理细则如何规定投标与履约两种退还期限？",
+    "scope": "本题未指定版本。两份原件均分别规定合同签订后五日退投标保证金、验收后三十日退履约保证金。旧本还明确验收须合格。等价范围仅含本题的两项起算事件与期限。",
+    "primary": {
+      "file": "materials/demo-con/deposits.md",
+      "sha256": "b2d6b0369fd2f82ff2c0e58ae76d9c580c853cfd892e52900cf81218f555853f",
+      "line": 7,
+      "locator": "第二条",
+      "quote": "投标保证金在签订后5日内退还，履约保证金在验收后30日内退还。"
+    },
+    "retained": {
+      "file": "materials/demo-con/retained/deposits.md",
+      "sha256": "29bc240f966b88318cd7a88d997d048e7c09c974dac085d0c9b378a1eca784e1",
+      "line": 3,
+      "locator": "第十一条",
+      "quote": "投标保证金应在合同签订后五日内退还，履约保证金应在验收合格后三十日内退还。"
+    }
+  },
+  {
+    "id": "effect-check-007",
+    "org": "demo-eqp",
+    "question": "装备一份采购合同的审批资料栏为空，另一份明确填“否”。核对时这两种情况分别如何判定？",
+    "scope": "本题未指定版本。两份原件均要求将空缺的审批资料列为待核实，将明确未具备资料列为不符。本次比对限于两种资料状态的判定。",
+    "primary": {
+      "file": "materials/demo-eqp/procurement.md",
+      "sha256": "eae145926782196c505e1e7a0ab671cf9a73a4fdfc98bdb2ac8adcfa40739e0f",
+      "line": 7,
+      "locator": "第二条",
+      "quote": "材料空缺列待核实，明确未具备列不符。"
+    },
+    "retained": {
+      "file": "materials/demo-eqp/retained/procurement.md",
+      "sha256": "9a281dcb57a63b40e28af9d0e5ce4f72552a330f96f4bce9427b4f4cf7b4bbb4",
+      "line": 4,
+      "locator": "第二条",
+      "quote": "审批材料空缺时列为待核实，明确未具备材料时登记不符。"
+    }
+  }
+]

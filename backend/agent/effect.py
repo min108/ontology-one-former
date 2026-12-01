@@ -12,6 +12,7 @@ from pathlib import Path
 from statistics import median
 from time import monotonic
 
+from backend.agent import effect_basis
 from backend.agent import effect_scoring as scoring
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -163,6 +164,7 @@ def run(runtime: str, configs: list[str], output: Path, selected: str | None = N
         "pack_sha256": scoring.checksum(PACK / "manifest.json"),
         "retained_sources": scoring.retained_sources(PACK),
         "questions_sha256": scoring.checksum(PACK / "effect/questions.yaml"),
+        "basis_policy_sha256": scoring.checksum(PACK / effect_basis.POLICY),
         "notice": NOTICE,
         "cases": [],
     }

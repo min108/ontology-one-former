@@ -9,6 +9,7 @@ from collections import Counter
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+from backend.agent import effect_basis
 from backend.agent.scoring import require
 from backend.demo_blueprints import RETAINED_MATERIALS
 
@@ -41,7 +42,7 @@ def retained_sources(root: Path) -> dict[str, str]:
     return sources
 
 
-def checked_cases(root: Path) -> tuple[list[dict], dict, dict]:
+def checked_cases(root: Path, *, use_retained_basis: bool = True) -> tuple[list[dict], dict, dict]:
     manifest = load_json(root / "manifest.json")
     facts = load_json(root / "expected/ledger-facts.json")
     questions = load_json(root / "effect/questions.yaml")
@@ -80,6 +81,8 @@ def checked_cases(root: Path) -> tuple[list[dict], dict, dict]:
                 rows = list(csv.DictReader(io.StringIO((root / spec["file"]).read_text(encoding="utf-8"))))
                 value = len(rows) if spec["method"] == "rows" else sum(Decimal(r[spec["column"]]) for r in rows)
             require(numeric(value) == numeric(n["value"]), "independent expected value differs")
+    if use_retained_basis:
+        effect_basis.bind(root, questions, manifest)
     return questions, manual["steps"], manifest
 
 
@@ -172,6 +175,8 @@ def score(question: dict, answer: dict, receipts: dict) -> dict:
         for r in located
         for f in r["files"]
     )
+    if not basis_hit:
+        basis_hit = any(effect_basis.matches(question, receipt) for receipt in located)
     grounding = bool(citations and len(located) == len(citations) and basis_hit)
     supported_numbers = {numeric(v.group()) for v in NUMBER.finditer(supported)} | {
         numeric(n["value"]) for n in expected["numbers"]

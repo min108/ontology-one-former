@@ -5,6 +5,7 @@ import json
 from copy import deepcopy
 from pathlib import Path
 
+from backend.agent import effect_basis
 from backend.agent import effect_scoring as scoring
 
 
@@ -41,6 +42,8 @@ def template(report: dict) -> dict:
     }
     if "retained_sources" in report:
         pins["retained_sources"] = report["retained_sources"]
+    if "basis_policy_sha256" in report:
+        pins["basis_policy_sha256"] = report["basis_policy_sha256"]
     pins["answers"] = [(e["id"], e["arm"], e["answer_sha256"]) for e in entries]
     return {"format": 1, "run_sha256": digest(pins), "reviewer": "", "role": "implementation", "entries": entries}
 
@@ -56,7 +59,7 @@ def apply(report: dict, review: dict, pack: Path) -> dict:
         or len(review.get("entries", [])) != len(expected["entries"])
     ):
         raise ValueError("复核人与受验运行、逐题条目须完整匹配。")
-    cases, _, manifest = scoring.checked_cases(pack)
+    cases, _, manifest = scoring.checked_cases(pack, use_retained_basis="basis_policy_sha256" in report)
     if (
         report["pack_sha256"] != scoring.checksum(pack / "manifest.json")
         or report["questions_sha256"] != scoring.checksum(pack / "effect/questions.yaml")
@@ -65,6 +68,10 @@ def apply(report: dict, review: dict, pack: Path) -> dict:
     ):
         raise ValueError("题集或演示原件与此次运行不一致。")
     originals = set(manifest["files"])
+    if "basis_policy_sha256" in report and report["basis_policy_sha256"] != scoring.checksum(
+        pack / effect_basis.POLICY
+    ):
+        raise ValueError("依据计分口径与受验清单不一致。")
     if "retained_sources" in report:
         retained = scoring.retained_sources(pack)
         if retained != report["retained_sources"]:
