@@ -29,6 +29,28 @@ class EffectComparison(unittest.TestCase):
             with self.assertRaises(ValueError):
                 raw.table(path, [])
 
+    def test_retained_editions_are_available_as_their_original_bytes(self) -> None:
+        from backend.demo_blueprints import RETAINED_MATERIALS
+
+        for org, (title, file, digest) in RETAINED_MATERIALS.items():
+            raw = RawSources(effect.PACK, "demo-" + org)
+            self.assertEqual(raw.sources[file], {"title": "【演示】" + title, "sha256": digest})
+            quote = (effect.PACK / file).read_text(encoding="utf-8").splitlines()[3]
+            self.assertEqual(raw.search(quote[:20], file)["hits"][0]["text"], quote)
+            other_org = "con" if org == "eqp" else "eqp"
+            self.assertNotIn(file, RawSources(effect.PACK, "demo-" + other_org).sources)
+
+    def test_display_converts_only_explicitly_requested_currency_units(self) -> None:
+        from backend.assistant.answers import money_display, requested_money_unit
+
+        self.assertEqual(requested_money_unit({"text": "按原表的万元口径，签约金额合计多少万元？"}), "万元")
+        self.assertEqual(
+            money_display({"value": "14246546.80", "unit": "元"}, "万元"), "1424.65468万元（原回执 14246546.80元）"
+        )
+        self.assertEqual(money_display({"value": "0.10", "unit": "万元"}, "元"), "1000元（原回执 0.10万元）")
+        self.assertIsNone(requested_money_unit({"text": "达到二十万元门槛的有几份？"}))
+        self.assertEqual(money_display({"value": 10, "unit": "份"}, "元"), "10份")
+
     def test_arm_labels_tabular_units_and_unlocatable_citations(self) -> None:
         cases, _, _ = effect_scoring.checked_cases(effect.PACK)
         deposit = next(q for q in cases if q["id"] == "effect-check-006")

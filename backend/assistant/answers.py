@@ -1,6 +1,7 @@
 """Five-part analyst answers use the same current grants as every visible source receipt."""
 
 import re
+from decimal import Decimal, InvalidOperation
 
 from backend import db
 from backend.assistant import analysis
@@ -20,7 +21,31 @@ def asks_for_scope(message: dict) -> bool:
     )
 
 
-def for_run(receipts: list[dict], *, include_rule_scope: bool = False) -> dict:
+def requested_money_unit(message: dict) -> str | None:
+    text = message.get("text") or ""
+    units = set(re.findall(r"(?:多少|换算为|换算成|折合|折算为|以|单位为|按)\s*(万元|元)(?:人民币)?", text))
+    return units.pop() if len(units) == 1 else None
+
+
+def money_display(fact: dict, requested: str | None) -> str:
+    value, unit = fact["value"], fact.get("unit", "")
+    original = f"{value}{unit}"
+    if (unit, requested) not in {("元", "万元"), ("万元", "元")}:
+        return original
+    try:
+        number = Decimal(str(value))
+    except InvalidOperation:
+        return original
+    if not number.is_finite() or abs(number.adjusted()) > 100:
+        return original
+    sign, digits, exponent = number.as_tuple()
+    converted = format(Decimal((sign, digits, exponent + (-4 if unit == "元" else 4))), "f")
+    if "." in converted:
+        converted = converted.rstrip("0").rstrip(".")
+    return f"{converted}{requested}（原回执 {original}）"
+
+
+def for_run(receipts: list[dict], *, include_rule_scope: bool = False, money_unit: str | None = None) -> dict:
     available = [r for r in receipts if r.get("status") != "unavailable"]
     facts = []
     limited = []
@@ -126,7 +151,7 @@ def for_run(receipts: list[dict], *, include_rule_scope: bool = False) -> dict:
         first = next((f for f in facts if f.get("unit") or f.get("subject")), facts[0])
         subject = first.get("subject")
         label = f"{subject}的{first['label']}" if subject else first["label"]
-        conclusion = f"{label}为 {first['value']}{first.get('unit', '')}。"
+        conclusion = f"{label}为 {money_display(first, money_unit)}。"
     else:
         conclusion = "已取得本次业务操作的回执，可按执行时点和来源版本复查。"
     return {

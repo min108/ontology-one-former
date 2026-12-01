@@ -14,7 +14,7 @@ from backend.capabilities.elements import ElementGet, get_element
 from backend.capabilities.gate_models import GateResult, GateWaivers
 from backend.capabilities.read import read_capability
 from backend.capabilities.registry import capability
-from backend.capabilities.scenario_models import ScenarioVersion
+from backend.capabilities.scenario_models import ScenarioDraftTarget
 from backend.core.errors import ApiError, StrictModel
 from backend.kernel import gates
 from backend.kernel.kinds import requires_quality_gates
@@ -29,7 +29,7 @@ class ElementMetadata(StrictModel):
 
 
 class ElementCreate(StrictModel):
-    scenario: ScenarioVersion | None = None
+    scenario: ScenarioDraftTarget | None = None
     kind: str = Field(min_length=1, max_length=64)
     title: str = Field(min_length=1, max_length=250)
     summary: str = Field(default="", max_length=16000)

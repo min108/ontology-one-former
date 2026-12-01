@@ -245,8 +245,9 @@ def _create_entity(b, *, scene=None):
                 raise HTTPException(409, "请在建设中的场景起草业务要素。")
         created = element_kernel.create_draft(c, b, module_id=record["module_id"] if record else None)
         if record:
-            scenarios.attach(c, principal, record, created["id"])
-            scenarios.touch(c, record)
+            from ...domains.scenario_guidance import assign_created_draft
+
+            assign_created_draft(c, principal, record, target, created)
         eid = created["id"]
         linked = False
         for parent_key in ("project_id", "case_id", "related_asset_id"):

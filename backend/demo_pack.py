@@ -61,9 +61,12 @@ def remember(conn: db.Connection, info: dict) -> None:
 
 
 def _reference(org: str, document: str | None = None, *, preserve: bool = False) -> tuple[str, dict]:
-    if document is None and org in spec.MATERIALS:
-        title, clauses = spec.MATERIALS[org]
-        text = "本文为模拟资料，不具有制度效力。\n" + "【演示】" + title + "\n" + clauses
+    if document is None and org in spec.RETAINED_MATERIALS:
+        title, file, digest = spec.RETAINED_MATERIALS[org]
+        raw = (PACK / file).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise HTTPException(409, "历史演示原件与装载清单不一致。")
+        text = raw.decode("utf-8")
     else:
         document = document or demo_catalog.PRIMARY[org]
         path = PACK / "materials" / ("demo-" + org) / (document + ".md")

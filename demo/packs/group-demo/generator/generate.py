@@ -160,6 +160,11 @@ def generate(root: Path = ROOT) -> None:
     documents = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(documents)
     documents.add_world(root, files, workbook)
+    if root.resolve() != ROOT.resolve():
+        for source in sorted((ROOT / "materials").glob("demo-*/retained/*.md")):
+            destination = root / source.relative_to(ROOT)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(source.read_bytes())
     manifest = {
         "version": "2.0.0",
         "seed": SEED,

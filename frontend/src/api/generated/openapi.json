@@ -4157,7 +4157,7 @@
           "scenario": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/ScenarioVersion"
+                "$ref": "#/components/schemas/ScenarioDraftTarget"
               },
               {
                 "type": "null"
@@ -13784,6 +13784,52 @@
           "end_result"
         ],
         "title": "ScenarioDefinition",
+        "type": "object"
+      },
+      "ScenarioDraftTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "requirement_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Id"
+          },
+          "scenario_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "usage_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usage Id"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "version"
+        ],
+        "title": "ScenarioDraftTarget",
         "type": "object"
       },
       "ScenarioId": {

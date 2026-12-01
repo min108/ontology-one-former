@@ -9,7 +9,7 @@ from pydantic import Field, field_validator
 from backend.capabilities.context import CapabilityContext, TenantTarget
 from backend.capabilities.object_models import InstanceResult
 from backend.capabilities.read import EmptyInput, read_capability
-from backend.capabilities.scenario_models import Id, Note, ScenarioId, ScenarioVersion, Short
+from backend.capabilities.scenario_models import Id, Note, Requirement, ScenarioId, ScenarioVersion, Short
 from backend.capabilities.scenarios import action
 from backend.core.errors import StrictModel
 from backend.domains import consultations as asks
@@ -54,20 +54,6 @@ class Extend(AskId):
 class Withdrawal(ScenarioVersion):
     statement_id: Id
     reason: Note
-
-
-class Requirement(ScenarioVersion):
-    requirement_id: int | None = Field(default=None, gt=0)
-    usage_ids: list[int] = Field(min_length=1, max_length=25)
-    kind: Literal[
-        "material", "dataset", "data", "rule", "knowledge", "skill", "object_type", "metric", "term", "process"
-    ]
-    title: Short
-    core: bool = True
-    status: Literal["reuse", "drafting", "missing", "verify", "excluded"]
-    entity_id: Id | None = None
-    plan: Literal["material", "dataset", "ask", "decision", "ai_draft", "task"] | None = None
-    reason: str = Field(default="", max_length=500)
 
 
 class Merge(ScenarioVersion):

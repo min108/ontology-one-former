@@ -26,6 +26,8 @@ def publication(report: dict) -> dict | None:
             "finished_at",
         )
     }
+    if "retained_sources" in report:
+        result["retained_sources"] = report["retained_sources"]
     metrics = report["metrics"]
     if any(group.get("all", {}).get("questions") != 40 for group in metrics.values()):
         return None
@@ -82,6 +84,11 @@ def read(pack: Path = PACK, registered: Path = ROOT / "data/effect/latest.json")
                 or not isinstance(result.get("finished_at"), str)
             ):
                 continue
+            if "retained_sources" in result:
+                from backend.demo_blueprints import RETAINED_MATERIALS
+
+                if result["retained_sources"] != {file: digest for _, file, digest in RETAINED_MATERIALS.values()}:
+                    continue
             if not all(
                 type(result[a].get("answered")) is int
                 and 0 < result[a]["answered"] <= 40

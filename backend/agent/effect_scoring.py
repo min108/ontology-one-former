@@ -10,6 +10,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from backend.agent.scoring import require
+from backend.demo_blueprints import RETAINED_MATERIALS
 
 USAGES = {"basis": 12, "check": 12, "compute": 10, "experience": 6}
 AMOUNTS = {"元", "万元"}
@@ -31,6 +32,13 @@ def numeric(value: object) -> Decimal | None:
     except (InvalidOperation, ValueError):
         return None
     return result if result.is_finite() else None
+
+
+def retained_sources(root: Path) -> dict[str, str]:
+    sources = {file: digest for _, file, digest in RETAINED_MATERIALS.values()}
+    for file, digest in sources.items():
+        require(checksum(root / file) == digest, "changed retained demonstration original")
+    return sources
 
 
 def checked_cases(root: Path) -> tuple[list[dict], dict, dict]:

@@ -42,20 +42,17 @@ IDENTITIES = {
     "payments": "payment_no",
     "deposits": "deposit_no",
 }
-MATERIALS = {
+# Bytes and upload identities of the two original baseline editions retained across upgrades.
+RETAINED_MATERIALS = {
     "eqp": (
         "采购实施细则",
-        "第一条　按合同编号逐笔归集付款。合同累计付款不得超过已签合同含税金额。\n"
-        "第二条　以二〇二六年七月一日为界，大额审批门槛由十万元调整为二十万元。"
-        "审批材料空缺时列为待核实，明确未具备材料时登记不符。\n"
-        "第三条　同一合同、同一金额与收款账户在三日内出现两笔不同付款，应回看两行凭证核实。",
+        "materials/demo-eqp/retained/procurement.md",
+        "9a281dcb57a63b40e28af9d0e5ce4f72552a330f96f4bce9427b4f4cf7b4bbb4",
     ),
     "con": (
         "保证金管理细则",
-        "第十一条　投标保证金应在合同签订后五日内退还，履约保证金应在验收合格后三十日内退还。\n"
-        "第十二条　应退日已过三十日而履约保证金仍未退还时，需登记复核。缺少实退日期和合同状态时，应先查清合同履行情况。"
-        "\n"
-        "第十三条　每笔保证金保留合同编号、缴付金额、起算日、应退日和实退日，复核人按台账行定位原始记录。",
+        "materials/demo-con/retained/deposits.md",
+        "29bc240f966b88318cd7a88d997d048e7c09c974dac085d0c9b378a1eca784e1",
     ),
 }
 

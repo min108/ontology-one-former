@@ -72,11 +72,12 @@ class ScenarioFlow(unittest.TestCase):
         act("problem_save", {"title": "哪笔保证金已到期？", "step_keys": ["check"], "priority": 1})
         act("advance", {"next_step": 3})
         pid = get(owner)["problems"][0]["id"]
+        question = "列出需核对的保证金行，" + "说明合同、签收、到期与归还各环节的凭证和经办岗位。" * 6
         act(
             "usage_save",
             {
                 "problem_ids": [pid],
-                "question": "列出需核对的保证金行",
+                "question": question,
                 "usage_type": "check",
                 "acceptance": "列出合同号与到期日",
                 "human_decisions": "经办人决定是否需要催办",
@@ -90,6 +91,19 @@ class ScenarioFlow(unittest.TestCase):
             403,
         )
         act("advance", {"next_step": 4, "confirm": True})
+        gap = self.business(owner, "scenario.gap_analyze", {"scenario_id": ident})["data"]["items"][0]
+        self.assertTrue(gap["title"].endswith("…"))
+        self.assertEqual(get(owner)["usages"][0]["question"], question)
+        target = {"scenario_id": ident, "version": get(owner)["state_version"], "usage_id": gap["usage_ids"][0]}
+        draft = {"title": "履约保证金签收条件", "kind": "rule", "scenario": target}
+        path = "/api/v2/capabilities/element.create_draft:invoke"
+        self.assertEqual(owner.post(path, json={**draft, "kind": "knowledge"}).status_code, 409)
+        asset = self.receipt(owner.post(path, json=draft))["data"]["entity"]
+        linked = self.business(owner, "scenario.gap_analyze", {"scenario_id": ident})["data"]["items"][0]
+        self.assertEqual(
+            (linked["status"], linked["entity_id"], linked["usage_ids"]), ("drafting", asset["id"], gap["usage_ids"])
+        )
+        self.assertEqual(owner.post(path, json=draft).status_code, 409)
         act("decide", {"context": "催办条件", "text": "联系合同经办人后确认是否催办。"})
         act("advance", {"next_step": 5, "pending_reason": "履约台账还需经办人确认数据范围。"})
         act("followup_save", {"owner_user_id": member_id, "title": "核对台账范围", "due_date": "2026-12-15"})
@@ -162,6 +176,9 @@ class ScenarioFlow(unittest.TestCase):
         }
         self.assertIn(outsider.post(path, json=body).status_code, {403, 404})
         self.assertEqual(contributor.post(path, json=body).status_code, 403)
+        missing = {**body, "scenario": {**body["scenario"], "requirement_id": 99999999}}
+        self.assertEqual(owner.post(path, json=missing).status_code, 404)
+        self.assertEqual(dossier()["state_version"], state["state_version"])
         saved = self.receipt(owner.post(path, json=body))["data"]["entity"]
         self.assertEqual(saved["_meta"]["module_id"], state["module_id"])
         self.assertEqual(owner.post(path, json=body).status_code, 409)

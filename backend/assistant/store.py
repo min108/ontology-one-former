@@ -509,7 +509,9 @@ def detail(person: Principal, cid: str) -> dict:
                     if original:
                         question = crypto.unseal(person.tenant_id, original["id"], "message", original["content_enc"])
                 view["answer"] = answers.for_run(
-                    view["receipts"], include_rule_scope=answers.asks_for_scope(question or {})
+                    view["receipts"],
+                    include_rule_scope=answers.asks_for_scope(question or {}),
+                    money_unit=answers.requested_money_unit(question or {}),
                 )
             runs.append(view)
         attachments = [

@@ -161,6 +161,7 @@ def run(runtime: str, configs: list[str], output: Path, selected: str | None = N
         "started_at": datetime.now(UTC).isoformat(),
         "pack": manifest["version"],
         "pack_sha256": scoring.checksum(PACK / "manifest.json"),
+        "retained_sources": scoring.retained_sources(PACK),
         "questions_sha256": scoring.checksum(PACK / "effect/questions.yaml"),
         "notice": NOTICE,
         "cases": [],

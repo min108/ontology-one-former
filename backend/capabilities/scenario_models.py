@@ -1,6 +1,6 @@
 """Input contracts for a scenario's manual five-step dossier."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
 
@@ -17,6 +17,31 @@ class ScenarioId(StrictModel):
 
 class ScenarioVersion(ScenarioId):
     version: int = Field(ge=1)
+
+
+class ScenarioDraftTarget(ScenarioVersion):
+    requirement_id: int | None = Field(default=None, gt=0)
+    usage_id: int | None = Field(default=None, gt=0)
+
+    @model_validator(mode="after")
+    def one_gap(self) -> Self:
+        if self.requirement_id is not None and self.usage_id is not None:
+            raise ValueError("请选择一个已登记的缺口或一项尚未登记缺口的用法。")
+        return self
+
+
+class Requirement(ScenarioVersion):
+    requirement_id: int | None = Field(default=None, gt=0)
+    usage_ids: list[int] = Field(min_length=1, max_length=25)
+    kind: Literal[
+        "material", "dataset", "data", "rule", "knowledge", "skill", "object_type", "metric", "term", "process"
+    ]
+    title: Short
+    core: bool = True
+    status: Literal["reuse", "drafting", "missing", "verify", "excluded"]
+    entity_id: Id | None = None
+    plan: Literal["material", "dataset", "ask", "decision", "ai_draft", "task"] | None = None
+    reason: str = Field(default="", max_length=500)
 
 
 class ScenarioStart(StrictModel):

@@ -29,7 +29,10 @@ export function ManualAssetCreate({
     [error, setError] = useState('');
   const [chosen, setChosen] = useState<string>(manualKinds.find((k) => k === kind) ?? 'data');
   const target = catalog ? chosen : kind;
-  if (!identity.canEdit || (!catalog && !['data', 'rule', 'knowledge'].includes(kind))) return null;
+  const supported = scenario
+    ? manualKinds.some((candidate) => candidate === kind)
+    : ['data', 'rule', 'knowledge'].includes(kind);
+  if (!identity.canEdit || (!catalog && !supported)) return null;
   async function create() {
     const signal = lifetime.current?.signal;
     if (busy || !title.trim() || !content.trim() || signal?.aborted) return;
@@ -54,7 +57,10 @@ export function ManualAssetCreate({
         { signal },
       );
       if (!signal?.aborted)
-        navigate((catalog ? '/ontology/elements/' : '/assets/') + encodeURIComponent(result.data.entity.id));
+        navigate(
+          (catalog || scenario ? '/ontology/elements/' : '/assets/') +
+            encodeURIComponent(result.data.entity.id),
+        );
     } catch (failure) {
       if (!signal?.aborted) setError(failure instanceof Error ? failure.message : copy.r2_failure);
     } finally {

@@ -39,6 +39,8 @@ def template(report: dict) -> dict:
         k: report.get(k)
         for k in ("model", "profile", "pack_sha256", "questions_sha256", "source_commit", "started_at", "finished_at")
     }
+    if "retained_sources" in report:
+        pins["retained_sources"] = report["retained_sources"]
     pins["answers"] = [(e["id"], e["arm"], e["answer_sha256"]) for e in entries]
     return {"format": 1, "run_sha256": digest(pins), "reviewer": "", "role": "implementation", "entries": entries}
 
@@ -62,6 +64,12 @@ def apply(report: dict, review: dict, pack: Path) -> dict:
         or len(report["cases"]) != len(cases)
     ):
         raise ValueError("题集或演示原件与此次运行不一致。")
+    originals = set(manifest["files"])
+    if "retained_sources" in report:
+        retained = scoring.retained_sources(pack)
+        if retained != report["retained_sources"]:
+            raise ValueError("历史原件与受验清单不一致。")
+        originals.update(retained)
     output = deepcopy(report)
     rows = {r["id"]: r for r in output["cases"]}
     index = {(r["id"], r["arm"]): r for r in review["entries"]}
@@ -109,7 +117,7 @@ def apply(report: dict, review: dict, pack: Path) -> dict:
                     own = file.startswith("materials/" + row["org"] + "/") or file.startswith(
                         "datasets/" + row["org"].removeprefix("demo-") + "-"
                     )
-                    if file not in manifest["files"] or not own or not file.endswith((".csv", ".md")):
+                    if file not in originals or not own or not file.endswith((".csv", ".md")):
                         raise ValueError("引用原件须属于本题机构。")
                     if type(line) is not int or not 1 <= line <= len(
                         (pack / file).read_text(encoding="utf-8").splitlines()

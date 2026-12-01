@@ -125,6 +125,7 @@ def original_answer(actor: Principal, pack: Path, question: dict) -> tuple[dict,
             )
         calls += 1
         text = response["text"]
+        action, command = "", {}
         try:
             command = json.loads(text)
             action = command.get("action") if isinstance(command, dict) else ""
@@ -178,6 +179,18 @@ def original_answer(actor: Principal, pack: Path, question: dict) -> tuple[dict,
             }
         except (ValueError, TypeError, KeyError, ApiError):
             result = {"error": "所提操作或答复未通过校验，请核对工具参数、字段和当次回执。"}
+        if "error" in result:
+            attempted = action if action in ("search", "table", "answer") else "invalid_command"
+            name = command.get("file" if action == "search" else "source") if isinstance(command, dict) else None
+            observations.append(
+                {
+                    "action": attempted,
+                    "status": "rejected",
+                    "file": name if isinstance(name, str) and name in raw.sources else None,
+                    "reason": result["error"],
+                    "receipts": [],
+                }
+            )
         messages.extend(
             [
                 {"role": "assistant", "content": text[:12000]},
@@ -231,6 +244,11 @@ def product_answer(world: World, pack: Path, question: dict) -> tuple[dict, dict
         identity = hashlib.sha256(("ONTOLOGY-DEMO14-SOURCE-" + org + "-" + f.stem).encode()).hexdigest()[:24]
         catalog["material_" + identity] = f.relative_to(pack).as_posix()
         material_lines[f.relative_to(pack).as_posix()] = f.read_text(encoding="utf-8").splitlines()
+    if org in demo_blueprints.RETAINED_MATERIALS:
+        _, file, _ = demo_blueprints.RETAINED_MATERIALS[org]
+        identity = hashlib.sha256(("ONTOLOGY-DEMO14-SOURCE-" + org).encode()).hexdigest()[:24]
+        catalog["material_" + identity] = file
+        material_lines[file] = (pack / file).read_text(encoding="utf-8").splitlines()
     for f in sorted((pack / "datasets").glob(org + "-*.csv")):
         catalog[demo_blueprints.ident(org, "dataset", f.stem.removeprefix(org + "-"))] = f.relative_to(pack).as_posix()
     cid = receipt(

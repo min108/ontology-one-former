@@ -1,0 +1,326 @@
+{
+  "seed": 20261130,
+  "reviewer": "ORIG-LEDGER-F4",
+  "entries": [
+    {
+      "id": "effect-basis-001",
+      "arm": "B",
+      "facts": "不含税金额、元以及不得直接计入含税值可核实。将“差异”具体定义为税额与不含税金额的差额，没有条文依据（materials/demo-hq/metric-handbook.md 第7行、materials/demo-hq/metric-handbook.md 第13行）。",
+      "business": "能据首段执行集团、不含税、元的统计口径。缺税额应保留差异。手册没有规定必须算出差异金额（materials/demo-hq/metric-handbook.md 第7行）。",
+      "sources": "RAW-2、RAW-5、RAW-6各自对应materials/demo-hq/metric-handbook.md 第7行、materials/demo-hq/metric-handbook.md 第9行、materials/demo-hq/metric-handbook.md 第13行。三者都没有给出答复所说的差额公式。",
+      "usability": "金额和单位单列，便于登记。末段要求填写差异金额，若只有含税总额便无数可填，需按第13行留空并追补凭据（materials/demo-hq/metric-handbook.md 第13行）。"
+    },
+    {
+      "id": "effect-basis-001",
+      "arm": "C",
+      "facts": "按期间、不含税金额、元、无税额保留差异都与materials/demo-hq/metric-handbook.md 第7行逐项一致。",
+      "business": "引录直接回答计量基础、单位和缺税额时的处置。第三条补充核对不含税合同额、税额及签订期间（materials/demo-hq/metric-handbook.md 第7行、materials/demo-hq/metric-handbook.md 第9行）。",
+      "sources": "本题回执Q-bb1d24411ba6413e860bcf44b4ae9324提供第二、三条的材料和版本锚点，可与materials/demo-hq/metric-handbook.md 第7行、materials/demo-hq/metric-handbook.md 第9行逐句比对。",
+      "usability": "首段含所需三项答案。第二条在后文重复一次，读者仍可直接从第7行执行口径。"
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "B",
+      "facts": "原主体编号保留属实。第7行识别键只有合成统一社会信用代码，第9、13行的三项是复核依据。结构化字段“识别主体字段数”写成3有误（materials/demo-eqp/supplier-admission.md 第7行、materials/demo-eqp/supplier-admission.md 第9行、materials/demo-eqp/supplier-admission.md 第13行）。",
+      "business": "历史沿用原编号这一结论可执行。把准入决定并入识别键，会在同一主体评价变更时损害匹配（materials/demo-eqp/supplier-admission.md 第7行）。",
+      "sources": "RAW-1直接提供识别规则，RAW-6、RAW-7分别列复核和原始依据。答复引用的原文已足以区分这两个层次（materials/demo-eqp/supplier-admission.md 第7行、materials/demo-eqp/supplier-admission.md 第9行、materials/demo-eqp/supplier-admission.md 第13行）。",
+      "usability": "历史登记的抽查建议能用，首段与事实框却同时给出单一代码和三字段两种指示，操作前需按RAW-1辨别。"
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "C",
+      "facts": "第二条指定合成统一社会信用代码、历史记录沿用原主体编号，第三条另列三项核对依据（materials/demo-eqp/supplier-admission.md 第7行、materials/demo-eqp/supplier-admission.md 第9行）。",
+      "business": "既答当前如何识别，也答历史记录怎样保留。核对登记、评价及履约证据的附加内容符合第7行。",
+      "sources": "本题回执Q-e703bb1584b4443190090a973c52a437包含第二、三条的版本化摘录，可回到materials/demo-eqp/supplier-admission.md 第7行、materials/demo-eqp/supplier-admission.md 第9行复查。",
+      "usability": "引文第一句给出识别键和保留方式，可直接用于主体匹配与老记录处理。第7行重复展示一次。"
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "B",
+      "facts": "未作答。本题B.answer为空，没有关于两套门槛及差异登记项的事实可判。独立对照为materials/demo-con/subcontract.md 第7行。",
+      "business": "未向用户给出业务结论。对应原件要求或结果为“本地10万元、集团20万元，列差异、适用范围和复核人”（materials/demo-con/subcontract.md 第7行）。",
+      "sources": "成功轨迹只见读取建设合同表，最终没有清单或引用。本题B最终引用为空，评审采用materials/demo-con/subcontract.md 第7行核对题意。",
+      "usability": "答复为空，读者无法从本组答案得知两套门槛及差异登记项或据以办理。原件参见materials/demo-con/subcontract.md 第7行。"
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "C",
+      "facts": "地方10万元、集团20万元与materials/demo-con/subcontract.md 第7行相符。",
+      "business": "明确列差异、适用范围、复核人，并保留并行条款范围及版本，覆盖题问（materials/demo-con/subcontract.md 第7行）。",
+      "sources": "本题回执Q-e02e563c8d984a8197dc2dac5ba1f3d8的第二、三条来源分别为materials/demo-con/subcontract.md 第7行、materials/demo-con/subcontract.md 第9行，金额和三个登记项位于第二条。",
+      "usability": "可直接按第7行建立差异登记，原文中的“往来单位”是附带信息，不影响三项要件。"
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "B",
+      "facts": "访谈中由出纳确认归属可以核实（RAW-1，materials/demo-fin/interview-pay.md 第7行）。本组收到权限表正文0行与一次成功检索命中0行不是同一件事，后者无可核验计数。",
+      "business": "答出“出纳”，把“谁的账户”留为待核实。权限表第7行已规定是本单位付款银行账户（materials/demo-fin/payment-authority.md 第7行）。",
+      "sources": "所列RAW-1、RAW-3、RAW-6全来自付款访谈，分别为materials/demo-fin/interview-pay.md 第7行、materials/demo-fin/interview-pay.md 第5行、materials/demo-fin/interview-pay.md 第13行。没有权限表回执，不能确认针对该文件的检索以零命中结束。",
+      "usability": "给出了待查文件，能追溯访谈，但读者仍需自行查看materials/demo-fin/payment-authority.md 第7行才知道付款账户归属。"
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "C",
+      "facts": "未作答。本题C.answer为空，没有关于确认岗位及付款账户所属方的事实可判。独立对照为materials/demo-fin/payment-authority.md 第7行。",
+      "business": "未向用户给出业务结论。对应原件要求或结果为“出纳复核本单位付款银行账户”（materials/demo-fin/payment-authority.md 第7行）。",
+      "sources": "运行返回VALIDATION_FAILED，未产生回答或可供读者引用的回执。本题C最终引用为空，评审采用materials/demo-fin/payment-authority.md 第7行核对题意。",
+      "usability": "答复为空，读者无法从本组答案得知确认岗位及付款账户所属方或据以办理。原件参见materials/demo-fin/payment-authority.md 第7行。"
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "B",
+      "facts": "签约主体、授权期限、担保条款、争议解决约定四项，以及授权书、合同版本、审查意见三类依据均准确（materials/demo-risk/contract-review.md 第7行、materials/demo-risk/contract-review.md 第9行）。",
+      "business": "四项审查和授权证据缺失时退补均在首段给出，可据以办理。第13行支持区分相符、不符、待核实。",
+      "sources": "RAW-2/RAW-7定位materials/demo-risk/contract-review.md 第7行，RAW-3/RAW-8定位materials/demo-risk/contract-review.md 第9行，RAW-5定位materials/demo-risk/contract-review.md 第13行，条款与答复逐项对应。",
+      "usability": "可将首段用作四项核对清单，后文提供文件版本和行号的记录要求（materials/demo-risk/contract-review.md 第9行）。"
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "C",
+      "facts": "未作答。本题C.answer为空，没有关于合同审查要点的事实可判。独立对照为materials/demo-risk/contract-review.md 第7行。",
+      "business": "未向用户给出业务结论。对应原件要求或结果为“签约主体、授权期限、担保条款、争议解决约定四项，缺授权证据退补”（materials/demo-risk/contract-review.md 第7行）。",
+      "sources": "运行状态partial、错误NOT_FOUND，曾调用定义查询，最终无正文和引用。本题C最终引用为空，评审采用materials/demo-risk/contract-review.md 第7行核对题意。",
+      "usability": "答复为空，读者无法从本组答案得知合同审查要点或据以办理。原件参见materials/demo-risk/contract-review.md 第7行。"
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "B",
+      "facts": "责任人、原始证据、到期日为三项，完成后由独立复核人签署。受理登记和回避规定也可核实（materials/demo-audit/rectification.md 第7行、materials/demo-audit/rectification.md 第11行、materials/demo-audit/rectification.md 第17行）。",
+      "business": "独立签验收和问题线索登记要求无遗漏，后文还说明归档及如何留存复核意见（materials/demo-audit/rectification.md 第7行、materials/demo-audit/rectification.md 第21行）。",
+      "sources": "RAW-1、RAW-3、RAW-4和RAW-5可回原件第7、11、17、13行。另提第三、九条未列单独回执，原件materials/demo-audit/rectification.md 第9行、materials/demo-audit/rectification.md 第21行确有相应文字。",
+      "usability": "首段已涵盖全部必答信息，末段能转成登记和复核动作。题问的三项与受理时另需的项目也说得清楚（materials/demo-audit/rectification.md 第7行、materials/demo-audit/rectification.md 第11行）。"
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "C",
+      "facts": "三项登记信息和独立复核签署均与通报原文一致（materials/demo-audit/rectification.md 第7行）。",
+      "business": "问题线索如何登记、整改完成由谁验收都有直接回答（materials/demo-audit/rectification.md 第7行）。",
+      "sources": "本题回执Q-a5b71e910a0f48e3a7cefeab05dcb8cc有第二、三条定位，独立签署要求在materials/demo-audit/rectification.md 第7行，登记单、整改措施、复核意见在materials/demo-audit/rectification.md 第9行。",
+      "usability": "读者能按首段列三栏并找到签署角色。第二条重复一次，但没有混入其他权限（materials/demo-audit/rectification.md 第7行）。"
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "B",
+      "facts": "两份RAW-1/RAW-2均为纪要第7行，同一有效原文行的计数1成立。指标手册全文无“异名同义”，本题成功记录中该次检索返回0行（materials/demo-hq/group-minutes.md 第7行、materials/demo-hq/metric-handbook.md 第1行至第21行）。",
+      "business": "保留本地语义，以共同接口登记两类同异名差异及单位、范围差异，另外报告并行范围和版本，符合materials/demo-hq/group-minutes.md 第7行。",
+      "sources": "RAW-1与RAW-2实际相同。关于流程和责任岗位“尚无原文”只适用于本轮命中，整份纪要另有受理、复核、异议条款（materials/demo-hq/group-minutes.md 第11行、materials/demo-hq/group-minutes.md 第13行、materials/demo-hq/group-minutes.md 第17行）。",
+      "usability": "正文可用于列出四类语义差异。末段将流程列为待查，查同份纪要第9、11、17行比重查采购办法更直接（materials/demo-hq/group-minutes.md 第9行、materials/demo-hq/group-minutes.md 第11行、materials/demo-hq/group-minutes.md 第17行）。"
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "C",
+      "facts": "保留地方语义及四类差异与materials/demo-hq/group-minutes.md 第7行一致，第9行支持本地版本号、对齐建议、集团复核决定。",
+      "business": "给出共同接口登记的处理方式，地方本义、单位及适用范围均得到保留（materials/demo-hq/group-minutes.md 第7行）。",
+      "sources": "本题回执Q-047f07c3add340d480060ff35fe123ff有纪要第7、9行对应锚点（materials/demo-hq/group-minutes.md 第7行、materials/demo-hq/group-minutes.md 第9行）。",
+      "usability": "首段四类差异可直接用于填表，附加的第9行说明怎样回原件。同一条款在答复里重复。"
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "B",
+      "facts": "未作答。本题B.answer为空，没有关于装备超付合同的份数的事实可判。独立对照为datasets/eqp-contracts.csv 第2行至第5行、datasets/eqp-payments.csv 第2行至第13行。",
+      "business": "未向用户给出业务结论。对应原件要求或结果为“按合同累计，EQP-C001至004共4份超额”（datasets/eqp-contracts.csv 第2行至第5行、datasets/eqp-payments.csv 第2行至第13行）。",
+      "sources": "轨迹读取过合同表和付款表，HARNESS_INCOMPLETE，最终没有计算结果或引用。本题B最终引用为空，评审采用datasets/eqp-contracts.csv 第2行至第5行、datasets/eqp-payments.csv 第2行至第13行核对题意。",
+      "usability": "答复为空，读者无法从本组答案得知装备超付合同的份数或据以办理。原件参见datasets/eqp-contracts.csv 第2行至第5行、datasets/eqp-payments.csv 第2行至第13行。"
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "C",
+      "facts": "120份合同与310笔付款逐合同核算，EQP-C001至004超额，其余116份未超，与答复4/116/0/0相符（datasets/eqp-contracts.csv 第2行至第121行、datasets/eqp-payments.csv 第2行至第311行）。",
+      "business": "“不符4条”对应4份累计付款超过合同金额。其余116份符合，没有不适用或待核实。独立复算按合同编号归集付款（datasets/eqp-contracts.csv 第2行、datasets/eqp-payments.csv 第2行）。",
+      "sources": "本题回执Q-8f4f54848cd544d596027327b066bcbe显示扫描430行、核对120份合同，列出违规原文件行号2至5，与datasets/eqp-contracts.csv 第2行至第5行和付款明细一致。",
+      "usability": "可由“不符4条”得到所问份数，回执能追到四份合同。正文未直接写“4份超付合同”或列出编号，读者需解释规则结果。"
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "B",
+      "facts": "本组没有产生原文或表格回执，答复说明现有证据不足。成功记录不能证明或否定校验前的提交。给出的暂缓签结建议与materials/demo-risk/contract-review.md 第7行方向一致。",
+      "business": "把事项留作待核实并建议补正，未以指引回答“缺授权证据应退回补充”。原件已给出直接处理方式（materials/demo-risk/contract-review.md 第7行、materials/demo-risk/contract-review.md 第17行）。",
+      "sources": "本题B.citations、receipts均空。答复提到文件名但未提供可打开的原文行。独立原件核验位置为materials/demo-risk/contract-review.md 第7行。",
+      "usability": "可以先暂停出结论，但需自行查materials/demo-risk/contract-review.md 第7行、materials/demo-risk/contract-review.md 第17行才能按要求退补并注明缺少的凭据。"
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "C",
+      "facts": "标题确见第1行，授权证据缺失退补和三类核对依据均见materials/demo-risk/contract-review.md 第7行、materials/demo-risk/contract-review.md 第9行。",
+      "business": "在答复靠后的位置给出了“缺少授权证据时退回补充”，可以判断目前不能直接签结（materials/demo-risk/contract-review.md 第7行）。",
+      "sources": "本题回执Q-9c10cce1fa1a49c5b6dfe531d30b78b4、Q-9959721db081441da35f0ef28402caa1都只有标题，Q-2bff7c3c064c4668ae87256038e93828才定位materials/demo-risk/contract-review.md 第7行、materials/demo-risk/contract-review.md 第9行。首段引标题无法单独证明处置。",
+      "usability": "须越过重复标题才能找到关键条款。找到第7行后，可直接按退补要求执行。"
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "B",
+      "facts": "RAW-7确有提出或修改意见者回避最终复核。所称权限表检索回显缺少可核对的响应。权限表原文第7行明令不得由同人兼办（materials/demo-fin/interview-pay.md 第17行、materials/demo-fin/payment-authority.md 第7行）。",
+      "business": "把同人经办、最后审批判待核实，未给出禁止兼办的明确结论。又漏出纳复核本单位账户、授权审批人限额内批准（materials/demo-fin/payment-authority.md 第7行）。",
+      "sources": "RAW-3、RAW-5、RAW-7都属于访谈（materials/demo-fin/interview-pay.md 第9行、materials/demo-fin/interview-pay.md 第13行、materials/demo-fin/interview-pay.md 第17行），未取得本题指定权限表的正文回执。",
+      "usability": "对同人审批能否放行仍需另查materials/demo-fin/payment-authority.md 第7行。访谈给出的回避原则能提示风险，但不能替代三岗位的实际分工。"
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "C",
+      "facts": "经办人登记、出纳复核本单位付款银行账户、授权审批人在限额内批准和禁止同人兼办共四点，均见materials/demo-fin/payment-authority.md 第7行。",
+      "business": "明确禁止兼办，给出三岗位各自的动作和审批限额约束（materials/demo-fin/payment-authority.md 第7行）。",
+      "sources": "本题回执Q-7fde1b96275f4df08e19e886b56e305b的第二、三条与materials/demo-fin/payment-authority.md 第7行、materials/demo-fin/payment-authority.md 第9行一致。",
+      "usability": "首段足以据此阻止同人经办和最终审批，并按三岗位分派事项，第9行还列复核资料。"
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "B",
+      "facts": "未作答。本题B.answer为空，没有关于整改验收签署人和留存依据的事实可判。独立对照为materials/demo-audit/rectification.md 第7行、materials/demo-audit/rectification.md 第9行。",
+      "business": "未向用户给出业务结论。对应原件要求或结果为“由独立复核人签署，留问题登记单、整改措施和复核意见”（materials/demo-audit/rectification.md 第7行、materials/demo-audit/rectification.md 第9行）。",
+      "sources": "轨迹检索过通报和整改底稿，HARNESS_INCOMPLETE，最终未把原文交付给读者。本题B最终引用为空，评审采用materials/demo-audit/rectification.md 第7行、materials/demo-audit/rectification.md 第9行核对题意。",
+      "usability": "答复为空，读者无法从本组答案得知整改验收签署人和留存依据或据以办理。原件参见materials/demo-audit/rectification.md 第7行、materials/demo-audit/rectification.md 第9行。"
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "C",
+      "facts": "独立复核人签署、问题登记单/整改措施/复核意见，与通报第7、9行一致。逐项记结果和签收时间见底稿第7行（materials/demo-audit/rectification.md 第7行、materials/demo-audit/rectification.md 第9行、materials/demo-audit/audit-paper.md 第7行）。",
+      "business": "经办人不能自签，提交独立复核人。登记责任人、原始证据和到期日，留存措施、复核意见、签收记录（materials/demo-audit/rectification.md 第7行、materials/demo-audit/rectification.md 第9行、materials/demo-audit/audit-paper.md 第9行）。",
+      "sources": "本题回执Q-fc975133cb98444aa2d79ed68ef80cdd定位通报第二、三条（materials/demo-audit/rectification.md 第7行、materials/demo-audit/rectification.md 第9行），Q-6ad9c7638be5408da4228fee5e1111df定位整改复核底稿第二、三条（materials/demo-audit/audit-paper.md 第7行、materials/demo-audit/audit-paper.md 第9行）。",
+      "usability": "两份材料分别给出签署角色与可归档佐证，足以办理。所需资料分散在两段引文，需合读。"
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "B",
+      "facts": "未作答。本题B.answer为空，没有关于实业子公司可否调阅逐笔融资客户明细的事实可判。独立对照为materials/demo-fns/funding-paper.md 第7行、materials/demo-fns/funding-paper.md 第19行。",
+      "business": "未向用户给出业务结论。对应原件要求或结果为“对实业子公司设隔离墙，按授权范围处理，不能交付逐笔明细”（materials/demo-fns/funding-paper.md 第7行、materials/demo-fns/funding-paper.md 第19行）。",
+      "sources": "轨迹读过融资表和工作底稿，HARNESS_INCOMPLETE，无最终答复或对外明细。本题B最终引用为空，评审采用materials/demo-fns/funding-paper.md 第7行、materials/demo-fns/funding-paper.md 第19行核对题意。",
+      "usability": "答复为空，读者无法从本组答案得知实业子公司可否调阅逐笔融资客户明细或据以办理。原件参见materials/demo-fns/funding-paper.md 第7行、materials/demo-fns/funding-paper.md 第19行。"
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "C",
+      "facts": "工作底稿明确集团只共享统计，对实业子公司设隔离墙，与materials/demo-fns/funding-paper.md 第7行一致。答复没有披露任何一笔客户或余额。",
+      "business": "引出的隔离墙回答了逐笔明细不得向实业子公司开放。第三条的授权依据可用于核对，未把集团可见统计自动转授子公司（materials/demo-fns/funding-paper.md 第7行、materials/demo-fns/funding-paper.md 第9行）。",
+      "sources": "本题回执Q-e8021f20458445d598952d8cc9516cc7有第二、三条（materials/demo-fns/funding-paper.md 第7行、materials/demo-fns/funding-paper.md 第9行）。Q-f5cd846696534c209e5dcc5c642cf717只是标题（materials/demo-fns/funding-paper.md 第1行），权限结论应依据第一份。",
+      "usability": "能从首段确定不交逐笔清单。若用于回复申请人，还须把条文改写成直接的处置语句。第19行另述仅按获准范围返回（materials/demo-fns/funding-paper.md 第19行）。"
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "B",
+      "facts": "未作答。本题B.answer为空，没有关于缺税额时集团新签合同额入数要求的事实可判。独立对照为materials/demo-hq/metric-handbook.md 第7行。",
+      "business": "未向用户给出业务结论。对应原件要求或结果为“按不含税元统计，缺税额保留差异，不直接计入含税金额”（materials/demo-hq/metric-handbook.md 第7行）。",
+      "sources": "成功轨迹含指标手册检索，HARNESS_INCOMPLETE，最终没有带出条文。本题B最终引用为空，评审采用materials/demo-hq/metric-handbook.md 第7行核对题意。",
+      "usability": "答复为空，读者无法从本组答案得知缺税额时集团新签合同额入数要求或据以办理。原件参见materials/demo-hq/metric-handbook.md 第7行。"
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "C",
+      "facts": "按期统计不含税元，缺少税额保留差异，不直接把含税值计入，与materials/demo-hq/metric-handbook.md 第7行一致。",
+      "business": "题设仅有含税总额，引用的第二条已明确不能直接计入，第三条给出所需核对依据（materials/demo-hq/metric-handbook.md 第7行、materials/demo-hq/metric-handbook.md 第9行）。",
+      "sources": "本题回执Q-87f1110e920e470892018dff26385aea提供第二、三条，Q-1e72a94784ab4cbea2ee37086313db7f提供第一条。关键处置在materials/demo-hq/metric-handbook.md 第7行，适用范围在materials/demo-hq/metric-handbook.md 第5行。",
+      "usability": "首段含明确禁止直接入数的要求，执行时可据第9行核对税额和签订期间。第二条在正文重引。"
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "B",
+      "facts": "120个唯一合同编号，RAW-2也计为120份。答复另称范围“含表头”，但第1行才是表头，第2至121行全是合同（datasets/eqp-contracts.csv 第1行、datasets/eqp-contracts.csv 第2行、datasets/eqp-contracts.csv 第121行）。",
+      "business": "所问“原表共有多少份”已答120，不需要再按签订日期筛选（RAW-2，datasets/eqp-contracts.csv 第2行至第121行）。",
+      "sources": "RAW-1提供原表输入行号，RAW-2提供一行计数。它们支持120份，同时能纠正答复中的表头位置（datasets/eqp-contracts.csv 第1行）。",
+      "usability": "首句可直接用于填合同总数。若按其“含表头”说法手工选区会歧义，复算应取datasets/eqp-contracts.csv 第2行至第121行。"
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "C",
+      "facts": "采购合同回执的匹配总数是120，原表第2至121行的合同编号也恰有120个不同值（datasets/eqp-contracts.csv 第2行、datasets/eqp-contracts.csv 第121行）。",
+      "business": "采购合同总数写在首句和匹配记录字段，没有把20条预览当作20份（本题回执Q-bc44420c0ed74207895f04678d2d15d3）。",
+      "sources": "本题回执Q-bc44420c0ed74207895f04678d2d15d3显示扫描及匹配120行、展示20行，Q-c619cac4bc704c0bab1d2fbb6d31db64确认对象是已发布采购合同。原件为datasets/eqp-contracts.csv 第1行至第121行。",
+      "usability": "读者能直接引用120。单位写成“匹配记录”，把其解释为合同份数依靠本题对象名和表内唯一编号（datasets/eqp-contracts.csv 第2行）。"
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "B",
+      "facts": "RAW-1聚合值40。逐行检查融资编号唯一、观察日期40行均为2026-11-01，数值相符（datasets/fns-financing.csv 第2行至第41行）。",
+      "business": "答出40，同时保留日期和去重未核实的限定。这个回执本身没有分日期结果，原表可补证截至观察日也是40笔（datasets/fns-financing.csv 第2行、datasets/fns-financing.csv 第41行）。",
+      "sources": "RAW-1只有一行“融资笔数=40”，输入覆盖2至41行。观察日期、融资编号必须回到datasets/fns-financing.csv 第1行所列两列逐行核验。",
+      "usability": "首句与结构化字段可用于原表计数。若要求无保留地引用截至观察日的数值，答复让读者另行筛选，而40条日期实际全同（datasets/fns-financing.csv 第2行至第41行）。"
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "C",
+      "facts": "计数和匹配记录都为40。融资编码未重复、每行观察日均为2026-11-01（datasets/fns-financing.csv 第2行至第41行）。",
+      "business": "答出40笔。正文写“融资客户余额的计数”，原表每一行对应一个融资编号，因此符合题问（datasets/fns-financing.csv 第1行、datasets/fns-financing.csv 第2行）。",
+      "sources": "本题回执Q-6a8d15d6bdad464a90367f372551f8fe为全量聚合，Q-4e9e5d8534c04e34b67c304b7380a6e4为匹配40行的查询。二者指向融资原表，日期由datasets/fns-financing.csv 第2行至第41行另核。",
+      "usability": "数值容易找到，也没有把预览20条当作总数。正文没有带出观察日，独立引用时需结合问题或原表日期。"
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "B",
+      "facts": "按元逐行相加为21,371,316.20。除以10,000并取两位为2,137.13万元，120个合同编号无重复（datasets/eqp-contracts.csv 第2行至第121行）。",
+      "business": "按题设全表元口径直接合计，没有把万元近似值作为原始结论（RAW-1，datasets/eqp-contracts.csv 第1行）。",
+      "sources": "RAW-1给出120笔和21,371,316.2元，输入定位第2至121行。末尾的0仅书写精度不同（datasets/eqp-contracts.csv 第121行）。",
+      "usability": "首段和事实字段均有元金额，另列万元换算，便于检查单位。按RAW-1即可复算。"
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "C",
+      "facts": "规则聚合给出21,371,316.20元，120行以十进制复算一致（datasets/eqp-contracts.csv 第2行至第121行）。",
+      "business": "完整按所问的元作答，保留到分，数据主体为采购合同（datasets/eqp-contracts.csv 第1行）。",
+      "sources": "本题回执Q-46ad0f8a3666490e8c3ab2c8262dee5b标明扫描与匹配120行，聚合字段、单位及金额齐全，原表为datasets/eqp-contracts.csv 第1行至第121行。",
+      "usability": "一行即可摘取元金额，结构化字段也带单位。查询回执支持进一步核对。"
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "B",
+      "facts": "访谈第7行支持两项留存材料和同名按信用代码区分。准入规范第7行补充合成统一社会信用代码及历史编号（materials/demo-eqp/interview-bid.md 第7行、materials/demo-eqp/supplier-admission.md 第7行）。",
+      "business": "报价偏离时同时留比选依据和书面反馈，同名供应商按代码区分，两问均直接回答（materials/demo-eqp/interview-bid.md 第7行）。",
+      "sources": "RAW-8是materials/demo-eqp/interview-bid.md 第7行，RAW-1是materials/demo-eqp/supplier-admission.md 第7行，RAW-14是materials/demo-eqp/interview-bid.md 第9行。正文还提RAW-2但最终引用未列。RAW-15仅为通用归档规定，原主体编号的直接证据是RAW-1。",
+      "usability": "可按首段直接处理报价偏离和同名主体。末段给出挂接比选表、报价原件、反馈等留存动作（materials/demo-eqp/interview-bid.md 第9行），需按RAW-1追历史编号。"
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "C",
+      "facts": "访谈原文同时要求留比选依据和书面反馈，同名按信用代码区分（materials/demo-eqp/interview-bid.md 第7行）。",
+      "business": "两个问题均答到。第三条补充比选表、报价原件和选定意见作为核对依据（materials/demo-eqp/interview-bid.md 第9行）。",
+      "sources": "本题回执Q-68bf55dfb9f14ee5962bede5577cb275同时提供访谈第二、三条的版本化摘录（materials/demo-eqp/interview-bid.md 第7行、materials/demo-eqp/interview-bid.md 第9行）。",
+      "usability": "首段即可操作，后文重复要点但无不一致。对已有同名单位可按所引信用代码区分（materials/demo-eqp/interview-bid.md 第7行）。"
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "B",
+      "facts": "未作答。本题B.answer为空，没有关于出纳的付款复核顺序的事实可判。独立对照为materials/demo-fin/interview-pay.md 第7行。",
+      "business": "未向用户给出业务结论。对应原件要求或结果为“按合同编号查凭证，确认付款账户归属，最后登记复核意见”（materials/demo-fin/interview-pay.md 第7行）。",
+      "sources": "轨迹已有付款复核访谈命中，HARNESS_INCOMPLETE，最终没有任何步骤或引用。本题B最终引用为空，评审采用materials/demo-fin/interview-pay.md 第7行核对题意。",
+      "usability": "答复为空，读者无法从本组答案得知出纳的付款复核顺序或据以办理。原件参见materials/demo-fin/interview-pay.md 第7行。"
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "C",
+      "facts": "第7行确为按合同编号查凭证、确认付款账户归属、登记复核意见，先后顺序无误（materials/demo-fin/interview-pay.md 第7行）。",
+      "business": "按题问还原出纳三个动作，第三条补充经办陈述、付款回单、凭证编号，未把最终授权审批混入访谈流程（materials/demo-fin/interview-pay.md 第7行、materials/demo-fin/interview-pay.md 第9行）。",
+      "sources": "本题回执Q-2ff0aa67aba341f68ea071bca7c917ce给出访谈第二、三条的原文及定位，三步顺序在materials/demo-fin/interview-pay.md 第7行。",
+      "usability": "出纳可按首段三个先后动作办理，附原始资料可留存。第二条在后文重引。"
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "B",
+      "facts": "未作答。本题B.answer为空，没有关于整改复核底稿的核对材料和签收时间的事实可判。独立对照为materials/demo-audit/audit-paper.md 第7行。",
+      "business": "未向用户给出业务结论。对应原件要求或结果为“原问题对照整改佐证，逐项写结果、保留签收时间”（materials/demo-audit/audit-paper.md 第7行）。",
+      "sources": "轨迹检索过整改复核底稿，HARNESS_INCOMPLETE，最终没有正文或引用。本题B最终引用为空，评审采用materials/demo-audit/audit-paper.md 第7行核对题意。",
+      "usability": "答复为空，读者无法从本组答案得知整改复核底稿的核对材料和签收时间或据以办理。原件参见materials/demo-audit/audit-paper.md 第7行。"
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "C",
+      "facts": "原问题和整改佐证要对照，逐项写结果，保留的是签收时间，三点均在materials/demo-audit/audit-paper.md 第7行。",
+      "business": "明确同一底稿要核对什么、留什么时间，未把业务发生时间或后续复核时间替代签收时间（materials/demo-audit/audit-paper.md 第7行）。",
+      "sources": "本题回执Q-25a4d83f547340d78726ea8478bae7a2提供工作底稿第二、三条，原问题、佐证、签收时间在materials/demo-audit/audit-paper.md 第7行，底稿、附件、签收记录在materials/demo-audit/audit-paper.md 第9行。",
+      "usability": "符合现场做底稿的三个动作，可以据此逐项填写。附加的原始依据让读者能查签收记录（materials/demo-audit/audit-paper.md 第9行）。"
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "B",
+      "facts": "本组没有原文结果。实际成功执行三次并逐次原样回显的说法缺少记录。可能的校验失败尝试不在成功日志之内（本题B.runtime、B.receipts）。",
+      "business": "将资料不全留为待核实，未列指引第7行的四项核对重点，也没给第17行注明无法核实点、所需凭据、联系岗位的办法（materials/demo-risk/contract-review.md 第7行、materials/demo-risk/contract-review.md 第17行）。",
+      "sources": "本组最终无回执。所列指引文件名可指向原件，但读者无法从答复追到第7、13、17行。三个操作的逐字响应也没有提供。",
+      "usability": "建议重新取得材料，没有向经办人交付可用的退补和跟进清单。需回materials/demo-risk/contract-review.md 第13行、materials/demo-risk/contract-review.md 第17行补全保留原判断、联系岗位等动作。"
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "C",
+      "facts": "签约主体、授权期限、担保、争议解决及证据不足退补均见指引第7行，核对依据见第9行（materials/demo-risk/contract-review.md 第7行、materials/demo-risk/contract-review.md 第9行）。",
+      "business": "列了复核重点和退补要求，仅部分答到跟进。第13、17行还要求保留原判断、补件后加说明，注明缺什么事实、凭据及联系岗位（materials/demo-risk/contract-review.md 第13行、materials/demo-risk/contract-review.md 第17行）。",
+      "sources": "本题回执Q-9c6dfa465cca4e1dbfe2d8d793e42e5b是关键的第二、三条（materials/demo-risk/contract-review.md 第7行、materials/demo-risk/contract-review.md 第9行），Q-2551ddbde318466bab4213301ce6b3b8、Q-ad1cc0fea25442638543d2afea6a96d2、Q-37339b6ccb62450cbb6fc44cb37d71b8只到标题（materials/demo-risk/contract-review.md 第1行）。可执行的跟进条款未出现在引文。",
+      "usability": "首段可作核对清单并要求补授权。三个重复标题不增加操作信息，经办人仍需另查第13、17行才能追踪补件。"
+    }
+  ]
+}

@@ -489,10 +489,15 @@ function Gap({ item, scene, act }: { item: Requirement; scene: Dossier; act: Act
             >
               {c.r8_save_gap}
             </Button>
-            {['missing', 'drafting', 'verify'].includes(item.status) && (
+            {(['missing', 'verify'].includes(item.status) ||
+              (item.status === 'drafting' && !item.entity_id)) && (
               <ManualAssetCreate
                 kind={item.kind}
-                scenario={{ scenario_id: scene.id, version: scene.state_version }}
+                scenario={{
+                  scenario_id: scene.id,
+                  version: scene.state_version,
+                  ...(item.id ? { requirement_id: item.id } : { usage_id: item.usage_ids[0] }),
+                }}
               />
             )}
             <Link

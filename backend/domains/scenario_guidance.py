@@ -4,12 +4,13 @@ from contextlib import closing
 
 from backend import db
 from backend.capabilities.context import CapabilityContext, TenantTarget
-from backend.capabilities.scenario_models import ScenarioId, ScenarioVersion
+from backend.capabilities.scenario_models import Requirement, ScenarioDraftTarget, ScenarioId, ScenarioVersion
 from backend.core.errors import ApiError
 from backend.domains import consultations, guide_questions
 from backend.domains import scenarios as sc
 from backend.kernel import releases
 from backend.security import visibility
+from backend.security.context import Principal
 
 KINDS = {"basis": "knowledge", "check": "rule", "compute": "data", "advise": "knowledge"}
 LABELS = {"basis": "原文依据", "check": "适用规则", "compute": "计算口径", "advise": "经验依据"}
@@ -34,12 +35,13 @@ def requirement_map(conn: db.Connection, scene: dict) -> list[dict]:
         (scene["id"],),
     ):
         if row["id"] not in represented:
+            title = LABELS[row["usage_type"]] + " · " + row["question"]
             saved.append(
                 {
                     "id": None,
                     "usage_ids": [row["id"]],
                     "kind": KINDS[row["usage_type"]],
-                    "title": LABELS[row["usage_type"]] + " · " + row["question"],
+                    "title": title if len(title) <= 100 else title[:99] + "…",
                     "core": True,
                     "status": "missing",
                     "candidates": [],
@@ -76,8 +78,51 @@ def gaps(ctx: CapabilityContext, body: ScenarioId) -> dict:
         }
 
 
-def save_requirement(ctx: CapabilityContext, body: ScenarioVersion) -> dict:
+def save_requirement(ctx: CapabilityContext, body: Requirement) -> dict:
     conn, scene = sc.write(ctx, body)
+    return store_requirement(conn, ctx.principal, scene, body)
+
+
+def assign_created_draft(
+    conn: db.Connection, actor: Principal, scene: dict, target: ScenarioDraftTarget, asset: dict
+) -> None:
+    if target.requirement_id is None and target.usage_id is None:
+        sc.attach(conn, actor, scene, asset["id"])
+        sc.touch(conn, scene)
+        return
+    for gap in requirement_map(conn, scene):
+        matches = (
+            gap["id"] == target.requirement_id
+            if target.requirement_id is not None
+            else (gap["id"] is None and gap["usage_ids"] == [target.usage_id])
+        )
+        if not matches:
+            continue
+        if (
+            gap["kind"] != asset["kind"]
+            or gap["status"] not in {"missing", "verify", "drafting"}
+            or (gap["status"] == "drafting" and gap.get("entity_id"))
+        ):
+            raise ApiError("VERSION_CONFLICT", "该缺口已变更，请重新核对。")
+        body = Requirement(
+            scenario_id=scene["id"],
+            version=scene["state_version"],
+            requirement_id=gap["id"],
+            usage_ids=gap["usage_ids"],
+            kind=gap["kind"],
+            title=gap["title"],
+            core=bool(gap["core"]),
+            status="drafting",
+            entity_id=asset["id"],
+            plan=gap.get("fill_plan"),
+            reason=gap.get("exclude_reason") or "",
+        )
+        store_requirement(conn, actor, scene, body)
+        return
+    raise ApiError("NOT_FOUND")
+
+
+def store_requirement(conn: db.Connection, actor: Principal, scene: dict, body: Requirement) -> dict:
     for ident in body.usage_ids:
         if not conn.execute(
             "SELECT id FROM scn_usages WHERE id=? AND scenario_id=? AND status='active'", (ident, scene["id"])
@@ -125,7 +170,7 @@ def save_requirement(ctx: CapabilityContext, body: ScenarioVersion) -> dict:
             (*fields, scene["id"]),
         ).lastrowid
     if body.entity_id:
-        sc.attach(conn, ctx.principal, scene, body.entity_id)
+        sc.attach(conn, actor, scene, body.entity_id)
     conn.execute(
         "UPDATE scn_requirements SET candidates=? WHERE id=?",
         (sc.dump([{"id": element["id"], "version": element["version"]}] if body.entity_id else []), ident),

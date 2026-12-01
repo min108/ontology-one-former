@@ -4,6 +4,7 @@ import hashlib
 import re
 from pathlib import Path
 
+from backend.demo_blueprints import RETAINED_MATERIALS
 from backend.domains.analysis_comparisons import formula_fields
 from backend.domains.analysis_tables import Operation, compute, table_file
 
@@ -14,6 +15,10 @@ class RawSources:
             raise ValueError("未知演示机构")
         self.pack = pack
         files = sorted((pack / "materials" / organization).glob("*.md"))
+        org = organization.removeprefix("demo-")
+        retained = RETAINED_MATERIALS.get(org)
+        if retained:
+            files.append(pack / retained[1])
         files += sorted((pack / "datasets").glob(organization.removeprefix("demo-") + "-*.csv"))
         self.files = {
             str(p.relative_to(pack).as_posix()): p for p in files if p.resolve().is_relative_to(pack.resolve())
@@ -24,6 +29,11 @@ class RawSources:
         for name, path in self.files.items():
             content = path.read_bytes()
             self.sources[name] = {"sha256": hashlib.sha256(content).hexdigest()}
+            if retained and name == retained[1]:
+                if self.sources[name]["sha256"] != retained[2]:
+                    raise ValueError("历史演示原件校验失败")
+                self.sources[name]["title"] = "【演示】" + retained[0]
+                continue
             if path.suffix == ".csv":
                 table = table_file(path.name, content)[0]
                 positions = list(range(2, len(table["rows"]) + 2))
