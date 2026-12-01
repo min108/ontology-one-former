@@ -352,7 +352,9 @@ def official_document() -> WordDocument:
     return document
 
 
-def word_paragraph(document: WordDocument, text: str, title: bool = False) -> Paragraph:
+def word_paragraph(
+    document: WordDocument, text: str, title: bool = False, *, mark_punctuation: bool = False
+) -> Paragraph:
     p = document.add_paragraph()
     fmt = p.paragraph_format
     fmt.line_spacing_rule = WD_LINE_SPACING.EXACTLY
@@ -360,7 +362,20 @@ def word_paragraph(document: WordDocument, text: str, title: bool = False) -> Pa
     fmt.space_before = fmt.space_after = Pt(0)
     fmt.first_line_indent = Pt(0 if title else 32)
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER if title else WD_ALIGN_PARAGRAPH.JUSTIFY
-    _font(p.add_run(xml_text(text)), LAYOUT["title" if title else "body"])
+    content = xml_text(text)
+    # Ideographic punctuation is shared with other scripts. Give it an explicit
+    # Chinese run so a missing FangSong face cannot lose the adjacent Han text
+    # through Writer's cached punctuation fallback. Keep the specified typeface.
+    parts = re.split(r"([，。；、：！？]+)", content) if mark_punctuation and not title else [content]
+    for index, part in enumerate(parts):
+        if not part and content:
+            continue
+        run = p.add_run(part)
+        _font(run, LAYOUT["title" if title else "body"])
+        if index % 2:
+            lang = OxmlElement("w:lang")
+            lang.set(qn("w:val"), "zh-CN")
+            run._element.get_or_add_rPr().append(lang)
     return p
 
 
@@ -377,9 +392,11 @@ def word_bytes(document: WordDocument, *, chinese_runs: bool = False) -> bytes:
         # document-level language alone leaves Writer free to choose Mongolian.
         for part in (document.element, footer._p):
             for rpr in part.xpath(".//w:rPr[w:rFonts/@w:eastAsia]"):
-                language = OxmlElement("w:lang")
+                language = rpr.find(qn("w:lang"))
+                if language is None:
+                    language = OxmlElement("w:lang")
+                    rpr.append(language)
                 language.set(qn("w:eastAsia"), "zh-CN")
-                rpr.append(language)
     stream = io.BytesIO()
     document.save(stream)
     # Fixed ZIP timestamps make a saved spec reproducible and hash-verifiable.
@@ -401,13 +418,13 @@ def docx(spec: dict) -> bytes:
     else:
         verify(spec)
     document = official_document()
-    modern = current and spec.get("_office_layout") in (2, 3)
+    modern = current and spec.get("_office_layout") in (2, 3, 4)
     evidence = []
     appendices = []
     figure_number = table_number = 0
 
     def paragraph(text: str, title: bool = False) -> Paragraph:
-        return word_paragraph(document, text, title)
+        return word_paragraph(document, text, title, mark_punctuation=current and spec.get("_office_layout") == 4)
 
     def caption(text: str, *, keep_next: bool = False) -> None:
         p = paragraph(text)
@@ -512,4 +529,4 @@ def docx(spec: dict) -> bytes:
         document.add_page_break()
         caption(f"附表 {number} {title}（续）", keep_next=True)
         write_table(columns, rows)
-    return word_bytes(document, chinese_runs=current and spec.get("_office_layout") == 3)
+    return word_bytes(document, chinese_runs=current and spec.get("_office_layout") in (3, 4))

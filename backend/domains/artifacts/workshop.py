@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
 from uuid import uuid4
@@ -10,7 +11,7 @@ from backend import db
 from backend.assistant import analysis, answers, figures, receipts, retrieval, store
 from backend.capabilities.context import CapabilityContext
 from backend.core.errors import ApiError
-from backend.domains.artifacts import editions, service
+from backend.domains.artifacts import editions, rule_tables, service
 from backend.security import store as identity_store
 from backend.security import visibility
 from backend.security.context import Principal
@@ -191,6 +192,8 @@ def build(
     labels = {k: next(iter(names))[0] for k, names in fields.items() if k in selected and len(names) == 1}
     numeric_measures = []
     scope = {}
+    rule_proof = {}
+    bound_text = ""
     positions = []
     direct = recipe["type"] == "query" and set(selected) == set(table["columns"])
     if direct and recipe["capability"] in figures.CAPABILITIES | {"rule.evaluate"}:
@@ -212,6 +215,12 @@ def build(
                 unit = fact.get("unit") or ("条" if measure.get("agg") == "count" else "")
                 labels[alias] = label + ("（" + unit + "）" if unit else "")
         scope = summary.get("rule_scope") or {}
+        rule_proof = summary.get("rule_evidence") or {}
+        if threshold := rule_proof.get("threshold"):
+            bound_text = (
+                f"当期门槛为{threshold['label']}{threshold['operator']}{threshold['bound']}{threshold['unit']}。"
+            )
+
         if scope.get("condition") and scope["condition"] != "是":
             when = (summary.get("edition") or {}).get("as_of")
             label = f"适用日期 {when}，" if when else ""
@@ -223,6 +232,12 @@ def build(
                 money_unit=answers.requested_money_unit({"text": title}),
             )
             conclusion = answer["conclusion"]
+            if bound_text:
+                conclusion += " " + bound_text
+            excess = rule_proof.get("excess")
+            if excess and not checked["truncated"] and len(excess["rows"]) == summary["counts"]["violate"]:
+                total = sum((Decimal(row["excess"]) for row in excess["rows"]), Decimal(0)).normalize()
+                conclusion += f" 超出上限合计 {total:f}{excess['unit']}。"
             if recipe["arguments"].get("group_by"):
                 conclusion += " 各分组数值见查询明细。"
     for ref in refs.values():
@@ -259,6 +274,21 @@ def build(
                     text="列出前 20 条，全部记录见核对结果清单。" if len(exceptions) > 20 else "",
                 )
             )
+        for table_evidence in rule_tables.tables(rule_proof):
+            blocks.append(
+                block(
+                    "table",
+                    table_evidence["title"],
+                    keys,
+                    columns=table_evidence["columns"],
+                    rows=table_evidence["rows"],
+                )
+            )
+        if rule_proof.get("source_values") or rule_proof.get("excess"):
+            limitations += " 原行明细展示本次回执列出的异常记录，金额及材料字段按签入绑定解释。"
+
+        if rule_proof.get("excess"):
+            limitations += " 关联累计值计入该对象的全部匹配记录，原行清单可能仅展示其中一部分。"
     if counts:
         blocks.append(
             block("chart", "核对结论分布", keys, columns=["核对结论", "数量"], rows=[[k, v] for k, v in counts.items()])
@@ -287,7 +317,7 @@ def build(
             "toc": True,
             "formats": list(editions.FORMATS),
         },
-        "_office_layout": 3,
+        "_office_layout": 4,
         "_numeric_measures": numeric_measures,
         "_column_labels": labels if recipe["type"] == "query" else {},
         "_handle": handle,

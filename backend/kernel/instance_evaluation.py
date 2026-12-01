@@ -8,7 +8,7 @@ from time import monotonic
 from backend.capabilities.context import CapabilityContext
 from backend.capabilities.object_models import Measure, ObjectScope, RunEvaluation
 from backend.core.errors import ApiError
-from backend.kernel import bindings, editions, objects, oxl, rules
+from backend.kernel import bindings, editions, objects, oxl, rule_evidence, rules
 from backend.kernel import object_values as values
 from backend.kernel.metadata import get_meta
 from backend.security import visibility
@@ -53,13 +53,14 @@ def _relations(ctx: CapabilityContext, ident: str) -> tuple[dict, dict]:
 
 
 def _attach_related(
-    ctx: CapabilityContext, result: objects.Scan, ident: str, formulas: list[dict], deadline: float
-) -> tuple[dict, dict]:
+    ctx: CapabilityContext, result: objects.Scan, ident: str, formulas: list[dict], deadline: float, *, keep_rows: bool
+) -> tuple[dict, dict, list[oxl.Expression], dict]:
     links, declared = _relations(ctx, ident)
     parsed = [oxl.parse(f.get("oxl", ""), properties=result.properties, relations=declared) for f in formulas]
     references = {key for expression in parsed for key, _ in expression.relation_references}
     observed = {}
     scans = {}
+    indexed_records = {}
     pair_count = 0
     for name in sorted(references):
         target, origin_key, target_key, link_id, version = links[name]
@@ -83,11 +84,16 @@ def _attach_related(
         # Missing join keys and incompletely scanned collections yield unknown in OXL.
         # Index once per declaration. Distinct source rows may share a collection.
         by_key = defaultdict(list)
+        source_rows = defaultdict(list)
         if not target_scan.truncated:
             for row in target_scan.rows:
                 join_value = row["input"].get(target_key)
                 if join_value is not None:
                     by_key[join_value].append(_input_values(row["input"]))
+                    if keep_rows:
+                        source_rows[join_value].append(row)
+        if keep_rows and not target_scan.truncated:
+            indexed_records[name] = (origin_key, source_rows)
         for row in result.rows:
             join_value = row["input"].get(origin_key)
             group = None if target_scan.truncated or join_value is None else by_key.get(join_value, [])
@@ -95,7 +101,7 @@ def _attach_related(
             if pair_count > objects.MAX_LEDGER or monotonic() >= deadline:
                 raise ApiError("QUERY_TIMEOUT", "关联记录超过核对上限，请按对象属性缩小范围。")
             row.setdefault("related", {})[name] = group
-    return declared, observed
+    return declared, observed, parsed, indexed_records
 
 
 def evaluate(ctx: CapabilityContext, body: RunEvaluation, kind: str) -> dict:
@@ -127,7 +133,9 @@ def evaluate(ctx: CapabilityContext, body: RunEvaluation, kind: str) -> dict:
             if kind == "rule"
             else [payload.get("formula") or {}]
         )
-        declared, observed = _attach_related(ctx, result, ident, formulas, deadline)
+        declared, observed, parsed, indexed = _attach_related(
+            ctx, result, ident, formulas, deadline, keep_rows=kind == "rule"
+        )
         if kind == "rule":
             findings = rules.evaluate(
                 entity,
@@ -153,6 +161,11 @@ def evaluate(ctx: CapabilityContext, body: RunEvaluation, kind: str) -> dict:
                 "items": [{k: row[k] for k in ("outcome", "reason", "object_ref")} for row in findings[:limit]],
                 "verification_note": "标记为不符的记录请回到原始台账核实。",
             }
+            evidence = rule_evidence.for_result(
+                parsed, findings[0]["as_of"] if findings else day, result.rows, findings[:limit], indexed
+            )
+            if evidence:
+                response["rule_evidence"] = evidence
         else:
             if set(body.group_by) - result.properties.keys():
                 raise ApiError("VALIDATION_FAILED", "分组属性不在已发布绑定中。")

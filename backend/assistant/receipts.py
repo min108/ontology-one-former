@@ -106,6 +106,10 @@ def fingerprint(result: dict) -> str:
 def matches_fingerprint(capability: str, result: dict, saved: str, sources: list[dict] | None = None) -> bool:
     if fingerprint(result) == saved:
         return True
+    if capability == "rule.evaluate" and "rule_evidence" in result:
+        # Historical receipts signed the rule result before bounded source evidence existed.
+        previous = {key: value for key, value in result.items() if key != "rule_evidence"}
+        return matches_fingerprint(capability, previous, saved, sources)
     if capability == "rule.evaluate" and "rule_scope" in result:
         # Verify older results by the complete historical format, including its period selection.
         older = {k: v for k, v in result.items() if k != "rule_scope"}
@@ -173,6 +177,8 @@ def save(conn: db.Connection, person: Principal, assistant: str, rid: str, step:
         )
         with visibility.assistant_publication(True):
             refs.extend(retrieval.cited_passages(conn, visibility.scope_for(conn, published_only=True), subjects, refs))
+    if name == "rule.evaluate" and result.get("rule_evidence"):
+        facts["rule_evidence"] = result["rule_evidence"]
     locations = row_locations(name, result)
     if locations:
         facts["row_locations"] = locations
