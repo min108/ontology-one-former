@@ -1,0 +1,59 @@
+{
+  "id": "aggregate-zero-box-records",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "箱数等于零的收件，给出笔数和签收金额合计。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "boxes",
+          "op": "eq",
+          "value": 0
+        }
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "count"
+        },
+        {
+          "as": "m1",
+          "agg": "sum",
+          "property": "amount"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "计数"
+        ],
+        "value": 1
+      },
+      {
+        "labels": [
+          "签收金额合计"
+        ],
+        "value": "0.00"
+      }
+    ]
+  }
+}

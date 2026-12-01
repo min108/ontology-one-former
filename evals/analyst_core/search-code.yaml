@@ -1,0 +1,35 @@
+{
+  "id": "search-code",
+  "assistant": "analyst",
+  "category": "search",
+  "numeric": false,
+  "setup": {
+    "persona": "analyst"
+  },
+  "turns": [
+    {
+      "user": "请按“收件号”检索本机构已发布的业务内容，列出匹配的条目。"
+    }
+  ],
+  "model_step": {
+    "capability": "semantic.search",
+    "arguments": {
+      "q": "收件号"
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "semantic.search"
+    ],
+    "binding": false,
+    "facts": [
+      {
+        "labels": [
+          "已发布内容"
+        ],
+        "value": "收件号"
+      }
+    ],
+    "all_facts": false
+  }
+}

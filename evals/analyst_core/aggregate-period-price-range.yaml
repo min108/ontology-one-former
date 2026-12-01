@@ -1,0 +1,86 @@
+{
+  "id": "aggregate-period-price-range",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "请按登记期间分别求签收金额的最大值和最小值。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "group_by": [
+        "period"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "max",
+          "property": "amount"
+        },
+        {
+          "as": "m1",
+          "agg": "min",
+          "property": "amount"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "春季",
+          "签收金额最大值"
+        ],
+        "value": "209.33"
+      },
+      {
+        "labels": [
+          "春季",
+          "签收金额最小值"
+        ],
+        "value": "108.21"
+      },
+      {
+        "labels": [
+          "夏季",
+          "签收金额最大值"
+        ],
+        "value": "16.40"
+      },
+      {
+        "labels": [
+          "夏季",
+          "签收金额最小值"
+        ],
+        "value": "0.00"
+      },
+      {
+        "labels": [
+          "秋季",
+          "签收金额最大值"
+        ],
+        "value": "300.06"
+      },
+      {
+        "labels": [
+          "秋季",
+          "签收金额最小值"
+        ],
+        "value": "-9.00"
+      }
+    ]
+  }
+}

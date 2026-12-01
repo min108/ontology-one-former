@@ -1,0 +1,64 @@
+{
+  "id": "aggregate-positive-west",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "西站只算正金额的收件数和签收金额合计。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "office",
+          "op": "eq",
+          "value": "西站"
+        },
+        {
+          "property": "amount",
+          "op": "gt",
+          "value": 0
+        }
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "count"
+        },
+        {
+          "as": "m1",
+          "agg": "sum",
+          "property": "amount"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "计数"
+        ],
+        "value": 1
+      },
+      {
+        "labels": [
+          "签收金额合计"
+        ],
+        "value": "209.33"
+      }
+    ]
+  }
+}

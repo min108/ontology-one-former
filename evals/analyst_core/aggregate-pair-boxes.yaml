@@ -1,0 +1,104 @@
+{
+  "id": "aggregate-pair-boxes",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "按登记期间和收件站两层分组，给出各组箱数合计。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "group_by": [
+        "period",
+        "office"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "sum",
+          "property": "boxes"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "春季",
+          "东站",
+          "箱数合计"
+        ],
+        "value": 3
+      },
+      {
+        "labels": [
+          "春季",
+          "西站",
+          "箱数合计"
+        ],
+        "value": 5
+      },
+      {
+        "labels": [
+          "夏季",
+          "东站",
+          "箱数合计"
+        ],
+        "value": 2
+      },
+      {
+        "labels": [
+          "夏季",
+          "南站",
+          "箱数合计"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "夏季",
+          "西站",
+          "箱数合计"
+        ],
+        "value": 4
+      },
+      {
+        "labels": [
+          "秋季",
+          "东站",
+          "箱数合计"
+        ],
+        "value": 6
+      },
+      {
+        "labels": [
+          "秋季",
+          "南站",
+          "箱数合计"
+        ],
+        "value": 3
+      },
+      {
+        "labels": [
+          "秋季",
+          "西站",
+          "箱数合计"
+        ],
+        "value": 1
+      }
+    ]
+  }
+}

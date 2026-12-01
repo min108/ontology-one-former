@@ -1,0 +1,48 @@
+{
+  "id": "metric-positive-small",
+  "assistant": "analyst",
+  "category": "metric",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "metric"
+  },
+  "turns": [
+    {
+      "user": "用这个指标算签收金额大于零且不超过一百元的总金额。"
+    }
+  ],
+  "model_step": {
+    "capability": "metric.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-MT-RECEIVED",
+      "where": [
+        {
+          "property": "amount",
+          "op": "gt",
+          "value": 0
+        },
+        {
+          "property": "amount",
+          "op": "lte",
+          "value": 100
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "metric.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "指标值"
+        ],
+        "value": "81.40",
+        "unit": "元"
+      }
+    ]
+  }
+}

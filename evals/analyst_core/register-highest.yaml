@@ -1,0 +1,47 @@
+{
+  "id": "register-highest",
+  "assistant": "analyst",
+  "category": "register",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "签收金额从大到小，展示前三笔的原行，并给出全部匹配数。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.query",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "order_by": [
+        {
+          "property": "amount",
+          "dir": "desc"
+        }
+      ],
+      "limit": 3
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.query"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "匹配记录"
+        ],
+        "value": 8
+      }
+    ],
+    "source_rows": [
+      7,
+      3,
+      2
+    ]
+  }
+}

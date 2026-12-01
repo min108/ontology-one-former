@@ -1,0 +1,51 @@
+{
+  "id": "aggregate-empty-groups",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "北站按登记期间各有几笔签收？"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "office",
+          "op": "eq",
+          "value": "北站"
+        }
+      ],
+      "group_by": [
+        "period"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "count"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "匹配分组"
+        ],
+        "value": 0
+      }
+    ]
+  }
+}

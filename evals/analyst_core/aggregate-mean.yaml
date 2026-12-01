@@ -1,0 +1,43 @@
+{
+  "id": "aggregate-mean",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "按有金额的收件逐笔求平均签收金额。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "avg",
+          "property": "amount"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "签收金额平均值"
+        ],
+        "value": "98.57142857142857142857142857",
+        "places": 2
+      }
+    ]
+  }
+}

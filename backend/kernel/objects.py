@@ -14,7 +14,7 @@ from pymysql.err import OperationalError
 
 from backend import db, sources
 from backend.capabilities.context import CapabilityContext, TenantTarget
-from backend.capabilities.object_models import ObjectAggregate, ObjectQuery, ObjectScope, Traverse
+from backend.capabilities.object_models import LedgerPosition, ObjectAggregate, ObjectQuery, ObjectScope, Traverse
 from backend.core.errors import ApiError
 from backend.kernel import bindings
 from backend.kernel import object_values as values
@@ -81,7 +81,9 @@ def _source_pages(
     return collected, bool(pending)
 
 
-def read_rows(conn: db.Connection, binding: dict, limit: int, deadline: float) -> tuple[list, bool]:
+def read_rows(
+    conn: db.Connection, binding: dict, limit: int, deadline: float, *, row_no: int | None = None
+) -> tuple[list, bool]:
     if binding["source_kind"] != "dataset":
         return _source_pages(binding, conn, limit, deadline)
     rows = []
@@ -92,6 +94,8 @@ def read_rows(conn: db.Connection, binding: dict, limit: int, deadline: float) -
             return rows, True
         size = min(1000, limit - len(rows))
         args = [binding["source_id"], binding["sheet_name"]]
+        if row_no is not None:
+            args.append(row_no)
         if last is not None:
             args.append(last)
         try:
@@ -100,6 +104,7 @@ def read_rows(conn: db.Connection, binding: dict, limit: int, deadline: float) -
                 "FROM dataset_rows r JOIN dataset_row_sources s ON s.dataset_id=r.dataset_id AND s.row_no=r.row_no "
                 "JOIN entities d ON d.id=r.dataset_id AND r.org_id <=> d.org_id "
                 "WHERE r.dataset_id=? AND s.sheet_name=? "
+                + ("AND r.row_no=? " if row_no is not None else "")
                 + ("AND r.row_no>? " if last is not None else "")
                 + "ORDER BY r.row_no LIMIT ?",
                 (*args, size + 1),
@@ -192,7 +197,12 @@ def inspect(conn: db.Connection, scope: visibility.Scope, binding: dict) -> dict
 
 
 def scan(
-    ctx: CapabilityContext, body: ObjectScope, *, deadline: float | None = None, maximum: int = MAX_LEDGER
+    ctx: CapabilityContext,
+    body: ObjectScope,
+    *,
+    deadline: float | None = None,
+    maximum: int = MAX_LEDGER,
+    position: LedgerPosition | None = None,
 ) -> Scan:
     TenantTarget.require_local(ctx.principal, None)
     with closing(ctx.connection_factory()) as conn:
@@ -233,7 +243,17 @@ def scan(
             if remaining <= 0 or monotonic() >= deadline:
                 truncated = True
                 break
-            raw, partial = read_rows(conn, binding, remaining, deadline)
+            if position:
+                if binding["source_kind"] != "dataset":
+                    raise ApiError("NOT_FOUND")
+                if (
+                    binding["version"] != position.binding_version
+                    or binding["source_version"] != position.source_version
+                ):
+                    raise ApiError("VERSION_CONFLICT", "原绑定或台账版本已更新，请从当前查询回执重新定位。")
+                raw, partial = read_rows(conn, binding, 1, deadline, row_no=position.row_no)
+            else:
+                raw, partial = read_rows(conn, binding, remaining, deadline)
             row_count += len(raw)
             truncated |= partial
             collected.extend(typed_row(binding, record, ref) for record, ref in raw)
@@ -292,7 +312,7 @@ def sort_rows(rows: list[dict], order: Sequence, field: Callable) -> None:
 
 
 def query(ctx: CapabilityContext, body: ObjectQuery) -> dict:
-    result = scan(ctx, body)
+    result = scan(ctx, body, position=body.position)
     select = body.select or list(result.properties)
     if set(select + [v.property for v in body.order_by]) - result.properties.keys():
         raise ApiError("VALIDATION_FAILED", "查询字段须为已绑定的对象属性。")

@@ -1,0 +1,60 @@
+{
+  "id": "rule-no-office",
+  "assistant": "analyst",
+  "category": "rule",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "rule"
+  },
+  "turns": [
+    {
+      "user": "北站的记录按当前规则核对，给我四类计数。"
+    }
+  ],
+  "model_step": {
+    "capability": "rule.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-RU-CHECK",
+      "where": [
+        {
+          "property": "office",
+          "op": "eq",
+          "value": "北站"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "rule.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "符合"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "不符"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "待核实"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "不适用"
+        ],
+        "value": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "metric-missing-office",
+  "assistant": "analyst",
+  "category": "metric",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "metric"
+  },
+  "turns": [
+    {
+      "user": "请按收件站分组计算北站的签收总金额，有没有可用的组？"
+    }
+  ],
+  "model_step": {
+    "capability": "metric.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-MT-RECEIVED",
+      "where": [
+        {
+          "property": "office",
+          "op": "eq",
+          "value": "北站"
+        }
+      ],
+      "group_by": [
+        "office"
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "metric.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "匹配分组"
+        ],
+        "value": 0
+      }
+    ]
+  }
+}

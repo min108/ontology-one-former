@@ -1,0 +1,59 @@
+{
+  "id": "rule-unpriced",
+  "assistant": "analyst",
+  "category": "rule",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "rule"
+  },
+  "turns": [
+    {
+      "user": "按当前规则单独检查金额未登记的记录，应是什么核对结论？"
+    }
+  ],
+  "model_step": {
+    "capability": "rule.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-RU-CHECK",
+      "where": [
+        {
+          "property": "amount",
+          "op": "is_null"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "rule.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "符合"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "不符"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "待核实"
+        ],
+        "value": 1
+      },
+      {
+        "labels": [
+          "不适用"
+        ],
+        "value": 0
+      }
+    ]
+  }
+}

@@ -6,25 +6,26 @@ import { FeedbackForm } from './Feedback';
 import { analysisHref } from './AnalysisPage';
 import type { Run } from '../assistant/model';
 import s from '../build/Build.module.css';
+
+const analysisReceipts = new Set([
+  'object.query',
+  'object.aggregate',
+  'rule.evaluate',
+  'metric.evaluate',
+  'semantic.search',
+  'object.traverse',
+]);
+
 export function Answer({ run, cid }: { run: Run; cid: string }) {
   const answer = run.answer,
     req = useWorkAction(),
     [question, setQuestion] = useState(''),
     [saved, setSaved] = useState(false);
   if (!answer) return null;
-  const basis = run.receipts.find(
-    (v) =>
-      v.status !== 'unavailable' &&
-      v.capability &&
-      [
-        'object.query',
-        'object.aggregate',
-        'rule.evaluate',
-        'metric.evaluate',
-        'semantic.search',
-        'object.traverse',
-      ].includes(v.capability),
+  const tables = run.receipts.filter(
+    (v) => v.status !== 'unavailable' && v.capability && analysisReceipts.has(v.capability),
   );
+  const basis = tables[0];
   const handle = run.receipts.find((v) => v.status !== 'unavailable' && typeof v.summary?.handle === 'string')
     ?.summary?.handle;
   const href =
@@ -43,11 +44,30 @@ export function Answer({ run, cid }: { run: Run; cid: string }) {
           {answer.facts.map((f, i) => (
             <li key={i}>
               {f.label} · {String(f.value)}
+              {f.unit}
+              {f.receipt_id && tables.some((receipt) => receipt.id === f.receipt_id) && (
+                <>
+                  {' '}
+                  <Link to={analysisHref(cid, 'receipt', f.receipt_id)}>{c.r9_basis_query}</Link>
+                </>
+              )}
             </li>
           ))}
         </ul>
       ) : (
         <p>{c.r9_empty}</p>
+      )}
+      {!!answer.row_locations?.length && (
+        <ul aria-label={c.r5_source_row}>
+          {answer.row_locations.map((row) => (
+            <li key={row.receipt_id + row.href}>
+              {row.outcome && <>{row.outcome} · </>}
+              <Link to={row.href}>
+                {row.sheet} · {c.r5_source_row} {row.source_row}
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
       <h3>{c.r9_basis}</h3>
       <ul>
@@ -61,7 +81,7 @@ export function Answer({ run, cid }: { run: Run; cid: string }) {
                   {r.title || c.r9_basis_query} · {c.r2_report_version} {r.version}
                 </Link>
               ))}
-            {basis?.id === ref.receipt_id && (
+            {tables.some((receipt) => receipt.id === ref.receipt_id) && (
               <Link to={analysisHref(cid, 'receipt', ref.receipt_id)}>{c.r9_open_table}</Link>
             )}
           </li>

@@ -1,0 +1,64 @@
+{
+  "id": "aggregate-returns-by-period",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "仅挑出负金额收件，按登记期间计数并合计签收金额。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "amount",
+          "op": "lt",
+          "value": 0
+        }
+      ],
+      "group_by": [
+        "period"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "count"
+        },
+        {
+          "as": "m1",
+          "agg": "sum",
+          "property": "amount"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "秋季",
+          "计数"
+        ],
+        "value": 1
+      },
+      {
+        "labels": [
+          "秋季",
+          "签收金额合计"
+        ],
+        "value": "-9.00"
+      }
+    ]
+  }
+}

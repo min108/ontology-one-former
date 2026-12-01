@@ -1,0 +1,60 @@
+{
+  "id": "rule-negative",
+  "assistant": "analyst",
+  "category": "rule",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "rule"
+  },
+  "turns": [
+    {
+      "user": "只检查签收金额为负数的行，这一规则给出的核对结果是什么？"
+    }
+  ],
+  "model_step": {
+    "capability": "rule.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-RU-CHECK",
+      "where": [
+        {
+          "property": "amount",
+          "op": "lt",
+          "value": 0
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "rule.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "符合"
+        ],
+        "value": 1
+      },
+      {
+        "labels": [
+          "不符"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "待核实"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "不适用"
+        ],
+        "value": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "rule-west",
+  "assistant": "analyst",
+  "category": "rule",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "rule"
+  },
+  "turns": [
+    {
+      "user": "只核对西站的收件，把金额未填的与不合规的分开。"
+    }
+  ],
+  "model_step": {
+    "capability": "rule.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-RU-CHECK",
+      "where": [
+        {
+          "property": "office",
+          "op": "eq",
+          "value": "西站"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "rule.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "符合"
+        ],
+        "value": 1
+      },
+      {
+        "labels": [
+          "不符"
+        ],
+        "value": 1
+      },
+      {
+        "labels": [
+          "待核实"
+        ],
+        "value": 1
+      },
+      {
+        "labels": [
+          "不适用"
+        ],
+        "value": 0
+      }
+    ]
+  }
+}

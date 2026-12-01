@@ -44,7 +44,14 @@ export interface Receipt {
 export interface Run {
   answer?: {
     conclusion: string;
-    facts: { label: string; value: string | number | boolean }[];
+    facts: { label: string; value: string | number | boolean; unit?: string; receipt_id?: string }[];
+    row_locations?: {
+      sheet: string;
+      source_row: number;
+      href: string;
+      outcome?: string | null;
+      receipt_id: string;
+    }[];
     sources: {
       receipt_id: string;
       capability: string;

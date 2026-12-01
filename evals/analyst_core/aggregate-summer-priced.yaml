@@ -1,0 +1,59 @@
+{
+  "id": "aggregate-summer-priced",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "只看夏季，同时统计收件笔数与填了签收金额的笔数。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "period",
+          "op": "eq",
+          "value": "夏季"
+        }
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "count"
+        },
+        {
+          "as": "m1",
+          "agg": "count",
+          "property": "amount"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "计数"
+        ],
+        "value": 3
+      },
+      {
+        "labels": [
+          "签收金额计数"
+        ],
+        "value": 2
+      }
+    ]
+  }
+}

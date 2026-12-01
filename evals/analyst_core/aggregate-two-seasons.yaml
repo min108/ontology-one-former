@@ -1,0 +1,70 @@
+{
+  "id": "aggregate-two-seasons",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "把春季和夏季的箱数合在一起，按收件站汇总。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "period",
+          "op": "in",
+          "value": [
+            "春季",
+            "夏季"
+          ]
+        }
+      ],
+      "group_by": [
+        "office"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "sum",
+          "property": "boxes"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "东站",
+          "箱数合计"
+        ],
+        "value": 5
+      },
+      {
+        "labels": [
+          "西站",
+          "箱数合计"
+        ],
+        "value": 9
+      },
+      {
+        "labels": [
+          "南站",
+          "箱数合计"
+        ],
+        "value": 0
+      }
+    ]
+  }
+}

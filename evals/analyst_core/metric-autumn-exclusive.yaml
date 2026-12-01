@@ -1,0 +1,48 @@
+{
+  "id": "metric-autumn-exclusive",
+  "assistant": "analyst",
+  "category": "metric",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "metric"
+  },
+  "turns": [
+    {
+      "user": "秋季除西站以外的签收总金额，按当前指标计算。"
+    }
+  ],
+  "model_step": {
+    "capability": "metric.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-MT-RECEIVED",
+      "where": [
+        {
+          "property": "period",
+          "op": "eq",
+          "value": "秋季"
+        },
+        {
+          "property": "office",
+          "op": "ne",
+          "value": "西站"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "metric.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "指标值"
+        ],
+        "value": "365.06",
+        "unit": "元"
+      }
+    ]
+  }
+}

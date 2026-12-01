@@ -1,0 +1,53 @@
+{
+  "id": "aggregate-smallest-quantity",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "按登记期间的总箱数从小到大，只列最少的一个期间。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "group_by": [
+        "period"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "sum",
+          "property": "boxes"
+        }
+      ],
+      "order_by": [
+        {
+          "field": "m0",
+          "dir": "asc"
+        }
+      ],
+      "limit": 1
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "夏季",
+          "箱数合计"
+        ],
+        "value": 6
+      }
+    ]
+  }
+}

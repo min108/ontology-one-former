@@ -1,0 +1,65 @@
+{
+  "id": "aggregate-west-summer",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "西站夏季的原表，签收金额合计和箱数合计分别是多少？"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "office",
+          "op": "eq",
+          "value": "西站"
+        },
+        {
+          "property": "period",
+          "op": "eq",
+          "value": "夏季"
+        }
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "sum",
+          "property": "amount"
+        },
+        {
+          "as": "m1",
+          "agg": "sum",
+          "property": "boxes"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "签收金额合计"
+        ],
+        "value": "暂无可核算数值"
+      },
+      {
+        "labels": [
+          "箱数合计"
+        ],
+        "value": 4
+      }
+    ]
+  }
+}

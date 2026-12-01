@@ -1,0 +1,36 @@
+{
+  "id": "metric-net",
+  "assistant": "analyst",
+  "category": "metric",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "metric"
+  },
+  "turns": [
+    {
+      "user": "按当前已发布的签收总金额口径，把所有登记合并计算，给出金额和单位。"
+    }
+  ],
+  "model_step": {
+    "capability": "metric.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-MT-RECEIVED"
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "metric.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "指标值"
+        ],
+        "value": "690.00",
+        "unit": "元"
+      }
+    ]
+  }
+}

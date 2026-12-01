@@ -1,0 +1,60 @@
+{
+  "id": "rule-autumn",
+  "assistant": "analyst",
+  "category": "rule",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "rule"
+  },
+  "turns": [
+    {
+      "user": "对秋季的收件执行当前规则，有几笔符合、不符、待核实或不适用？"
+    }
+  ],
+  "model_step": {
+    "capability": "rule.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-RU-CHECK",
+      "where": [
+        {
+          "property": "period",
+          "op": "eq",
+          "value": "秋季"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "rule.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "符合"
+        ],
+        "value": 2
+      },
+      {
+        "labels": [
+          "不符"
+        ],
+        "value": 1
+      },
+      {
+        "labels": [
+          "待核实"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "不适用"
+        ],
+        "value": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "aggregate-office-means",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "各收件站每笔签收金额平均是多少？忽略空值。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "group_by": [
+        "office"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "avg",
+          "property": "amount"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "东站",
+          "签收金额平均值"
+        ],
+        "value": "141.5566666666666666666666667",
+        "places": 2
+      },
+      {
+        "labels": [
+          "西站",
+          "签收金额平均值"
+        ],
+        "value": "100.165",
+        "places": 2
+      },
+      {
+        "labels": [
+          "南站",
+          "签收金额平均值"
+        ],
+        "value": "32.50",
+        "places": 2
+      }
+    ]
+  }
+}

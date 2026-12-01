@@ -47,7 +47,15 @@ test('R9 governed demo assistant obtains eight violations and three uncertain de
  await page.locator('.ant-select-item-option').filter({hasText:'核对台账中的业务规则'}).first().click();
  await page.getByLabel(c.r7_element_id,{exact:true}).fill('DEMO14-CON-rule-refund');
  await button(page,c.r7_send).click();const answer=page.getByRole('article',{name:c.r9_answer,exact:true});await expect(answer.getByText(/不符 8 条.*待核实 3 条/)).toBeVisible({timeout:45000});
- await answer.getByRole('heading',{name:c.r9_conclusion}).evaluate(el=>el.scrollIntoView({block:'start'}));await shot(page,'answer');await answer.getByRole('link',{name:c.r9_open_table,exact:true}).click();
+ await answer.getByRole('heading',{name:c.r9_conclusion}).evaluate(el=>el.scrollIntoView({block:'start'}));await shot(page,'answer');
+ const original=answer.getByRole('list',{name:c.r5_source_row}).getByRole('link').first();
+ await original.click();
+ await expect(page).toHaveURL(url=>url.pathname.startsWith('/ontology/objects/')&&url.searchParams.has('ledger_row'));
+ const signedRow=page.getByRole('region',{name:c.r5_source_row});
+ await expect(signedRow.getByText('CON-G001',{exact:true})).toBeVisible();
+ await page.reload();await expect(signedRow.getByText('CON-G001',{exact:true})).toBeVisible();
+ await shot(page,'linked-original');await page.goBack();
+ await answer.getByRole('link',{name:c.r9_open_table,exact:true}).click();
  await expect(page.getByRole('cell',{name:'CON-G001',exact:true})).toBeVisible();
  await page.getByLabel(c.r9_title,{exact:true}).fill('履约保证金到期核查');await button(page,c.r9_make).click();
  await expect(page.getByRole('heading',{name:'履约保证金到期核查',exact:true})).toBeVisible();

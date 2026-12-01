@@ -1,0 +1,60 @@
+{
+  "id": "aggregate-peak-boxes",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "按登记期间分别算最多有几箱。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "group_by": [
+        "period"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "max",
+          "property": "boxes"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "春季",
+          "箱数最大值"
+        ],
+        "value": 5
+      },
+      {
+        "labels": [
+          "夏季",
+          "箱数最大值"
+        ],
+        "value": 4
+      },
+      {
+        "labels": [
+          "秋季",
+          "箱数最大值"
+        ],
+        "value": 6
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "rule-box-limit",
+  "assistant": "analyst",
+  "category": "rule",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "rule"
+  },
+  "turns": [
+    {
+      "user": "执行当前核对规则，限箱数不少于四的收件。"
+    }
+  ],
+  "model_step": {
+    "capability": "rule.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-RU-CHECK",
+      "where": [
+        {
+          "property": "boxes",
+          "op": "gte",
+          "value": 4
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "rule.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "符合"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "不符"
+        ],
+        "value": 2
+      },
+      {
+        "labels": [
+          "待核实"
+        ],
+        "value": 1
+      },
+      {
+        "labels": [
+          "不适用"
+        ],
+        "value": 0
+      }
+    ]
+  }
+}

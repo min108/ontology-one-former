@@ -1,0 +1,45 @@
+{
+  "id": "register-all",
+  "assistant": "analyst",
+  "category": "register",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "查出全部签收记录，给出匹配的总数和原表行号。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.query",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE"
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.query"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "匹配记录"
+        ],
+        "value": 8
+      }
+    ],
+    "source_rows": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  }
+}

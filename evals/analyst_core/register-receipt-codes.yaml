@@ -1,0 +1,49 @@
+{
+  "id": "register-receipt-codes",
+  "assistant": "analyst",
+  "category": "register",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "仅查收件号 A01 或 A08 ，分别在哪一行，总数是多少？"
+    }
+  ],
+  "model_step": {
+    "capability": "object.query",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "code",
+          "op": "in",
+          "value": [
+            "A01",
+            "A08"
+          ]
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.query"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "匹配记录"
+        ],
+        "value": 2
+      }
+    ],
+    "source_rows": [
+      2,
+      9
+    ]
+  }
+}

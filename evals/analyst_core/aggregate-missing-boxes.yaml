@@ -1,0 +1,48 @@
+{
+  "id": "aggregate-missing-boxes",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "金额未填的记录一共收了多少箱？"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "amount",
+          "op": "is_null"
+        }
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "sum",
+          "property": "boxes"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "箱数合计"
+        ],
+        "value": 4
+      }
+    ]
+  }
+}

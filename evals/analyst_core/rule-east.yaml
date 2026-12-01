@@ -1,0 +1,60 @@
+{
+  "id": "rule-east",
+  "assistant": "analyst",
+  "category": "rule",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "rule"
+  },
+  "turns": [
+    {
+      "user": "按当前规则核对东站全部记录，分别统计四种结论。"
+    }
+  ],
+  "model_step": {
+    "capability": "rule.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-RU-CHECK",
+      "where": [
+        {
+          "property": "office",
+          "op": "eq",
+          "value": "东站"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "rule.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "符合"
+        ],
+        "value": 2
+      },
+      {
+        "labels": [
+          "不符"
+        ],
+        "value": 1
+      },
+      {
+        "labels": [
+          "待核实"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "不适用"
+        ],
+        "value": 0
+      }
+    ]
+  }
+}

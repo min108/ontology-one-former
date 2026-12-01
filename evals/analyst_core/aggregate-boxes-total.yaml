@@ -1,0 +1,42 @@
+{
+  "id": "aggregate-boxes-total",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "把原表所有签收记录的箱数相加。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "sum",
+          "property": "boxes"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "箱数合计"
+        ],
+        "value": 24
+      }
+    ]
+  }
+}

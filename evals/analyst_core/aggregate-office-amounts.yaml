@@ -1,0 +1,86 @@
+{
+  "id": "aggregate-office-amounts",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "按收件站同时列出最小与最大签收金额。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "group_by": [
+        "office"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "min",
+          "property": "amount"
+        },
+        {
+          "as": "m1",
+          "agg": "max",
+          "property": "amount"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "东站",
+          "签收金额最小值"
+        ],
+        "value": "16.40"
+      },
+      {
+        "labels": [
+          "东站",
+          "签收金额最大值"
+        ],
+        "value": "300.06"
+      },
+      {
+        "labels": [
+          "西站",
+          "签收金额最小值"
+        ],
+        "value": "-9.00"
+      },
+      {
+        "labels": [
+          "西站",
+          "签收金额最大值"
+        ],
+        "value": "209.33"
+      },
+      {
+        "labels": [
+          "南站",
+          "签收金额最小值"
+        ],
+        "value": "0.00"
+      },
+      {
+        "labels": [
+          "南站",
+          "签收金额最大值"
+        ],
+        "value": "65.00"
+      }
+    ]
+  }
+}

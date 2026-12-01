@@ -1,0 +1,41 @@
+{
+  "id": "metric-missing-net",
+  "assistant": "analyst",
+  "category": "metric",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "metric"
+  },
+  "turns": [
+    {
+      "user": "仅核算签收金额缺失的收件，指标有可核算的金额吗？"
+    }
+  ],
+  "model_step": {
+    "capability": "metric.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-MT-RECEIVED",
+      "where": [
+        {
+          "property": "amount",
+          "op": "is_null"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "metric.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "指标值"
+        ],
+        "value": "暂无可核算数值"
+      }
+    ]
+  }
+}

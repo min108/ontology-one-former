@@ -1,0 +1,164 @@
+"""Check the visible answer and the exact source through the same signed conversation."""
+
+import asyncio
+import json
+import os
+import unittest
+from contextlib import ExitStack, closing
+
+from backend import db, jobs
+from backend.agent import analyst_fixture
+from backend.agent.evals import Site
+from backend.assistant import crypto, figures
+from backend.security.context import use_context
+
+
+class BoundedFigures(unittest.TestCase):
+    def test_hidden_row_fields_long_values_null_and_zero_are_distinct(self) -> None:
+        spec = {"measures": [{"as": "n", "agg": "sum", "property": "amount"}], "group_by": ["office"]}
+        output = {
+            "total": 4,
+            "items": [
+                {"office": None, "n": None, "private_note": "不随答复保存"},
+                {"office": "西站", "n": 0},
+                {"office": "甲" * 400, "n": "125.40"},
+            ],
+        }
+        display = figures.project("object.aggregate", spec, output, [])
+        self.assertTrue(display["limited"])
+        self.assertEqual([f["value"] for f in display["facts"]], ["暂无可核算数值", 0, "125.40"])
+        self.assertIn("未填写", display["facts"][0]["label"])
+        self.assertNotIn("甲" * 10, str(display))
+        self.assertNotIn("不随答复保存", str(display))
+
+
+@unittest.skipUnless(os.getenv("RUN_JOBS_MYSQL_TESTS") == "1", "signed analytical ledger on MySQL")
+class LedgerAnswer(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        stack = ExitStack()
+        cls.addClassCleanup(stack.close)
+        cls.site = Site(stack)
+        cls.ids = analyst_fixture.install(cls.site)
+
+    def run_read(self, name: str, arguments: dict) -> tuple[str, dict]:
+        actor = self.site.clients["analyst"]
+        receipt = self.site.fixture.receipt
+        cid = receipt(actor.post("/api/v2/agent/conversations", json={"assistant": "analyst"}))["data"]["id"]
+        receipt(
+            actor.post(
+                "/api/v2/agent/turns",
+                json={
+                    "conversation_id": cid,
+                    "text": "请按签收原表出具办理回执。",
+                    "client_token": "test-receipt-figures",
+                    "request": {"capability": name, "arguments": arguments},
+                },
+            )
+        )
+        self.assertTrue(asyncio.run(jobs.run_one(agent_only=True)))
+        run = receipt(actor.get("/api/v2/agent/conversations/" + cid))["data"]["runs"][0]
+        self.assertEqual(run["status"], "completed")
+        return cid, run
+
+    def test_grouped_metric_is_exact_in_answer_history_and_recalculation(self) -> None:
+        cid, run = self.run_read("metric.evaluate", {"entity_id": self.ids["metric"], "group_by": ["office"]})
+        receipt = run["receipts"][0]
+
+        def check(answer: dict) -> None:
+            self.assertEqual(
+                {(f["label"], str(f["value"]), f["unit"], f["receipt_id"]) for f in answer["facts"]},
+                {
+                    (f"收件站 · {office} / 指标值", value, "元", receipt["id"])
+                    for office, value in [("东站", "424.67"), ("西站", "200.33"), ("南站", "65")]
+                },
+            )
+            self.assertIn("424.67元", answer["conclusion"])
+
+        check(run["answer"])
+        fresh = self.site.invoke("analyst", "object.requery", {"conversation_id": cid, "receipt_id": receipt["id"]})
+        self.assertFalse(fresh["changed"])
+        self.assertEqual(receipt["summary"]["aggregation"], fresh["summary"]["aggregation"])
+        # Earlier 2.0.0 receipts stored the full original checksum, but not these groups.
+        principal = self.site.fixture.identity(self.site.clients["analyst"])
+        with use_context(principal), closing(db.connect()) as conn, conn:
+            data = conn.execute("SELECT spec_enc FROM ag_receipts WHERE id=?", (receipt["id"],)).fetchone()
+            old = crypto.unseal(principal.tenant_id, receipt["id"], "receipt", data[0])
+            del old["summary"]["aggregation"]
+            conn.execute(
+                "UPDATE ag_receipts SET spec_enc=? WHERE id=?",
+                (crypto.seal(principal.tenant_id, receipt["id"], "receipt", old), receipt["id"]),
+            )
+        path = "/api/v2/agent/conversations/" + cid
+        check(self.site.clients["analyst"].get(path).json()["data"]["runs"][0]["answer"])
+        self.assertEqual(self.site.clients["peer"].get(path).status_code, 404)
+        with use_context(principal), closing(db.connect()) as conn, conn:
+            conn.execute("UPDATE ag_receipts SET result_hash=? WHERE id=?", ("0" * 64, receipt["id"]))
+        history = self.site.clients["analyst"].get(path).json()["data"]["runs"][0]
+        self.assertEqual(history["receipts"], [{"id": receipt["id"], "status": "unavailable"}])
+        self.assertNotIn("424.67", json.dumps(history["answer"]))
+
+    def test_custom_measure_names_keep_values_missing_zeroes_and_source(self) -> None:
+        _, run = self.run_read(
+            "object.aggregate",
+            {
+                "object_type": self.ids["object"],
+                "measures": [
+                    {"as": "intake_sum", "agg": "sum", "property": "amount"},
+                    {"as": "priced", "agg": "count", "property": "amount"},
+                    {"as": "all_records", "agg": "count"},
+                ],
+            },
+        )
+        receipt = run["receipts"][0]
+        self.assertEqual(
+            {(r["label"], str(r["value"]), r["receipt_id"]) for r in run["answer"]["facts"]},
+            {
+                ("签收金额合计", "690.00", receipt["id"]),
+                ("签收金额计数", "7", receipt["id"]),
+                ("计数", "8", receipt["id"]),
+            },
+        )
+        self.assertIn(self.ids["binding"], [r["id"] for r in receipt["sources"]])
+
+    def test_rule_exceptions_and_incomplete_rows_link_to_their_own_uploaded_lines(self) -> None:
+        from urllib.parse import parse_qs, urlsplit
+
+        _, run = self.run_read("rule.evaluate", {"entity_id": self.ids["rule"]})
+        rows = run["answer"]["row_locations"]
+        issues = {(r["outcome"], r["source_row"]) for r in rows[:3]}
+        self.assertEqual(issues, {("不符", 3), ("待核实", 6), ("不符", 7)})
+        for row in rows:
+            url = urlsplit(row["href"])
+            self.assertEqual(url.path, "/ontology/objects/" + self.ids["object"])
+            q = parse_qs(url.query)
+            position = {
+                "row_no": int(q["ledger_row"][0]),
+                "binding_version": int(q["binding_version"][0]),
+                "source_version": int(q["source_version"][0]),
+            }
+            self.assertEqual(position["row_no"], row["source_row"] - 1)
+            args = {"object_type": self.ids["object"], "binding_id": q["binding"][0], "position": position}
+            fresh = self.site.invoke("analyst", "object.query", args)
+            self.assertEqual(fresh["total"], 1)
+            item = fresh["items"][0]
+            self.assertEqual(item["object_ref"]["row_ref"]["source_row"], row["source_row"])
+            self.assertEqual(item["values"]["code"], f"A{row['source_row'] - 1:02d}")
+            self.assertEqual(row["receipt_id"], run["receipts"][0]["id"])
+        actor = self.site.clients["analyst"]
+        self.assertEqual(actor.get("/api/datasets/" + self.ids["source"] + "/source").status_code, 403)
+        path = "/api/v2/capabilities/object.query:invoke"
+        wrong = actor.post(
+            path, json=args | {"position": position | {"source_version": position["source_version"] + 1}}
+        )
+        self.assertEqual((wrong.status_code, wrong.json()["error"]["code"]), (409, "VERSION_CONFLICT"))
+        self.assertEqual(actor.post(path, json=args | {"binding_id": None}).status_code, 422)
+        with use_context(self.site.owner), closing(db.connect()) as conn, conn:
+            conn.execute(
+                "UPDATE dataset_rows SET values_json=JSON_SET(values_json,'$.private_note','不在已发布字段中') "
+                "WHERE dataset_id=? AND row_no=?",
+                (self.ids["source"], position["row_no"]),
+            )
+        self.assertNotIn(
+            "private_note", json.dumps(self.site.invoke("analyst", "object.query", args), ensure_ascii=False)
+        )

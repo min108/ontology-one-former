@@ -1,0 +1,47 @@
+{
+  "id": "register-west",
+  "assistant": "analyst",
+  "category": "register",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "查西站的所有签收记录，有多少笔，在原表哪几行？"
+    }
+  ],
+  "model_step": {
+    "capability": "object.query",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "office",
+          "op": "eq",
+          "value": "西站"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.query"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "匹配记录"
+        ],
+        "value": 3
+      }
+    ],
+    "source_rows": [
+      3,
+      6,
+      9
+    ]
+  }
+}

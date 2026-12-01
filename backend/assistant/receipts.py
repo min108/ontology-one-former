@@ -1,13 +1,64 @@
 """Verifiable references. Old conversation results are projected through today's grants."""
 
+from urllib.parse import quote, urlencode
+
 from fastapi import HTTPException
 
 from backend import db
-from backend.assistant import crypto, gateway, store
+from backend.assistant import crypto, figures, gateway, store
 from backend.core.errors import ApiError
 from backend.kernel import bindings
 from backend.security import visibility
 from backend.security.context import Principal
+
+
+def row_locations(name: str, result: dict) -> list[dict]:
+    if name not in {"object.query", "object.traverse", "rule.evaluate"}:
+        return []
+    inputs = {b["id"]: b for b in result.get("receipt", {}).get("bindings", [])}
+    rows = result["items"]
+    if name == "rule.evaluate":
+        rows = sorted(rows, key=lambda r: r.get("outcome") not in {"violate", "needs_review"})
+    links = []
+    for row in rows:
+        obj = row.get("object_ref") or {}
+        binding = inputs.get(obj.get("binding_id"))
+        ref = obj.get("row_ref") or {}
+        source, sheet = ref.get("dataset_id"), ref.get("sheet")
+        number, original = ref.get("row_no"), ref.get("source_row")
+        if (
+            not source
+            or not binding
+            or binding["source_id"] != source
+            or binding["object_type"] != obj.get("object_type")
+            or not sheet
+            or type(number) is not int
+            or number < 1
+            or type(original) is not int
+            or original < 1
+        ):
+            continue
+        links.append(
+            {
+                "sheet": sheet,
+                "source_row": original,
+                "href": "/ontology/objects/"
+                + quote(binding["object_type"], safe="")
+                + "?"
+                + urlencode(
+                    {
+                        "binding": binding["id"],
+                        "ledger_row": number,
+                        "binding_version": binding["version"],
+                        "source_version": binding["source_version"],
+                    }
+                ),
+                **({"outcome": row["outcome"]} if name == "rule.evaluate" else {}),
+            }
+        )
+        if len(links) == 8:
+            break
+    return links
 
 
 def sources(conn: db.Connection, person: Principal, assistant: str, args: dict, result: dict) -> list[dict]:
@@ -81,6 +132,15 @@ def save(conn: db.Connection, person: Principal, assistant: str, rid: str, step:
     stamp = db.now()
     facts = gateway.describe_result(name, result)
     refs = sources(conn, person, assistant, args, result)
+    locations = row_locations(name, result)
+    if locations:
+        facts["row_locations"] = locations
+    if name in figures.CAPABILITIES:
+        inputs = [bindings.binding_row(conn, ref["id"]) for ref in refs if ref["kind"] == "binding"]
+        if inputs and all(binding["source_kind"] == "dataset" for binding in inputs):
+            facts["aggregation"] = figures.project(name, args, result, inputs)
+        else:
+            facts.pop("items", None)
     if name == "federation.search":
         refs.extend(
             {"kind": "group", "tenant": r["tenant_id"], "id": r["id"], "version": r["version"]}
@@ -113,7 +173,7 @@ def save(conn: db.Connection, person: Principal, assistant: str, rid: str, step:
 def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict, scenario_id: str | None = None) -> dict:
     spec = crypto.unseal(person.tenant_id, row["id"], "receipt", row["spec_enc"])
     gateway.contract(person, assistant, spec["capability"], spec["arguments"], scenario_id)
-    if spec["capability"] == "federation.query":
+    if spec["capability"] in {"federation.query", "object.traverse"}:
         live = gateway.execute(
             person, assistant, spec["capability"], spec["arguments"], run=row["run_id"], scenario_id=scenario_id
         )
@@ -131,6 +191,7 @@ def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict, s
 
         analysis.read_handle(conn, person, spec["arguments"]["conversation_id"], spec["summary"]["handle"])
     refs = store.unpack(row["sources"])
+    checked_bindings = []
     with visibility.assistant_publication(assistant == "analyst"):
         scope = visibility.scope_for(conn)
         for ref in refs:
@@ -145,11 +206,21 @@ def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict, s
                 bindings.verify(conn, scope, current)
                 if current["version"] != ref["version"] or current["source_version"] != ref["source_version"]:
                     raise ApiError("DATA_CHANGED")
+                checked_bindings.append(current)
             else:
                 item = visibility.visible_entity(conn, ref["id"], scope=scope)
                 if item["version"] != ref["version"]:
                     raise ApiError("DATA_CHANGED")
                 ref["title"] = item["title"]
+    if spec["capability"] in figures.CAPABILITIES and "aggregation" not in spec["summary"]:
+        # Existing receipts and external sources resolve their measures only in memory
+        # after current grants and the original result checksum have both been verified.
+        live = gateway.execute(
+            person, assistant, spec["capability"], spec["arguments"], run=row["run_id"], scenario_id=scenario_id
+        )
+        if fingerprint(live) != row["result_hash"]:
+            raise ApiError("DATA_CHANGED")
+        spec["summary"]["aggregation"] = figures.project(spec["capability"], spec["arguments"], live, checked_bindings)
     return store.selected(row, ("id", "row_count", "scanned_rows", "as_of", "result_hash")) | {
         "capability": spec["capability"],
         "summary": spec["summary"],
@@ -190,9 +261,16 @@ def requery(person: Principal, cid: str, ident: str) -> dict:
         result = gateway.execute(
             person, conv["assistant"], item.id, args, run=row["run_id"], scenario_id=conv["scenario_id"]
         )
+        summary = gateway.describe_result(item.id, result)
+        locations = row_locations(item.id, result)
+        if locations:
+            summary["row_locations"] = locations
+        if item.id in figures.CAPABILITIES:
+            inputs = [bindings.binding_row(conn, ref["id"]) for ref in result["receipt"]["bindings"]]
+            summary["aggregation"] = figures.project(item.id, args, result, inputs)
         return {
             "receipt_id": ident,
             "as_of": db.now(),
-            "summary": gateway.describe_result(item.id, result),
+            "summary": summary,
             "changed": not matches_fingerprint(item.id, result, row["result_hash"]),
         }

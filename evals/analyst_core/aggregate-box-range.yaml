@@ -1,0 +1,53 @@
+{
+  "id": "aggregate-box-range",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "求箱数最少和最多值，各是多少？"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "min",
+          "property": "boxes"
+        },
+        {
+          "as": "m1",
+          "agg": "max",
+          "property": "boxes"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "箱数最小值"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "箱数最大值"
+        ],
+        "value": 6
+      }
+    ]
+  }
+}

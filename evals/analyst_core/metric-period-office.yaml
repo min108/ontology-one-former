@@ -1,0 +1,104 @@
+{
+  "id": "metric-period-office",
+  "assistant": "analyst",
+  "category": "metric",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "metric"
+  },
+  "turns": [
+    {
+      "user": "每个登记期间内，各收件站的这项指标分别是多少？按期间、收件站分组。"
+    }
+  ],
+  "model_step": {
+    "capability": "metric.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-MT-RECEIVED",
+      "group_by": [
+        "period",
+        "office"
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "metric.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "春季",
+          "东站",
+          "指标值"
+        ],
+        "value": "108.21",
+        "unit": "元"
+      },
+      {
+        "labels": [
+          "春季",
+          "西站",
+          "指标值"
+        ],
+        "value": "209.33",
+        "unit": "元"
+      },
+      {
+        "labels": [
+          "夏季",
+          "东站",
+          "指标值"
+        ],
+        "value": "16.40",
+        "unit": "元"
+      },
+      {
+        "labels": [
+          "夏季",
+          "南站",
+          "指标值"
+        ],
+        "value": "0.00",
+        "unit": "元"
+      },
+      {
+        "labels": [
+          "夏季",
+          "西站",
+          "指标值"
+        ],
+        "value": "暂无可核算数值"
+      },
+      {
+        "labels": [
+          "秋季",
+          "东站",
+          "指标值"
+        ],
+        "value": "300.06",
+        "unit": "元"
+      },
+      {
+        "labels": [
+          "秋季",
+          "南站",
+          "指标值"
+        ],
+        "value": "65.00",
+        "unit": "元"
+      },
+      {
+        "labels": [
+          "秋季",
+          "西站",
+          "指标值"
+        ],
+        "value": "-9.00",
+        "unit": "元"
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "rule-south",
+  "assistant": "analyst",
+  "category": "rule",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "rule"
+  },
+  "turns": [
+    {
+      "user": "核对南站登记的签收规则，有没有需要核实或不符的记录？"
+    }
+  ],
+  "model_step": {
+    "capability": "rule.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-RU-CHECK",
+      "where": [
+        {
+          "property": "office",
+          "op": "eq",
+          "value": "南站"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "rule.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "符合"
+        ],
+        "value": 2
+      },
+      {
+        "labels": [
+          "不符"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "待核实"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "不适用"
+        ],
+        "value": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "aggregate-all-count",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "统计全部签收记录的笔数。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "count"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "计数"
+        ],
+        "value": 8
+      }
+    ]
+  }
+}

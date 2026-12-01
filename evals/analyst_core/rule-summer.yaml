@@ -1,0 +1,60 @@
+{
+  "id": "rule-summer",
+  "assistant": "analyst",
+  "category": "rule",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "rule"
+  },
+  "turns": [
+    {
+      "user": "按当前规则检查夏季收件，把待核实独立列出。"
+    }
+  ],
+  "model_step": {
+    "capability": "rule.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-RU-CHECK",
+      "where": [
+        {
+          "property": "period",
+          "op": "eq",
+          "value": "夏季"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "rule.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "符合"
+        ],
+        "value": 2
+      },
+      {
+        "labels": [
+          "不符"
+        ],
+        "value": 0
+      },
+      {
+        "labels": [
+          "待核实"
+        ],
+        "value": 1
+      },
+      {
+        "labels": [
+          "不适用"
+        ],
+        "value": 0
+      }
+    ]
+  }
+}

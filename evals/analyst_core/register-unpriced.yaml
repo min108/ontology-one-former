@@ -1,0 +1,44 @@
+{
+  "id": "register-unpriced",
+  "assistant": "analyst",
+  "category": "register",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "查签收金额未填的登记总数，打开原表对应行。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.query",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "amount",
+          "op": "is_null"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.query"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "匹配记录"
+        ],
+        "value": 1
+      }
+    ],
+    "source_rows": [
+      6
+    ]
+  }
+}

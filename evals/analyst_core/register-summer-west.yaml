@@ -1,0 +1,50 @@
+{
+  "id": "register-summer-west",
+  "assistant": "analyst",
+  "category": "register",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "查询西站夏季登记，列出原行和记录数。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.query",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "office",
+          "op": "eq",
+          "value": "西站"
+        },
+        {
+          "property": "period",
+          "op": "eq",
+          "value": "夏季"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.query"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "匹配记录"
+        ],
+        "value": 1
+      }
+    ],
+    "source_rows": [
+      6
+    ]
+  }
+}

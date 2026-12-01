@@ -10,8 +10,10 @@ def for_run(receipts: list[dict]) -> dict:
     facts = []
     limited = []
     basis = []
+    locations = []
     for r in available:
         summary = r.get("summary", {})
+        first_fact = len(facts)
         if summary.get("receipt", {}).get("truncated") or r.get("truncated") or summary.get("truncated"):
             limited.append("来源达到扫描或展示上限，当前数字仅覆盖已读取的部分。")
         basis.append(
@@ -22,8 +24,18 @@ def for_run(receipts: list[dict]) -> dict:
                 "sources": r.get("sources", []),
             }
         )
+        for position in summary.get("row_locations", []):
+            outcome = analysis.OUTCOMES.get(position.get("outcome"))
+            locations.append({**position, "outcome": outcome, "receipt_id": r["id"]})
         counts = summary.get("counts")
-        if isinstance(counts, dict):
+        aggregate = summary.get("aggregation")
+        if isinstance(aggregate, dict):
+            facts.extend(dict(fact) for fact in aggregate["facts"])
+            if not aggregate["groups"]:
+                facts.append({"label": "匹配分组", "value": 0})
+            if aggregate["limited"]:
+                limited.append("分组或取值超过答复的展示范围，可打开结果表查看。")
+        elif isinstance(counts, dict):
             facts.extend(
                 {"label": analysis.OUTCOMES.get(k, k), "value": v} for k, v in counts.items() if k in analysis.OUTCOMES
             )
@@ -35,12 +47,16 @@ def for_run(receipts: list[dict]) -> dict:
             facts.append({"label": "匹配记录", "value": r["row_count"]})
         elif summary.get("total") is not None:
             facts.append({"label": "匹配内容", "value": summary["total"]})
-        for item in summary.get("items", [])[:5]:
+        for item in (summary.get("items", []) if aggregate is None else [])[:5]:
             if isinstance(item, dict) and item.get("title"):
                 facts.append({"label": "已发布内容", "value": item["title"]})
         for k in ("value", "result"):
             if type(summary.get(k)) in {int, float}:
                 facts.append({"label": "执行结果", "value": summary[k]})
+        for fact in facts[first_fact:]:
+            fact["receipt_id"] = r["id"]
+    if len(facts) > 20:
+        limited.append("本轮结论涉及多项数据，完整结果可在各查询依据中查看。")
     if len(available) < len(receipts):
         limited.append("部分历史依据的授权或版本已变化，已隐藏对应结果。")
     limited.append("仅覆盖当前工作区及本人获准使用的来源，其他机构和未发布内容不计入。")
@@ -54,13 +70,14 @@ def for_run(receipts: list[dict]) -> dict:
         )
     elif facts:
         first = facts[0]
-        conclusion = f"{first['label']}：{first['value']}。"
+        conclusion = f"{first['label']}为 {first['value']}{first.get('unit', '')}。"
     else:
         conclusion = "已取得本次业务操作的回执，可按执行时点和来源版本复查。"
     return {
         "conclusion": conclusion,
         "facts": facts[:20],
         "sources": basis,
+        "row_locations": locations[:20],
         "limitations": list(dict.fromkeys(limited)),
         "next": ["analysis" if basis else "search", "feedback", "save_question"],
     }

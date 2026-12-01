@@ -24,6 +24,8 @@
 
 ## 3 代码地图
 
+- 分析助手的汇总数值、分组和签收行位置在 `backend/assistant/figures.py`、`receipts.py` 和 `answers.py`。按给定位置读取须在已授权的已发布绑定上同时核对绑定与台账版本。公开数值题在 `evals/analyst_core`，复算方法见 `evals/README.md`。
+
 - 旧定稿复算的规则回执兼容在 `backend/assistant/receipts.py`。内网介质的持久助手扩容、停机及恢复由 `scripts/drills/offline_worker_scale.py` 实测，保留站点原账号及四种原报告的摘要。
 - 助手的常用能力和扩展目录在 `backend/agent/catalog.py`。隔离运行器按需展示工具、暂存拟办步骤，持久网关在获得模型结果后重新检查实际授权和确认。真实模型的安全评测用 `backend.agent.evals`，每题另行核对业务表和模型完成审计。
 

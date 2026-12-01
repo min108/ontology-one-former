@@ -1,0 +1,55 @@
+{
+  "id": "metric-large-by-office",
+  "assistant": "analyst",
+  "category": "metric",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "metric"
+  },
+  "turns": [
+    {
+      "user": "只看箱数至少为四的签收记录，按收件站算这项签收总金额指标。"
+    }
+  ],
+  "model_step": {
+    "capability": "metric.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-MT-RECEIVED",
+      "where": [
+        {
+          "property": "boxes",
+          "op": "gte",
+          "value": 4
+        }
+      ],
+      "group_by": [
+        "office"
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "metric.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "西站",
+          "指标值"
+        ],
+        "value": "209.33",
+        "unit": "元"
+      },
+      {
+        "labels": [
+          "东站",
+          "指标值"
+        ],
+        "value": "300.06",
+        "unit": "元"
+      }
+    ]
+  }
+}

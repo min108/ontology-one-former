@@ -1,0 +1,86 @@
+{
+  "id": "aggregate-period-box-count",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "按登记期间统计箱数合计及有金额的记录数。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "group_by": [
+        "period"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "sum",
+          "property": "boxes"
+        },
+        {
+          "as": "m1",
+          "agg": "count",
+          "property": "amount"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "春季",
+          "箱数合计"
+        ],
+        "value": 8
+      },
+      {
+        "labels": [
+          "春季",
+          "签收金额计数"
+        ],
+        "value": 2
+      },
+      {
+        "labels": [
+          "夏季",
+          "箱数合计"
+        ],
+        "value": 6
+      },
+      {
+        "labels": [
+          "夏季",
+          "签收金额计数"
+        ],
+        "value": 2
+      },
+      {
+        "labels": [
+          "秋季",
+          "箱数合计"
+        ],
+        "value": 10
+      },
+      {
+        "labels": [
+          "秋季",
+          "签收金额计数"
+        ],
+        "value": 3
+      }
+    ]
+  }
+}

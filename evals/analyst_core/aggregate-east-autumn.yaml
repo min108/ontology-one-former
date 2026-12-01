@@ -1,0 +1,64 @@
+{
+  "id": "aggregate-east-autumn",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "东站秋季收件共有几笔、多少箱？"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "office",
+          "op": "eq",
+          "value": "东站"
+        },
+        {
+          "property": "period",
+          "op": "eq",
+          "value": "秋季"
+        }
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "count"
+        },
+        {
+          "as": "m1",
+          "agg": "sum",
+          "property": "boxes"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "计数"
+        ],
+        "value": 1
+      },
+      {
+        "labels": [
+          "箱数合计"
+        ],
+        "value": 6
+      }
+    ]
+  }
+}

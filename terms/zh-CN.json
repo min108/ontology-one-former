@@ -2719,6 +2719,8 @@
     "r12_record_affected_rows": "涉及记录",
     "r12_record_insufficient_rows": "证据不足",
     "r12_record_as_of": "分析基准日期",
+    "r12_original_position_invalid": "原行链接缺少版本或行号，请从查询依据重新打开。",
+    "r12_original_position_empty": "这份台账在指定位置没有可查看的记录。",
     "r12_record_fields": "本次使用的业务字段",
     "r12_record_insufficient": "尚缺的核验材料",
     "r12_record_owner": "核查责任人",

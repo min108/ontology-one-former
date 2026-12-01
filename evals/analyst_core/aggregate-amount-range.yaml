@@ -1,0 +1,53 @@
+{
+  "id": "aggregate-amount-range",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "请在签收记录里汇总金额的最小值和最大值。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "min",
+          "property": "amount"
+        },
+        {
+          "as": "m1",
+          "agg": "max",
+          "property": "amount"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "签收金额最小值"
+        ],
+        "value": "-9.00"
+      },
+      {
+        "labels": [
+          "签收金额最大值"
+        ],
+        "value": "300.06"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "aggregate-west-average",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "求西站有金额记录的平均签收金额。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "office",
+          "op": "eq",
+          "value": "西站"
+        }
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "avg",
+          "property": "amount"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "签收金额平均值"
+        ],
+        "value": "100.165",
+        "places": 2
+      }
+    ]
+  }
+}

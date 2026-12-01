@@ -1,0 +1,53 @@
+{
+  "id": "rule-complete",
+  "assistant": "analyst",
+  "category": "rule",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "rule"
+  },
+  "turns": [
+    {
+      "user": "对本机构全部签收记录执行当前规则，列出四类核对数量。"
+    }
+  ],
+  "model_step": {
+    "capability": "rule.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-RU-CHECK"
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "rule.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "符合"
+        ],
+        "value": 5
+      },
+      {
+        "labels": [
+          "不符"
+        ],
+        "value": 2
+      },
+      {
+        "labels": [
+          "待核实"
+        ],
+        "value": 1
+      },
+      {
+        "labels": [
+          "不适用"
+        ],
+        "value": 0
+      }
+    ]
+  }
+}

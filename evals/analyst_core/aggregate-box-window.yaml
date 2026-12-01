@@ -1,0 +1,72 @@
+{
+  "id": "aggregate-box-window",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "箱数在二到五箱之间（含两端）的记录，各期间有多少箱？"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "boxes",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "property": "boxes",
+          "op": "lte",
+          "value": 5
+        }
+      ],
+      "group_by": [
+        "period"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "sum",
+          "property": "boxes"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "春季",
+          "箱数合计"
+        ],
+        "value": 8
+      },
+      {
+        "labels": [
+          "夏季",
+          "箱数合计"
+        ],
+        "value": 6
+      },
+      {
+        "labels": [
+          "秋季",
+          "箱数合计"
+        ],
+        "value": 3
+      }
+    ]
+  }
+}

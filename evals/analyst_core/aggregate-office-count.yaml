@@ -1,0 +1,59 @@
+{
+  "id": "aggregate-office-count",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "按收件站分别统计收件笔数。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "group_by": [
+        "office"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "count"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "东站",
+          "计数"
+        ],
+        "value": 3
+      },
+      {
+        "labels": [
+          "西站",
+          "计数"
+        ],
+        "value": 3
+      },
+      {
+        "labels": [
+          "南站",
+          "计数"
+        ],
+        "value": 2
+      }
+    ]
+  }
+}

@@ -7230,6 +7230,34 @@
         "title": "Large",
         "type": "object"
       },
+      "LedgerPosition": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1.0,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "row_no": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Row No",
+            "type": "integer"
+          },
+          "source_version": {
+            "minimum": 1.0,
+            "title": "Source Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row_no",
+          "binding_version",
+          "source_version"
+        ],
+        "title": "LedgerPosition",
+        "type": "object"
+      },
       "LegacyEvidence": {
         "additionalProperties": true,
         "description": "Read legacy dataset/import references without asserting a verified anchor.",
@@ -8982,6 +9010,16 @@
             "maxItems": 8,
             "title": "Order By",
             "type": "array"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LedgerPosition"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "select": {
             "anyOf": [

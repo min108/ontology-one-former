@@ -1,0 +1,51 @@
+{
+  "id": "register-small",
+  "assistant": "analyst",
+  "category": "register",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "查找金额在零到二十元之间的收件，含两端，列出原行。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.query",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "amount",
+          "op": "gte",
+          "value": 0
+        },
+        {
+          "property": "amount",
+          "op": "lte",
+          "value": 20
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.query"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "匹配记录"
+        ],
+        "value": 2
+      }
+    ],
+    "source_rows": [
+      4,
+      5
+    ]
+  }
+}

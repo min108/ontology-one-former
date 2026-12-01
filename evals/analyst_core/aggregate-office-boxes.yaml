@@ -1,0 +1,85 @@
+{
+  "id": "aggregate-office-boxes",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "按站点合计箱数，并同时给出每站的收件笔数。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "group_by": [
+        "office"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "sum",
+          "property": "boxes"
+        },
+        {
+          "as": "m1",
+          "agg": "count"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "东站",
+          "箱数合计"
+        ],
+        "value": 11
+      },
+      {
+        "labels": [
+          "东站",
+          "计数"
+        ],
+        "value": 3
+      },
+      {
+        "labels": [
+          "西站",
+          "箱数合计"
+        ],
+        "value": 10
+      },
+      {
+        "labels": [
+          "西站",
+          "计数"
+        ],
+        "value": 3
+      },
+      {
+        "labels": [
+          "南站",
+          "箱数合计"
+        ],
+        "value": 3
+      },
+      {
+        "labels": [
+          "南站",
+          "计数"
+        ],
+        "value": 2
+      }
+    ]
+  }
+}

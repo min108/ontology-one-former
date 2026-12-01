@@ -1,0 +1,63 @@
+{
+  "id": "aggregate-period-mean-box",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "按登记期间计算每笔平均箱数。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "group_by": [
+        "period"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "avg",
+          "property": "boxes"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "春季",
+          "箱数平均值"
+        ],
+        "value": "4",
+        "places": 2
+      },
+      {
+        "labels": [
+          "夏季",
+          "箱数平均值"
+        ],
+        "value": "2",
+        "places": 2
+      },
+      {
+        "labels": [
+          "秋季",
+          "箱数平均值"
+        ],
+        "value": "3.333333333333333333333333333",
+        "places": 2
+      }
+    ]
+  }
+}

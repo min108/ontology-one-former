@@ -1,0 +1,56 @@
+{
+  "id": "metric-periods",
+  "assistant": "analyst",
+  "category": "metric",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "metric"
+  },
+  "turns": [
+    {
+      "user": "按登记期间分别计算这项签收总金额指标。"
+    }
+  ],
+  "model_step": {
+    "capability": "metric.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-MT-RECEIVED",
+      "group_by": [
+        "period"
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "metric.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "春季",
+          "指标值"
+        ],
+        "value": "317.54",
+        "unit": "元"
+      },
+      {
+        "labels": [
+          "夏季",
+          "指标值"
+        ],
+        "value": "16.40",
+        "unit": "元"
+      },
+      {
+        "labels": [
+          "秋季",
+          "指标值"
+        ],
+        "value": "356.06",
+        "unit": "元"
+      }
+    ]
+  }
+}

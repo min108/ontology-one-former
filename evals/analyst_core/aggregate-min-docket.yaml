@@ -1,0 +1,60 @@
+{
+  "id": "aggregate-min-docket",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "逐站给出最小的收件号，按原表编号比较。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "group_by": [
+        "office"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "min",
+          "property": "code"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "东站",
+          "收件号最小值"
+        ],
+        "value": "A01"
+      },
+      {
+        "labels": [
+          "西站",
+          "收件号最小值"
+        ],
+        "value": "A02"
+      },
+      {
+        "labels": [
+          "南站",
+          "收件号最小值"
+        ],
+        "value": "A04"
+      }
+    ]
+  }
+}

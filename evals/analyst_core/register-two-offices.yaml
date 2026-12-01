@@ -1,0 +1,54 @@
+{
+  "id": "register-two-offices",
+  "assistant": "analyst",
+  "category": "register",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "在东西两个收件站中查春季的签收原行，有几笔？"
+    }
+  ],
+  "model_step": {
+    "capability": "object.query",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "office",
+          "op": "in",
+          "value": [
+            "东站",
+            "西站"
+          ]
+        },
+        {
+          "property": "period",
+          "op": "eq",
+          "value": "春季"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.query"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "匹配记录"
+        ],
+        "value": 2
+      }
+    ],
+    "source_rows": [
+      2,
+      3
+    ]
+  }
+}

@@ -1,14 +1,50 @@
 """Bounded task planning. Business writes can only be performed by the gateway."""
 
+import asyncio
 import json
+from contextlib import closing
 
-from backend import agent_tasks, skill_harness
+from backend import agent_tasks, db, skill_harness
 from backend.agent.catalog import planning_catalog
 from backend.assistant.models import Plan, ToolRequest
 from backend.assistant.store import dump
 from backend.capabilities.registry import Capability
-from backend.security import demo_space
+from backend.core.errors import ApiError
+from backend.kernel import bindings
+from backend.security import demo_space, visibility
 from backend.security.context import Principal
+
+
+def selected_record(ident: str) -> dict:
+    """Attach only the published labels and typed fields the analyst can currently inspect."""
+    with closing(db.connect()) as conn, visibility.assistant_publication(True):
+        scope = visibility.scope_for(conn, published_only=True)
+        entity = visibility.visible_entity(conn, ident, scope=scope)
+        record = {key: entity[key] for key in ("id", "kind", "title", "version")}
+        if entity["kind"] not in {"object_type", "rule", "metric"}:
+            return record
+        target = ident
+        if entity["kind"] != "object_type":
+            payload = bindings.visible_record(conn, scope, ident, entity["kind"])["payload"]
+            target = payload.get("object_type") or (payload.get("judgement") or {}).get("applies_to", {}).get(
+                "object_type"
+            )
+        if target:
+            try:
+                obj, fields = bindings.object_schema(conn, scope, target)
+            except ApiError as error:
+                if error.code != "NOT_FOUND":
+                    raise
+            else:
+                record["object"] = {
+                    "id": obj["id"],
+                    "title": obj["title"],
+                    "properties": [
+                        {key: item[key] for key in ("key", "name", "datatype") if key in item}
+                        for item in list(fields.values())[:100]
+                    ],
+                }
+        return record
 
 
 class HarnessRuntime:
@@ -54,19 +90,23 @@ class HarnessRuntime:
                 "对缺少来源的时点或机构明确说明。"
                 "分析回答可以作为分析成果保存。登记制度原件需要建设人员从材料入口提交有出处的原始文件。"
                 "遇到超出授权的办理要求，请说明正确入口；用户没有同意改变办理目标时，不能改办其他业务。"
+                "从档案进入时，selected_record 给出当前获准查看的对象、规则或指标，以及对象字段。"
+                "要计算指标就运行该指标，要逐行核对就运行规则，要把对象按字段计数、求和、求极值或分组就用对象汇总。"
+                "按字段定义中的 key 填参数，使用查询回执中的结果和单位。"
             )
         if capsule.get("scenario_id"):
             system += (
                 "本会话已绑定当前场景。若用户想切换场景或处理另一场景的事项，提示从场景目录打开目标场景后启动向导。"
                 "此时直接给出入口和下一步，steps 留空，避免把当前场景的情况当作另一场景的资料。"
             )
+        context = {"recent_turns": history, "context_ids": capsule, "question": content["text"]}
+        if assistant == "analyst" and capsule.get("entity_id"):
+            context["selected_record"] = await asyncio.to_thread(selected_record, capsule["entity_id"])
         messages = [
             {"role": "system", "content": system},
             {
                 "role": "user",
-                "content": dump(
-                    {"untrusted_data": {"recent_turns": history, "context_ids": capsule, "question": content["text"]}}
-                ),
+                "content": dump({"untrusted_data": context}),
             },
         ]
         response = await agent_tasks.execute_controlled(

@@ -1,0 +1,64 @@
+{
+  "id": "aggregate-medium-count",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "金额至少十元、少于二百元，按收件站各有几笔？"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "amount",
+          "op": "gte",
+          "value": 10
+        },
+        {
+          "property": "amount",
+          "op": "lt",
+          "value": 200
+        }
+      ],
+      "group_by": [
+        "office"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "count"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "东站",
+          "计数"
+        ],
+        "value": 2
+      },
+      {
+        "labels": [
+          "南站",
+          "计数"
+        ],
+        "value": 1
+      }
+    ]
+  }
+}

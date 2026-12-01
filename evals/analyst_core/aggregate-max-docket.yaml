@@ -1,0 +1,60 @@
+{
+  "id": "aggregate-max-docket",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "按登记期间分别给出最大收件号。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "group_by": [
+        "period"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "max",
+          "property": "code"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "春季",
+          "收件号最大值"
+        ],
+        "value": "A02"
+      },
+      {
+        "labels": [
+          "夏季",
+          "收件号最大值"
+        ],
+        "value": "A05"
+      },
+      {
+        "labels": [
+          "秋季",
+          "收件号最大值"
+        ],
+        "value": "A08"
+      }
+    ]
+  }
+}

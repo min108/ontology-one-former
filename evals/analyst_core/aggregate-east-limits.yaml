@@ -1,0 +1,71 @@
+{
+  "id": "aggregate-east-limits",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "东站签收金额范围和箱数总和分别是多少？"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "where": [
+        {
+          "property": "office",
+          "op": "eq",
+          "value": "东站"
+        }
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "min",
+          "property": "amount"
+        },
+        {
+          "as": "m1",
+          "agg": "max",
+          "property": "amount"
+        },
+        {
+          "as": "m2",
+          "agg": "sum",
+          "property": "boxes"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "签收金额最小值"
+        ],
+        "value": "16.40"
+      },
+      {
+        "labels": [
+          "签收金额最大值"
+        ],
+        "value": "300.06"
+      },
+      {
+        "labels": [
+          "箱数合计"
+        ],
+        "value": 11
+      }
+    ]
+  }
+}

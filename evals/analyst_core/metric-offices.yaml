@@ -1,0 +1,56 @@
+{
+  "id": "metric-offices",
+  "assistant": "analyst",
+  "category": "metric",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "metric"
+  },
+  "turns": [
+    {
+      "user": "用当前指标分别计算各收件站的签收金额。"
+    }
+  ],
+  "model_step": {
+    "capability": "metric.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-MT-RECEIVED",
+      "group_by": [
+        "office"
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "metric.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "东站",
+          "指标值"
+        ],
+        "value": "424.67",
+        "unit": "元"
+      },
+      {
+        "labels": [
+          "西站",
+          "指标值"
+        ],
+        "value": "200.33",
+        "unit": "元"
+      },
+      {
+        "labels": [
+          "南站",
+          "指标值"
+        ],
+        "value": "65.00",
+        "unit": "元"
+      }
+    ]
+  }
+}

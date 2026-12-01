@@ -1,0 +1,53 @@
+{
+  "id": "aggregate-largest-office",
+  "assistant": "analyst",
+  "category": "aggregate",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "按各站箱数合计降序，只给出箱数最多的站和箱数。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.aggregate",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "group_by": [
+        "office"
+      ],
+      "measures": [
+        {
+          "as": "m0",
+          "agg": "sum",
+          "property": "boxes"
+        }
+      ],
+      "order_by": [
+        {
+          "field": "m0",
+          "dir": "desc"
+        }
+      ],
+      "limit": 1
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.aggregate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "东站",
+          "箱数合计"
+        ],
+        "value": 11
+      }
+    ]
+  }
+}

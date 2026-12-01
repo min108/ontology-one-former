@@ -1,0 +1,46 @@
+{
+  "id": "register-fewest",
+  "assistant": "analyst",
+  "category": "register",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "object"
+  },
+  "turns": [
+    {
+      "user": "按箱数从少到多，列出前两笔收件的原行及原表总数。"
+    }
+  ],
+  "model_step": {
+    "capability": "object.query",
+    "arguments": {
+      "object_type": "EVAL-OT-INTAKE",
+      "order_by": [
+        {
+          "property": "boxes",
+          "dir": "asc"
+        }
+      ],
+      "limit": 2
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "object.query"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "匹配记录"
+        ],
+        "value": 8
+      }
+    ],
+    "source_rows": [
+      5,
+      9
+    ]
+  }
+}

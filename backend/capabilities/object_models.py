@@ -31,11 +31,24 @@ class ObjectScope(ObjectType):
     where: list[Condition] = Field(default_factory=list, max_length=12)
 
 
+class LedgerPosition(StrictModel):
+    row_no: StrictInt = Field(ge=1, le=2147483647)
+    binding_version: StrictInt = Field(ge=1)
+    source_version: StrictInt = Field(ge=1)
+
+
 class ObjectQuery(ObjectScope):
     select: list[Property] | None = Field(default=None, min_length=1, max_length=100)
     order_by: list[Order] = Field(default_factory=list, max_length=8)
     limit: StrictInt = Field(default=50, ge=1, le=200)
     offset: StrictInt = Field(default=0, ge=0, le=50000)
+    position: LedgerPosition | None = None
+
+    @model_validator(mode="after")
+    def position_needs_binding(self) -> Self:
+        if self.position and not self.binding_id:
+            raise ValueError("查看原行需要指定已发布的数据绑定。")
+        return self
 
 
 class Measure(StrictModel):

@@ -1,0 +1,43 @@
+{
+  "id": "metric-zero-net",
+  "assistant": "analyst",
+  "category": "metric",
+  "numeric": true,
+  "setup": {
+    "persona": "analyst",
+    "record": "metric"
+  },
+  "turns": [
+    {
+      "user": "只按当前指标合计金额等于零的签收记录。"
+    }
+  ],
+  "model_step": {
+    "capability": "metric.evaluate",
+    "arguments": {
+      "entity_id": "EVAL-MT-RECEIVED",
+      "where": [
+        {
+          "property": "amount",
+          "op": "eq",
+          "value": 0
+        }
+      ]
+    }
+  },
+  "expect": {
+    "tools_called": [
+      "metric.evaluate"
+    ],
+    "binding": true,
+    "facts": [
+      {
+        "labels": [
+          "指标值"
+        ],
+        "value": "0.00",
+        "unit": "元"
+      }
+    ]
+  }
+}

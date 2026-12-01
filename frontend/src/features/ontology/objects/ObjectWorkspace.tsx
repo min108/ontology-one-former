@@ -1,6 +1,6 @@
 import ObjectSuggestions from '../../build/workbenches/ObjectSuggestions';
 import { Alert, Button, Input, Select, Table } from 'antd';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { terms } from '../../../i18n/zh-CN';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useBuildIdentity } from '../../build/shared';
@@ -297,7 +297,56 @@ function TableView({ schema }: { schema: ObjectSchema }) {
     </section>
   );
 }
+function LocatedRow({ schema, params }: { schema: ObjectSchema; params: URLSearchParams }) {
+  const binding = params.get('binding');
+  const position = {
+    row_no: Number(params.get('ledger_row')),
+    binding_version: Number(params.get('binding_version')),
+    source_version: Number(params.get('source_version')),
+  };
+  const valid = !!binding && Object.values(position).every((v) => Number.isSafeInteger(v) && v > 0);
+  const found = useRead<Page>(
+    'object.query',
+    { object_type: schema.id, binding_id: binding, position },
+    valid,
+  );
+  const instance = found.data?.items[0];
+  if (!valid) return <Alert type="warning" title={c.r12_original_position_invalid} />;
+  if (found.error || !found.data)
+    return <ResourceState error={found.error?.message} reload={() => void found.refetch()} />;
+  return (
+    <section className={styles.card} aria-label={c.r5_source_row}>
+      <h2>
+        {c.r5_source_row}
+        {instance && (
+          <>
+            {' '}
+            · {instance.object_ref.row_ref.sheet} · {terms.assetRecords.place}{' '}
+            {instance.object_ref.row_ref.source_row} {terms.assetRecords.row}
+          </>
+        )}
+      </h2>
+      {instance ? (
+        <dl className={styles.metadata}>
+          {schema.properties
+            .filter((field) => Object.hasOwn(instance.values, field.key))
+            .map((field) => (
+              <Fragment key={field.key}>
+                <dt>{field.name}</dt>
+                <dd>{display(instance.values[field.key])}</dd>
+              </Fragment>
+            ))}
+        </dl>
+      ) : (
+        <p>{c.r12_original_position_empty}</p>
+      )}
+      <ReceiptView receipt={found.data.receipt} />
+    </section>
+  );
+}
+
 function ObjectDetail({ id }: { id: string }) {
+  const [params] = useSearchParams();
   const schema = useRead<ObjectSchema>('semantic.schema', { object_type: id });
   const value = schema.data;
   return (
@@ -315,6 +364,8 @@ function ObjectDetail({ id }: { id: string }) {
     >
       {!value || schema.error ? (
         <ResourceState error={schema.error?.message} reload={() => void schema.refetch()} />
+      ) : params.has('ledger_row') ? (
+        <LocatedRow schema={value} params={params} />
       ) : (
         <>
           <ObjectSuggestions id={id} />
