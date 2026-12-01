@@ -80,6 +80,17 @@ class RuntimeContractTests(unittest.TestCase):
                 "private-provider-key",
             )
 
+    def test_complete_fenced_task_accepts_strict_json_only(self):
+        context = {"json_mode": True}
+        complete = SimpleNamespace(events=[], final_response='```json\n{"reply":"核对条件","steps":[]}\n```')
+        answer = worker._runtime_result(complete, "task", context, "unused-test-key")
+        self.assertEqual(json.loads(answer["text"]), {"reply": "核对条件", "steps": []})
+        for value in ("说明\n```json\n{}\n```", '```json\n{"x":1,"x":2}\n```', "```json\nNaN\n```"):
+            with self.subTest(value=value), self.assertRaises(worker.TaskAnswerInvalid):
+                worker._runtime_result(
+                    SimpleNamespace(events=[], final_response=value), "task", context, "unused-test-key"
+                )
+
 
 @unittest.skipUnless(os.getenv("RUN_HARNESS_SDK_TESTS") == "1", "real pinned SDK integration is opt-in")
 class OfficialRuntimeModesTests(unittest.IsolatedAsyncioTestCase):

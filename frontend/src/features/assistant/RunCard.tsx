@@ -111,7 +111,7 @@ export function RunCard({
                   <ul>
                     {r.sources?.map((s) => (
                       <li key={s.kind + s.id + (s.chunk_id || '')}>
-                        {s.kind === 'entity' ? (
+                        {s.kind === 'entity' || s.kind === 'edition' ? (
                           <Link to={s.href || routeFor('element', s.id)}>{s.title || c.r9_basis_query}</Link>
                         ) : (
                           s.id

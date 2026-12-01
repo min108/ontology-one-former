@@ -59,6 +59,10 @@ def deployment_network_environment(environment):
     return result
 
 
+class TaskAnswerInvalid(ValueError):
+    """The SDK completed but its final answer did not meet the requested JSON contract."""
+
+
 class NoProposalError(ValueError):
     """The model ended without an accepted structured proposal."""
 
@@ -396,7 +400,15 @@ def _runtime_result(response, mode, context, secret):
     if any(value and value in text for value in secrets_to_exclude):
         raise ValueError()
     if mode == "task" and context["json_mode"]:
-        _decode(text)
+        # Providers sometimes wrap an otherwise complete JSON answer in one Markdown block.
+        # Strip only that entire wrapper and keep strict duplicate-key and non-finite checks.
+        fenced = re.fullmatch(r"```(?:json)?[ \t]*\r?\n(.*?)\r?\n```", text.strip(), flags=re.DOTALL | re.IGNORECASE)
+        if fenced:
+            text = fenced[1]
+        try:
+            _decode(text)
+        except (TypeError, ValueError) as error:
+            raise TaskAnswerInvalid() from error
     return {"ok": True, "text": text}
 
 
@@ -900,7 +912,9 @@ def main():
             result["usage"] = _usage(response.events)
         _write(output, result)
     except BaseException as exc:
-        if isinstance(exc, NoProposalError):
+        if isinstance(exc, TaskAnswerInvalid):
+            code = "HARNESS_INCOMPLETE"
+        elif isinstance(exc, NoProposalError):
             code = "HARNESS_NO_PROPOSAL"
         elif isinstance(exc, TimeoutError):
             code = "HARNESS_TIMEOUT"

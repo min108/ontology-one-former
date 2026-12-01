@@ -29,6 +29,10 @@ def for_run(receipts: list[dict]) -> dict:
             outcome = analysis.OUTCOMES.get(position.get("outcome"))
             locations.append({**position, "outcome": outcome, "receipt_id": r["id"]})
         excerpts.extend({**excerpt, "receipt_id": r["id"]} for excerpt in summary.get("excerpts", []))
+        if summary.get("definition"):
+            facts.append({"label": "当时有效的定义", "value": summary["definition"]})
+        if summary.get("edition", {}).get("notice"):
+            limited.append(summary["edition"]["notice"])
         counts = summary.get("counts")
         aggregate = summary.get("aggregation")
         if isinstance(aggregate, dict):

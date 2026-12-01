@@ -262,6 +262,7 @@ V2_RULES = (
     ("GET", "/api/v2/knowledge/collections/{collection_id}", ()),
     ("GET", "/api/v2/elements/{id}", ()),
     ("GET", "/api/v2/elements/{id}/passage", ()),
+    ("GET", "/api/v2/elements/{id}/edition", ()),
     ("GET", "/api/v2/materials/{id}/source", ()),
     ("GET", "/api/v2/artifacts", ("artifact.read",)),
     ("GET", "/api/v2/artifacts/{id}", ("artifact.read",)),

@@ -21,7 +21,20 @@ from backend.core.errors import ApiError, StrictModel
 
 
 class DescribeInput(ElementGet):
+    as_of: str | None = Field(
+        default=None, min_length=1, max_length=40, description="按业务日期查当时有效的已发布版本。"
+    )
     include_structure: bool = False
+
+
+class EffectiveEdition(StrictModel):
+    requested_id: str
+    entity_id: str
+    version: int
+    as_of: str
+    valid_from: str | None
+    valid_to: str | None
+    notice: str
 
 
 class DescribeResult(StrictModel):
@@ -29,6 +42,7 @@ class DescribeResult(StrictModel):
     version: int
     card: dict[str, JsonValue]
     citation: str
+    edition: EffectiveEdition | None = Field(default=None, exclude_if=lambda value: value is None)
     structure: dict[str, JsonValue] | None = Field(default=None)
 
 
@@ -36,6 +50,32 @@ class DescribeResult(StrictModel):
     "semantic.describe", "查看业务语言卡", DescribeInput, DescribeResult, assistants=["builder", "analyst"], mcp=True
 )
 def describe(ctx: CapabilityContext, body: DescribeInput) -> DescribeResult:
+    if body.as_of is not None:
+        from backend.kernel import editions, element_reads
+        from backend.kernel.cards import build_card
+        from backend.security import visibility
+
+        if ctx.principal.readonly:
+            from backend import federation
+
+            federation.entity_detail(ctx.principal.tenant_id, body.entity_id)
+        with closing(ctx.connection_factory()) as conn:
+            scope = visibility.scope_for(conn, published_only=True, metadata_only=ctx.binding == "mcp")
+            entity, basis = editions.select(scope, body.entity_id, body.as_of)
+            payload = element_reads.display_payload(scope, element_reads.card_payload(entity))
+            # The graph on today's element need not have existed in this edition.
+            card = build_card(
+                {key: entity.get(key) for key in ("id", "title", "kind", "summary", "version", "status", "_meta")}
+                | {"payload": payload}
+            )
+            return DescribeResult(
+                entity_id=entity["id"],
+                version=entity["version"],
+                card=card,
+                citation=f"[[cite:el:{entity['id']}@{entity['version']}]]",
+                structure=payload if body.include_structure else None,
+                edition=EffectiveEdition.model_validate(basis),
+            )
     detail = get_element(ctx, ElementGet(entity_id=body.entity_id)).data
     entity = detail["entity"]
     return DescribeResult(

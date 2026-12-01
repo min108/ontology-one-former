@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from backend import db
 from backend.assistant import crypto, figures, gateway, retrieval, store
 from backend.core.errors import ApiError
-from backend.kernel import bindings
+from backend.kernel import bindings, editions
 from backend.kernel.kinds import element_href
 from backend.security import visibility
 from backend.security.context import Principal
@@ -101,9 +101,25 @@ def fingerprint(result: dict) -> str:
     return store.derived(stable)
 
 
-def matches_fingerprint(capability: str, result: dict, saved: str) -> bool:
+def matches_fingerprint(capability: str, result: dict, saved: str, sources: list[dict] | None = None) -> bool:
     if fingerprint(result) == saved:
         return True
+    basis = result.get("edition")
+    if basis is not None:
+        # Old dated runs used the then-current definition. Only that identical
+        # requested, signed release can reproduce a checksum without edition metadata.
+        if (
+            capability not in {"metric.evaluate", "rule.evaluate"}
+            or basis["entity_id"] != basis["requested_id"]
+            or not any(
+                ref.get("kind") == "entity" and ref["id"] == basis["entity_id"] and ref["version"] == basis["version"]
+                for ref in sources or []
+            )
+        ):
+            return False
+        result = {key: value for key, value in result.items() if key != "edition"}
+        if fingerprint(result) == saved:
+            return True
     if capability != "rule.evaluate":
         return False
     # Earlier rule receipts evaluated every matched row, including when the
@@ -133,6 +149,9 @@ def save(conn: db.Connection, person: Principal, assistant: str, rid: str, step:
     stamp = db.now()
     facts = gateway.describe_result(name, result)
     refs = sources(conn, person, assistant, args, result)
+    if basis := result.get("edition"):
+        refs = [ref for ref in refs if ref["kind"] != "entity" or ref["id"] != basis["requested_id"]]
+        refs.append({"kind": "edition", "id": basis["entity_id"], "version": basis["version"], "basis": basis})
     if name == "semantic.search":
         refs.extend(retrieval.anchors(conn, result, refs))
     locations = row_locations(name, result)
@@ -220,6 +239,19 @@ def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict, s
                 live = federation.entity_detail(ref["tenant"], ref["id"])["entity"]
                 if live["version"] != ref["version"] or live["status"] != "published":
                     raise ApiError("DATA_CHANGED")
+            elif ref["kind"] == "edition":
+                basis = ref["basis"]
+                entity, current_basis = editions.select(scope, basis["requested_id"], basis["as_of"])
+                if current_basis != basis:
+                    raise ApiError("DATA_CHANGED")
+                ref.update(
+                    title=entity["title"],
+                    href="/ontology/elements/"
+                    + quote(basis["requested_id"], safe="")
+                    + "?"
+                    + urlencode({"as_of": basis["as_of"]}),
+                )
+                summary["edition"] = basis
             elif ref["kind"] == "binding":
                 current = bindings.binding_row(conn, ref["id"])
                 bindings.verify(conn, scope, current)
@@ -244,13 +276,20 @@ def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict, s
         for hit in summary.get("items", []):
             hit["href"] = by_chunk.get(hit.get("id")) or by_source.get(hit.get("id"))
         summary["excerpts"] = excerpts
+    if spec["capability"] == "semantic.describe" and summary.get("edition"):
+        live = gateway.execute(
+            person, assistant, spec["capability"], spec["arguments"], run=row["run_id"], scenario_id=scenario_id
+        )
+        if fingerprint(live) != row["result_hash"]:
+            raise ApiError("DATA_CHANGED")
+        summary["definition"] = live["card"]["one_liner"]
     if spec["capability"] in figures.CAPABILITIES and "aggregation" not in spec["summary"]:
         # Existing receipts and external sources resolve their measures only in memory
         # after current grants and the original result checksum have both been verified.
         live = gateway.execute(
             person, assistant, spec["capability"], spec["arguments"], run=row["run_id"], scenario_id=scenario_id
         )
-        if fingerprint(live) != row["result_hash"]:
+        if not matches_fingerprint(spec["capability"], live, row["result_hash"], refs):
             raise ApiError("DATA_CHANGED")
         spec["summary"]["aggregation"] = figures.project(spec["capability"], spec["arguments"], live, checked_bindings)
     return store.selected(row, ("id", "row_count", "scanned_rows", "as_of", "result_hash")) | {
@@ -304,5 +343,5 @@ def requery(person: Principal, cid: str, ident: str) -> dict:
             "receipt_id": ident,
             "as_of": db.now(),
             "summary": summary,
-            "changed": not matches_fingerprint(item.id, result, row["result_hash"]),
+            "changed": not matches_fingerprint(item.id, result, row["result_hash"], store.unpack(row["sources"])),
         }

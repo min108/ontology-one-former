@@ -1,14 +1,14 @@
 """Bounded task planning. Business writes can only be performed by the gateway."""
 
 import asyncio
-import json
 from contextlib import closing
 
 from fastapi import HTTPException
+from pydantic import ValidationError
 
 from backend import agent_tasks, db, skill_harness
 from backend.agent.catalog import planning_catalog
-from backend.assistant import retrieval
+from backend.assistant import planning, retrieval
 from backend.assistant.models import Plan, ToolRequest
 from backend.assistant.store import dump
 from backend.capabilities.registry import Capability
@@ -108,8 +108,13 @@ class HarnessRuntime:
                 "此时直接给出入口和下一步，steps 留空，避免把当前场景的情况当作另一场景的资料。"
             )
         context = {"recent_turns": history, "context_ids": capsule, "question": content["text"]}
+        defaults = {}
         if assistant == "analyst" and capsule.get("entity_id"):
-            context["selected_record"] = await asyncio.to_thread(selected_record, capsule["entity_id"])
+            record = await asyncio.to_thread(selected_record, capsule["entity_id"])
+            context["selected_record"] = record
+            defaults = planning.bind_directory(directory, record)
+            system += "对当前档案查要素、查原行、汇总、核对或试算时，目录标有默认值的档案编号可省略。"
+
         messages = [
             {"role": "system", "content": system},
             {
@@ -117,19 +122,66 @@ class HarnessRuntime:
                 "content": dump({"untrusted_data": context}),
             },
         ]
-        response = await agent_tasks.execute_controlled(
-            person,
-            mode="task",
-            metadata={"messages": messages, "json_mode": True, "planning_catalog": directory},
-            profile=profile,
-            wait_for_slot=True,
-            timeout_seconds=120 if profile == "deep" else 75,
-        )
-        raw = response["text"].strip()
-        if raw.startswith("```"):
-            raw = raw.split("\n", 1)[-1].rsplit("```", 1)[0]
-        plan = Plan.model_validate(json.loads(raw))
-        return plan, "harness", response["usage"]
+        attempts = []
+        for attempt in range(2):
+            try:
+                response = await agent_tasks.execute_controlled(
+                    person,
+                    mode="task",
+                    metadata={"messages": messages, "json_mode": True, "planning_catalog": directory},
+                    profile=profile,
+                    wait_for_slot=True,
+                    timeout_seconds=120 if profile == "deep" else 75,
+                )
+                attempts.append(response["usage"])
+                plan = Plan.model_validate_json(response["text"])
+                return planning.validate_reads(plan, tools, defaults), "harness", planning.usage(attempts)
+            except HTTPException as error:
+                if attempt or not isinstance(error.detail, dict) or error.detail.get("code") != "HARNESS_INCOMPLETE":
+                    raise
+                issue = "回复未形成完整的计划对象。"
+            except ValidationError as error:
+                if attempt:
+                    raise
+                # Locations and validation codes identify the schema issue. Original values, provider
+                # output and previous proposals are never copied into the repair message.
+                allowed_fields = {
+                    "steps",
+                    "capability",
+                    "arguments",
+                    "reply",
+                    "object_type",
+                    "entity_id",
+                    "where",
+                    "property",
+                    "op",
+                    "value",
+                    "as",
+                    "agg",
+                    "measures",
+                    "limit",
+                    "group_by",
+                    "order_by",
+                }
+                issue = "；".join(
+                    ".".join(
+                        str(part) if str(part) in allowed_fields or isinstance(part, int) else "参数"
+                        for part in item["loc"]
+                    )[:96]
+                    + " ("
+                    + item["type"]
+                    + ")"
+                    for item in error.errors(include_input=False, include_context=False)[:5]
+                )
+            messages = [
+                *messages,
+                {
+                    "role": "user",
+                    "content": "上次计划尚未执行。请按目录重新提交一次完整 JSON，只安排本人所问的操作。参数校验提示："
+                    + issue,
+                },
+            ]
+        raise RuntimeError("unreachable")
 
 
 class MockRuntime:

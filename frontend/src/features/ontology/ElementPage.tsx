@@ -8,6 +8,7 @@ import { RuleTests } from './RuleTests';
 import { ElementRepair } from './ElementRepair';
 import { EvaluationPanel } from './objects/EvaluationPanel';
 import { ElementVersionPage } from './ElementVersionPage';
+import { EditionPicker, EffectiveEditionPage } from './EffectiveEdition';
 import { CollectionMembership } from './CollectionMembership';
 import { ElementEditor } from './ElementEditor';
 import { ElementGovernance } from './ElementGovernance';
@@ -140,6 +141,10 @@ export default function ElementPage() {
         collection={params.get('collection') ?? ''}
       />
     );
+  if (params.has('as_of')) {
+    const day = params.get('as_of') || '';
+    return <EffectiveEditionPage key={identity.key + id + day} id={id} day={day} />;
+  }
   return <Element key={identity.key + id} id={id} />;
 }
 function openRepair() {
@@ -380,6 +385,7 @@ function Element({ id }: { id: string }) {
               <p>{entity.id}</p>
               <pre>{JSON.stringify(entity.payload, null, 2)}</pre>
             </TechnicalDetails>
+            {entity.status === 'published' && <EditionPicker id={id} />}
           </div>
         </div>
         <aside className={`${styles.card} ${styles.stack}`}>

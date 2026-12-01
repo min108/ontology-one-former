@@ -3562,6 +3562,20 @@
       "DescribeInput": {
         "additionalProperties": false,
         "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "按业务日期查当时有效的已发布版本。",
+            "title": "As Of"
+          },
           "entity_id": {
             "maxLength": 191,
             "minLength": 1,
@@ -3593,6 +3607,16 @@
           "citation": {
             "title": "Citation",
             "type": "string"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EffectiveEdition"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "entity_id": {
             "title": "Entity Id",
@@ -3902,6 +3926,64 @@
           "delivery_id"
         ],
         "title": "Edition",
+        "type": "object"
+      },
+      "EffectiveEdition": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "notice": {
+            "title": "Notice",
+            "type": "string"
+          },
+          "requested_id": {
+            "title": "Requested Id",
+            "type": "string"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "requested_id",
+          "entity_id",
+          "version",
+          "as_of",
+          "valid_from",
+          "valid_to",
+          "notice"
+        ],
+        "title": "EffectiveEdition",
         "type": "object"
       },
       "ElementAction": {
@@ -19524,6 +19606,56 @@
           }
         },
         "summary": "Element"
+      }
+    },
+    "/api/v2/elements/{id}/edition": {
+      "get": {
+        "operationId": "edition_api_v2_elements__id__edition_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "minLength": 1,
+              "title": "As Of",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DescribeResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edition"
       }
     },
     "/api/v2/elements/{id}/passage": {

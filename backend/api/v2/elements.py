@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Query
 from backend.api.v2.build import call
 from backend.capabilities.element_models import ElementDetailResult, ElementListResult
 from backend.capabilities.elements import ElementList
+from backend.capabilities.semantic import DescribeResult
 from backend.capabilities.semantic_models import TraceResult
 
 router = APIRouter()
@@ -20,6 +21,11 @@ def elements(query: Annotated[ElementList, Query()]) -> ElementListResult:
 @router.get("/elements/{id}", response_model=ElementDetailResult)
 def element(id: str) -> ElementDetailResult:
     return call("element.get", {"entity_id": id})
+
+
+@router.get("/elements/{id}/edition", response_model=DescribeResult)
+def edition(id: str, as_of: Annotated[str, Query(min_length=1, max_length=40)]) -> DescribeResult:
+    return call("semantic.describe", {"entity_id": id, "as_of": as_of})
 
 
 @router.get("/elements/{id}/passage", response_model=TraceResult)

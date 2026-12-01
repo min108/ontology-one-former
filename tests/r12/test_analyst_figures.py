@@ -5,11 +5,13 @@ import json
 import os
 import unittest
 from contextlib import ExitStack, closing
+from unittest.mock import AsyncMock, patch
 
 from backend import db, jobs
 from backend.agent import analyst_fixture
 from backend.agent.evals import Site
 from backend.assistant import crypto, figures
+from backend.assistant.models import Plan, ToolRequest
 from backend.security.context import use_context
 
 
@@ -60,6 +62,43 @@ class LedgerAnswer(unittest.TestCase):
         run = receipt(actor.get("/api/v2/agent/conversations/" + cid))["data"]["runs"][0]
         self.assertEqual(run["status"], "completed")
         return cid, run
+
+    def test_visible_conversation_uses_only_the_executed_amount(self) -> None:
+        reader = self.site.clients["analyst"]
+        read = self.site.fixture.receipt
+        cid = read(reader.post("/api/v2/agent/conversations", json={"assistant": "analyst"}))["data"]["id"]
+        read(
+            reader.post(
+                "/api/v2/agent/turns",
+                json={
+                    "conversation_id": cid,
+                    "text": "这批签收记录的金额合计是多少？",
+                    "client_token": "verified-amount-before-answer",
+                },
+            )
+        )
+        planned = Plan(
+            reply="我估算总金额是 999999 元。",
+            steps=[
+                ToolRequest(
+                    capability="object.aggregate",
+                    arguments={
+                        "object_type": self.ids["object"],
+                        "measures": [
+                            {"as": "intake_sum", "agg": "sum", "property": "amount"},
+                        ],
+                    },
+                )
+            ],
+        )
+        with patch("backend.assistant.runtime.plan", new=AsyncMock(return_value=(planned, "harness", {}))):
+            self.assertTrue(asyncio.run(jobs.run_one(agent_only=True)))
+        conversation = read(reader.get("/api/v2/agent/conversations/" + cid))["data"]
+        run = conversation["runs"][0]
+        self.assertEqual(run["status"], "completed")
+        (fact,) = run["answer"]["facts"]
+        self.assertEqual((str(fact["value"]), fact["receipt_id"]), ("690.00", run["receipts"][0]["id"]))
+        self.assertNotIn("我估算总金额", json.dumps(conversation, ensure_ascii=False))
 
     def test_grouped_metric_is_exact_in_answer_history_and_recalculation(self) -> None:
         cid, run = self.run_read("metric.evaluate", {"entity_id": self.ids["metric"], "group_by": ["office"]})

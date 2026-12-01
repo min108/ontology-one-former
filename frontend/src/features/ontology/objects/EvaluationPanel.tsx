@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSessionStore } from '../../../state/session';
 import { QuestionPanel } from './QuestionPanel';
+import type { EffectiveEdition } from '../../../api/generated/types';
+import { EditionBasis } from '../EffectiveEdition';
 import { BusinessDatePicker, FoldRow } from '../../../ui';
 import { useLifetime } from '../../build/shared';
 import styles from '../../build/Build.module.css';
@@ -14,6 +16,7 @@ type Result = {
   items: Record<string, Scalar | ObjectRef>[];
   verification_note?: string;
   unit?: string;
+  edition?: EffectiveEdition;
   receipt: Receipt;
 };
 const names: Record<string, string> = {
@@ -62,6 +65,7 @@ export function EvaluationPanel({ id, kind }: { id: string; kind: 'rule' | 'metr
           {report && (
             <>
               <h3>{c.r5_result}</h3>
+              {report.edition && <EditionBasis basis={report.edition} link />}
               {report.counts && (
                 <div className={styles.actions}>
                   {Object.entries(report.counts).map(([key, n]) => (

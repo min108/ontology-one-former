@@ -8,7 +8,7 @@ from time import monotonic
 from backend.capabilities.context import CapabilityContext
 from backend.capabilities.object_models import Measure, ObjectScope, RunEvaluation
 from backend.core.errors import ApiError
-from backend.kernel import bindings, objects, oxl, rules
+from backend.kernel import bindings, editions, objects, oxl, rules
 from backend.kernel import object_values as values
 from backend.kernel.metadata import get_meta
 from backend.security import visibility
@@ -102,8 +102,13 @@ def evaluate(ctx: CapabilityContext, body: RunEvaluation, kind: str) -> dict:
     day = body.as_of or ("2026-11-01" if ctx.principal.session_id.startswith("DMS-") else None)
     with closing(ctx.connection_factory()) as conn:
         scope = visibility.scope_for(conn, published_only=True, metadata_only=ctx.binding == "mcp")
-        entity = bindings.visible_record(conn, scope, body.entity_id, kind)
-        entity["_meta"] = get_meta(conn, entity["id"]) or {}
+        basis = None
+        if body.as_of is not None:
+            entity, basis = editions.select(scope, body.entity_id, body.as_of, kind)
+            day = basis["as_of"]
+        else:
+            entity = bindings.visible_record(conn, scope, body.entity_id, kind)
+            entity["_meta"] = get_meta(conn, entity["id"]) or {}
         payload = entity["payload"]
         judgement = payload.get("judgement") or {}
         ident = payload.get("object_type") or (judgement.get("applies_to") or {}).get("object_type")
@@ -164,18 +169,18 @@ def evaluate(ctx: CapabilityContext, body: RunEvaluation, kind: str) -> dict:
     except oxl.OXLError as err:
         raise ApiError("EXPRESSION_INVALID", str(err)) from err
     with closing(ctx.connection_factory()) as conn:
-        current = visibility.visible_entity(
-            conn,
-            entity["id"],
-            scope=visibility.scope_for(conn, published_only=True, metadata_only=ctx.binding == "mcp"),
-        )
         scope = visibility.scope_for(conn, published_only=True, metadata_only=ctx.binding == "mcp")
+        if basis is not None:
+            _, checked = editions.select(scope, body.entity_id, body.as_of, kind)
+            if checked != basis:
+                raise ApiError("VERSION_CONFLICT")
+        elif visibility.visible_entity(conn, entity["id"], scope=scope)["version"] != entity["version"]:
+            raise ApiError("VERSION_CONFLICT")
         latest = visibility.visible_entities(conn, observed, scope=scope)
         if any(latest.get(key, {}).get("version") != version for key, version in observed.items()):
             raise ApiError("VERSION_CONFLICT")
-        if current["version"] != entity["version"]:
-            raise ApiError("VERSION_CONFLICT")
     return {
         **response,
+        **({"edition": basis} if basis is not None else {}),
         "receipt": objects.receipt(ctx, result, kind + ".evaluate", evaluated_rows=response.get("evaluated_rows")),
     }

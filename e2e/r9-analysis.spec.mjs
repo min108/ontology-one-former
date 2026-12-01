@@ -62,5 +62,10 @@ test('R9 governed demo assistant obtains eight violations and three uncertain de
  await button(page,c.r9_preview_html).click();const frame=page.frameLocator('iframe[title="'+c.r9_preview_html+'"]');
  await expect(frame.getByText(/不符 8 条/).first()).toBeVisible();await frame.getByRole('heading',{name:'核对结论分布'}).evaluate(el=>el.scrollIntoView({block:'start'}));await page.locator('iframe').evaluate(el=>el.scrollIntoView({block:'center'}));
  await shot(page,'rule-report');
+ await page.goto('/ontology/elements/DEMO14-CON-rule-refund?as_of=2026-11-01');
+ await expect(page.getByText(c.r12_applied_edition, {exact:false}).first()).toContainText('DEMO14-CON-rule-refund');
+ await expect(page.getByText(c.r5_business_date + ' · 2026-11-01',{exact:true})).toBeVisible();
+ await page.reload();await expect(page.getByText(c.r12_applied_edition,{exact:false}).first()).toContainText(c.r2_report_version);
+ await shot(page,'effective-edition');
  }finally{await context.close()}
 });

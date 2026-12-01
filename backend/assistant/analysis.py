@@ -85,7 +85,7 @@ def query_table(person: Principal, recipe: dict) -> dict:
 
     with visibility.assistant_publication(True):
         page = run()
-        if not receipts.matches_fingerprint(name, page, recipe["result_hash"]):
+        if not receipts.matches_fingerprint(name, page, recipe["result_hash"], recipe.get("sources")):
             raise ApiError("DATA_CHANGED")
         if name in {"object.query", "object.aggregate", "rule.evaluate", "metric.evaluate"}:
             captured = []
@@ -93,6 +93,8 @@ def query_table(person: Principal, recipe: dict) -> dict:
             try:
                 run()
                 values = captured[0]
+                if values.get("edition") != page.get("edition"):
+                    raise ApiError("DATA_CHANGED")
             finally:
                 FULL_TABLE.reset(token)
         else:

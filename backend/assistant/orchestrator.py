@@ -98,7 +98,16 @@ def prepare(person: Principal, cid: str, rid: str, assistant: str, plan: Plan, o
             ),
         )
         store.event(conn, rid, "plan", {"count": len(safe), "stage": "prepared"})
-        if plan.reply:
+        calculating = (
+            assistant == "analyst"
+            and origin == "harness"
+            and any(
+                step["capability"]
+                in {"object.query", "object.aggregate", "object.traverse", "rule.evaluate", "metric.evaluate"}
+                for step in safe
+            )
+        )
+        if plan.reply and not calculating:
             store.append_message(conn, person, cid, rid, "assistant", {"text": plan.reply})
         if not safe:
             store.complete(conn, person, run, "completed", "本轮答复已保存。")

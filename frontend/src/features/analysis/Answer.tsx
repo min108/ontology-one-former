@@ -85,7 +85,7 @@ export function Answer({ run, cid }: { run: Run; cid: string }) {
           <li key={ref.receipt_id}>
             {ref.as_of?.slice(0, 16).replace('T', ' ')}{' '}
             {ref.sources
-              ?.filter((r) => r.kind === 'entity')
+              ?.filter((r) => r.kind === 'entity' || r.kind === 'edition')
               .map((r) => (
                 <Link key={r.id} to={r.href || '/ontology/elements/' + encodeURIComponent(r.id)}>
                   {r.title || c.r9_basis_query} · {c.r2_report_version} {r.version}
