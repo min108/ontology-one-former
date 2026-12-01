@@ -127,6 +127,51 @@ class LedgerAnswer(unittest.TestCase):
         self.assertEqual((str(fact["value"]), fact["receipt_id"]), ("690.00", run["receipts"][0]["id"]))
         self.assertNotIn("我估算总金额", json.dumps(conversation, ensure_ascii=False))
 
+    def test_report_leads_with_verified_measure_and_current_source(self) -> None:
+        from io import BytesIO
+
+        from docx import Document
+
+        cid, run = self.run_read("metric.evaluate", {"entity_id": self.ids["metric"]})
+        receipt = run["receipts"][0]
+        read = self.site.invoke
+        handle = read("analyst", "analysis.open", {"conversation_id": cid, "receipt_id": receipt["id"]})["handle"]
+        created = read(
+            "analyst", "artifact.compose", {"conversation_id": cid, "handle": handle, "title": "签收总额多少元"}
+        )
+        path = "/api/v2/artifacts/" + created["id"]
+        actor = self.site.clients["analyst"]
+        spec = actor.get(path).json()["data"]["spec"]
+        self.assertIn("690.00元", spec["blocks"][0]["text"])
+        self.assertIn("来源第", spec["citations"]["c1"]["locator"])
+        self.assertIn(self.ids["metric"], spec["citations"]["c1"]["path"])
+        read("analyst", "artifact.finalize", {"artifact_id": created["id"], "expected_version": 1})
+        word = actor.get(path + "/versions/1/files/docx")
+        self.assertEqual(word.status_code, 200)
+        self.assertIn("690.00元", " ".join(p.text for p in Document(BytesIO(word.content)).paragraphs[:6]))
+
+    def test_rule_report_preserves_scope_and_identifies_rows_requiring_action(self) -> None:
+        cid, run = self.run_read("rule.evaluate", {"entity_id": self.ids["rule"]})
+        basis = run["receipts"][0]
+        read = self.site.invoke
+        handle = read("analyst", "analysis.open", {"conversation_id": cid, "receipt_id": basis["id"]})["handle"]
+        args = {"conversation_id": cid, "handle": handle, "title": "有多少条签收记录满足适用条件"}
+        actor = self.site.clients["analyst"]
+
+        def report(options: dict) -> dict:
+            draft = read("analyst", "artifact.compose", options)
+            return actor.get("/api/v2/artifacts/" + draft["id"]).json()["data"]["spec"]
+
+        spec = report(args)
+        met = basis["summary"]["rule_scope"]["met"]
+        self.assertIn(f"满足适用条件的记录有 {met} 条", spec["blocks"][0]["text"])
+        urgent = next(b for b in spec["blocks"] if b["type"] == "checklist")
+        self.assertEqual({r[0] for r in urgent["rows"]}, {"不符", "待核实"})
+        self.assertTrue(any("ledger_row=" in s["path"] for s in spec["citations"].values()))
+        limited = report(args | {"columns": ["核对说明"]})
+        self.assertNotIn("满足适用条件的记录有", limited["blocks"][0]["text"])
+        self.assertFalse(any("ledger_row=" in s["path"] for s in limited["citations"].values()))
+
     def test_grouped_metric_is_exact_in_answer_history_and_recalculation(self) -> None:
         cid, run = self.run_read("metric.evaluate", {"entity_id": self.ids["metric"], "group_by": ["office"]})
         receipt = run["receipts"][0]

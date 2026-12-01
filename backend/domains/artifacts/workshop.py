@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from urllib.parse import quote, urlencode
 from uuid import uuid4
 
 from backend import db
-from backend.assistant import analysis, retrieval, store
+from backend.assistant import analysis, answers, figures, receipts, retrieval, store
 from backend.capabilities.context import CapabilityContext
 from backend.core.errors import ApiError
 from backend.domains.artifacts import editions, service
@@ -95,6 +96,56 @@ def block(kind: str, title: str, keys: list[str], **fields: object) -> dict:
     return {"id": "B-" + uuid4().hex[:12], "type": kind, "title": title, "text": "", "citations": keys, **fields}
 
 
+def report_reference(conn: db.Connection, source: dict, cid: str, fields: dict[str, set[tuple[str, str]]]) -> dict:
+    from backend.kernel import bindings
+
+    source_id = source["id"]
+    label = source["label"]
+    kind = source["kind"]
+    version = 1
+    subject = None
+    path = "/apply/analysis?" + urlencode(
+        {"conversation": cid, "receipt" if kind == "query" else "attachment": source_id}
+    )
+    locator = [source["as_of"]]
+    if kind == "attachment":
+        label = "来自用户附件《" + label + "》"
+    else:
+        edition = next((ref for ref in source["sources"] if ref["kind"] == "edition"), None)
+        subject = edition or next((ref for ref in source["sources"] if ref["kind"] == "entity"), None)
+        if subject:
+            version = subject["version"]
+            if title := subject.get("title"):
+                label += " · " + title
+            path = subject.get("href") or "/ontology/elements/" + quote(subject["id"], safe="")
+        for ref in source["sources"]:
+            if ref["kind"] == "binding":
+                binding = bindings.binding_row(conn, ref["id"])
+                name = binding["sheet_name"] or "外部映射"
+                if binding["source_kind"] == "dataset":
+                    with visibility.assistant_publication(True):
+                        dataset = visibility.visible_entity(
+                            conn, binding["source_id"], scope=visibility.scope_for(conn)
+                        )
+                    name = f"《{dataset['title']}》{name}"
+                locator.append(f"{name}（来源第 {ref['source_version']} 版，绑定第 {ref['version']} 版）")
+                for mapping in binding["property_map"]:
+                    if mapping.get("column"):
+                        fields.setdefault(mapping["property"], set()).add((mapping["column"], mapping["datatype"]))
+        if edition:
+            locator.append("适用日期 " + edition["basis"]["as_of"])
+    return {
+        "title": label,
+        "source_title": label,
+        "version": version,
+        "locator": " · ".join(locator),
+        "path": path,
+        "kind": kind,
+        "source_ref": source_id,
+        **({"entity_id": subject["id"]} if subject else {}),
+    }
+
+
 def build(
     conn: db.Connection,
     person: Principal,
@@ -111,26 +162,10 @@ def build(
     selected = columns or table["columns"][:12]
     if len(set(selected)) != len(selected) or set(selected) - set(table["columns"]):
         raise ApiError("VALIDATION_FAILED", "请选择本次结果中已有的字段。")
-    refs = {}
     now = db.now()
     all_sources = analysis.provenance(recipe)
-    for i, src in enumerate(all_sources, 1):
-        key = "c" + str(i)
-        name = ("来自用户附件《" + src["label"] + "》") if src["kind"] == "attachment" else src["label"]
-        subject = src["sources"]
-        entity = next((v for v in subject if v["kind"] == "entity"), None)
-        version = entity["version"] if entity else 1
-        refs[key] = {
-            "title": name,
-            "source_title": name,
-            "quote": f"本次可复算结果共 {len(table['rows'])} 条。",
-            "version": version,
-            "locator": src["as_of"] + " · " + name,
-            "path": "/apply/assistant?conversation=" + cid,
-            "kind": src["kind"],
-            "source_ref": src["id"],
-            **({"entity_id": entity["id"]} if entity else {}),
-        }
+    fields: dict[str, set[tuple[str, str]]] = {}
+    refs = {"c" + str(i): report_reference(conn, src, cid, fields) for i, src in enumerate(all_sources, 1)}
     keys = list(refs)
     limit = 10000 if template == "ledger_export" else 2000
     if len(table["rows"]) > 2000 and limit > 2000 and not large:
@@ -148,13 +183,69 @@ def build(
             outcome = row["核对结论"]
             counts[outcome] = counts.get(outcome, 0) + 1
     conclusion = (
-        "；".join(f"{k} {v} 条" for k, v in counts.items()) + "。"
+        "，".join(f"{k} {v} 条" for k, v in counts.items()) + "。"
         if counts
         else f"本次结果包括 {len(table['rows'])} 条记录。"
     )
+    # A transformed or column-restricted report describes only what its author selected.
+    labels = {k: next(iter(names))[0] for k, names in fields.items() if k in selected and len(names) == 1}
+    numeric_measures = []
+    positions = []
+    direct = recipe["type"] == "query" and set(selected) == set(table["columns"])
+    if direct and recipe["capability"] in figures.CAPABILITIES | {"rule.evaluate"}:
+        saved = analysis.receipt_row(conn, person, cid, recipe["receipt_id"])
+        checked = receipts.inspect(conn, person, "analyst", saved)
+        if checked["result_hash"] != recipe["result_hash"]:
+            raise ApiError("DATA_CHANGED")
+        summary = checked["summary"]
+        positions = [r for r in summary.get("row_locations", []) if r.get("outcome") in {"violate", "needs_review"}]
+        aggregate = summary.get("aggregation") or {}
+        measures = recipe["arguments"].get("measures") or [{"as": "value"}]
+        for measure, fact in zip(measures, aggregate.get("facts", []), strict=False):
+            alias = measure["as"]
+            if alias in selected:
+                types = {kind for _, kind in fields.get(measure.get("property"), ())}
+                if types and types <= {"integer", "decimal"}:
+                    numeric_measures.append(alias)
+                label = fact["label"].rsplit(" / ", 1)[-1]
+                unit = fact.get("unit") or ("条" if measure.get("agg") == "count" else "")
+                labels[alias] = label + ("（" + unit + "）" if unit else "")
+        if aggregate or summary.get("rule_scope"):
+            answer = answers.for_run(
+                [checked],
+                include_rule_scope=answers.asks_for_scope({"text": title}),
+                money_unit=answers.requested_money_unit({"text": title}),
+            )
+            conclusion = answer["conclusion"]
+            if recipe["arguments"].get("group_by"):
+                conclusion += " 各分组数值见查询明细。"
     for ref in refs.values():
-        ref["quote"] += " " + conclusion
+        ref["quote"] = f"本次可复算结果共 {len(table['rows'])} 条。 " + conclusion
+    for pos in positions:
+        key = "c" + str(len(refs) + 1)
+        locator = f"{pos['sheet']} · 原表第 {pos['source_row']} 行"
+        refs[key] = {
+            **refs[keys[0]],
+            "title": "核对原行",
+            "source_title": "核对原行",
+            "locator": locator,
+            "path": pos["href"],
+            "quote": locator + "的核对结论为" + analysis.OUTCOMES[pos["outcome"]] + "。",
+        }
     blocks = [block("key_findings", "核对结论" if counts else "主要发现", keys, text=conclusion)]
+    if direct and counts:
+        exceptions = [r for r in table["rows"] if r["核对结论"] in {"不符", "待核实"}]
+        if exceptions:
+            blocks.append(
+                block(
+                    "checklist",
+                    "需办理的记录",
+                    list(refs),
+                    columns=selected,
+                    rows=[[r[c] for c in selected] for r in exceptions[:20]],
+                    text="列出前 20 条，全部记录见核对结果清单。" if len(exceptions) > 20 else "",
+                )
+            )
     if counts:
         blocks.append(
             block("chart", "核对结论分布", keys, columns=["核对结论", "数量"], rows=[[k, v] for k, v in counts.items()])
@@ -169,7 +260,7 @@ def build(
         )
     )
     blocks.extend(
-        [block("limitations", "口径与局限", keys, text=limitations), block("evidence_list", "依据清单", keys)]
+        [block("limitations", "口径与局限", keys, text=limitations), block("evidence_list", "依据清单", list(refs))]
     )
     ident = "ART-" + uuid4().hex[:16]
     spec = {
@@ -183,6 +274,9 @@ def build(
             "toc": True,
             "formats": list(editions.FORMATS),
         },
+        "_office_layout": 2,
+        "_numeric_measures": numeric_measures,
+        "_column_labels": labels if recipe["type"] == "query" else {},
         "_handle": handle,
         "_facts": {
             "rows": len(table["rows"]),

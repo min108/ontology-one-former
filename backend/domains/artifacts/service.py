@@ -251,7 +251,8 @@ def get(ident: str) -> dict:
             result["source_conversation_erased"] = True
             for citation in result["spec"]["citations"].values():
                 entity = citation.get("entity_id")
-                citation["path"] = "/ontology/elements/" + entity if entity else ""
+                if not citation["path"].startswith("/ontology/"):
+                    citation["path"] = "/ontology/elements/" + entity if entity else ""
             result["citations"] = result["spec"]["citations"]
         person = require_context()
         shared = result["owner_user_id"] != person.user_id
@@ -269,7 +270,8 @@ def get(ident: str) -> dict:
             for ref in result["spec"]["citations"].values():
                 ref.pop("source_ref", None)
                 entity = ref.get("entity_id")
-                ref["path"] = "/ontology/elements/" + entity if entity else "/apply/artifacts/" + ident
+                if not ref["path"].startswith("/ontology/"):
+                    ref["path"] = "/ontology/elements/" + entity if entity else "/apply/artifacts/" + ident
             result["citations"] = result["spec"]["citations"]
         result["versions"] = [
             dict(row)

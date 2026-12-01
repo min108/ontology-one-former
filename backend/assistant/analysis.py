@@ -41,7 +41,7 @@ def owned(conn: db.Connection, person: Principal, cid: str) -> dict:
     return conversation
 
 
-def receipt_source(conn: db.Connection, person: Principal, cid: str, ident: str) -> dict:
+def receipt_row(conn: db.Connection, person: Principal, cid: str, ident: str) -> dict:
     owned(conn, person, cid)
     row = conn.execute(
         "SELECT q.* FROM ag_receipts q JOIN ag_runs r ON r.id=q.run_id "
@@ -50,6 +50,11 @@ def receipt_source(conn: db.Connection, person: Principal, cid: str, ident: str)
     ).fetchone()
     if not row:
         raise ApiError("NOT_FOUND")
+    return row
+
+
+def receipt_source(conn: db.Connection, person: Principal, cid: str, ident: str) -> dict:
+    row = receipt_row(conn, person, cid, ident)
     checked = receipts.inspect(conn, person, "analyst", row)
     spec = crypto.unseal(person.tenant_id, ident, "receipt", row["spec_enc"])
     if spec["capability"] not in TABULAR:
