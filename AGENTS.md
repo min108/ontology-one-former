@@ -24,6 +24,8 @@
 
 ## 3 代码地图
 
+- 持久助手工作进程由 `scripts/run_worker.py --agent-only` 启动。原兼容会话仍由一个服务保管。队列领取和租约在 `backend/jobs.py`，隔离 SDK 容量在 `backend/skill_harness.py`。三个进程、十二个实名任务的复核见 `scripts/benchmark_agent_workers.py`。
+
 - 数据档案和专栏的归属设置由 `features/ontology/AssetVisibility` 承接。外部源元数据在 `SourceLineage`，原表实例及行级字段在 `AssetRecords`。本地原表的历史批次编号在目录、行回执和批次历史都按当前授权投影。
 
 - 台账可见性和字段标准可见性单独判断。原始行保持可读，字段对应、版本说明、标准化导出和识别回执共用 `backend/datasets.py` 的投影；助手恢复识别结果时复核同一回执。

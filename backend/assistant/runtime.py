@@ -57,6 +57,7 @@ class HarnessRuntime:
             mode="task",
             metadata={"messages": messages, "json_mode": True},
             profile=profile,
+            wait_for_slot=True,
             timeout_seconds=120 if profile == "deep" else 75,
         )
         raw = response["text"].strip()

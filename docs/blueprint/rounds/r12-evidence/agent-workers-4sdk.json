@@ -1,0 +1,293 @@
+{
+  "status": "passed",
+  "started_at": "2026-12-01T01:03:49.609114+00:00",
+  "base_commit": "6a6978882c1408323fd197471ed5df3019be00e4",
+  "source_sha256": {
+    "backend/agent_service.py": "ee6885f01567e7ff022d4ad40f9d37c1886e5dedc352660f70469f5b169f7b82",
+    "backend/agent_tasks.py": "4efb8f0f7d3b35036b52be26646ee90ed8a73c0b5948841b2339fdddde633bc9",
+    "backend/assistant/runtime.py": "00d6ef6bd01fde8655b1e13130fca1185c184fffcdcd6decaf28c13087445771",
+    "backend/jobs.py": "e6c8b567796932ccb0c177ec082c6699f3f1917fc791620ba74b1ad05f461f1f",
+    "backend/skill_harness.py": "e7151ed5635427eb32584461a80e450c31f1411bf02bc893de35552de1c4ae8f",
+    "scripts/run_worker.py": "5219592299c8a00a9e8633131b223f4cd632ce383a06e3ed5cfe07f50a3dfce5",
+    "scripts/benchmark_agent_workers.py": "0397c3c3ea6396ae45b78df4d923a06199c31311fb905194ac3e9695e249a80d"
+  },
+  "workers": 3,
+  "turn_slots_per_worker": 4,
+  "sdk_slots_per_worker": 4,
+  "model": "Local controlled Messages provider via the pinned SDK. The provider waits while the twelve accepted runs are observed.",
+  "identity": "12 distinct signed local modeler accounts and private conversations in one disposable tenant",
+  "stable": true,
+  "timely": true,
+  "running_peak": 12,
+  "held_provider_requests": 12,
+  "sdk_children_per_worker_at_peak": [
+    4,
+    4,
+    4
+  ],
+  "statuses": {
+    "completed": 12
+  },
+  "elapsed": {
+    "start_p95_seconds": 1.0583,
+    "event_p95_seconds": 0.6819,
+    "start_max_seconds": 1.0583,
+    "event_max_seconds": 0.7012
+  },
+  "turns": [
+    {
+      "run_id": "24e31d93d5e32fb5bbe0da89702cec2f8e803f68a93ac4ead98f87d1bc9fd6ad",
+      "sent_at": "2026-12-01T01:04:10.196114+00:00",
+      "accepted_at": "2026-12-01T01:04:10.592568+00:00",
+      "status": "completed",
+      "events": 5,
+      "delivery_seconds": [
+        0.2836,
+        0.2689,
+        0.3375,
+        0.0785,
+        0.6538
+      ],
+      "steps": [
+        "semantic.search"
+      ],
+      "http_ack_seconds": 0.3965,
+      "submit_to_start_seconds": 1.0574,
+      "enqueue_to_start_seconds": 0.7508,
+      "claim_to_start_seconds": 0.1289
+    },
+    {
+      "run_id": "bd1b6443883d8b1dea4a9b9bf3572e2c348a7072a7012cbc4e605278e0cbc11b",
+      "sent_at": "2026-12-01T01:04:10.216303+00:00",
+      "accepted_at": "2026-12-01T01:04:10.605879+00:00",
+      "status": "completed",
+      "events": 5,
+      "delivery_seconds": [
+        0.2838,
+        0.2875,
+        0.2057,
+        0.6464,
+        0.5399
+      ],
+      "steps": [
+        "semantic.search"
+      ],
+      "http_ack_seconds": 0.3896,
+      "submit_to_start_seconds": 1.0162,
+      "enqueue_to_start_seconds": 0.7356,
+      "claim_to_start_seconds": 0.106
+    },
+    {
+      "run_id": "1a6b3ea80d48db5daf72259c01258e4f234752a9e5c8aa829b1d148bcbb7bde8",
+      "sent_at": "2026-12-01T01:04:10.223194+00:00",
+      "accepted_at": "2026-12-01T01:04:10.618233+00:00",
+      "status": "completed",
+      "events": 5,
+      "delivery_seconds": [
+        0.2453,
+        0.1902,
+        0.597,
+        0.3921,
+        0.2908
+      ],
+      "steps": [
+        "semantic.search"
+      ],
+      "http_ack_seconds": 0.395,
+      "submit_to_start_seconds": 1.0533,
+      "enqueue_to_start_seconds": 0.7554,
+      "claim_to_start_seconds": 0.1093
+    },
+    {
+      "run_id": "84d206e427fadd10140b338b79a785afb9348c8824796015cf98c9c26f6270b3",
+      "sent_at": "2026-12-01T01:04:10.230007+00:00",
+      "accepted_at": "2026-12-01T01:04:10.639318+00:00",
+      "status": "completed",
+      "events": 5,
+      "delivery_seconds": [
+        0.2646,
+        0.2617,
+        0.371,
+        0.1252,
+        0.688
+      ],
+      "steps": [
+        "semantic.search"
+      ],
+      "http_ack_seconds": 0.4093,
+      "submit_to_start_seconds": 1.0583,
+      "enqueue_to_start_seconds": 0.7273,
+      "claim_to_start_seconds": 0.1198
+    },
+    {
+      "run_id": "30aa2445f3e28f2cb44825fa7af00ddfe8c0004e17b0ae5537450f01b5a255d6",
+      "sent_at": "2026-12-01T01:04:10.237336+00:00",
+      "accepted_at": "2026-12-01T01:04:10.635787+00:00",
+      "status": "completed",
+      "events": 5,
+      "delivery_seconds": [
+        0.2708,
+        0.303,
+        0.1559,
+        0.5557,
+        0.4673
+      ],
+      "steps": [
+        "semantic.search"
+      ],
+      "http_ack_seconds": 0.3985,
+      "submit_to_start_seconds": 1.0153,
+      "enqueue_to_start_seconds": 0.7249,
+      "claim_to_start_seconds": 0.1233
+    },
+    {
+      "run_id": "6de4088376f1988a08b243aad1a7799c9e9480904bfa9c6d9628860c7da81e66",
+      "sent_at": "2026-12-01T01:04:10.244617+00:00",
+      "accepted_at": "2026-12-01T01:04:10.645577+00:00",
+      "status": "completed",
+      "events": 5,
+      "delivery_seconds": [
+        0.2565,
+        0.2951,
+        0.1357,
+        0.5167,
+        0.4166
+      ],
+      "steps": [
+        "semantic.search"
+      ],
+      "http_ack_seconds": 0.401,
+      "submit_to_start_seconds": 1.0261,
+      "enqueue_to_start_seconds": 0.7266,
+      "claim_to_start_seconds": 0.1087
+    },
+    {
+      "run_id": "3fbff294b4bc6fa3ba4fd763610d752e6f8115d193089d38e1f96069e26d74d6",
+      "sent_at": "2026-12-01T01:04:10.251670+00:00",
+      "accepted_at": "2026-12-01T01:04:10.625018+00:00",
+      "status": "completed",
+      "events": 5,
+      "delivery_seconds": [
+        0.2613,
+        0.264,
+        0.6958,
+        0.4279,
+        0.338
+      ],
+      "steps": [
+        "semantic.search"
+      ],
+      "http_ack_seconds": 0.3733,
+      "submit_to_start_seconds": 0.9945,
+      "enqueue_to_start_seconds": 0.7101,
+      "claim_to_start_seconds": 0.0948
+    },
+    {
+      "run_id": "06160d1bf4d81090d96fa3f95ca436775656352d064fe17980c7b02ad36cad55",
+      "sent_at": "2026-12-01T01:04:10.258587+00:00",
+      "accepted_at": "2026-12-01T01:04:10.661059+00:00",
+      "status": "completed",
+      "events": 5,
+      "delivery_seconds": [
+        0.2476,
+        0.2901,
+        0.4077,
+        0.1679,
+        0.0663
+      ],
+      "steps": [
+        "semantic.search"
+      ],
+      "http_ack_seconds": 0.4025,
+      "submit_to_start_seconds": 1.0177,
+      "enqueue_to_start_seconds": 0.7227,
+      "claim_to_start_seconds": 0.1034
+    },
+    {
+      "run_id": "4ee5a2f6eda0f1f1e33396542af6acf18fc3f43422d7b4b6e476b39a2b078b10",
+      "sent_at": "2026-12-01T01:04:10.265340+00:00",
+      "accepted_at": "2026-12-01T01:04:10.632936+00:00",
+      "status": "completed",
+      "events": 5,
+      "delivery_seconds": [
+        0.2567,
+        0.2529,
+        0.1534,
+        0.615,
+        0.4962
+      ],
+      "steps": [
+        "semantic.search"
+      ],
+      "http_ack_seconds": 0.3676,
+      "submit_to_start_seconds": 0.9839,
+      "enqueue_to_start_seconds": 0.7209,
+      "claim_to_start_seconds": 0.122
+    },
+    {
+      "run_id": "071bf160400acc19240006ad1c178234f842007710363d6d37560ceca68f49fb",
+      "sent_at": "2026-12-01T01:04:10.272187+00:00",
+      "accepted_at": "2026-12-01T01:04:10.701513+00:00",
+      "status": "completed",
+      "events": 5,
+      "delivery_seconds": [
+        0.2154,
+        0.2474,
+        0.3762,
+        0.1636,
+        0.0706
+      ],
+      "steps": [
+        "semantic.search"
+      ],
+      "http_ack_seconds": 0.4293,
+      "submit_to_start_seconds": 1.0242,
+      "enqueue_to_start_seconds": 0.7341,
+      "claim_to_start_seconds": 0.1175
+    },
+    {
+      "run_id": "2ac5997400700ac920a89c9c365bd2a1b67443feba8dd6c2f125202ae18f50f5",
+      "sent_at": "2026-12-01T01:04:10.279901+00:00",
+      "accepted_at": "2026-12-01T01:04:10.652612+00:00",
+      "status": "completed",
+      "events": 5,
+      "delivery_seconds": [
+        0.2451,
+        0.309,
+        0.6819,
+        0.4289,
+        0.3371
+      ],
+      "steps": [
+        "semantic.search"
+      ],
+      "http_ack_seconds": 0.3727,
+      "submit_to_start_seconds": 0.9836,
+      "enqueue_to_start_seconds": 0.7171,
+      "claim_to_start_seconds": 0.0923
+    },
+    {
+      "run_id": "0a4cb1ba5f13bd39ffca2e923b9d7e4b3303ff7441640d685c5e08442868d91e",
+      "sent_at": "2026-12-01T01:04:10.287241+00:00",
+      "accepted_at": "2026-12-01T01:04:10.630899+00:00",
+      "status": "completed",
+      "events": 5,
+      "delivery_seconds": [
+        0.2698,
+        0.3112,
+        0.415,
+        0.1454,
+        0.7012
+      ],
+      "steps": [
+        "semantic.search"
+      ],
+      "http_ack_seconds": 0.3437,
+      "submit_to_start_seconds": 0.9693,
+      "enqueue_to_start_seconds": 0.7094,
+      "claim_to_start_seconds": 0.0976
+    }
+  ],
+  "total_provider_requests": 12,
+  "finished_at": "2026-12-01T01:04:22.342259+00:00"
+}

@@ -19,7 +19,7 @@ sys.dont_write_bytecode = True  # The transferred release is a read-only, hash-c
 from bundle import verify_manifest  # noqa: E402
 
 BUNDLE = Path(__file__).resolve().parent
-SERVICES = ("api", "agent", "worker")
+SERVICES = ("agent", "worker", "agent-worker", "api")
 KEY_INIT = """import os,secrets
 p='/keys/agent.key'
 fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
@@ -194,7 +194,7 @@ def main() -> None:
         return run([*compose, *arguments], capture=capture, payload=payload, env=env)
 
     def services() -> None:
-        dc("up", "-d", "--no-build", "--pull", "never", "--no-deps", "agent", "worker", "api")
+        dc("up", "-d", "--no-build", "--pull", "never", "--no-deps", *SERVICES)
         check = (
             "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8765/api/ready',timeout=30).status)"
         )

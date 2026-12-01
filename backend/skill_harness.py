@@ -641,18 +641,26 @@ class HarnessExecutor:
                 await asyncio.sleep(min(delay, remaining))
                 delay = min(delay * 2, 0.25)
 
-    async def execute(self, payload, *, timeout_seconds=DEFAULT_TIMEOUT, on_event=None):
+    async def execute(self, payload, *, timeout_seconds=DEFAULT_TIMEOUT, on_event=None, before_start=None):
         if on_event is None:
             from .harness_runs import progress_callback
 
             on_event = progress_callback()
         if self.cleanup_failed:
             raise _error("HARNESS_CLEANUP_FAILED")
-        if on_event is not None and not self.closing and self.active >= self.maximum:
-            on_event({"type": "progress", "stage": "queued", "message": "正在排队，等待智能服务。"})
+        if (before_start is not None or on_event is not None) and not self.closing and self.active >= self.maximum:
+            if on_event is not None:
+                on_event({"type": "progress", "stage": "queued", "message": "正在排队，等待智能服务。"})
             began = time.monotonic()
-            while not self.closing and self.active >= self.maximum and time.monotonic() - began < 120:
+            # Durable jobs already own a queue lease. Wait for this process's SDK
+            # capacity within the turn budget, without losing an accepted run.
+            budget = min(120, timeout_seconds) if before_start is not None else 120
+            while not self.closing and self.active >= self.maximum and time.monotonic() - began < budget:
                 await asyncio.sleep(0.1)
+            if before_start is not None:
+                timeout_seconds -= time.monotonic() - began
+                if timeout_seconds <= 0:
+                    raise _error("HARNESS_BUSY")
         if self.closing or self.active >= self.maximum:
             raise _error("HARNESS_BUSY")
         if len(_json(payload)) > MAX_REQUEST_BYTES:
@@ -664,6 +672,8 @@ class HarnessExecutor:
         directory = process = spawn = progress = None
         tasks = []
         try:
+            if before_start is not None:
+                await before_start()
             directory = Path(tempfile.mkdtemp(prefix="ontology-skill-", dir=root))
             if sys.platform == "win32":
                 from .platform_io import ensure_private_directory

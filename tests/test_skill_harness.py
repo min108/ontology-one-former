@@ -611,6 +611,33 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
                 await task
         self.assert_reaped()
 
+    async def test_durable_slot_wait_can_cancel_and_rechecks_the_actor_before_spawning(self):
+        denied = asyncio.Event()
+
+        async def withdrawn():
+            denied.set()
+            raise HTTPException(403, "access changed")
+
+        self.executor.active = 1
+        try:
+            with patch.object(self.executor, "_spawn") as spawn:
+                waiting = asyncio.create_task(self.executor.execute({}, before_start=withdrawn))
+                await asyncio.sleep(0.02)
+                waiting.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await waiting
+                self.assertFalse(denied.is_set())
+                self.assertEqual(self.executor.active, 1)
+                self.executor.active = 0
+                with self.assertRaises(HTTPException) as error:
+                    await self.executor.execute({}, before_start=withdrawn)
+                self.assertEqual(error.exception.status_code, 403)
+                self.assertTrue(denied.is_set())
+                self.assertEqual(self.executor.active, 0)
+                spawn.assert_not_called()
+        finally:
+            self.executor.active = 0
+
     async def test_shutdown_cancels_work_and_full_pool_fails_without_queue(self):
         with patch.object(self.executor, "_spawn", side_effect=self.spawn_sleep):
             task = asyncio.create_task(self.executor.execute({}))

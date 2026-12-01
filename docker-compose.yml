@@ -29,6 +29,7 @@ x-app: &app
     ONTOLOGY_STORAGE_ROOT: /app/data/tenants
     ONTOLOGY_BACKUP_DIR: /app/backups
     ONTOLOGY_WORKER_ENABLED: "0"
+    ONTOLOGY_WORKER_CONCURRENCY: ${ONTOLOGY_WORKER_CONCURRENCY:-4}
     ONTOLOGY_SKILL_SCRIPTS: ${ONTOLOGY_SKILL_SCRIPTS:-on}
     ONTOLOGY_TABLE_ANALYSIS: ${ONTOLOGY_TABLE_ANALYSIS:-on}
     ONTOLOGY_DB_POOL_SIZE: ${ONTOLOGY_DB_POOL_SIZE:-16}
@@ -109,6 +110,7 @@ services:
     <<: *app
     environment:
       <<: *runtime
+      ONTOLOGY_AGENT_WORKER_ENABLED: ${ONTOLOGY_AGENT_WORKER_ENABLED:-1}
       ONTOLOGY_HARNESS_TMP_ROOT: /run/ontology-harness
     tmpfs:
       - /tmp:size=256m,mode=1777
@@ -125,7 +127,7 @@ services:
       timeout: 5s
       retries: 12
 
-  worker:
+  worker: &worker
     <<: *app
     environment:
       <<: *runtime
@@ -137,6 +139,12 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+
+  agent-worker:
+    <<: *worker
+    command: ["python", "scripts/run_worker.py", "--agent-only"]
+    deploy:
+      replicas: ${ONTOLOGY_AGENT_EXTRA_WORKERS:-0}
 
 volumes:
   ontology_mysql:

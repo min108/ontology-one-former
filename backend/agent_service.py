@@ -36,13 +36,12 @@ async def _runtime_lifespan(app):
             SESSIONS._prune()
 
     import os
-    from .jobs import worker_loop
+    from .jobs import prepare_agent_worker, worker_loop
 
-    agent_worker = (
-        asyncio.create_task(worker_loop(agent_only=True))
-        if os.getenv("ONTOLOGY_AGENT_WORKER_ENABLED", "1") == "1"
-        else None
-    )
+    agent_worker = None
+    if os.getenv("ONTOLOGY_AGENT_WORKER_ENABLED", "1") == "1":
+        await asyncio.to_thread(prepare_agent_worker)
+        agent_worker = asyncio.create_task(worker_loop(agent_only=True))
     app.state.durable_worker = agent_worker
     sweeper = asyncio.create_task(sweep())
     try:

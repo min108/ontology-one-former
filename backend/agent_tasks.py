@@ -21,7 +21,15 @@ def current(principal):
 
 
 async def execute_controlled(
-    principal, *, mode, metadata, instruction="完成当前只读任务。", timeout_seconds=90, on_event=None, profile="fast"
+    principal,
+    *,
+    mode,
+    metadata,
+    instruction="完成当前只读任务。",
+    timeout_seconds=90,
+    on_event=None,
+    profile="fast",
+    wait_for_slot=False,
 ):
     """Only platform code selects mode/tools. Provider secrets stay in private IPC."""
     with use_context(principal):
@@ -54,16 +62,23 @@ async def execute_controlled(
             {"runtime_version": harness.SDK_VERSION},
         )
         try:
+
+            async def validate_runtime() -> None:
+                await asyncio.to_thread(current, principal)
+                fresh = await asyncio.to_thread(harness._configuration)
+                if any(
+                    fresh.get(key) != config.get(key)
+                    for key in ("revision", "base_url", "model", "deep_model", "api_key")
+                ):
+                    raise harness._error("HARNESS_CONFIG_CHANGED")
+
             options = {"timeout_seconds": timeout_seconds}
+            if wait_for_slot:
+                options["before_start"] = validate_runtime
             if on_event is not None:
                 options["on_event"] = on_event
             result = await harness.EXECUTOR.execute(payload, **options)
-            await asyncio.to_thread(current, principal)
-            fresh = await asyncio.to_thread(harness._configuration)
-            if any(
-                fresh.get(key) != config.get(key) for key in ("revision", "base_url", "model", "deep_model", "api_key")
-            ):
-                raise harness._error("HARNESS_CONFIG_CHANGED")
+            await validate_runtime()
             text = result.get("text")
             if (
                 not isinstance(text, str)

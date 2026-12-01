@@ -359,12 +359,41 @@ def _claim(agent_only=False):
 def _claim_once(agent_only=False):
     ensure_queue()
     with control_connection() as c, c.cursor() as cur:
-        cur.execute(
-            "SELECT * FROM ontology_task_queue WHERE "
-            + ("kind='agent_run' " if agent_only else "kind<>'agent_run' ")
-            + "AND ((status IN ('queued','retry') AND available_at<=UTC_TIMESTAMP(6)) OR (status='running' AND lease_until<UTC_TIMESTAMP(6))) AND attempts<max_attempts ORDER BY available_at,created_at LIMIT 1 FOR UPDATE SKIP LOCKED"
+        kind = "kind='agent_run'" if agent_only else "kind<>'agent_run'"
+        due = (
+            f"{kind} AND ((status IN ('queued','retry') AND available_at<=UTC_TIMESTAMP(6)) "
+            "OR (status='running' AND lease_until<UTC_TIMESTAMP(6))) AND attempts<max_attempts"
         )
-        row = cur.fetchone()
+        if agent_only:
+            # A locking filesort can momentarily lock all eligible jobs in a
+            # burst. Choose in priority order, then lock a single primary key
+            # and recheck its *current* eligibility before issuing the lease.
+            row = None
+            offset = 0
+            while row is None:
+                cur.execute(
+                    f"SELECT job_id FROM ontology_task_queue WHERE {due} "
+                    "ORDER BY available_at,created_at,job_id LIMIT 64 OFFSET %s",
+                    (offset,),
+                )
+                candidates = cur.fetchall()
+                for candidate in candidates:
+                    cur.execute(
+                        f"SELECT * FROM ontology_task_queue WHERE job_id=%s AND {due} FOR UPDATE SKIP LOCKED",
+                        (candidate["job_id"],),
+                    )
+                    row = cur.fetchone()
+                    if row:
+                        break
+                if len(candidates) < 64:
+                    break
+                offset += len(candidates)
+        else:
+            cur.execute(
+                f"SELECT * FROM ontology_task_queue WHERE {due} ORDER BY available_at,created_at "
+                "LIMIT 1 FOR UPDATE SKIP LOCKED"
+            )
+            row = cur.fetchone()
         if not row:
             # A worker that died during its final allowed attempt cannot hold an object forever.
             cur.execute(
@@ -558,6 +587,15 @@ async def run_one(*, agent_only=False):
     except Exception:
         _finish(row, "retry" if row["attempts"] < row["max_attempts"] else "failed", "任务执行中断，已保存结果保留。")
     return True
+
+
+def prepare_agent_worker():
+    # Register capabilities and initialize the queue before announcing readiness.
+    # Importing the web registry during the first turn otherwise stalls every
+    # concurrently claimed turn in this event loop.
+    from .api.v2 import routes
+
+    ensure_queue()
 
 
 async def worker_loop(stop=None, concurrency=None, *, agent_only=False):
