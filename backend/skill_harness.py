@@ -889,28 +889,61 @@ def _safe_usage(value):
 
 
 async def propose_skill(principal, instruction, files, manifest, metadata, request_id, *, before_repair=None):
-    from .domains.skill_proposals import current_sources, retain_source_outline, unsupported_changes
+    from .domains.skill_proposals import (
+        current_sources,
+        new_paper_skill,
+        paper_issue,
+        paper_refs,
+        retain_source_outline,
+        unsupported_changes,
+    )
 
-    result = await _invoke(principal, instruction, files, manifest, metadata, request_id)
+    paper = new_paper_skill(instruction, files, manifest)
+    if paper and not paper_refs(manifest):
+        return retain_source_outline(instruction, files, manifest, "未附可定位的逐字办理原件")
+    prompt = instruction
+    if paper:
+        directions = (
+            "\n这是新建纸面复核候选。请在正文列出每份原件的完整逐字原话和 locator，保留全部例外。"
+            "写明人工适用场合、步骤、输入和输出契约，附合成例。原件是办法，不是本次办理证明。"
+            "请用能复查的输入观察，输出中已核对、已签字等事实分别使用与输入观察同名同值的字段。"
+            "当次未见依据的结论写“待核”。不增设脚本、不自行规定单位的处置或审批办法。"
+        )
+        if len(prompt + directions) <= 8000:
+            prompt += directions
+    result = await _invoke(principal, prompt, files, manifest, metadata, request_id)
     sources = current_sources(manifest, metadata)
     if not sources:
         return result
-    issues = unsupported_changes(files, manifest, result, sources)
-    if not issues:
-        return result
-    examples = "；".join(s[:140] for s in issues[:3])
-    clarification = (
-        "\n上一份候选中以下办理要求没有相同范围的原文依据：“" + examples + "”。"
-        "请依据所附原件重写这些部分，保留已有签字核验、适用条件和例外。"
-        "不确定的退回、上报、审批或重新签字事项只作为待确认问题，不写入标准步骤和预期结果。"
-    )
-    if before_repair and len(instruction + clarification) <= 8000:
-        await before_repair()
-        result = await _invoke(principal, instruction + clarification, files, manifest, metadata, uuid.uuid4().hex)
-        issues = unsupported_changes(files, manifest, result, sources)
-        if not issues:
-            return result
-    return retain_source_outline(instruction, files, manifest, issues[0])
+
+    def problems(candidate):
+        issues = unsupported_changes(files, manifest, candidate, sources)
+        if paper and (issue := paper_issue(candidate, manifest)):
+            issues.append(issue)
+        return issues
+
+    issues = problems(result)
+    if issues and before_repair:
+        examples = "；".join(s[:140] for s in issues[:3])
+        clarification = (
+            "\n请按这些原件与样例核对意见重写：“" + examples + "”。"
+            "保留原文的适用条件和例外，未证实的业务要求只作为待确认问题。"
+        )
+        if not paper:
+            clarification = (
+                "\n上一份候选中以下办理要求没有相同范围的原文依据：“" + examples + "”。"
+                "请依据所附原件重写这些部分，保留已有签字核验、适用条件和例外。"
+                "不确定的退回、上报、审批或重新签字事项只作为待确认问题，不写入标准步骤和预期结果。"
+            )
+        if len(prompt + clarification) <= 8000:
+            await before_repair()
+            result = await _invoke(principal, prompt + clarification, files, manifest, metadata, uuid.uuid4().hex)
+            issues = problems(result)
+    if issues:
+        return retain_source_outline(instruction, files, manifest, issues[0])
+    if paper:
+        return {**result, "summary": "模型起草的纸面复核候选。" + result.get("summary", "")}
+    return result
 
 
 @router.get("/status")
