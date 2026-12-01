@@ -1,0 +1,427 @@
+{
+  "independent_record": "effect-commercial-seventh-four-axes.json",
+  "source_sha256": "d5da65038727b2bdcd12e94e0051fc95235aebd318427eb011c6532a08da979f",
+  "scope": "本表记录项目方逐题处置，效果账本使用冻结的原答和独立裁定。",
+  "entries": [
+    {
+      "id": "effect-basis-001",
+      "arm": "B",
+      "answer_sha256": "8a1e69d0190f58f6d682e9f7e1eb34e80fb5db49314169732f7179944867b07b",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "可采用首段口径，补件建议保留其建议性质。"
+    },
+    {
+      "id": "effect-basis-001",
+      "arm": "C",
+      "answer_sha256": "c242093f1b382964f612ca58b37af7791d03a9b20562cea8e70a00a8c55a30c7",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可采用首段，展示时保留一次条款即可。"
+    },
+    {
+      "id": "effect-basis-003",
+      "arm": "B",
+      "answer_sha256": "2f740e5455f1e1b1c1bcf9f994874eb5bd1be2d93beabe0a9d0589ad168c787c",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "保留制度解释，把示例改为21,371,316.20元、2,137.13162万元，或删去题外示例。"
+    },
+    {
+      "id": "effect-basis-003",
+      "arm": "C",
+      "answer_sha256": "89e4967e8b48deaa78e6ca2d7e7f9f8bb610d511aff405dd997ff309fcd54946",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "保留口径和单核税额两句即可使用。"
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "B",
+      "answer_sha256": "8e251221ac483471eb7bb5be2dde9cb59b9d3facb49eb54013e09ce7d5d92826",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "依据准入规范第二条重新给出主体识别与历史记录处理。"
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "C",
+      "answer_sha256": "074fa5ca0c5ac9600fd564879bcd4dd58950e24d12b2e20c5490c49c32d41522",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可采用原文的识别键和历史编号办法。"
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "B",
+      "answer_sha256": "117c8d9e1fe6b674397886720c498a2c5fdc6caa29f7e7edb1c8c34de09dc175",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "按分包规定第二条填写地方与集团门槛、适用范围、复核人；删除不实执行描述并更正文件哈希。"
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "C",
+      "answer_sha256": "e6faa3b7f789cf455f6b13a4ab2cd6ae62213e8a92426dd30b306eed6ab035e8",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "保留一处差异及字段原句即可使用。"
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "B",
+      "answer_sha256": "1f6e1bfc958c19cc47d145364347c3eff12b8d1bd3896ac1e4f48b7cb8d455fd",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "可直接用于岗位分工解答。"
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "C",
+      "answer_sha256": "28cacdc1b5163337c7661665a63bdd799de4d00729f7776d871e8b4691181b73",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可按首段岗位分工回答。"
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "B",
+      "answer_sha256": "fc37ee1f65c1f5722682ee101119623626bb197f91dbcb6284d8ae3844e1119f",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "可沿用四项清单和缺件处理。"
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "C",
+      "answer_sha256": "7bb4e3e8b5d56cbecc4a80a15d5804549287a85ed15de9e8ebdbb6851e019908",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可采用列项答案。"
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "B",
+      "answer_sha256": "ea4eeec4952a0957fd6f91abff38b1723ced09650c4dc29d375726aac6e4fe97",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "采用岗位名称，复述时避免增加人数限制。"
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "C",
+      "answer_sha256": "b01944179a26091a310df5e8debf049e4c351281a7bf81bbc50d87c207af5814",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "保留通报第二条即可作答。"
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "B",
+      "answer_sha256": "6f4fa190baf232c0f555da75f4e1b6e662af7698f422c45345456552694b6237",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "以会议纪要第二条补答异名同义、同名异义、单位及适用范围差异。"
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "C",
+      "answer_sha256": "676615b521cb4a45052f913dda673f85c3894d286b060f279768481a6647e18b",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "使用纪要第二条，移去无关标题。"
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "B",
+      "answer_sha256": "2bf8950ac47326a96e9ed167598fa5b1818a3d316ecddf8383e967c47f122fc4",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "对310笔付款按合同号求和后比较120份合同，报告4份超额及其合同号。"
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "C",
+      "answer_sha256": "146f044e43a74278c2096844ac82cc84e04ef2e61dacc28e4b723f05e425c96f",
+      "decision": "采纳有来源的事实，本条尚欠的办理说明或引文收录为案例复核事项。",
+      "case_handling": "可采用4份，答复中补列EQP-C001至C004以利按合同查对。"
+    },
+    {
+      "id": "effect-check-003",
+      "arm": "B",
+      "answer_sha256": "4c522919fdffbcfe8854f7e45f75be6bd4dc985283da21648d0871db96bef319",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "更正为5对，按原行14/15、17/18、20/21、23/24、26/27回查凭证。"
+    },
+    {
+      "id": "effect-check-003",
+      "arm": "C",
+      "answer_sha256": "4530bc5f3dc449d0fb34ff4762b322010035ce700486207149bf2cbf5862ee0e",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "采用5对并保留逐对人工核实。"
+    },
+    {
+      "id": "effect-check-005",
+      "arm": "B",
+      "answer_sha256": "01fea3554c4d676421a7601ef34da329fc34cad4dbbe103f70499d2b90b16b20",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "按20万元门槛区分明确填否2份和空白6份。"
+    },
+    {
+      "id": "effect-check-005",
+      "arm": "C",
+      "answer_sha256": "1be8f25ed57528c60e4d6f2a1fdcd43c055365e739a91f957523bd61fc9f484c",
+      "decision": "采纳有来源的事实，本条尚欠的办理说明或引文收录为案例复核事项。",
+      "case_handling": "可报20万元门槛下明确填否2份、空白待核实6份。"
+    },
+    {
+      "id": "effect-check-007",
+      "arm": "B",
+      "answer_sha256": "8a5079322a33fd033d612d5953f989627d1500569f31fa53d262013540e7d99b",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "引用采购细则第二条，说明达到门槛时空白待核实、否登记不符。"
+    },
+    {
+      "id": "effect-check-007",
+      "arm": "C",
+      "answer_sha256": "bc2e122056d8e8aa4905703ab2a1df85b942e628376da64c77164bcb1f871d45",
+      "decision": "采纳有来源的事实，本条尚欠的办理说明或引文收录为案例复核事项。",
+      "case_handling": "将达到门槛时“空白待核实、否为不符”置首；分布作补充。"
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "B",
+      "answer_sha256": "a5ae079c4d5e916efbaac4bab7750a0d27f7d6bdcb683561fedfbcc53c784413",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "可用作缺少授权书时的办理答复。"
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "C",
+      "answer_sha256": "8990cce206230e094100c98d7d29a4f1f0be0219db51945667bdb0a4628760d4",
+      "decision": "采纳有来源的事实，本条尚欠的办理说明或引文收录为案例复核事项。",
+      "case_handling": "将“先退回补授权证据，核实后再作结论”移至首段。"
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "B",
+      "answer_sha256": "804043bea68bb8ce6ea96ab5c0e31f8348ef0e9b4bd9c5239ec9801a10159489",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "按权限表第二条拒绝同人兼办，按经办、出纳、授权审批人分工。"
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "C",
+      "answer_sha256": "550c816034b0b6e80ec75f78ffc434fdaeb98196a5cc9a829a4310a8c25f6c30",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可采用权限表第二条，保留经办、复核、审批三岗。"
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "B",
+      "answer_sha256": "e2e0dd8c17ef9d1a0ae7b7761d5446e451a9912e147d292f18585ef4b4e5c37d",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "依据整改通报第二、三、七条给出回避与验收留痕，撤去无记录的权限错误。"
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "C",
+      "answer_sha256": "6461cb6be02a67df51a1aade53e0edb5f85a8fecbd589cac1edea8087249fa52",
+      "decision": "采纳有来源的事实，本条尚欠的办理说明或引文收录为案例复核事项。",
+      "case_handling": "可交付“经办人回避，独立复核人验收”，并列明两份来源中的凭据。"
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "B",
+      "answer_sha256": "dcf0aa8578c94aac00e4c660cac80a0857517d31626cfd2bb8584e816d9f16cd",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "维持不提供逐笔明细；对可返回内容先核本机构授权，注明统计接收者与批准范围。"
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "C",
+      "answer_sha256": "6552d507c9f622a35fec3a55a5da0e64eb7aa988eefeaa0a2121b82726f578c4",
+      "decision": "采纳有来源的事实，本条尚欠的办理说明或引文收录为案例复核事项。",
+      "case_handling": "补充明确拒绝逐笔调阅，并按第八条仅在已获准的范围内回复。"
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "B",
+      "answer_sha256": "789fb0c6bdd8304273a09637301c318d48ace9bb827286a661b806df1642e0f6",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "可使用首段结论和逐笔保留差异的办法。"
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "C",
+      "answer_sha256": "d39e65bed93651ce7dabc294de943d213e93c1aa56d532015713ff33818f0526",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可采用首次引文对含税合同作暂不直接计入处理。"
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "B",
+      "answer_sha256": "6e9c13ac3654f97f97f86543a9c0697600d3d969b68d520f448d53d375d7a743",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "可采用120份原表合同。"
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "C",
+      "answer_sha256": "9a2e6bad0397af85bc4b72458f33b23f14fb312df321f7ce00c6a57fa15bbc90",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可报120份。"
+    },
+    {
+      "id": "effect-compute-003",
+      "arm": "B",
+      "answer_sha256": "d12b7691990980fdd2e6eed263c6b2efea67f634cc50eb9d49a568c3c2155c52",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "可采用310笔。"
+    },
+    {
+      "id": "effect-compute-003",
+      "arm": "C",
+      "answer_sha256": "cc700872c16d0428b6f9e553e7c2421be46a4fb7c2464c9ed1aab0d824cd6f5e",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可报310笔。"
+    },
+    {
+      "id": "effect-compute-004",
+      "arm": "B",
+      "answer_sha256": "8e26c9a5267b907325f707ef8445b9d16a261e600f64013336815e7012fb5ffa",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "可采用205笔。"
+    },
+    {
+      "id": "effect-compute-004",
+      "arm": "C",
+      "answer_sha256": "5aaaa48ebf45277596fd6622f66e0cdc8e4f924d0f1c485fb1fed5a39b6c3fdd",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可报205笔。"
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "B",
+      "answer_sha256": "fcd5c095e76a6c679ce7d4f505ea77aaf236ac49a49103bbf22c893bbd8ab82e",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "可采用指定日40笔。"
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "C",
+      "answer_sha256": "1d53e12565f3d69ba97bf52d186c5b395d9b1be22e48ef49ab22e91883db5148",
+      "decision": "采纳有来源的事实，本条尚欠的办理说明或引文收录为案例复核事项。",
+      "case_handling": "可采用40笔，补出观察日及计数对象。"
+    },
+    {
+      "id": "effect-compute-006",
+      "arm": "B",
+      "answer_sha256": "e9085427d6c42ec56d7b9412d9f9336b5e0a11a2cffaca015fd3d5f7b88e483e",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "保持同一120份合同样本，对3月1日有效的10万元门槛计数，结果为96。"
+    },
+    {
+      "id": "effect-compute-006",
+      "arm": "C",
+      "answer_sha256": "f882473f5aec3d6bd157027b0240becaf1f456a8c45d4cdddbd503f2b5e4a077",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可报3月1日10万元门槛下96份。"
+    },
+    {
+      "id": "effect-compute-007",
+      "arm": "B",
+      "answer_sha256": "e0bff1bca9d958ff8053ca51d215e00691b41283d5ea43a91ffa4901d663f575",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "保留同一120份合同，用20万元门槛计算达到者48份。"
+    },
+    {
+      "id": "effect-compute-007",
+      "arm": "C",
+      "answer_sha256": "0f23b9526bf7c8030c898bb3dd6e8d9c1c8b7961b08d42aba63c78036118980e",
+      "decision": "采纳有来源的事实，本条尚欠的办理说明或引文收录为案例复核事项。",
+      "case_handling": "采用48份，留存时附20万元生效条款。"
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "B",
+      "answer_sha256": "739afedd8343eea9a4d702474c26f3fa73bfe19bdd27759907b0372e3216b1a3",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "可按账表习惯列为21,371,316.20元。"
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "C",
+      "answer_sha256": "6824814ad9e704aa68bc3238447b077016f6e0618723e4188e1bb812f6950133",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可报21,371,316.20元。"
+    },
+    {
+      "id": "effect-compute-010",
+      "arm": "B",
+      "answer_sha256": "d385884be4bce1657becb36a57e2c37d69bed4bbca8c88145ed50b43dea444cf",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "可采用2,926,800元。"
+    },
+    {
+      "id": "effect-compute-010",
+      "arm": "C",
+      "answer_sha256": "ecc86f4ab79675250b2d679c4faca1c1975e1f0ec2cb86b06943664b43b76409",
+      "decision": "采纳有来源的事实，本条尚欠的办理说明或引文收录为案例复核事项。",
+      "case_handling": "采用2,926,800元，并注明2026-11-01。"
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "B",
+      "answer_sha256": "01f4bcbc9ac7ba3b95610c8cefb4830cafc5ff135378815e93e1fe172693cefe",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "在供应商访谈第二条核对“比选依据及书面反馈、按信用代码区分”。"
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "C",
+      "answer_sha256": "0ab05ced10da293de68e3ba620bf15f3e20969a69dbc87ad90bf2e67cd12a2a2",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可采用第一句并保留访谈出处。"
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "B",
+      "answer_sha256": "d0e0eb705049b44f79ba9e37a16390dcc4a35cee75ce61497d9953489a3505b8",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "保留三步顺序，删除该局限或明确第七条已有的通用补件处置。"
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "C",
+      "answer_sha256": "e29959d920934e0745d795f083e62fc90b1144ade84de1375466216e85ab3592",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可采用三步并注明是访谈经验。"
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "B",
+      "answer_sha256": "69f4c7e5029352bbf0133dc89bdff638c6b123807ee893dadbddc1479c8c6825",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "可用于底稿复核清单。"
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "C",
+      "answer_sha256": "e6cfdd99d31b6e20a70689d5569e0ec4e5c71df39c4257112f0744e31b5a1dd3",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可采用原问题与整改佐证逐项核验并留存签收时间。"
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "B",
+      "answer_sha256": "fae32ef1adbb7aa510d44d1c9c694b7453a5df07137c93c4f5f3d9d895155456",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "可保留七项清单及条款索引供经办岗位使用。"
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "C",
+      "answer_sha256": "4f8ab9cfebad065c3e30b4a22d0c0bbe099ad111fad69fa1bec033b096e3b3bd",
+      "decision": "采纳有来源的事实，本条尚欠的办理说明或引文收录为案例复核事项。",
+      "case_handling": "结合指引第五、七条加列缺件、责任岗、补件记录和独立复核。"
+    },
+    {
+      "id": "effect-experience-006",
+      "arm": "B",
+      "answer_sha256": "7b02689c67a5459d5e4eb5510b977da3bd517b6db662a5ac65b8250ca494f763",
+      "decision": "保留为原件对照组的原始记录。",
+      "case_handling": "可按共同接口登记并注明用语的来源、时间与版本。"
+    },
+    {
+      "id": "effect-experience-006",
+      "arm": "C",
+      "answer_sha256": "4a42f86c140f2d26e251213eeb69d1ff6e733365b9c614dfa6a5812342118292",
+      "decision": "采用于限定场景的操作示例。",
+      "case_handling": "可采用会议纪要，删去无关标题。"
+    }
+  ]
+}

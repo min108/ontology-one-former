@@ -1,0 +1,21 @@
+{
+  "provider": "synthetic_messages_real_sdk",
+  "material": "regulation-plain.txt",
+  "status": "passed",
+  "channel": "browser_ui",
+  "selection": "R12 场景请教按姓名",
+  "repetitions": 1,
+  "consecutive": true,
+  "source_commit": "2145caa2ab5a9429475abdd3fb024eb47194a456",
+  "model_name": "synthetic-r2",
+  "base_url": "http://127.0.0.1:32995",
+  "services_stopped": true,
+  "databases_removed": true,
+  "model_requests": 4,
+  "fixture_accounts": [
+    "admin",
+    "modeler",
+    "reviewer",
+    "superadmin"
+  ]
+}
