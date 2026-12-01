@@ -56,16 +56,20 @@ class SourceBoundAuthoring(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(unsupported_changes(files, {}, draft(source), [source]), [])
         self.assertEqual(unsupported_changes(files, {}, draft("超过两份必须上报。"), [source]), ["超过两份必须上报"])
 
-    def test_new_manual_skill_retains_whole_authorized_excerpt_and_leaves_examples_for_the_author(self) -> None:
+    def test_new_manual_skill_retains_whole_authorized_excerpt_and_does_not_invent_example_evidence(self) -> None:
         text = "资料缺页时不得签收。但已补齐原件的除外。"
         ref = {"anchor_id": "a-1", "quote": text, "locator": "第二条"}
         files = {"SKILL.md": "# 收件核对\n\n" + STARTER_INSTRUCTION + "\n"}
         manifest = {"source_refs": [ref], "steps": [], "test_cases": []}
         result = retain_source_outline("起草一份纸面复核技能", files, manifest, "需财务书面确认")
-        self.assertEqual(result["manifest"]["steps"], [{"title": "核对第二条", "instruction": text}])
+        self.assertEqual(result["manifest"]["steps"][0]["instruction"], text)
+        self.assertIn(text, result["manifest"]["applicability"])
         self.assertIn(text, result["files"]["SKILL.md"])
         self.assertNotIn("需财务书面确认", result["files"]["SKILL.md"])
-        self.assertEqual(result["manifest"]["test_cases"], [])
+        sample = result["manifest"]["test_cases"][0]
+        self.assertEqual(sample["input"], {"原件位置": "第二条", "核对事项": text, "办理观察": []})
+        self.assertEqual(sample["expected_output"]["待核事项"], [text])
+        self.assertEqual(sample["expected_output"]["复核状态"], "待核")
         self.assertEqual(manifest["steps"], [])
         self.assertEqual(retain_source_outline("编写计算脚本", files, manifest, "退回")["files"], files)
         self.assertEqual(
