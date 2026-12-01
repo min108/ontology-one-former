@@ -1,0 +1,67 @@
+{
+  "fixture": {
+    "element_count": 1001,
+    "chunk_count": 0
+  },
+  "warmups": 5,
+  "baseline": "b1f536b9ca691d3f72aafa34739ee12241229ebd",
+  "candidate": "f28395621eae1b98e67a9b3d6a22b270987a1763",
+  "cases": {
+    "项目字段000": {
+      "candidate": {
+        "count": 45,
+        "median": 21.818,
+        "p95": 26.687,
+        "mean": 21.865
+      },
+      "baseline": {
+        "count": 45,
+        "median": 21.998,
+        "p95": 35.622,
+        "mean": 26.578
+      }
+    },
+    "LOAD-000001": {
+      "candidate": {
+        "count": 45,
+        "median": 8.334,
+        "p95": 11.617,
+        "mean": 8.807
+      },
+      "baseline": {
+        "count": 45,
+        "median": 16.183,
+        "p95": 22.426,
+        "mean": 17.383
+      }
+    },
+    "项目管理": {
+      "candidate": {
+        "count": 45,
+        "median": 4.688,
+        "p95": 7.083,
+        "mean": 4.965
+      },
+      "baseline": {
+        "count": 45,
+        "median": 13.214,
+        "p95": 17.778,
+        "mean": 14.03
+      }
+    },
+    "合同和项目": {
+      "baseline": {
+        "count": 45,
+        "median": 22.12,
+        "p95": 27.602,
+        "mean": 22.602
+      },
+      "candidate": {
+        "count": 45,
+        "median": 23.265,
+        "p95": 28.876,
+        "mean": 23.449
+      }
+    }
+  }
+}

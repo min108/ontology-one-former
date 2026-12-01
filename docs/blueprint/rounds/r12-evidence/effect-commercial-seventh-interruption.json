@@ -1,0 +1,12 @@
+{
+  "source_commit": "b1f536b9ca691d3f72aafa34739ee12241229ebd",
+  "model": "deepseek-flash",
+  "started_at": "2026-12-01T09:20:56.822923+00:00",
+  "recorded_questions": 40,
+  "database_failures": {
+    "B": 14,
+    "C": 14
+  },
+  "raw_sha256": "1abd9f796d089f0aa9d0908f32d570263a6e1aeea9ac3732fff0ea0662d14c68",
+  "disposition": "临时测试库因内存压力退出，14 道题的两种配置均无法接入数据库，本次没有生成有效对照结论。保留全份过程记录，在相同提交重新执行全组。"
+}

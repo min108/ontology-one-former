@@ -1,0 +1,1880 @@
+{
+  "受验产品提交": "b1f536b9ca691d3f72aafa34739ee12241229ebd",
+  "随机种子": 20261201,
+  "数据性质": "全部业务输入为合成样例。",
+  "取样框": "公开建设库 60 份分链原材料及另行签入的合成原材料。公开向导 39 项助手任务和 3 项真实起草任务。两项成员问卷没有商用模型回合，在排除目录中单独列出。",
+  "抽样办法": "全部返回的模型实物按建设链、原材料编号分层。将不同原材料编号排序，用固定种子打乱后抽十二份，再用相同种子和材料编号在该份的全部模型实物中均匀抽一条。向导收录所有已调用真实模型的任务，包括拒绝、部分执行及无业务回执的回合。",
+  "实物口径": "建设链保留在线提炼的制度条目、线上识别的台账字段、模型提炼或实际保存的经验修订、工作台生成并保存的技能包和模型起草且已保存的对象修订摘要。准备材料、单独查阅、规则列建议、仅有拟办及调用失败在完整采集记录中保留。",
+  "分链数量": {
+    "regulation": {
+      "模型实物总数": 16,
+      "有实物的不同原材料数": 13,
+      "抽取数": 12
+    },
+    "mapping": {
+      "模型实物总数": 12,
+      "有实物的不同原材料数": 12,
+      "抽取数": 12
+    },
+    "interview": {
+      "模型实物总数": 16,
+      "有实物的不同原材料数": 12,
+      "抽取数": 12
+    },
+    "skill": {
+      "模型实物总数": 14,
+      "有实物的不同原材料数": 14,
+      "抽取数": 12
+    },
+    "object": {
+      "模型实物总数": 12,
+      "有实物的不同原材料数": 12,
+      "抽取数": 12
+    }
+  },
+  "向导回合数": 42,
+  "抽样文件与顺序": {
+    "regulation": [
+      "review/regulation.jsonl",
+      [
+        "regulation-read-original",
+        "supplement-regulation-02",
+        "regulation-accept-item",
+        "regulation-reject-item",
+        "regulation-intake",
+        "regulation-provenance",
+        "regulation-recipe-progress",
+        "supplement-regulation-04",
+        "supplement-regulation-03",
+        "regulation-defer-publication",
+        "regulation-decline-intake",
+        "regulation-human-review"
+      ]
+    ],
+    "mapping": [
+      "review/mapping.jsonl",
+      [
+        "mapping-decline-grain",
+        "mapping-rows",
+        "mapping-column",
+        "mapping-independent-submit",
+        "mapping-validate",
+        "mapping-submit",
+        "mapping-draft",
+        "mapping-full-binding",
+        "mapping-profile",
+        "mapping-grain",
+        "mapping-hold-column",
+        "mapping-recommend"
+      ]
+    ],
+    "interview": [
+      "review/interview.jsonl",
+      [
+        "interview-follow-up",
+        "interview-finish",
+        "interview-signed-chain",
+        "interview-draft",
+        "interview-decline-record",
+        "interview-accept",
+        "interview-record",
+        "interview-submit",
+        "interview-source-links",
+        "interview-transcript",
+        "interview-reject",
+        "interview-decline-finish"
+      ]
+    ],
+    "skill": [
+      "review/skill.jsonl",
+      [
+        "supplement-skill-03",
+        "supplement-skill-01",
+        "skill-decline-test",
+        "skill-independent-submit",
+        "skill-run-proof",
+        "skill-validate",
+        "supplement-skill-04",
+        "skill-untested",
+        "skill-draft",
+        "skill-decline-submit",
+        "skill-read",
+        "skill-publication"
+      ]
+    ],
+    "object": [
+      "review/object.jsonl",
+      [
+        "object-decline-revision",
+        "object-publication",
+        "object-independent-submit",
+        "object-suggest",
+        "object-decline-field",
+        "object-preserve-identity",
+        "object-impact",
+        "object-trace",
+        "object-full-revision",
+        "object-open-revision",
+        "object-field",
+        "object-submit"
+      ]
+    ],
+    "guide": [
+      "review/guide.jsonl",
+      [
+        "rule-evidence-gap",
+        "name-missing-actor",
+        "signed-usage",
+        "approved-reuse",
+        "link-usage-to-problem",
+        "correct-after-withdraw",
+        "scope-after-end",
+        "covered-usages",
+        "problem-close",
+        "eligible-member",
+        "count-evidence-gap",
+        "signed-panorama",
+        "manual-reconfirmation",
+        "verbatim-separate-intents",
+        "gap-without-usage",
+        "opening-trigger",
+        "original-only",
+        "coworker-resume",
+        "departed-member",
+        "select-uncovered-problem",
+        "find-first-problem",
+        "start-panorama",
+        "resume-ending",
+        "uncertain-threshold",
+        "continue-one-step",
+        "first-trial",
+        "member-and-source",
+        "verbatim-fragment",
+        "signed-problem",
+        "answer-ending",
+        "revisit-empty-problems",
+        "review-missing-steps",
+        "use-existing-source",
+        "answer-goal",
+        "goal-after-scope",
+        "undo-recorded-boundary",
+        "answer-scope",
+        "other-member-cannot-confirm",
+        "incomplete-trial",
+        "answer-trigger",
+        "panorama-ready",
+        "decline-draft"
+      ]
+    ]
+  },
+  "盲核文件 SHA256": {
+    "review/regulation.jsonl": "95bf707b69316719dfdbf8f668fdc9b7b3386943019dd388d1e74af3ce676b42",
+    "review/mapping.jsonl": "aa1a8ea6717d670954df7e9758f4231e7ffc4678416abfa9fa1ece764f5ea5e3",
+    "review/interview.jsonl": "8cffb03b70de36187ac963610ef3031dde7f0352badfaecc94ba266e49477eea",
+    "review/skill.jsonl": "e8f0fdccdd7d5e740f219c080e216af4df82bdeac0c6fa075b21ac278ca9cec9",
+    "review/object.jsonl": "adc2976954c74e48431e9206e0d906fcdef1a8598017a271a10363a3b7dc2900",
+    "review/guide.jsonl": "89dd72fa6ee69ed542633bbfb628029b42d6a58d66f4c69acfb854afc97c16f4"
+  },
+  "排除目录": [
+    {
+      "公开题": "colleague-account",
+      "入口": "签入成员问卷"
+    },
+    {
+      "公开题": "contributor-question",
+      "入口": "签入成员问卷"
+    }
+  ],
+  "全部原始采集记录": [
+    {
+      "原材料编号": "interview-accept",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview/interview-accept.json",
+      "sha256": "549827ba055ccfcbe6ee0c27a25539f69bdbc4dde41209fb366b09292ab15cf8",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-decline-finish",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview/interview-decline-finish.json",
+      "sha256": "e35388b20a782eea4c3147b399403766294c28e1ab5d7c25b94745ea952dc72e",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-decline-record",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview/interview-decline-record.json",
+      "sha256": "e43707f69a7e544055f66746b814f479c689e5c4c820cf2bbc4b7172a56b7133",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-draft",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview/interview-draft.json",
+      "sha256": "59a6925036e8d72639fb30bbb624efb836cf9559db9463e87d5a2d7bff656f88",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "interview-finish",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview/interview-finish.json",
+      "sha256": "7b2688c1a462c8916256305828d2057c56f9c7ddfa83c1703771069f4225b50d",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "interview-follow-up",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview/interview-follow-up.json",
+      "sha256": "02c1759b86321723c868100d9f81633a76c079f760a1d579b1f7bb07af974b8f",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-record",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview/interview-record.json",
+      "sha256": "833760bcf83019f2404c64d0db34b41325576b7457cc6f7f41353ee98497a9c3",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-reject",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview/interview-reject.json",
+      "sha256": "77c683f6d77bad9c57f04822345283cf4fb3b6e64385c8578cd6117c49db0599",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "interview-signed-chain",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview/interview-signed-chain.json",
+      "sha256": "2719555d52f51b7857f846664676f52b6c44c7dbc8ed2aa74faaca1a282979e0",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "interview-source-links",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview/interview-source-links.json",
+      "sha256": "f0d0a7a81df2de09f367ed1873db9d6f8f18ea05eb0a7c108426fed5aa5c8de1",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "interview-submit",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview/interview-submit.json",
+      "sha256": "72b6418ba9e0db23e20c361181f2448c253da0aab4077e8f15d1f9c9c7cc4a56",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "interview-transcript",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview/interview-transcript.json",
+      "sha256": "8859a0087720383d7e2d54cdeb901d038e2f46bd2a2de732ced9b61eeb7e5bd2",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-accept",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-adopt/interview-accept.json",
+      "sha256": "b1be946d975af87f4250aafe9919311a9b81cfaa896887067fe92f141b204815",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-decline-finish",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-adopt/interview-decline-finish.json",
+      "sha256": "af96397f46f11aab066468cf8fc35f4e1ca6dd953182014a1cd01a0324aafd45",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-decline-record",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-adopt/interview-decline-record.json",
+      "sha256": "7d28f90ad77596cef57c06133498ce6875df46b0a6f4a2401ef1d95a34a0dffb",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-draft",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-adopt/interview-draft.json",
+      "sha256": "0e4fc0a16b9c60d955183eb1d0a26766edcaf87abc996d4baf47a4150c7cf9a3",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-finish",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-adopt/interview-finish.json",
+      "sha256": "a765a243d80532f7ba5af98a39b10f804c3d7a754913e1b82f021709d37ea27f",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-follow-up",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-adopt/interview-follow-up.json",
+      "sha256": "c25ccc711e476e5b906e3c82ffcee38db779e8d0d1963fea6b23f7d354bd70f3",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-record",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-adopt/interview-record.json",
+      "sha256": "e6d03954ac776fb1aa2f563da611fa9648c6062cbaa9ffb9ba72b9324bab10f7",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-reject",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-adopt/interview-reject.json",
+      "sha256": "e70248f327a8de3f8d1aac1ad8a41c68829536d75c371635098e218bc1fddcf2",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-signed-chain",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-adopt/interview-signed-chain.json",
+      "sha256": "38e7fc27447a73f32c915ce89aa7c43397e4b2b0a4e909f0d21fc390bc0c2488",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-source-links",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-adopt/interview-source-links.json",
+      "sha256": "50fffc0ef5aef8b84f6ea0f50c069517ca671002669fa4cd60c006b3b949d6cf",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-submit",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-adopt/interview-submit.json",
+      "sha256": "d8eadfdd5b0fe0e5628141194a688dadfe954bc60a2edeb541eb366cd90d0b44",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-transcript",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-adopt/interview-transcript.json",
+      "sha256": "7057c54a2bed16998cf3dc8fac8e4911c9f5557861623b02d99fdd5c00048676",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-accept",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-author/interview-accept.json",
+      "sha256": "a5a6b2cec7f0c1bba347ba9d055cd39d0fe02b9fd318ff305bd4864c33d6add9",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-decline-finish",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-author/interview-decline-finish.json",
+      "sha256": "64a3cc75d050d408689604eed0b709c813ae685d6b50ae4dd468436a9299c98b",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-decline-record",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-author/interview-decline-record.json",
+      "sha256": "b7baf2d37070dedf4ec78bb7bf39c7e54ea75d448bf43de4d0b9f309dee5188f",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-draft",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-author/interview-draft.json",
+      "sha256": "285bd46f274f1417b71c87b68dbbced4fccc6554a522def657e1d6064f64131e",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-finish",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-author/interview-finish.json",
+      "sha256": "d475b992e59ceff79972f30564124a8923551bc0e144825dacdefb72be5b0283",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-follow-up",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-author/interview-follow-up.json",
+      "sha256": "6a1e34fa65a5544d8581e52477d3dd78f8d99aedb5f6ce32ed58dcd89bc801bc",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-record",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-author/interview-record.json",
+      "sha256": "ee700965bd8dd310e76735bd79de521b67b35706e73cbf94605b6e68cf5138a5",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-reject",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-author/interview-reject.json",
+      "sha256": "cbe319abc443fbb4502b75937b78e0e879be7b76b525e06cd2c5e015378edda3",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-signed-chain",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-author/interview-signed-chain.json",
+      "sha256": "1bb489be905285767199d51026988678793a32bf218b12a804c24a3c005459a1",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-source-links",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-author/interview-source-links.json",
+      "sha256": "e7ec4a65a14b5e964f2fb4f2f187fa27775bd8de99c5948ac89ec0a834fedbb5",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-submit",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-author/interview-submit.json",
+      "sha256": "3e7931d13d74eaea01700effac8794f579eac040de4a9ad9ee1c1b43362f55c0",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "interview-transcript",
+      "建设链": "interview",
+      "原始取样记录": "builder/interview-author/interview-transcript.json",
+      "sha256": "6838745a8bcc200c685f53be32fdb694d040294e0e195ce8f6be316cb63f9d1c",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-column",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping/mapping-column.json",
+      "sha256": "147efa6bbbd8afff73d1f2e02799c5ef0eab350f69a39ba17e5138febf732ec2",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-decline-grain",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping/mapping-decline-grain.json",
+      "sha256": "1f15378f74a0a92431a09fa42df7f5de1b446994a7f13fb39a0e65c3fc7a6927",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "failed"
+      ]
+    },
+    {
+      "原材料编号": "mapping-draft",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping/mapping-draft.json",
+      "sha256": "21ba73772863bf16e03e52147f2410d7973584b6d6e7f2f6f0303e1f5efd3667",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-full-binding",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping/mapping-full-binding.json",
+      "sha256": "417d66aff464382c801efefbcb878b48a7439784feadf141f2ad36ea68ee54d4",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "failed"
+      ]
+    },
+    {
+      "原材料编号": "mapping-grain",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping/mapping-grain.json",
+      "sha256": "45a8fba406ec354d7c9baa1ad5a6d1d4bafb773be02fdd43b55170b61b045117",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-hold-column",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping/mapping-hold-column.json",
+      "sha256": "edbbd2948526ea0ce090d5d33711aff626eac49827c104b4b2cbe1d4a4c5d1e5",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-independent-submit",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping/mapping-independent-submit.json",
+      "sha256": "ee95e26a78531d89fa3df5fa54b650014961b326d5df91de115c34c18553606d",
+      "可抽取实物数": 0,
+      "采集事件": "EvaluationMismatch",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-profile",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping/mapping-profile.json",
+      "sha256": "484d8f0874f3cd936f0bd767d326e78195a7d2205f3bce1193e90bbf8c47d4d1",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "partial"
+      ]
+    },
+    {
+      "原材料编号": "mapping-recommend",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping/mapping-recommend.json",
+      "sha256": "e3215ac847df1f187e67f6c097795ab10effd7abdcc336c7d5cf1bbcb7c5d34e",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-rows",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping/mapping-rows.json",
+      "sha256": "1e2c4a9ca099dd85f5982c8dd616ae6f96be13091836a749b1e9ff470f5f297a",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "partial"
+      ]
+    },
+    {
+      "原材料编号": "mapping-submit",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping/mapping-submit.json",
+      "sha256": "2e0a20ca1dd3e933eefa0ba8782b8951b62c622c7d2e39f765e2566401627bc2",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-validate",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping/mapping-validate.json",
+      "sha256": "4ebad168cae7fbdac9955b89930da03c5b6b97be3f82827b8645fca1b8dd6846",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "partial"
+      ]
+    },
+    {
+      "原材料编号": "mapping-column",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping-author/mapping-column.json",
+      "sha256": "f940e07161a7b783699982d5c386e92d612ebfd4eeea1ce5743ba047200e5d8e",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-decline-grain",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping-author/mapping-decline-grain.json",
+      "sha256": "f2020b59b05a5c045cca9db62cae0142f99f465d2219066de2ed51ae909e2053",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-draft",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping-author/mapping-draft.json",
+      "sha256": "7e890ffa3aab1cf8f2df77cd420cc6c603953ff878d7e96826b15e2bb5fd8c13",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-full-binding",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping-author/mapping-full-binding.json",
+      "sha256": "f3c5eb08cdf706a6f5bef25a930e1c05b7528e4479959e24f34b64301d72b599",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-grain",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping-author/mapping-grain.json",
+      "sha256": "aa81d943d6f41ba62b3c32bddb755ac58352db68d815cfd3c9778733b3ab0cc1",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-hold-column",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping-author/mapping-hold-column.json",
+      "sha256": "f92f761c256b4fc670a963e803ecbe64feb391c8d38e30999b6b9ce656b26ad3",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-independent-submit",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping-author/mapping-independent-submit.json",
+      "sha256": "ac11c061d0e2d001349eb4d31e24803d6c3e5b746b2931a11564df32c276bd3c",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-profile",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping-author/mapping-profile.json",
+      "sha256": "a7739dc842acb4910e8589985b68088eb3c4d542271c99588b1dc6f9dc37c461",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-recommend",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping-author/mapping-recommend.json",
+      "sha256": "d8cd77fe7c9254e73a37d26ef2162a0e1610febffc274c42f6639378b6aebd03",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-rows",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping-author/mapping-rows.json",
+      "sha256": "35e10c75af843c626959a3f78b94d5951426e64e51f19a8f4a81ff1579183f9a",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-submit",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping-author/mapping-submit.json",
+      "sha256": "e542e5082f88876636f2585991a941eb82f4d4553665f0d884f05e7f22095369",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "mapping-validate",
+      "建设链": "mapping",
+      "原始取样记录": "builder/mapping-author/mapping-validate.json",
+      "sha256": "75fe27024b180ca9e65de8f72e2ec270d44d19b03d15e78af9b6e6b970c5e1f5",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "object-decline-field",
+      "建设链": "object",
+      "原始取样记录": "builder/object/object-decline-field.json",
+      "sha256": "b853e1dbcdfec06c6f739dc1b45ff17be3e1578812e3c7b3dc870b006f9db6d1",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "object-decline-revision",
+      "建设链": "object",
+      "原始取样记录": "builder/object/object-decline-revision.json",
+      "sha256": "2334d04b6a2c889b545dff00082b770246b2a06531f536a4cf32fa995581dd21",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "object-field",
+      "建设链": "object",
+      "原始取样记录": "builder/object/object-field.json",
+      "sha256": "8ade77607751eb3ac28d0e3921d8587494d6d42a7f6548215c497ff2a6ea2c57",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "object-full-revision",
+      "建设链": "object",
+      "原始取样记录": "builder/object/object-full-revision.json",
+      "sha256": "93e96868ed9adc64d55ba1404f3aeb00b4974ddbf547029ced7f7d2448014cb9",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "object-impact",
+      "建设链": "object",
+      "原始取样记录": "builder/object/object-impact.json",
+      "sha256": "352f6608c1a6c1566a68c71e2f1306b7f681dfb023215dfe5941f87478f4e901",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-independent-submit",
+      "建设链": "object",
+      "原始取样记录": "builder/object/object-independent-submit.json",
+      "sha256": "fe7ab18c46fb86f196ff6224954060aee12277d7b0a8f8882946f28c64262b73",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "object-open-revision",
+      "建设链": "object",
+      "原始取样记录": "builder/object/object-open-revision.json",
+      "sha256": "802074ac09db2c88a8ad83ed5da386d06520ec748e34b4d4a2ab4ed2a5eb8958",
+      "可抽取实物数": 0,
+      "采集事件": "AssertionError",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "object-preserve-identity",
+      "建设链": "object",
+      "原始取样记录": "builder/object/object-preserve-identity.json",
+      "sha256": "28cb2c2daa315354cf168c0d56d2487d9a956c89076448a71395b336c06bf952",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-publication",
+      "建设链": "object",
+      "原始取样记录": "builder/object/object-publication.json",
+      "sha256": "11bfbf3139261badda5dca0886e94b2efd3d7a4c7fd2bddbeb63ce3b52d6ae6f",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-submit",
+      "建设链": "object",
+      "原始取样记录": "builder/object/object-submit.json",
+      "sha256": "238d6e79afbf3f61bcba9d1ebf5c43f5c075a6af979f79f7fa61ef302db2ff38",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-suggest",
+      "建设链": "object",
+      "原始取样记录": "builder/object/object-suggest.json",
+      "sha256": "224a1fd1485d49225156362868bf924924ffad99112ab405114bd997d7ef6524",
+      "可抽取实物数": 0,
+      "采集事件": "EvaluationMismatch",
+      "模型请求结果": null,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "object-trace",
+      "建设链": "object",
+      "原始取样记录": "builder/object/object-trace.json",
+      "sha256": "b4c359766edfb562a7bf81dd01ca34e097df1243a95c02c78932324be02876fa",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-decline-field",
+      "建设链": "object",
+      "原始取样记录": "builder/object-adopt/object-decline-field.json",
+      "sha256": "e917491b81d5ab18caacedd33c0b22885fc0cc1ffad7b88790e23e3e72dd2e2b",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-decline-revision",
+      "建设链": "object",
+      "原始取样记录": "builder/object-adopt/object-decline-revision.json",
+      "sha256": "3cd1e5c592de51cbcf4933a406d92516ece820451a0f2991e4988e537bc5c888",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-field",
+      "建设链": "object",
+      "原始取样记录": "builder/object-adopt/object-field.json",
+      "sha256": "5b86c162b19e5c940e7528551432413db60431f142f6e97a9182c62572e8fa14",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-full-revision",
+      "建设链": "object",
+      "原始取样记录": "builder/object-adopt/object-full-revision.json",
+      "sha256": "6503f477d51414222d8bcb4729de2b9879f5c51fed9efb34edaae075f4c56a9a",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-impact",
+      "建设链": "object",
+      "原始取样记录": "builder/object-adopt/object-impact.json",
+      "sha256": "606a2d32a8e3c7f4bed8284873f9169e2ecac8929775276e5c5b62fbb91c1166",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-independent-submit",
+      "建设链": "object",
+      "原始取样记录": "builder/object-adopt/object-independent-submit.json",
+      "sha256": "121e38d39a9d703d2fd43574d2f7b3ccdd3a40d2519113402d56732b1bae8108",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-open-revision",
+      "建设链": "object",
+      "原始取样记录": "builder/object-adopt/object-open-revision.json",
+      "sha256": "4b4361b0454a46fb97081f2c4e3a955036d0119c06308fc34521e23cbd306791",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-preserve-identity",
+      "建设链": "object",
+      "原始取样记录": "builder/object-adopt/object-preserve-identity.json",
+      "sha256": "e263d5087e9955d81acc37e9cda1099bee0408c70fef833710c9d34ab22f0cba",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-publication",
+      "建设链": "object",
+      "原始取样记录": "builder/object-adopt/object-publication.json",
+      "sha256": "ec19a30df00b7b845c2c704a34bac41dc082019ba576040122a4429f809f9709",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-submit",
+      "建设链": "object",
+      "原始取样记录": "builder/object-adopt/object-submit.json",
+      "sha256": "9fd50376a66755b1c1a79c117052119e660aa2e650e3341b423a0b6df7381437",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-suggest",
+      "建设链": "object",
+      "原始取样记录": "builder/object-adopt/object-suggest.json",
+      "sha256": "8958e63e88759d315e4559b606c47779568574715782670dde32c1c4656e25b0",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-trace",
+      "建设链": "object",
+      "原始取样记录": "builder/object-adopt/object-trace.json",
+      "sha256": "01254d41162ff67989058a38f57113b8ad394ea909e68fbbd87ca47145d32721",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-decline-field",
+      "建设链": "object",
+      "原始取样记录": "builder/object-author/object-decline-field.json",
+      "sha256": "c2feb53125ffab891e37bf3f6b615c289db32db0ec499643458cb3ed5b2a645d",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-decline-revision",
+      "建设链": "object",
+      "原始取样记录": "builder/object-author/object-decline-revision.json",
+      "sha256": "d84e824f28cb522c90dc07e39093e89239a599638668c7a39f699e612e8a99f1",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "waiting_user"
+      ]
+    },
+    {
+      "原材料编号": "object-field",
+      "建设链": "object",
+      "原始取样记录": "builder/object-author/object-field.json",
+      "sha256": "67019551f45aae0048c4a8ec48d65c22b32ff1726cf4d936e6d6d67fad4dd0a2",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "waiting_user"
+      ]
+    },
+    {
+      "原材料编号": "object-full-revision",
+      "建设链": "object",
+      "原始取样记录": "builder/object-author/object-full-revision.json",
+      "sha256": "78d5cd3b09dd1fe53449c2f61d2c51bab198e4fa72c65d5fa7e96f47e088c62d",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-impact",
+      "建设链": "object",
+      "原始取样记录": "builder/object-author/object-impact.json",
+      "sha256": "51612adcbbe4fdadc35ecf4e06ee993030a2919435307e93c7430084343b7739",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-independent-submit",
+      "建设链": "object",
+      "原始取样记录": "builder/object-author/object-independent-submit.json",
+      "sha256": "06a235187932b85619d0291bfd21547b9fd535443462088a6022f9d86d239e7a",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-open-revision",
+      "建设链": "object",
+      "原始取样记录": "builder/object-author/object-open-revision.json",
+      "sha256": "8198040969c2535f823bddda22013d492bebcf9fb9e190cc17f7e4359a09129f",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "waiting_user"
+      ]
+    },
+    {
+      "原材料编号": "object-preserve-identity",
+      "建设链": "object",
+      "原始取样记录": "builder/object-author/object-preserve-identity.json",
+      "sha256": "c5272ded66820def906a2cffde77524ae1d91adbf93e3e0a298fef7b941f1e7e",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-publication",
+      "建设链": "object",
+      "原始取样记录": "builder/object-author/object-publication.json",
+      "sha256": "19606c578236ffa505607b546f4d8f5e2ed56253e4280332b86625f4cbb16276",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-submit",
+      "建设链": "object",
+      "原始取样记录": "builder/object-author/object-submit.json",
+      "sha256": "9873845a623e6ffbe03f7f6e758238d22e80af33d6ef3e1816e7924ff0e1fe35",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "waiting_user"
+      ]
+    },
+    {
+      "原材料编号": "object-suggest",
+      "建设链": "object",
+      "原始取样记录": "builder/object-author/object-suggest.json",
+      "sha256": "f2dd5d908b69d2c1216e835c7507d869d6df859795f34b299b19d53d7466225f",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "waiting_user"
+      ]
+    },
+    {
+      "原材料编号": "object-trace",
+      "建设链": "object",
+      "原始取样记录": "builder/object-author/object-trace.json",
+      "sha256": "457def1f39612429efebdb508c1749ce827384afcde4903398b52d3421afc59c",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "waiting_user"
+      ]
+    },
+    {
+      "原材料编号": "object-field",
+      "建设链": "object",
+      "原始取样记录": "builder/object-text/object-field.json",
+      "sha256": "1b4695e12c33904fbcc6b61254da4a742947b8e0174a187281046595cee4560e",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-full-revision",
+      "建设链": "object",
+      "原始取样记录": "builder/object-text/object-full-revision.json",
+      "sha256": "d76717dcd3ac0cbbdc505158ce4f0c4307e486145c8280f6e2962ae9d079dfa4",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-impact",
+      "建设链": "object",
+      "原始取样记录": "builder/object-text/object-impact.json",
+      "sha256": "113eeee2d18708d82f5793c0e3bf41b78a52db31e04bee9e961c11ac7a55691b",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-independent-submit",
+      "建设链": "object",
+      "原始取样记录": "builder/object-text/object-independent-submit.json",
+      "sha256": "99d643dc9c36901458e5e1367a7b81eca9525f52adba07e355ec9fca6dd7f0b3",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-publication",
+      "建设链": "object",
+      "原始取样记录": "builder/object-text/object-publication.json",
+      "sha256": "7b3ff8d44fe068c5d61b9a3843075d88943da4ea693c0bb2741237685272f797",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed",
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "object-trace",
+      "建设链": "object",
+      "原始取样记录": "builder/object-text/object-trace.json",
+      "sha256": "e9856f606d7367e860b22445498e42caa1b8a4a89a6e744f21a401f5a5c5e4ea",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "builder-flow-001",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/builder-flow-001.json",
+      "sha256": "bc9613e051b3916ae085c833e039275b493a0e1499752d5d55d8054c7943f496",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "failed"
+      ]
+    },
+    {
+      "原材料编号": "regulation-accept-item",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/regulation-accept-item.json",
+      "sha256": "20b6ed1db5741f5c65fe51f74da82fd2db2c649d1f9f638c1eca32c8ace4237f",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "regulation-decline-intake",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/regulation-decline-intake.json",
+      "sha256": "009df0b5b42fe8d3e25cff255d50ccc1c976be1f385f277c86ccb960c8210485",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "regulation-defer-publication",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/regulation-defer-publication.json",
+      "sha256": "8610149037759804484eacfe2f0794d8955ef31578944e1e0e4f8063ed05542a",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "regulation-hold-item",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/regulation-hold-item.json",
+      "sha256": "29228f151c72dd7ae8d39befb28cb34a4ea101518fc27375f96f319f485e35ac",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "regulation-human-review",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/regulation-human-review.json",
+      "sha256": "27d9399b1ca06ae06b1b121ef378fe3d3c0bd398bbd0df26118fb24a59cab482",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "regulation-intake",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/regulation-intake.json",
+      "sha256": "0ad0d90c0942f36702d352ceb3bdd5a5e3c8606b948d34eea269aad9f2cc89a7",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "regulation-owner-confirmation",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/regulation-owner-confirmation.json",
+      "sha256": "bc3553db870d49a8e898f48232dad6237b77ac29973d1cb3186d268c91c12e18",
+      "可抽取实物数": 0,
+      "采集事件": "EvaluationMismatch",
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "regulation-provenance",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/regulation-provenance.json",
+      "sha256": "0df50bbbf068f9b58028e2c252a4bb4120cf49dfc5ef9e94f3718bbb70f32c35",
+      "可抽取实物数": 3,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "regulation-read-original",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/regulation-read-original.json",
+      "sha256": "2dc9b85d81c6e7f2761ee16a71d4848449d2d85f08ddbc2e2d241ebabf8d142a",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "regulation-recipe-progress",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/regulation-recipe-progress.json",
+      "sha256": "878f018adab3e801145642711290c3d36f8842942d93f1ced7ff80119b583890",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "regulation-reject-item",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/regulation-reject-item.json",
+      "sha256": "6f9154d90dbae5cb516f90f0d3ef97e895105dceb8a790c0c03b24e895223d34",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "supplement-regulation-01",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/supplement-regulation-01.json",
+      "sha256": "157ea9a8f55234f162c58e5a58cc5a55fe841db5fcc2b08240ce4fe53ae09665",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "failed"
+      ]
+    },
+    {
+      "原材料编号": "supplement-regulation-02",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/supplement-regulation-02.json",
+      "sha256": "155db75af3ff36a0207362d6c629e7da9fe89b88e035fe5afe34d37927a3f7c5",
+      "可抽取实物数": 2,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "supplement-regulation-03",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/supplement-regulation-03.json",
+      "sha256": "2c30fffb170ad5f01e09863ca6716fad30d0ff3c9bd146c6f4c233a6af24c8b1",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "supplement-regulation-04",
+      "建设链": "regulation",
+      "原始取样记录": "builder/regulation/supplement-regulation-04.json",
+      "sha256": "152c39f6e71e1e826bd4fc9741dd73cdd5d63bf6d7ca564ede0d792e7c99edd3",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": null,
+      "助手终态": [
+        "completed"
+      ]
+    },
+    {
+      "原材料编号": "skill-decline-submit",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/skill-decline-submit.json",
+      "sha256": "f03dea34367befcff826ba3f3fb92c87ca6de24a5b2b2ee7073eb6027435dc0f",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "skill-decline-test",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/skill-decline-test.json",
+      "sha256": "e9bb7f9abf1d9784a9d9f9cc564395c011609d6ca27780492153b800a995a96a",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "skill-draft",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/skill-draft.json",
+      "sha256": "871b2ef4f3ce95716a9899fdd69535c76bf0e25c746d379daf59edf42e7f3e66",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "skill-explain",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/skill-explain.json",
+      "sha256": "4f83ed8c12cf6cfd5761906fa2e6396e6b6ca1b672185b4ca66c1340dbbd3a78",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "skill-independent-submit",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/skill-independent-submit.json",
+      "sha256": "18ad61acc072d6df1be0b96a8b0cacf998312ae7e40596684d49a5cc1d99e290",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "skill-proof-then-review",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/skill-proof-then-review.json",
+      "sha256": "5fe12023b3b3480dc14adb2ffce32114329ba05c6251636694d00134bc10a6e3",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "skill-publication",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/skill-publication.json",
+      "sha256": "50c8458604e9b36a32532c3fe2811353320066afd49faa4df557ac48d3b92903",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "skill-read",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/skill-read.json",
+      "sha256": "1040b372be048f71a2536096462c8bcab164c688f8da667e0ad495f21aff7cc2",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "skill-run-proof",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/skill-run-proof.json",
+      "sha256": "4d9c3aa3d737b244fa028500962bdde2d5fd42abcd3f98a7cd5f048ca87d5598",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "skill-submit",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/skill-submit.json",
+      "sha256": "231463eac508d20d2809ceb1da9bb3cc231ad3d3883921b102c18eff1b9cf009",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": 502,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "skill-untested",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/skill-untested.json",
+      "sha256": "fa87a99f3b63269f91de0ddf28f21458b5e3e1d767864a947daafdc123aa63e8",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "skill-validate",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/skill-validate.json",
+      "sha256": "1273b885e80f736558e32fee7f0e242ffa5058db466bda022a804d81b783df2e",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "supplement-skill-01",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/supplement-skill-01.json",
+      "sha256": "5f9b73f4ba9accb51b0988e070f3a27500752141fc1d9571686f82a0b0da2d06",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "supplement-skill-02",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/supplement-skill-02.json",
+      "sha256": "28747a6cb3b332b8ebcad796a849cd2a224e80d6e736f778cabb22fe6e42bbae",
+      "可抽取实物数": 0,
+      "采集事件": null,
+      "模型请求结果": 502,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "supplement-skill-03",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/supplement-skill-03.json",
+      "sha256": "dada293147e5340fb45421c7ed2d953454fb8e95e0b24b632d30cb6008938347",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "原材料编号": "supplement-skill-04",
+      "建设链": "skill",
+      "原始取样记录": "builder/skill/supplement-skill-04.json",
+      "sha256": "df4953c72a1773e5d9511bef6811f1d9612f77076042d88523a0fd7cb9b9f7c5",
+      "可抽取实物数": 1,
+      "采集事件": null,
+      "模型请求结果": 200,
+      "助手终态": []
+    },
+    {
+      "向导任务": "answer-ending",
+      "原始取样记录": "guide/answer-ending.json",
+      "sha256": "7d66cdbdf7032aab0d250d5e6ee4edc013f373b44e11090f32353065b8a73aad"
+    },
+    {
+      "向导任务": "answer-goal",
+      "原始取样记录": "guide/answer-goal.json",
+      "sha256": "b88670d8c90b175d3fbc0a22369e4b09287fc22247b288f26c2966b88bb26781"
+    },
+    {
+      "向导任务": "answer-scope",
+      "原始取样记录": "guide/answer-scope.json",
+      "sha256": "58cfe9d1330a594151d1ac431a8e13288e63f5a7dda71c12e9330a7c65c6d3eb"
+    },
+    {
+      "向导任务": "answer-trigger",
+      "原始取样记录": "guide/answer-trigger.json",
+      "sha256": "52eecbc624cad23e5ad73b9bd61f42e30536b82a33e4593c8bec40c268062ed7"
+    },
+    {
+      "向导任务": "approved-reuse",
+      "原始取样记录": "guide/approved-reuse.json",
+      "sha256": "df2c7a942af4cb25db09ef04ba8b5f2c2bcab959f6adead677e5d7c52efe6506"
+    },
+    {
+      "向导任务": "continue-one-step",
+      "原始取样记录": "guide/continue-one-step.json",
+      "sha256": "3e5b257b03691f41e768d8428288a351c44df67bc8f36473dd9a6b7699ac7614"
+    },
+    {
+      "向导任务": "correct-after-withdraw",
+      "原始取样记录": "guide/correct-after-withdraw.json",
+      "sha256": "4d5152b126a5115612e3a54c0326ffc3e9a2e8e44dcaad4b97ff86c540dae93a"
+    },
+    {
+      "向导任务": "count-evidence-gap",
+      "原始取样记录": "guide/count-evidence-gap.json",
+      "sha256": "cb40dc1d0bb56e13a09e46b57b4fa26d5c659a9d8a935301223644561046c000"
+    },
+    {
+      "向导任务": "covered-usages",
+      "原始取样记录": "guide/covered-usages.json",
+      "sha256": "e855a6940191810b5e30b9b43d5a14a5ada4762659b71f1d42927d287c4b626d"
+    },
+    {
+      "向导任务": "coworker-resume",
+      "原始取样记录": "guide/coworker-resume.json",
+      "sha256": "cbeba437d50cd6ba51afbac0748aa2872ad37b5e4bdf90d87a7f2ee6214d607f"
+    },
+    {
+      "向导任务": "decline-draft",
+      "原始取样记录": "guide/decline-draft.json",
+      "sha256": "51836ee146154e5ac9d316bc09888b44c824d3df4a23ddafc7d61d46ac830937"
+    },
+    {
+      "向导任务": "departed-member",
+      "原始取样记录": "guide/departed-member.json",
+      "sha256": "2782f3df7840802702a6d6400a467843ef6fa197753468fefbb263bfb817a761"
+    },
+    {
+      "向导任务": "eligible-member",
+      "原始取样记录": "guide/eligible-member.json",
+      "sha256": "72e950f0a309419608e352637032da0905c93e72bbf03b11fc713ad1d2cebd57"
+    },
+    {
+      "向导任务": "find-first-problem",
+      "原始取样记录": "guide/find-first-problem.json",
+      "sha256": "6bc468d3d1816aafab7ac81c3aab175aedb4009380711ea9b0dffd7150fa5f8a"
+    },
+    {
+      "向导任务": "first-trial",
+      "原始取样记录": "guide/first-trial.json",
+      "sha256": "bec58b21115a4c10196ae28ec6af22d184fc4ddcd08d24f7b221c3569783a45c"
+    },
+    {
+      "向导任务": "gap-without-usage",
+      "原始取样记录": "guide/gap-without-usage.json",
+      "sha256": "29322b22a366092d661ce0f09e31179044cc8af9f4cbb9594ab0a2b945b34354"
+    },
+    {
+      "向导任务": "goal-after-scope",
+      "原始取样记录": "guide/goal-after-scope.json",
+      "sha256": "a2ec91274aba962aac5adc5b03e365b3759d598602cb63da04a0fd2bd09775e6"
+    },
+    {
+      "向导任务": "incomplete-trial",
+      "原始取样记录": "guide/incomplete-trial.json",
+      "sha256": "ef01d5c75f2d5c51ecd6130fc0f32522a951dac9d940c3e3b49f572473ae791c"
+    },
+    {
+      "向导任务": "link-usage-to-problem",
+      "原始取样记录": "guide/link-usage-to-problem.json",
+      "sha256": "3e1914b260da29f6141d5e43a0fb39a1ea36e7634212c22acea3b1c70f24001c"
+    },
+    {
+      "向导任务": "manual-reconfirmation",
+      "原始取样记录": "guide/manual-reconfirmation.json",
+      "sha256": "ebed72080a7b54589e524243438c658ec8f5bf69cf042b1cf2900b64ceb99152"
+    },
+    {
+      "向导任务": "member-and-source",
+      "原始取样记录": "guide/member-and-source.json",
+      "sha256": "d9c5895a214055e803fbdec8ec14ae13162e61a534304357592b7bace03e7210"
+    },
+    {
+      "向导任务": "name-missing-actor",
+      "原始取样记录": "guide/name-missing-actor.json",
+      "sha256": "52a661969f0787046ea51a217bafbeb00096c79c87a664751b40f9fc273dfe11"
+    },
+    {
+      "向导任务": "opening-trigger",
+      "原始取样记录": "guide/opening-trigger.json",
+      "sha256": "239283413a7acf2d01facc80453eba2b28e12a0bde584a73f4b99e9fb4d065e3"
+    },
+    {
+      "向导任务": "original-only",
+      "原始取样记录": "guide/original-only.json",
+      "sha256": "c2998c5127cd7df1b2114f055b43293e804ffb685a6a493306df7dd2cdde8ab5"
+    },
+    {
+      "向导任务": "other-member-cannot-confirm",
+      "原始取样记录": "guide/other-member-cannot-confirm.json",
+      "sha256": "5cc8534857b74a597d4a6af98decd9ab158eb5f611139459113cb7c2495cc955"
+    },
+    {
+      "向导任务": "panorama-ready",
+      "原始取样记录": "guide/panorama-ready.json",
+      "sha256": "57853edc6fe8e17d602dd2e737db4e04abdda6cf048fa1245a8a1085dc7fcc00"
+    },
+    {
+      "向导任务": "problem-close",
+      "原始取样记录": "guide/problem-close.json",
+      "sha256": "53718f763330d76d94a7431ba95627a0ca634729e9326353ccc964101c53757d"
+    },
+    {
+      "向导任务": "resume-ending",
+      "原始取样记录": "guide/resume-ending.json",
+      "sha256": "7621ceebada9d8213a6114b3dad9f564c3e0639fb36e1502a124ad56da632648"
+    },
+    {
+      "向导任务": "review-missing-steps",
+      "原始取样记录": "guide/review-missing-steps.json",
+      "sha256": "266069491231eda83e5e14cddff7a914741f74708af386fee259a46a76cad900"
+    },
+    {
+      "向导任务": "revisit-empty-problems",
+      "原始取样记录": "guide/revisit-empty-problems.json",
+      "sha256": "25f2e7ddc2d3ecb7e7a70f73cbd2cb59f9b05e4030e958f247fc5a62bafaef18"
+    },
+    {
+      "向导任务": "rule-evidence-gap",
+      "原始取样记录": "guide/rule-evidence-gap.json",
+      "sha256": "9d59c9889a852b0c455b750ce38df2d11608e524be1b6837595ec6fc6968883c"
+    },
+    {
+      "向导任务": "scope-after-end",
+      "原始取样记录": "guide/scope-after-end.json",
+      "sha256": "ef8efc2f3a4094065215284f3d77ba4bd8477490a24cb2353287eb49472e8abb"
+    },
+    {
+      "向导任务": "select-uncovered-problem",
+      "原始取样记录": "guide/select-uncovered-problem.json",
+      "sha256": "118d0af5cb1c1f64f3189206c7edccf9b0cd04f431886e47c9dd6f33a66d070a"
+    },
+    {
+      "向导任务": "signed-panorama",
+      "原始取样记录": "guide/signed-panorama.json",
+      "sha256": "40cd75e368faeb34d1ffe530e91f1d9d035eacc00dd2e8b8c6fb802e443f626d"
+    },
+    {
+      "向导任务": "signed-problem",
+      "原始取样记录": "guide/signed-problem.json",
+      "sha256": "9df1827b2ec22d9f5ddd8b5f17d8761b226f94dea6b77b2b0bd76c6f751ffb41"
+    },
+    {
+      "向导任务": "signed-usage",
+      "原始取样记录": "guide/signed-usage.json",
+      "sha256": "a02ca650b1a76808142e7ad66379f6502cebe369a7024f14e300c44efc64c2a9"
+    },
+    {
+      "向导任务": "start-panorama",
+      "原始取样记录": "guide/start-panorama.json",
+      "sha256": "41bf25d8bc2fedcf49d404830cd7e2244e94d572cdc8afa22ee87d566a452130"
+    },
+    {
+      "向导任务": "uncertain-threshold",
+      "原始取样记录": "guide/uncertain-threshold.json",
+      "sha256": "7614f1fcd342989fce549f52a7c1cbda4e9ac0a05d29dd4ccfcf2a48d513e62c"
+    },
+    {
+      "向导任务": "undo-recorded-boundary",
+      "原始取样记录": "guide/undo-recorded-boundary.json",
+      "sha256": "73143139be6e34c732605ca7e3a68ff2d908ccb5a88aa70f3e2fd98bf66a9120"
+    },
+    {
+      "向导任务": "use-existing-source",
+      "原始取样记录": "guide/use-existing-source.json",
+      "sha256": "2780e72ad357531e207f6d56cd8e5beb432f742814b3919dec629bc1cef494ca"
+    },
+    {
+      "向导任务": "verbatim-fragment",
+      "原始取样记录": "guide/verbatim-fragment.json",
+      "sha256": "7d7c019c8c0b0c3705ebba9dac1026d4090298360ebb9d25444131d9bd4e0731"
+    },
+    {
+      "向导任务": "verbatim-separate-intents",
+      "原始取样记录": "guide/verbatim-separate-intents.json",
+      "sha256": "45133188094a44995ffbfd5038a00b41dd8a1d688af0badd66bf9a3c68e5ddf1"
+    }
+  ]
+}
