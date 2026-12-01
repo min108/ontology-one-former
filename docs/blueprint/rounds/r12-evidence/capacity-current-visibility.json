@@ -1,0 +1,227 @@
+{
+  "result": "failed",
+  "started_at": "2026-12-01T01:28:57.048168+00:00",
+  "hardware": {
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "host_logical_cpus": 5,
+    "uvicorn_workers": 4,
+    "transport": "HTTP/1.1 loopback, one in-flight request per authenticated session",
+    "cgroup_cpu.max": "400000 100000",
+    "cgroup_memory.max": "17179869184",
+    "cgroup_cpuset.cpus.effective": "0-4",
+    "host_mem_total": "18440100 kB",
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "api_pid": 1321750
+  },
+  "database_version": "8.4.13",
+  "database_max_connections": 512,
+  "connection_pool_settings": {
+    "business_per_worker": 16,
+    "control_per_worker": 16,
+    "note": "Per-process pools; separate worker and maintenance processes require additional database capacity."
+  },
+  "backend_snapshot_sha256": "653723176e4b883e06557c86c11bbb35575bce0508f773063fd7e6fa3f777d13",
+  "active_sessions": 50,
+  "distinct_session_cookies_verified": true,
+  "institution_tenants": 20,
+  "hq_sessions": 1,
+  "initial_entities_per_tenant": 1000,
+  "initial_business_entities": 20000,
+  "initial_relations": 10000,
+  "files": 20,
+  "file_bytes_total": 990420,
+  "identity": "Real password login for each session; forced initial password change; no identity mocks",
+  "mix": "49 institution sessions cycle 60% reads (list/search/graph), 20% file reads, 20% creates; one HQ session cycles aggregate overview/search/graph. Closed-loop no think time. Setup and warmup excluded.",
+  "setup": "Synthetic rows inserted directly only into test-owned tenant databases; measured writes use real API and CSRF.",
+  "steady_duration_seconds": 90,
+  "warmup_seconds": 10,
+  "measured_wall_seconds_including_drain": 90.799,
+  "requests": 7616,
+  "throughput_rps": 83.878,
+  "latency_ms": {
+    "p50": 518.155,
+    "p95": 1258.958,
+    "p99": 1591.986
+  },
+  "groups": {
+    "ordinary_read": {
+      "requests": 4531,
+      "p50_ms": 511.961,
+      "p95_ms": 1175.29,
+      "p99_ms": 1555.325,
+      "max_ms": 2580.379,
+      "throughput_rps": 49.902
+    },
+    "file_read": {
+      "requests": 1516,
+      "p50_ms": 309.881,
+      "p95_ms": 725.623,
+      "p99_ms": 984.684,
+      "max_ms": 1148.947,
+      "throughput_rps": 16.696
+    },
+    "write": {
+      "requests": 1504,
+      "p50_ms": 789.499,
+      "p95_ms": 1376.674,
+      "p99_ms": 1653.15,
+      "max_ms": 2408.887,
+      "throughput_rps": 16.564
+    },
+    "hq_aggregate": {
+      "requests": 65,
+      "p50_ms": 1311.63,
+      "p95_ms": 2054.821,
+      "p99_ms": 3046.141,
+      "max_ms": 3046.141,
+      "throughput_rps": 0.716
+    }
+  },
+  "errors": {},
+  "status_codes": {
+    "200": 7616
+  },
+  "endpoints": {
+    "GET /search": {
+      "requests": 1526,
+      "p50_ms": 661.917,
+      "p95_ms": 1422.073,
+      "p99_ms": 2039.927
+    },
+    "GET /entities": {
+      "requests": 2241,
+      "p50_ms": 437.572,
+      "p95_ms": 835.265,
+      "p99_ms": 1080.237
+    },
+    "GET /graph": {
+      "requests": 764,
+      "p50_ms": 512.407,
+      "p95_ms": 948.279,
+      "p99_ms": 1241.305
+    },
+    "GET /materials/material_b1e45094d23432261c80d1ff/download": {
+      "requests": 1516,
+      "p50_ms": 309.881,
+      "p95_ms": 725.623,
+      "p99_ms": 984.684
+    },
+    "POST /entities": {
+      "requests": 1504,
+      "p50_ms": 789.499,
+      "p95_ms": 1376.674,
+      "p99_ms": 1653.15
+    },
+    "GET /federation/overview": {
+      "requests": 22,
+      "p50_ms": 1107.541,
+      "p95_ms": 1398.506,
+      "p99_ms": 1493.575
+    },
+    "GET /federation/search": {
+      "requests": 22,
+      "p50_ms": 1728.832,
+      "p95_ms": 2547.105,
+      "p99_ms": 3046.141
+    },
+    "GET /federation/graph": {
+      "requests": 21,
+      "p50_ms": 1282.562,
+      "p95_ms": 1456.584,
+      "p99_ms": 1570.843
+    }
+  },
+  "hq_endpoints": {
+    "/federation/overview": {
+      "samples": 22,
+      "p50_ms": 1107.541,
+      "p95_ms": 1398.506,
+      "p99_ms": 1493.575,
+      "tail_estimate_note": "Fewer than 100 samples: p99 is close to the observed maximum."
+    },
+    "/federation/search": {
+      "samples": 22,
+      "p50_ms": 1728.832,
+      "p95_ms": 2547.105,
+      "p99_ms": 3046.141,
+      "tail_estimate_note": "Fewer than 100 samples: p99 is close to the observed maximum."
+    },
+    "/federation/graph": {
+      "samples": 21,
+      "p50_ms": 1282.562,
+      "p95_ms": 1456.584,
+      "p99_ms": 1570.843,
+      "tail_estimate_note": "Fewer than 100 samples: p99 is close to the observed maximum."
+    }
+  },
+  "successful_writes_including_warmup": 1634,
+  "response_bytes": 158677817,
+  "api_peak_rss_mib": 613.45,
+  "api_cpu_seconds_including_warmup": 142.5,
+  "mysql_resources_including_warmup": {
+    "pid": 1559,
+    "cpu_seconds": 153.41,
+    "peak_rss_mib": 2070.22,
+    "errors": []
+  },
+  "cgroup_cpu_delta_including_warmup": {
+    "usage_usec": 401646266,
+    "user_usec": 283469478,
+    "system_usec": 118176788,
+    "nice_usec": 0,
+    "nr_periods": 1013,
+    "nr_throttled": 971,
+    "throttled_usec": 67456245,
+    "nr_bursts": 0,
+    "burst_usec": 0
+  },
+  "resource_observability": {
+    "max_observed_processes": 6,
+    "expected_processes_at_least": 5,
+    "errors": []
+  },
+  "acceptance": {
+    "ordinary_read": {
+      "limit_p95_ms": 500,
+      "passed": false
+    },
+    "file_read": {
+      "limit_p95_ms": 500,
+      "passed": false
+    },
+    "write": {
+      "limit_p95_ms": 1000,
+      "passed": false
+    },
+    "hq_aggregate": {
+      "limit_p95_ms": 2000,
+      "passed": false
+    },
+    "hq_each_endpoint": {
+      "limit_p95_ms": 2000,
+      "passed": false
+    },
+    "unprofiled": {
+      "passed": true
+    },
+    "errors": {
+      "count": 0,
+      "passed": true
+    },
+    "steady_duration": {
+      "seconds": 90,
+      "passed": true
+    },
+    "target_scale": {
+      "tenants": 20,
+      "sessions": 50,
+      "entities_per_tenant": 1000,
+      "passed": true
+    },
+    "writes_persisted": {
+      "passed": true
+    }
+  },
+  "final_business_entities": 21654
+}

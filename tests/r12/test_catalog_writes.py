@@ -110,6 +110,27 @@ class CatalogWrites(unittest.TestCase):
                 )
                 self.assertEqual(view["relation_counts"][direction], 121)
 
+    def test_historical_relation_without_an_endpoint_and_live_restricted_endpoint(self) -> None:
+        admin, reader = self.login("fixture.admin"), self.login("fixture.builder")
+        parent = self.create(admin, "往期移交依据")
+        private = self.create(admin, "仍在保管的原件", meta={"sensitivity": "restricted"})
+        with use_context(self.principal(admin)), closing(db.connect()) as conn, conn:
+            conn.executemany(
+                "INSERT INTO relations(id,source,target,type,label,status,payload) VALUES(?,?,?,?,?,?,?)",
+                [
+                    (rel, parent["id"], target, "related_to", "往期关联", "confirmed", "{}")
+                    for rel, target in (("hist-missing", "retired-reference"), ("hist-restricted", private["id"]))
+                ],
+            )
+        for client, expected in ((admin, ["hist-missing", "hist-restricted"]), (reader, ["hist-missing"])):
+            with self.subTest(expected=expected):
+                response = client.get("/api/entities/" + parent["id"])
+                self.assertEqual(response.status_code, 200, response.text)
+                data = response.json()
+                self.assertEqual([link["id"] for link in data["relations"]["outgoing"]], expected)
+                self.assertIsNone(data["relations"]["outgoing"][0]["target_title"])
+                self.assertEqual(data["relation_counts"]["outgoing"], len(expected))
+
     def test_wire_projection_retains_native_json_business_values(self) -> None:
         from fastapi.encoders import jsonable_encoder
 

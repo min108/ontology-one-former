@@ -199,6 +199,22 @@ class RankedSearchMySQL(unittest.TestCase):
         )
         self.assertEqual(first["href"], "/ontology/elements/" + ident)
 
+    def test_page_fields_and_excerpts_match_ranking_the_full_visible_rows(self) -> None:
+        for actor, external in ((self.person, False), (self.viewer, False), (self.viewer, True)):
+            with use_context(actor), closing(db.connect()) as conn:
+                scope = visibility.scope_for(conn, metadata_only=external)
+                for text in ("北境同义登记", "雪松等级", "北岸检索", "收款账户和付款人如何登记？"):
+                    with self.subTest(role=actor.role, metadata=external, q=text):
+                        query = search.Query.parse(text)
+                        where, args = search._filters(scope, {}, "current", True, False)
+                        full = search._ranked(scope, query, where, args, compact=False)
+                        for page in (1, 2):
+                            result = search.search(conn, text, page=page, page_size=2, metadata_only=external)
+                            expected = search._project(
+                                scope, full[(page - 1) * 2 : page * 2], query, original=False, card_bytes=0
+                            )
+                            self.assertEqual((result["total"], result["items"]), (len(full), expected))
+
     def test_kind_filter_can_narrow_but_cannot_widen_visibility(self) -> None:
         ident = "DEMO07-RULE-PAYMENT"
         self.assertEqual(search.search(self.conn, ident, kind="data")["total"], 0)

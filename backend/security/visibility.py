@@ -55,18 +55,21 @@ def sensitivity_predicate(
     # A working revision retains the protection of its last published version until
     # an independent reviewer accepts a lower level. Historical snapshots stay immutable.
     restricted = (
-        f"(sm.sensitivity='restricted' OR ({e}.status IN ('draft','review','returned','approved') AND "
-        f"(SELECT h.snapshot->>'$._meta.sensitivity' FROM versions h WHERE h.entity_id={e}.id AND "
+        "(sm.sensitivity='restricted' OR (secured.status IN ('draft','review','returned','approved') AND "
+        "(SELECT h.snapshot->>'$._meta.sensitivity' FROM versions h WHERE h.entity_id=sm.entity_id AND "
         "JSON_VALID(h.snapshot) AND h.snapshot->>'$.status' IN ('published','archived','withdrawn','discarded') "
         "ORDER BY h.version DESC,h.id DESC LIMIT 1)='restricted'))"
     )
     if frozen_restricted:
         restricted = "1=1"
+    # MySQL can materialize the denied IDs once per catalog query. A historical
+    # relation can have a missing endpoint after a LEFT JOIN. It had no matching
+    # metadata in the original predicate and must keep that behavior.
     sql = (
-        f"NOT EXISTS (SELECT 1 FROM entity_meta sm LEFT JOIN ont_modules part ON "
-        f"part.id=COALESCE(sm.module_id,'MOD-DEFAULT') WHERE sm.entity_id={e}.id AND {restricted} "
-        f"AND COALESCE(sm.owner_user_id,'')<>? AND COALESCE(part.owner_user_id,'')<>? "
-        f"AND NOT (?=1 AND {e}.status='review'))"
+        f"({e}.id IN (SELECT sm.entity_id FROM entity_meta sm JOIN entities secured ON secured.id=sm.entity_id "
+        "LEFT JOIN ont_modules part ON part.id=COALESCE(sm.module_id,'MOD-DEFAULT') "
+        "WHERE COALESCE(sm.owner_user_id,'')<>? AND COALESCE(part.owner_user_id,'')<>? "
+        f"AND NOT (?=1 AND secured.status='review') AND {restricted})) IS NOT TRUE"
     )
     return sql, (person.user_id, person.user_id, int(person.role == "reviewer" and not person.readonly))
 

@@ -141,8 +141,15 @@ def _empty_page(
     }
 
 
-def _candidates(scope: Scope, query: Query, where: str, args: list) -> list:
-    columns = _base_columns(scope)
+def _candidates(scope: Scope, query: Query, where: str, args: list, *, compact: bool) -> list:
+    if compact:
+        columns = "e.id,e.kind,e.title,e.status,i.doc_id,i.doc_type,i.entity_id"
+        if query.facets:
+            columns += ",e.summary"
+        if scope.metadata_only and not scope.external_tool:
+            columns += ",e.domain"
+    else:
+        columns = _base_columns(scope)
     params = []
     if scope.metadata_only:
         # Federated and external discovery must not match or rank a hidden
@@ -312,10 +319,10 @@ def _rank(row: dict, query: Query, scope: Scope) -> tuple[float, str] | None:
     return round(score, 7), match
 
 
-def _ranked(scope: Scope, query: Query, where: str, args: list) -> list[dict]:
+def _ranked(scope: Scope, query: Query, where: str, args: list, *, compact: bool = True) -> list[dict]:
     ranked, prefix = [], []
     any_native = False
-    for row in _candidates(scope, query, where, args):
+    for row in _candidates(scope, query, where, args, compact=compact):
         rank = _rank(row, query, scope)
         if rank is None:
             continue
@@ -509,14 +516,30 @@ def _page(
         ).fetchone()[0]
         rest = _ranked(scope, query, f"{where} AND NOT ({named})", [*args, query.original])
         return {"items": [], "total": count + len(rest)}
-    rows = _ranked(scope, query, where, args)
+    rows = _ranked(scope, query, where, args, compact=not card_bytes)
     if card_bytes:
         page_index = offset // limit
         largest = max((search_cards.ranked_identity_width(row) for row in rows), default=0)
         limit = search_cards.page_limit(limit, card_bytes, largest, scope.tenant_id, len(rows))
         offset = page_index * limit
+    page = rows[offset : offset + limit]
+    if page and not card_bytes:
+        # Rank the entire authorized result set, but transfer the live display
+        # fields only for the requested page. Reapply the scope at hydration.
+        ids = [row["doc_id"] for row in page]
+        marks = ",".join("?" for _ in ids)
+        metadata = {
+            row["doc_id"]: row
+            for row in scope.connection.execute(
+                "SELECT " + _base_columns(scope) + _FROM + f"WHERE i.doc_id IN ({marks}) AND {where}",
+                (*ids, *args),
+            )
+        }
+        page = [row for row in page if row["doc_id"] in metadata]
+        for row in page:
+            row.update(metadata[row["doc_id"]].items())
     return {
-        "items": _project(scope, rows[offset : offset + limit], query, original=original, card_bytes=card_bytes),
+        "items": _project(scope, page, query, original=original, card_bytes=card_bytes),
         "total": len(rows),
         **({"page_size": limit} if card_bytes else {}),
     }
@@ -658,7 +681,7 @@ def facet_counts(
     scope, query = scope_for(conn), Query.parse(q)
     where, args = _filters(scope, {"org_id": org_id}, history, bool(query.text), False)
     if query.text:
-        rows = _ranked(scope, query, where, args)
+        rows = _ranked(scope, query, where, args, compact=False)
     else:
         rows = conn.execute("SELECT i.kind,e.status,e.source_kind,e.domain" + _FROM + "WHERE " + where, args)
     filters = {
