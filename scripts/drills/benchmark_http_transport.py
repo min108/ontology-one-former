@@ -143,7 +143,8 @@ def exercise(clients: dict[str, httpx.Client], rounds: int, evidence: Path) -> d
         "search": "/api/search?q=收据核对",
         "graph": "/api/graph?view=focus&node=" + seed["id"],
     }
-    originals = {"file": ("采购材料正文。" * 3500).encode(), "streaming_file": ("采购原始附件。" * 15000).encode()}
+    originals = {"file": ("采购材料正文。" * 2333).encode(), "streaming_file": ("采购原始附件。" * 15000).encode()}
+    assert len(originals["file"]) < 64 * 1024 < len(originals["streaming_file"])
     for key, content in originals.items():
         result = checked(default.post("/api/materials/upload", files={"file": (key + ".txt", content, "text/plain")}))
         paths[key] = "/api/materials/" + result.json()["id"] + "/download"
