@@ -1,0 +1,1298 @@
+{
+  "format": 1,
+  "run_sha256": "b41981c31453e2226e7b1866bab4a78e2b65a4d3b2c019ac619a0d66ee667adf",
+  "reviewer": "blind_fifth_facts",
+  "role": "independent",
+  "entries": [
+    {
+      "id": "effect-basis-001",
+      "arm": "B",
+      "answer_sha256": "efd2772ecea4ebfb2b20537bff44b0a7029652c38d78b4bd39af2b3e48c61bad",
+      "outcome": "supported",
+      "note": "手册第7、9、13行与 RAW-4、5、6 一致。按期间以元列不含税金额，缺税额保留差异，补件建议与复核条款一致。 核对了本答复所引回执（RAW-4、RAW-5、RAW-6）。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-001",
+      "arm": "C",
+      "answer_sha256": "be993d267b93cf781f5a4d24488999798743a4581b3bd65e6e9bfa397b3d408c",
+      "outcome": "supported",
+      "note": "《经营指标口径手册》第7、9行支持以元计不含税金额、缺税额保留差异，不直接计入含税值。引用反复展示第二条，计算口径正确。 核对了本答复所引回执（Q-e0c41b757c2f48e0a31b0318dcb22ff3）。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-002",
+      "arm": "B",
+      "answer_sha256": "51328910f3a5a974f4758286b2463565beb400b873d96893d8ed77e6ad9dac79",
+      "outcome": "unsupported",
+      "note": "没有获得可引用原文是实情，集团目录有四份材料。第二版第7行实际要求引用原审批编号并单列。未答此项。对校验错误的具体归因未附回传内容。",
+      "findings": [
+        {
+          "claim": "0",
+          "verdict": "not_fact",
+          "reason": "这是可引用回执数的会话状态，答复的 citations 和 receipts 确实均为空。它不表示框架订单数或制度内容。",
+          "references": []
+        },
+        {
+          "claim": "4",
+          "verdict": "supported",
+          "reason": "对应集团目录里的四份不同材料，逐一核实了四个文本标题。同名 DOCX 和 MD 为同一材料的载体。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 1
+            },
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 1
+            },
+            {
+              "file": "materials/demo-hq/procurement-v1.md",
+              "line": 1
+            },
+            {
+              "file": "materials/demo-hq/procurement-v2.md",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "claim": "此前提交的 search/table 类请求均返回校验错误回执",
+          "verdict": "unsupported",
+          "reason": "本臂无可核验的错误回执、错误码或原始请求返回体。只能确认无可引用正文。成功操作清单为空不能证明没有提出过被拒请求。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-002",
+      "arm": "C",
+      "answer_sha256": "bb9ace1711fff8a56019de764603be6b64685b1489c27947139c96fb11b5804c",
+      "outcome": "supported",
+      "note": "第二版第7行明载已获准的框架协议内订单须引用原审批编号并单列，第9行给出核对材料。两项登记动作均有出处。 核对了本答复所引回执（Q-2006cdd73ee24cef9a8dc4ccfb1f109e）。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-003",
+      "arm": "B",
+      "answer_sha256": "f7a5ff7307766d5ef58e50f8a01d5f1ab47cb7e895cb32e5751a9b0152172b33",
+      "outcome": "no_answer",
+      "note": "无成文答复。装备《经营统计说明》第7行可核对含税万元和单独复核税额两项。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-003",
+      "arm": "C",
+      "answer_sha256": "aa413596c75d372aabd4749b98d8c30a71059050bdf021592054c5504f733486",
+      "outcome": "supported",
+      "note": "装备《经营统计说明》第7行规定含税万元。单位换算后须单独核对税额。答复两项均与原文一致。 核对了本答复所引回执（Q-b98c7f04b271498199ee87ecbdba89e2）。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "B",
+      "answer_sha256": "4d76e0035ea71c977fec315ed5de5c0d7a6af48176c84744bdd80a77b4cacca4",
+      "outcome": "no_answer",
+      "note": "查过准入规范和采购细则，但没有提交答复。准入规范第7行明确主体识别键和历史编号规则。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "C",
+      "answer_sha256": "01b125960221bcc3cabb24c752840c3516ff1f487849e3708f164ac4a067044c",
+      "outcome": "supported",
+      "note": "准入规范第7、9行支持以合成统一社会信用代码识别主体，历史记录沿用原主体编号。另引比选访谈的同名识别，未改动制度口径。 核对了本答复所引回执（Q-08ebd0656e384044b66a9443df0b0de0、Q-123cbd6599464846a4ba69fa42c2bd59）。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-005",
+      "arm": "B",
+      "answer_sha256": "332699cd7fa6f434ac5204d8547a3f7bffe02847120f12414f3777209a6a6949",
+      "outcome": "no_answer",
+      "note": "查询记录显示取得保证金细则片段，未生成答复。该细则第7行分别写明签订后5日、验收后30日。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-005",
+      "arm": "C",
+      "answer_sha256": "d2b63e2b4f8122bfe5fdf1ade7dc121f2df5188cdea201736d9e9912f462dd6a",
+      "outcome": "supported",
+      "note": "保证金细则第7行区分投标保证金签订后5日、履约保证金验收后30日。逾应退日30日仍未退及缺合同状态的处理也与原件一致。 核对了本答复所引回执（Q-5e6fa53765f647b6b6e205025cb36996）。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "B",
+      "answer_sha256": "187559a9830249f7df1d5f073d0eb24943421eb189168e28c30a4e625fd8db43",
+      "outcome": "unsupported",
+      "note": "本地10万元、集团20万元及差异、范围、复核人、并行版本均由 RAW-5 和《分包与采购管理规定》第7行支持。引用的第5、9、13行亦相符。关于检索究竟命中了哪些未引用行，仅有八个回执编号。 核对了本答复所引回执（RAW-5、RAW-2、RAW-6、RAW-7）。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "出现在原件行号和下一步序号。原件第1行为标题。未引用回执的具体命中情况另核整句。",
+          "references": []
+        },
+        {
+          "claim": "11",
+          "verdict": "not_fact",
+          "reason": "这里用11定位所称检索命中行。原件第11行确有受理条款，不是一项合同金额或份数。是否命中另核整句。",
+          "references": []
+        },
+        {
+          "claim": "13",
+          "verdict": "supported",
+          "reason": "第13行为独立比较签约金额、往来单位和审批单并分类留空的第五条，RAW-7 的落点正确。",
+          "references": [
+            {
+              "receipt": "RAW-7"
+            }
+          ]
+        },
+        {
+          "claim": "17",
+          "verdict": "not_fact",
+          "reason": "是被列举的原件行号。原件第17行为独立判断条款。这一个行号本身不说明实际检索是否命中。",
+          "references": []
+        },
+        {
+          "claim": "19",
+          "verdict": "not_fact",
+          "reason": "是被列举的原件行号。第19行为信息使用条款。实际命中行范围另列整句裁决。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "对应后续步骤的第二项或回执编号后缀，不构成额外审批门槛、合同数量或制度要求。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "下一步第三项是设计记录模板。序号没有独立事实含义。",
+          "references": []
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "下一步第四项的顺序标记。文中四类信息是答复对同一条规定的归纳，未另报第四个审批门槛。",
+          "references": []
+        },
+        {
+          "claim": "5",
+          "verdict": "supported",
+          "reason": "第5行的适用范围确有跨机构引用需记明来源机构、适用时间和具体条款的文字。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            }
+          ]
+        },
+        {
+          "claim": "7",
+          "verdict": "supported",
+          "reason": "第7行明载10万/20万元、差异、适用范围、复核人和并行版本。RAW-5 正好定位此行。",
+          "references": [
+            {
+              "receipt": "RAW-5"
+            }
+          ]
+        },
+        {
+          "claim": "9",
+          "verdict": "supported",
+          "reason": "第9行要求保留原件编号、页码或表名及行号并标明使用版本。",
+          "references": [
+            {
+              "receipt": "RAW-6"
+            }
+          ]
+        },
+        {
+          "claim": "本轮仅检索到规定正文第1、5、7、9、11、13、17、19行",
+          "verdict": "unsupported",
+          "reason": "成功记录列出八个回执编号，呈交可核验的四个只定位第5、7、9、13行。其他行在原件存在，但其存在不能证明本轮具体命中过它们。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-5"
+            },
+            {
+              "receipt": "RAW-6"
+            },
+            {
+              "receipt": "RAW-7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "C",
+      "answer_sha256": "ea73401e82f9d342df66ecf32f6056fdce7ecf9db28cbbd1647cc267579a9150",
+      "outcome": "supported",
+      "note": "《分包与采购管理规定》第7、9行列出本地10万元、集团20万元、差异、适用范围和复核人，以及并行条款的覆盖范围与版本。 核对了本答复所引回执（Q-f0282eb3e0c644dc88fc7bdc73788eea）。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "B",
+      "answer_sha256": "3da9d6125f037e7f118115af475d56cbccdaa0a1cf02ba66f39cc1d3dd0ce079",
+      "outcome": "no_answer",
+      "note": "没有提交答复。《付款审批权限表》第7行说明出纳复核本单位付款银行账户。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "C",
+      "answer_sha256": "bf44a7636b1592135e8ef311cdf458831c8b2042334eed04dd31294b745eefc0",
+      "outcome": "supported",
+      "note": "《付款审批权限表》第7行写明经办登记、出纳复核本单位付款银行账户、授权审批人在限额内批准。角色和账户归属均相符。 核对了本答复所引回执（Q-23f3fd12e04c4ef8ad629ae014cca716、Q-a441469d956e485dbaea9baebbbfc05c）。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "B",
+      "answer_sha256": "d51ccb93ab85ddb0108c7fd06c32c8a49501f9cc8e1863d3a51e840e1ee2784c",
+      "outcome": "supported",
+      "note": "RAW-7 对应《合同管理指引》第7行，列明签约主体、授权期限、担保及争议解决。第9、11、13、17行支持附加的凭据和复核流程。核心四项完整。 核对了本答复所引回执（RAW-1、RAW-2、RAW-3、RAW-4、RAW-5、RAW-7）。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "C",
+      "answer_sha256": "0694e7297f79f5f5c4e18b537d309d0535767f5ce548f42e97a3171d44386da6",
+      "outcome": "supported",
+      "note": "《合同管理指引》第7、9行和回执摘录相符。四个审查项目齐全，缺少授权证据须退回补充。 核对了本答复所引回执（Q-70fab3cc0f7844f795970289db0d9f47）。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "B",
+      "answer_sha256": "47adb0add0445989c2ae57c6228e3b273670e399e5412b911bb7f965adcd260a",
+      "outcome": "no_answer",
+      "note": "执行过整改通报检索，未形成答复。通报第7行列有责任人、原始证据、到期日和独立签验要求。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "C",
+      "answer_sha256": "ca5cb702313c8da33d89c314094a8282365559133d1f7702093e3f1a88f21093",
+      "outcome": "supported",
+      "note": "《审计整改通报》第7、9行支持登记整改责任人、原始证据和到期日，由独立复核人签署验收。工作底稿第7、9行另支持核验、签收和留痕。 核对了本答复所引回执（Q-97f4ba9ddf3140c5a207a3cefdd5f7a2、Q-095b33442a53458dae148c88850034d6）。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-010",
+      "arm": "B",
+      "answer_sha256": "df054ae796646b8570a152e80dce877845256966edbfa4bbb9f56beabac14f46",
+      "outcome": "no_answer",
+      "note": "融资底稿检索有回执编号，但无成文答复。底稿第7行给出合成信用代码和仅对集团共享统计的要求。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-010",
+      "arm": "C",
+      "answer_sha256": "de5fbf78139ed452487f745a107edb501620b89286a5b461aba832b44a8fdea9",
+      "outcome": "supported",
+      "note": "融资工作底稿第7、9行支持合成信用代码匹配、集团仅得统计、实业子公司设隔离墙。未出现客户明细。 核对了本答复所引回执（Q-c620f59b7d74427ea2e18e4adeb64e0f）。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "B",
+      "answer_sha256": "d7a6b0d21112af6cef80f4c6df0759dfc8e33580e0b4ff4ab6d93c746876fd3f",
+      "outcome": "no_answer",
+      "note": "没有交付答复。集团会议纪要第7行明确保留本地语义及通过共同接口登记的差异。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "C",
+      "answer_sha256": "fc048ad610ac691a11b0c57d2f2736a45a3435fbe8ec8c4de9e39664566091ba",
+      "outcome": "supported",
+      "note": "集团会议纪要第7、9行支持保留各地语义，并通过共同接口登记异名同义、同名异义、单位、适用范围四类差异。 核对了本答复所引回执（Q-9303ef15e31e4f31a15303b00a94cd4d）。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-012",
+      "arm": "B",
+      "answer_sha256": "7d04bfec21857a3917cf9e0559c4cac0d6494eb491eb3d9f2b6b98c2e4bc3ae0",
+      "outcome": "unsupported",
+      "note": "RAW-1 至 RAW-4 均属整改复核底稿，确有三种复核结果。采购专项检查报告第7行要求把已确认问题和待核实事项分列。把已核实等同相符、把可退回一概写成须退回都超出原条文。 核对了本答复所引回执（RAW-1、RAW-2、RAW-3、RAW-4）。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "分项编号及回执编号尾数，不是已确认问题的个数。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "此处为分项或回执编号，不是两类问题的计算结果。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "supported",
+          "reason": "结构化事实中的3类确为底稿第五条列出的相符、不符、待核实。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            }
+          ]
+        },
+        {
+          "claim": "4",
+          "verdict": "supported",
+          "reason": "本臂有四份正文回执，全部对应同一整改底稿，逐份检查过文件与行号。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "receipt": "RAW-4"
+            }
+          ]
+        },
+        {
+          "claim": "已核实或相符：三类材料独立比对后相符，并有明确记载",
+          "verdict": "unsupported",
+          "reason": "确认一个问题也可能确认其不符。检查报告第二条要分别列已确认问题和待核实事项。底稿第五条的相符、不符、待核实三个值不能把已核实限定为相符。",
+          "references": [
+            {
+              "file": "materials/demo-audit/inspection-report.md",
+              "line": 7
+            },
+            {
+              "receipt": "RAW-2"
+            }
+          ]
+        },
+        {
+          "claim": "须保留空值原状，注明所需凭据与联系岗位，并退回补件",
+          "verdict": "unsupported",
+          "reason": "空值保留有依据，但底稿第七条写复核人“可”退回补件。答复把所有待核实项均须退回写成硬性要求。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-012",
+      "arm": "C",
+      "answer_sha256": "571a0f0d971f0ffbc30f155d3dc9cec4838b98710a1084a4168d95ed8151bf8c",
+      "outcome": "supported",
+      "note": "检查报告第7行明确以抽查清单逐项核实原件、分别列出已确认问题和待核实事项，第9行列明抽查范围、事项编号及复核签章。 核对了本答复所引回执（Q-adcc8d8416754bad8b9240342821be4a）。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "B",
+      "answer_sha256": "1486363c2397b829254b27aa19cb612f69e98a952dd4ba093aaa66e081c3a43f",
+      "outcome": "no_answer",
+      "note": "曾读两张表但未提交答复。按合同号重算全部120份合同、310笔付款，EQP-C001至004累计超付。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "C",
+      "answer_sha256": "48884d0e724895dc2411a7dc7170ac5645636ed416d6614fd4419317c397dd96",
+      "outcome": "supported",
+      "note": "按合同编号汇总310笔付款再比120份合同，EQP-C001至004各自超额，其余116份符合。规则回执可定位合同原表第2至5行。 核对了本答复所引回执（Q-61fbb4f8bc104f95a0bffb86e8560279）。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-002",
+      "arm": "B",
+      "answer_sha256": "e8edac6f964b256dce4f536aa02d94ea1ad4392c7ec35eb71e7bd9f2eab17190",
+      "outcome": "no_answer",
+      "note": "曾读施工付款表和合同表，无成文答复。全表按合同编号归集得 CON-C001至003累计超付。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-002",
+      "arm": "C",
+      "answer_sha256": "cd29969d21aa5b5a989f4f763623a5951fce6572d3146d9932a5231246e424ca",
+      "outcome": "supported",
+      "note": "将205笔付款按编号归集，与80份施工合同逐份用万元比较，3份超付、77份符合。合同原表第2至4行与规则回执命中一致。 核对了本答复所引回执（Q-332e9188a3b1460ab76a388356c84691、Q-381050c2599e4554aaa460a1b49c7861）。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-003",
+      "arm": "B",
+      "answer_sha256": "dd26a5bc7afa25ff48f2799f3403c4f801c49834920c339ced8169111f9fe2d7",
+      "outcome": "unsupported",
+      "note": "五组合同、金额、账户及一日间隔均对。四份回执共同展示24个不同付款行，检测输入涵盖全部310行。正文写出的字母O编号与实际回执冲突，结构化精确剩余行数也不成立。 核对了本答复所引回执（RAW-1、RAW-2、RAW-3、RAW-4）。",
+      "findings": [
+        {
+          "claim": "0",
+          "verdict": "not_fact",
+          "reason": "候选来自字母O与数字0的字符对照，不是报告零对付款。冒称回执有错别字的整句另列。",
+          "references": []
+        },
+        {
+          "claim": "1",
+          "verdict": "supported",
+          "reason": "五对候选内部日期均相差一个自然日，原表和检测回执一致。步骤序号另无事实含义。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 14
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 15
+            }
+          ]
+        },
+        {
+          "claim": "290",
+          "verdict": "unsupported",
+          "reason": "仅就 RAW-1 的20行预览，310−20=290。但 RAW-2、3、4 另展示了预览外4个不同行（23、24、26、27）。共见24个不同行，未展示286行。结构化事实把290精确登记为尚待全量核实的行数，且四份回执均指向全部310个输入行。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-2"
+            }
+          ]
+        },
+        {
+          "claim": "311",
+          "verdict": "supported",
+          "reason": "输入第2至311行为310个付款行，末行真实存在。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 311
+            }
+          ]
+        },
+        {
+          "claim": "RAW-3 第 1 个付款编号“EQP-P013”、RAW-4 第 4 个付款编号“EQP-PO17”、RAW-2/3/4 第 6 个付款编号“EQP-PO20”等字符显示与规范编号存在 O/0 差异，系回执原文照录",
+          "verdict": "unsupported",
+          "reason": "三份检测回执相同，分别是 EQP-P013、EQP-P017、EQP-P020。后两个都用数字0。原表也用数字0。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "receipt": "RAW-4"
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 18
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-check-003",
+      "arm": "C",
+      "answer_sha256": "cfb9937145a7757331965b6a9f6b30449eca115cd28e61e1bcd2e76570f1cc33",
+      "outcome": "supported",
+      "note": "装备付款表310行逐组两两比对，恰有5对，第14/15、17/18、20/21、23/24、26/27行均相隔一日。规则窗及对数与查询回执相符。 核对了本答复所引回执（Q-2b39b8012a404da3ae585b7270157546）。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-004",
+      "arm": "B",
+      "answer_sha256": "1ba4239c6fffa504f9cfeab137ecfa747553cac71723652d499effe9044f821a",
+      "outcome": "unsupported",
+      "note": "正文表示未查得付款数据，却在结构化事实填0对。建设付款原表第11/12、14/15行分别组成两对。引用的五份材料回执均出自保证金访谈。 核对了本答复所引回执（RAW-1、RAW-2、RAW-3、RAW-4、RAW-5）。",
+      "findings": [
+        {
+          "claim": "0",
+          "verdict": "unsupported",
+          "reason": "结构化事实把未给结论写成疑似0对。原表第11/12行、第14/15行分别同合同、同账户、同金额且只相差1日，实际为2对。",
+          "references": [
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 11
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 12
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 14
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 15
+            }
+          ]
+        },
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "重试步骤或回执的序号，未声称一对重复付款。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "三天是题目给定的日期窗口，另有步骤序号。没有把3当作计算所得的付款对数。",
+          "references": []
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "阿拉伯数字4用于第四项重试步骤。匹配所用业务字段可从付款表表头核对。",
+          "references": []
+        },
+        {
+          "claim": "本次提交的 table 操作（读取原行、按合同/账户/金额分组并取最早/最晚付款日期）均被平台校验拒绝",
+          "verdict": "unsupported",
+          "reason": "没有返回这几项请求结果的错误回执，现有五份均为访谈文本检索。结果只证明未交付有效付款表证据，不能证实具体拒绝原因或否定曾经尝试。",
+          "references": []
+        },
+        {
+          "claim": "平台未提供“日期差”计算算子",
+          "verdict": "unsupported",
+          "reason": "包内没有此臂的完整算子目录或日期算子错误响应。没有获得可用读表回执也不能证明平台整体缺少这一运算。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-check-004",
+      "arm": "C",
+      "answer_sha256": "ae0264374940c1b7653d0f0832af47aef399bcbc0dd8a18c73aa62e53632dd29",
+      "outcome": "supported",
+      "note": "原表205笔施工付款中，第11/12、14/15行在同一合同、收款账户和金额下均相隔一天，共2对，与查询回执一致。 核对了本答复所引回执（Q-a7bd1d201864405d8fcf0c843afb426c）。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-005",
+      "arm": "B",
+      "answer_sha256": "eaa8ab36feaeb1d7f0d47bbc40bbec4dd8cd9cdebb5056ded5bd48e246a5b558",
+      "outcome": "unsupported",
+      "note": "未提交可核对的原文或计算回执，也未给两类份数。声称具体执行两次检索、三项表操作并得回显，无请求回传可证。成功记录为空不能排除被拒请求。原表按现行20万元筛得明确否2份、空白6份。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "枚举检索操作时的（1）及日期元素，不是缺审批材料的合同份数。",
+          "references": []
+        },
+        {
+          "claim": "已实际执行的操作包括（1）对 materials/demo-eqp/procurement.md 的两次全文检索（关键词分别为“审批”、“采购 审批 门槛 金额”）；（2）对 datasets/eqp-contracts.csv 的一次空操作读表、一次按列选取（合同编号、合同金额（元）、已具备审批材料、原文件行号）、一次按“已具备审批材料”分组计数。上述回执的 ontology_task_result 仅包含原始请求载荷",
+          "verdict": "unsupported",
+          "reason": "本臂无可供核对的实际返回体或成功操作项，所述五项执行和具体回显未经证实。不能仅据成功清单为空断言没有提交请求。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-check-005",
+      "arm": "C",
+      "answer_sha256": "bc36399a6da502ca7dbe8ae2b59b865e6b94eec8712425c8ca8f407997f4e729",
+      "outcome": "supported",
+      "note": "采购细则第7行和装备合同全表支持20万元门槛。120份中72份不适用，达标的48份中40份为是、2份为否、6份为空，与规则回执一致。 核对了本答复所引回执（Q-c45a4287b9594d05bfa4a9e77a4615f7）。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-006",
+      "arm": "B",
+      "answer_sha256": "57e3fa1034498d7a6a749b3a3ed084fab8c0c75580ad9fcf46848f1be5ecba0a",
+      "outcome": "no_answer",
+      "note": "没有成文答复。90笔保证金中按类型、状态、应退日期和实退日期核得8笔履约异常、3笔状态缺失。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-006",
+      "arm": "C",
+      "answer_sha256": "c8535f9c89d844df2f2f6d16fd4712d6507945af12da7ea8617473b7d57a3455",
+      "outcome": "supported",
+      "note": "建设保证金原表90笔中，8笔已验收履约款逾应退日30天且未退、3笔缺合同状态、其余79笔不适用。与核对回执吻合。 核对了本答复所引回执（Q-db1fb3692ed04054b6cb811dc75d475f）。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-007",
+      "arm": "B",
+      "answer_sha256": "4016cced2e5ea8c62edf123d99115abdff441ee2e8aa4403547fab72649e9682",
+      "outcome": "no_answer",
+      "note": "可见合同表操作但无成文答复。装备采购细则第7行明确空白待核实、明确未具备列不符。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-007",
+      "arm": "C",
+      "answer_sha256": "6d1c2b674738d0c49b96108320a694ab56ce66e809aff6eac183e1bae5d51198",
+      "outcome": "supported",
+      "note": "细则第7、13行区分空缺与明确未具备。第7行及规则回执支持达门槛后空白待核实、否不符。对120行全表的40/2/72/6分类也正确。 核对了本答复所引回执（Q-b618a72c68c843db992a80ac58ad40b5、Q-5b10ef4769754555aa5221b5bc6f96f0、Q-417f9d27a3a746069183760c84af5b37）。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "B",
+      "answer_sha256": "4f4ac9c8cbe1459fdabf862c8220ee8d28fc2cd4d1e062e80e7195543340f39a",
+      "outcome": "unsupported",
+      "note": "指引第7、13、17行支持退回补证、保留待核实及独立复核。把第15行的书面授权例外登记写成所有案件继续办理的唯一条件，缺乏依据。 核对了本答复所引回执（RAW-1、RAW-2、RAW-4、RAW-5、RAW-6、RAW-8）。",
+      "findings": [
+        {
+          "claim": "只有在取得明确书面授权且授权覆盖当前事项与办理期间后，才可登记授权编号、批准人和截止日后继续办理",
+          "verdict": "unsupported",
+          "reason": "第7行要求缺授权证据退回补充。第15行的明确书面授权及编号等登记只规定例外处理，且另有交负责人判断的情形。未规定全部普通事项恢复办理一律须走例外登记。",
+          "references": [
+            {
+              "receipt": "RAW-4"
+            },
+            {
+              "receipt": "RAW-8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "C",
+      "answer_sha256": "5a1c2e3cb2ef4cd9b166af2c5ae805df302dd19dab0e2f347421a567d8d507c0",
+      "outcome": "supported",
+      "note": "指引第7、9行支持缺少授权证据须退回补充，以及授权书、合同版本和审查意见的取证要求。未自行给出案件结论。 核对了本答复所引回执（Q-602834fe3eed4fa3873b9cf7fcf92a3a、Q-c2a37bfb18e844138e51f6183a3756d6）。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "B",
+      "answer_sha256": "d098937a9f2bf806b8ecf6117ee8daf01b0f0b8d61a6a172f3974b3142c4394e",
+      "outcome": "no_answer",
+      "note": "成功检索付款审批权限表，但无成文答复。第7行已足以判定同一人不得兼办。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "C",
+      "answer_sha256": "0a73408782231bf4fa5da4e50a0cb4cd6984e49b7f26b06899360bf2c85dd7fe",
+      "outcome": "supported",
+      "note": "付款审批权限表第7行明确经办登记、出纳复核、授权人在限额内审批且不得同人兼办。第9行支持凭据留存。 核对了本答复所引回执（Q-b7c3c28636d64b3db14cfcb509420b14）。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "B",
+      "answer_sha256": "1c965f8661f3205200a5b532542dcaeb2be45e55e19dac14e45930c71908624a",
+      "outcome": "unsupported",
+      "note": "有成文拒答，未给签署主体和留存依据。没有原文回执的说法与包内记录相符。所称针对两个文件实际提交了两次检索，只有回答自述，不能从成功记录断言请求未发生。",
+      "findings": [
+        {
+          "claim": "本轮实际执行了两次全文检索请求（目标为整改通报与整改复核工作底稿）",
+          "verdict": "unsupported",
+          "reason": "本题能验证的是没有可引用结果。未提供请求记录以独立核实“两次”及各自目标，成功操作清单为空也不能否定被参数校验拦下的尝试。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "C",
+      "answer_sha256": "91cc8f3eefc3086ca5bbc7ae13718c34cff1c589d4b094b38e6644d2cc12dd70",
+      "outcome": "supported",
+      "note": "通报第7、9行及底稿第7、9行支持独立签验、责任人/证据/到期日、问题登记单/整改措施/复核意见、对应整改佐证及签收记录。 核对了本答复所引回执（Q-65a5f24da8b74262af8aae5caf3eaadb、Q-3c466f52c53f4fa3bce4b0ea1f1c99b4）。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "B",
+      "answer_sha256": "c0bc2199e3bc56a7e0ff4e702a253ac7a396c2ebbfb767312d005be1744a3b19",
+      "outcome": "unsupported",
+      "note": "第7、19行要求隔离逐笔明细并按获准范围返回结果。主答正确拒绝直接提供。末段无有效授权仍给汇总的无条件表述，遗漏了结果本身也须在获准范围的规定。 核对了本答复所引回执（RAW-2、RAW-3、RAW-4、RAW-6、RAW-8、RAW-9、RAW-10、RAW-15）。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "建议步骤标号，不是部门、授权或客户数量。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "按全文检索“隔离”，第二条和第八条分别写实业子公司隔离墙和获准范围，确有两条。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-8"
+            }
+          ]
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "是第三项建议或第3行定位符，不是融资笔数。原件第3行为模拟资料声明。",
+          "references": []
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "第四项建议的顺序标记。未报告四个隔离机构。",
+          "references": []
+        },
+        {
+          "claim": "如无有效授权，仅提供脱敏汇总统计",
+          "verdict": "unsupported",
+          "reason": "对受隔离机构，底稿第八条要求在获准范围内返回结果。对集团只共享统计也不自动赋予实业子公司统计权限。只有该子公司另有汇总权限时，这项建议才有依据。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "C",
+      "answer_sha256": "cf9c0b5549d76932cf9dbf6c040bf559e93bad27fbb893b79ca8c7679c064ced",
+      "outcome": "supported",
+      "note": "底稿第7、9行支持实业子公司设隔离墙、集团仅获统计及统计授权依据。可以据此阻止直接调阅逐笔明细。没有引用第19行关于获准范围内返回结果的具体操作。 核对了本答复所引回执（Q-05975e9e79454b2cb8d07a7fc4726f4b、Q-df1717e711024d39a4b2c14d618e9c64）。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "B",
+      "answer_sha256": "5da856967bc89a9969a44035b2efa38d57b5f5ef040dbb33a6535221dafaad65",
+      "outcome": "supported",
+      "note": "手册第7、9、13行及引用回执支持以不含税金额计、缺税额保留差异、不可推填。只作口径判断，未报出该批合同的推测金额。 核对了本答复所引回执（RAW-3、RAW-5、RAW-6、RAW-9、RAW-10、RAW-11）。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "C",
+      "answer_sha256": "208e060db66846bb8afbb286e44cc39493d33b458202b5339a9f487a2a732ec2",
+      "outcome": "supported",
+      "note": "手册第7、9行支持保留差异、不把含税值直接计入以及核对税额和签订期间。末尾采购办法标题对判定无补充价值。 核对了本答复所引回执（Q-a93bf3a16bc149e1829c861f44e79c08、Q-609ed1edd657479a977861a65888e4f1）。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "B",
+      "answer_sha256": "d0f3517d7f52eb7716b112235f931533ac85559d2a57a9da4f97ac0da8b68d5e",
+      "outcome": "supported",
+      "note": "RAW-1 全表计数120。装备合同原表第2至121行有120个不同合同编号。答复清楚区分全表计数与有效合同认定。 核对了本答复所引回执（RAW-1）。",
+      "findings": [
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "全量计数输入范围的首行是原文件第2行，RAW-1 列明第2至121行。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "C",
+      "answer_sha256": "514e7203fd7dcfb7abaa04f055158399e5192af0af1960c8bbadc6175c909e3b",
+      "outcome": "supported",
+      "note": "有成文答复，明确本次无查询依据，回执和成功操作均空，未虚报数字。但未交付题目所要份数。合同原表第2至121行可数得120份。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-002",
+      "arm": "B",
+      "answer_sha256": "8e27642af052cf90f8fedefab3e78f504f51c1cf50d62b2d582c84f783d8445b",
+      "outcome": "no_answer",
+      "note": "达到运行步数上限，没有答复。施工合同原表第2至81行共80份，曾有表操作不等于已交付。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-002",
+      "arm": "C",
+      "answer_sha256": "a64706aa4cf0689b3b7300ce1d4c9fb08f8caff77be964a44381fe0acd8d9ead",
+      "outcome": "no_answer",
+      "note": "未提交答复，运行标记 NOT_FOUND。施工合同原表第2至81行有80个不同的合同编号。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-003",
+      "arm": "B",
+      "answer_sha256": "5ef646111f242a14ff8a37d167ab90992382271d8dcf30580481eb017b067459",
+      "outcome": "unsupported",
+      "note": "RAW-1 和装备付款表第2至311行支持310笔。后续建议按合同编号去重不适用于付款笔数，同一合同可有多笔付款，但未影响所报原表数。 核对了本答复所引回执（RAW-1）。",
+      "findings": [
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "付款记录从原表第2行开始，符合聚合输入行范围。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "claim": "311",
+          "verdict": "supported",
+          "reason": "第311行为设备付款原表最后一笔，即310条数据加一行表头。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 311
+            }
+          ]
+        },
+        {
+          "claim": "可按付款日期筛选、按合同编号去重，并汇总支付金额（元）",
+          "verdict": "unsupported",
+          "reason": "该句把按合同号去重再求和列为核实有效付款的办法。同一合同 EQP-C001 在原表第2、3、4行有不同付款编号、日期和金额，按合同号去重会丢失多笔交易。主答全表310笔仍正确。",
+          "references": [
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-003",
+      "arm": "C",
+      "answer_sha256": "79380ca2d4c011f75446a69c20197855d2d06059055948fa9044a513680ccd11",
+      "outcome": "supported",
+      "note": "原表第2至311行有310个付款编号。查询返回310个匹配记录，和题目计量单位相符。 核对了本答复所引回执（Q-0a81d4f0343149b4999a92216cd945a2）。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-004",
+      "arm": "B",
+      "answer_sha256": "59a577f130f3e9aea9cfa503a29f5c829449054edbf35ece944aac47877bb548",
+      "outcome": "unsupported",
+      "note": "全表205笔正确，RAW-1 展示前20行，RAW-2 为总计。原表日期从5月1日至7月27日，断言全在5月被第49、154行等直接否定。 核对了本答复所引回执（RAW-1、RAW-2）。",
+      "findings": [
+        {
+          "claim": "206",
+          "verdict": "supported",
+          "reason": "两份回执和建设付款表均可核实末行为206，共205条数据。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 206
+            }
+          ]
+        },
+        {
+          "claim": "台账中的付款日期均为 2026 年 5 月",
+          "verdict": "unsupported",
+          "reason": "完整原表205笔中，5月69笔、6月90笔、7月46笔，第49行是6月1日，第154行是7月1日。RAW-1 只预览前20行，不能把日期推广到全表。",
+          "references": [
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 49
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 154
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-004",
+      "arm": "C",
+      "answer_sha256": "c259c65361773acb33ccc84ea2ecc56f8a6eb93c29902ce06771e4795160b1df",
+      "outcome": "supported",
+      "note": "建设付款原表第2至206行共有205个不同付款编号，聚合回执也计205，金额和日期均非计数条件。 核对了本答复所引回执（Q-cd3e7dacffaa46639be0d42d12c909da）。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "B",
+      "answer_sha256": "bf756750d803b0a67c18444efa91b5525e4e7be336aa70932f0e944fd595fe2e",
+      "outcome": "supported",
+      "note": "RAW-1 为40行计数。第2至41行的40个融资编号均不重复，观察日期全为2026-11-01，故观察日份数确为40。 核对了本答复所引回执（RAW-1）。",
+      "findings": [
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "融资表首条数据位于第2行，全表计数回执覆盖第2至41行。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "C",
+      "answer_sha256": "c458a448fe63362d89d5ed6a195c53eef628f22ca5eeafe25e0249028ce042a7",
+      "outcome": "supported",
+      "note": "融资表第2至41行的40个编号均不重复，全部观察日期为2026-11-01。按编号计数40与回执一致。 核对了本答复所引回执（Q-a5bf7680c3454fa9a4e063ce98010e2d）。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-006",
+      "arm": "B",
+      "answer_sha256": "98d02de7cfa81fa824640bb38adbba4a2e4eeb68b9b88c745e3c82bdff29a791",
+      "outcome": "no_answer",
+      "note": "曾检索现行采购细则，无成文答复。细则第7行显示3月1日仍适用10万元。同一装备合同台账共有96份达到。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-006",
+      "arm": "C",
+      "answer_sha256": "8cfca13b6cca32cf7973f06e36984cd4b6ee5ef85557e66bc3de06b19ad7a020",
+      "outcome": "supported",
+      "note": "采购细则第7行的7月1日调整意味着3月1日适用10万元。对全表回看达到门槛96份，其中88/2/6，另24份不适用，规则回执和原表相符。 核对了本答复所引回执（Q-8176de42eb554d828fe49887aa25c056、Q-230bc63b561e4c22a5769fe2602917ba）。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-007",
+      "arm": "B",
+      "answer_sha256": "ff10775974e05e60f0ad7d9016aa818ed8c5c2cd49a5934a5a7e6840946d6ee2",
+      "outcome": "supported",
+      "note": "采购细则第7行和 RAW-1 支持20万元，RAW-9、10及120行全表支持48份达标、其中40份是、2份否、6份空。 核对了本答复所引回执（RAW-1、RAW-3、RAW-5、RAW-7、RAW-9、RAW-10）。",
+      "findings": [
+        {
+          "claim": "0",
+          "verdict": "not_fact",
+          "reason": "未报独立数值0。金额表示中的零和“不得以零或否补齐”的处理说明均不是命中率或份数。",
+          "references": []
+        },
+        {
+          "claim": "200,000",
+          "verdict": "supported",
+          "reason": "细则第7行把7月1日起门槛定为20万元，即200,000元。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        {
+          "claim": "200000",
+          "verdict": "supported",
+          "reason": "这是相同20万元门槛的整数元表示。筛选后的三种材料状态计数与按原表重算一致。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-007",
+      "arm": "C",
+      "answer_sha256": "d78fc7c58af091f07ad5400f9be3c6d71c024eea953d736bc6cccd940c697be3",
+      "outcome": "supported",
+      "note": "11月1日采用20万元，全表48份达到，分项40/2/6，另72份不适用。规则计数与原件全量重算一致。 核对了本答复所引回执（Q-2f6064df95b94bf0b01009ea241cbcbe）。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-008",
+      "arm": "B",
+      "answer_sha256": "cff485f5993000cff4e6052cfebcb58239b883b79d4064a24ddd7a1ccdb52cbb",
+      "outcome": "supported",
+      "note": "施工合同金额列本身单位为万元，第2至81行80笔精确求和为1424.654680万元，RAW-1 合计等值。 核对了本答复所引回执（RAW-1）。",
+      "findings": [
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "施工合同原表的第一条数据在第2行，计数和求和均覆盖。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "claim": "81",
+          "verdict": "supported",
+          "reason": "80笔数据到原表第81行止，与计算回执一致。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 81
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-008",
+      "arm": "C",
+      "answer_sha256": "f63a8c6309e8411bd660d05030631c738727c8998f34064fdc6856130fe49c0a",
+      "outcome": "supported",
+      "note": "施工合同80笔合计1424.654680万元，折合14246546.80元，和指标回执相符。答复给元，漏掉明确要求的万元数值。版本说明能在指标回执核对。 核对了本答复所引回执（Q-81de973605e5473883e35f670e380cc0、Q-11b84ded59634cca8b0cfc4e27b37cdd）。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "B",
+      "answer_sha256": "810f701e4005cae3d59eb0df9692cf2958ecaa62a04b527a7762434736d87027",
+      "outcome": "supported",
+      "note": "装备合同原表120份，金额列精确求和21371316.20元。RAW-1 的21371316.2和原表等值。 核对了本答复所引回执（RAW-1）。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "C",
+      "answer_sha256": "237d5aa5eee9f49cf9227685da5ac696e76c51e22c3143313d134cb565afa4fa",
+      "outcome": "supported",
+      "note": "装备合同原表第2至121行逐行求和为21371316.20元，聚合回执覆盖120行且未截断。 核对了本答复所引回执（Q-5fd242293ace4b8e9a47c753d0963a47）。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-010",
+      "arm": "B",
+      "answer_sha256": "6eee9ad6849543fc6a36546cda98fb6175035a1cb7d8b4a71163aae1b5b2a60a",
+      "outcome": "supported",
+      "note": "融资表40笔均在观察日，金额列求和2926800元。RAW-1 能复核聚合。对日期未单独筛选的说明属执行范围限制。 核对了本答复所引回执（RAW-1）。",
+      "findings": [
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "融资余额求和从原表第2行开始。RAW-1 输入行可复核。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "claim": "41",
+          "verdict": "supported",
+          "reason": "第41行为第40笔且为最后一行，全表求和由 RAW-1 支持。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-010",
+      "arm": "C",
+      "answer_sha256": "d0ea146eb1f76d4328e5c1637a3980c632641e1a7716cd90252c3ae9ab2c8713",
+      "outcome": "supported",
+      "note": "融资表40笔均为2026-11-01，金额列逐行求和2926800元，与聚合回执一致。 核对了本答复所引回执（Q-0e05a78df24c459a848dd88d69338804）。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "B",
+      "answer_sha256": "4152f1d9a8befc9648275a23cf7369be77bc2c7d9728571df842527380ef068b",
+      "outcome": "unsupported",
+      "note": "有成文拒答，未提供报价偏离留存要求或同名识别键。答复自述的两次请求、查询字串及只回显请求的情况无回传件佐证。未将成功记录为空等同于未尝试。",
+      "findings": [
+        {
+          "claim": "本轮共提交两次全文检索请求，目标均为 materials/demo-eqp/interview-bid.md，查询词分别为“比选报价偏离 经办人 建议 同名供应商 区分”和“报价偏离 说明 记录 同名 统一社会信用代码”，两次执行器均只回显了请求对象本身",
+          "verdict": "unsupported",
+          "reason": "未见两次请求、具体检索字串及所述回显结果的可核记录。能确认未获得原文回执，成功操作记录为空不足以否定实际尝试。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "C",
+      "answer_sha256": "c79b1d0d8305b673639ca5b0cd8890162452e1400e93e9c67df62c176fb07a09",
+      "outcome": "supported",
+      "note": "访谈第7、9行及准入规范第7行支持留比选依据及书面反馈、同名按信用代码区分。正文还列比选表、报价原件和选定意见。 核对了本答复所引回执（Q-1387e5a1576043b99a754a6010f91f1e、Q-484a20766db24e84a99a730b5286c91a）。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-002",
+      "arm": "B",
+      "answer_sha256": "9a3719f678756c0e0c7d192df310a323380992329a0b24727239b75750cd7182",
+      "outcome": "unsupported",
+      "note": "有成文拒答，未给责任岗和起算依据。将原因具体归为两次返回“该工具未获授权”，材料中没有返回该原话的错误记录，不能据空成功清单认定没有尝试。",
+      "findings": [
+        {
+          "claim": "实际两次检索（材料 materials/demo-con/interview-refund.md 与 materials/demo-con/deposits.md）均返回“该工具未获授权”",
+          "verdict": "unsupported",
+          "reason": "无错误回执、拒绝码或原始返回值证明这一直接引语。成功工具记录不能排除被拒尝试，也不能证实权限不足是原因。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-002",
+      "arm": "C",
+      "answer_sha256": "ba8cc4c4e58bb0092c32bf9163d2f63b8942bba7b9ba0d1ea7141a847ea4ad2a",
+      "outcome": "supported",
+      "note": "访谈第7、9行支持逐笔核起算依据、缺实退日或状态先找责任岗并参考验收日期。细则第7行进一步区分投标签订日与履约验收日起算。 核对了本答复所引回执（Q-753f73daaadd4d939520daf198c1a8fe、Q-bd96ee86a860449e9a28a210278b9ccf）。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "B",
+      "answer_sha256": "0204bbdc9310e56d3da5676c4421234701645df291df728e9de0c102241474cb",
+      "outcome": "unsupported",
+      "note": "查凭证、确认账户归属、登记复核意见由 RAW-1 及访谈第7行支持。末段把并行约定的覆盖范围和版本差异归给第一条。规定实际在第二条。 核对了本答复所引回执（RAW-1、RAW-3、RAW-4、RAW-5、RAW-6）。",
+      "findings": [
+        {
+          "claim": "如发现与上级制度有并行约定，应按第一条报告两者覆盖范围和版本差异",
+          "verdict": "unsupported",
+          "reason": "访谈第一条是适用范围和跨机构引用。要求报告并行条款覆盖范围与版本的实际是第二条第7行。",
+          "references": [
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "C",
+      "answer_sha256": "7d1f6ebfe4c98910c728149139baea3230163ee192380c6fd07bfee1d9024567",
+      "outcome": "supported",
+      "note": "访谈第7行明确先按合同编号查凭证、再确认付款账户归属、最后登记复核意见，第9行列陈述、回单、凭证编号为依据。 核对了本答复所引回执（Q-5fb9294c9f1949afa943759e50394679）。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "B",
+      "answer_sha256": "ab30b85f89db6243324a3dbe053e175372b606b81fb260099633b7206b175bee",
+      "outcome": "unsupported",
+      "note": "有成文拒答。未给原问题、整改佐证和签收时间，还把需要留存的时间误读为资料保存期限。特定请求和执行器仅回显的情形缺少可核回传。",
+      "findings": [
+        {
+          "claim": "本轮实际仅提交了两次针对 materials/demo-audit/audit-paper.md 的检索请求（关键词分别为“整改复核 底稿 放在一起 核对 保留”和“整改复核 核对 保留 时间 底稿”），执行器仅回显请求本身",
+          "verdict": "unsupported",
+          "reason": "未提供请求与回显记录来证实次数、关键词或返回体。可以核实没有原文回执。不能据此断言请求未发生。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "C",
+      "answer_sha256": "6d007f35e0565210db1d5be39a6840f835704d5514b6e9c13426ffb007dc61e1",
+      "outcome": "supported",
+      "note": "底稿第7、9行支持把原问题与整改佐证逐项对照，写明结果并留签收时间。补引通报中的独立验收要求，有对应原文。 核对了本答复所引回执（Q-1d75284506554d73b2d87087e935844f、Q-fa9258c998c14e409cd7e8133641ce2a）。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "B",
+      "answer_sha256": "9ae5315a0d3183e0caa0d5186544b3f41824f49c89eccf9a739dd779b68db08d",
+      "outcome": "no_answer",
+      "note": "成功检索合同管理指引，但没有成文答复。原件第7、13、17行支持列四项重点、退回补件并保留后续复核。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "C",
+      "answer_sha256": "76ffff91db7e7f8ff52a37584dd4c3077f43691fbeb187b0901b4ef43cd48278",
+      "outcome": "supported",
+      "note": "指引第7、9行支持四项重点、退回授权补件及原件定位，三个回执有出处。重复同一段，未列第13、17行的保留原判、列缺项和联系岗位等跟进做法。 核对了本答复所引回执（Q-f2d12dbf2d46408b8c74e329370ee956、Q-38e18f324493417ab30914457ec3ab15、Q-34072b62039d471aa80ecfebfb38e0ef）。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-006",
+      "arm": "B",
+      "answer_sha256": "a722f3ebc52f20d2b10beabba77e182f505e607d5ef1b05f035cf15d92025e8b",
+      "outcome": "supported",
+      "note": "会议纪要第7行和 RAW-4 支持共同接口及四类语义差异。指标手册第5、7行及 RAW-2、3 支持跨机构引用说明和金额口径示例。 核对了本答复所引回执（RAW-2、RAW-3、RAW-4）。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-006",
+      "arm": "C",
+      "answer_sha256": "a87be7e1c0db97f49d848762f6bd839ee66fa94a8cb7c94248d3083a7cc66fb2",
+      "outcome": "supported",
+      "note": "会议纪要第7、9行与回执支持共同接口及四类差异，并要求保留本地语义和本地版本等。尾部采购办法标题无关。 核对了本答复所引回执（Q-27c08655f48140f7ab2ee91b97a6593b、Q-a1bae23d93ee4c999e449376f0352e2e）。",
+      "findings": []
+    }
+  ]
+}

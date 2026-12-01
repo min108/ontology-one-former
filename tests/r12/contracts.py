@@ -2,6 +2,8 @@
 
 INTRANET = {"user.import": ("L3", "admin.users", {"action": "preview", "format": "csv", "content": "YQ=="})}
 
+INTRANET["value.overview"] = ("L0", "artifact.read", {})
+
 INTRANET["user.handoff"] = ("L3", "admin.users", {"action": "list", "user_id": "workforce-user"})
 
 INTRANET.update(

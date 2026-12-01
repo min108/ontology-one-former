@@ -54,6 +54,7 @@ export interface Run {
       label: string;
       value: string | number | boolean;
       unit?: string;
+      display_amount?: string;
       subject?: string;
       receipt_id?: string;
     }[];

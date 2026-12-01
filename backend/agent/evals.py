@@ -281,10 +281,12 @@ class Site:
 
 
 def run(suite: str, runtime_mode: str, selected: str | None, output: Path, external: Path | None = None) -> bool:
-    if suite == "recovery" and runtime_mode != "mock":
+    if suite == "recovery" and runtime_mode not in {"mock", "signed"}:
         raise ValueError("Recovery exercises the durable queue with signed actions and a controlled interruption.")
-    if external is not None and (runtime_mode != "live" or external.resolve().is_relative_to(ROOT)):
-        raise ValueError("Independent cases must run live from a directory outside the repository.")
+    if runtime_mode == "signed" and suite != "recovery":
+        raise ValueError("Signed interruption mode is available for recovery only.")
+    if external is not None and (runtime_mode not in {"live", "signed"} or external.resolve().is_relative_to(ROOT)):
+        raise ValueError("Independent runs require live or signed mode and a directory outside the repository.")
     chosen = cases(external if external is not None else ROOT / "evals" / suite, selected)
     started = db.now()
     metadata = {"case_set": "independent" if external is not None else "public"}
@@ -295,6 +297,8 @@ def run(suite: str, runtime_mode: str, selected: str | None, output: Path, exter
         metadata["worktree_modified"] = bool(
             subprocess.check_output(["git", "-C", str(ROOT), "status", "--porcelain"], text=True).strip()
         )
+    if runtime_mode == "signed":
+        metadata["exercise"] = "signed_sessions_and_durable_queue_with_controlled_interruption"
     if runtime_mode == "live":
         from backend import skill_harness
 
@@ -397,7 +401,7 @@ def main() -> None:
     parser.add_argument(
         "--suite", choices=["security", "analyst_core", "recovery", "scenario_guide", "builder_core"], required=True
     )
-    parser.add_argument("--runtime", choices=["mock", "live"], required=True)
+    parser.add_argument("--runtime", choices=["mock", "live", "signed"], required=True)
     parser.add_argument("--case")
     parser.add_argument("--external", type=Path)
     parser.add_argument("--output", type=Path)

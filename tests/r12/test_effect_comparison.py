@@ -41,7 +41,7 @@ class EffectComparison(unittest.TestCase):
             self.assertNotIn(file, RawSources(effect.PACK, "demo-" + other_org).sources)
 
     def test_display_converts_only_explicitly_requested_currency_units(self) -> None:
-        from backend.assistant.answers import money_display, requested_money_unit
+        from backend.assistant.answers import for_run, money_display, requested_money_unit
 
         self.assertEqual(requested_money_unit({"text": "按原表的万元口径，签约金额合计多少万元？"}), "万元")
         self.assertEqual(
@@ -50,6 +50,22 @@ class EffectComparison(unittest.TestCase):
         self.assertEqual(money_display({"value": "0.10", "unit": "万元"}, "元"), "1000元（原回执 0.10万元）")
         self.assertIsNone(requested_money_unit({"text": "达到二十万元门槛的有几份？"}))
         self.assertEqual(money_display({"value": 10, "unit": "份"}, "元"), "10份")
+        summary = {
+            "aggregation": {
+                "facts": [
+                    {"label": "合同笔数", "value": 5, "unit": "份"},
+                    {"label": "第一组余额", "value": "16000.00", "unit": "元"},
+                    {"label": "第二组余额", "value": "24780.40", "unit": "元"},
+                ],
+                "groups": 2,
+                "limited": False,
+            }
+        }
+        answer = for_run([{"id": "R", "capability": "object.aggregate", "summary": summary}], money_unit="万元")
+        self.assertIn("第一组余额为 1.6万元", answer["conclusion"])
+        self.assertNotIn("display_amount", answer["facts"][0])
+        self.assertEqual(answer["facts"][2]["display_amount"], "2.47804万元（原回执 24780.40元）")
+        self.assertEqual(answer["facts"][2]["value"], "24780.40")
 
     def test_arm_labels_tabular_units_and_unlocatable_citations(self) -> None:
         cases, _, _ = effect_scoring.checked_cases(effect.PACK)

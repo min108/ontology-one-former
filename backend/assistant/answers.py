@@ -131,6 +131,10 @@ def for_run(receipts: list[dict], *, include_rule_scope: bool = False, money_uni
                 facts.append({"label": "执行结果", "value": summary[k]})
         for fact in facts[first_fact:]:
             fact["receipt_id"] = r["id"]
+            if money_unit and fact.get("unit") in {"元", "万元"} and fact["unit"] != money_unit:
+                display = money_display(fact, money_unit)
+                if display != f"{fact['value']}{fact['unit']}":
+                    fact["display_amount"] = display
     if len(facts) > 20:
         limited.append("本轮结论涉及多项数据，完整结果可在各查询依据中查看。")
     if len(available) < len(receipts):
@@ -149,6 +153,8 @@ def for_run(receipts: list[dict], *, include_rule_scope: bool = False, money_uni
         conclusion = f"《{passage['title']}》的原文记载“{passage['text']}”。"
     elif facts:
         first = next((f for f in facts if f.get("unit") or f.get("subject")), facts[0])
+        if money_unit:
+            first = next((f for f in facts if f.get("display_amount") or f.get("unit") == money_unit), first)
         subject = first.get("subject")
         label = f"{subject}的{first['label']}" if subject else first["label"]
         conclusion = f"{label}为 {money_display(first, money_unit)}。"

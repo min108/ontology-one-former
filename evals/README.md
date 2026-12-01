@@ -21,7 +21,7 @@ python -m backend.agent.evals run --suite analyst_core --runtime mock
 python -m backend.agent.evals run --suite analyst_core --runtime live --case metric-offices
 ```
 
-公开题的目录为 `evals/<套件>`。独立验收人员可用 `--runtime live --external <仓库外的用例目录>` 执行符合对应套件格式的留出题，默认报告另存为 `work/evaluations/<套件>-independent.json`。开发侧的公开题与独立留出题分别计分。
+公开题的目录为 `evals/<套件>`。独立验收人员可用 `--runtime live --external <仓库外的用例目录>` 执行符合对应套件格式的留出题，默认报告另存为 `work/evaluations/<套件>-independent.json`。开发侧的公开题与独立留出题分别计分。恢复套件使用 `--runtime signed --external <仓库外目录>` 验证真实登录会话、持久队列和受控中断。其成绩按恢复行为统计，模型调用次数不计入。
 
 ## 中断恢复
 
