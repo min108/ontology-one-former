@@ -426,6 +426,7 @@ def detail(person: Principal, cid: str) -> dict:
         except ApiError:
             capsule = {}
         messages = []
+        questions = {}
         for row in conn.execute(
             "SELECT * FROM (SELECT * FROM ag_messages WHERE conversation_id=? "
             "ORDER BY seq DESC LIMIT 100) m ORDER BY seq",
@@ -433,6 +434,8 @@ def detail(person: Principal, cid: str) -> dict:
         ):
             body = crypto.unseal(person.tenant_id, row["id"], "message", row["content_enc"])
             messages.append(selected(row, ("id", "role", "seq", "created_at", "run_id")) | {"text": body["text"]})
+            if row["role"] == "user":
+                questions[row["run_id"]] = body
         runs = []
         for run in conn.execute(
             "SELECT * FROM ag_runs WHERE conversation_id=? ORDER BY created_at DESC LIMIT 25", (cid,)
@@ -496,7 +499,18 @@ def detail(person: Principal, cid: str) -> dict:
             if conv["assistant"] == "analyst" and run["status"] == "completed":
                 from backend.assistant import answers
 
-                view["answer"] = answers.for_run(view["receipts"])
+                question = questions.get(run["id"])
+                if question is None and any(r.get("summary", {}).get("rule_scope") for r in view["receipts"]):
+                    # The message list has its own page limit; old results still belong to their original question.
+                    original = conn.execute(
+                        "SELECT id,content_enc FROM ag_messages WHERE run_id=? AND role='user' ORDER BY seq LIMIT 1",
+                        (run["id"],),
+                    ).fetchone()
+                    if original:
+                        question = crypto.unseal(person.tenant_id, original["id"], "message", original["content_enc"])
+                view["answer"] = answers.for_run(
+                    view["receipts"], include_rule_scope=answers.asks_for_scope(question or {})
+                )
             runs.append(view)
         attachments = [
             selected(r, ("id", "filename", "size_bytes", "status", "material_id"))

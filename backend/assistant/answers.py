@@ -1,11 +1,26 @@
 """Five-part analyst answers use the same current grants as every visible source receipt."""
 
+import re
+
 from backend import db
 from backend.assistant import analysis
 from backend.security.context import Principal
 
 
-def for_run(receipts: list[dict]) -> dict:
+def asks_for_scope(message: dict) -> bool:
+    explicit = message.get("request")
+    if isinstance(explicit, dict) and explicit.get("capability") == "rule.evaluate":
+        return True
+    return bool(
+        re.search(
+            r"(?:达到|满足|超过|进入).{0,14}(?:门槛|阈值|适用条件|适用范围)|"
+            r"(?:门槛|适用条件|适用范围).{0,12}(?:多少|几笔|几份|几条)|(?:多少|几笔|几份|几条).{0,12}(?<!不)适用",
+            message.get("text", ""),
+        )
+    )
+
+
+def for_run(receipts: list[dict], *, include_rule_scope: bool = False) -> dict:
     available = [r for r in receipts if r.get("status") != "unavailable"]
     facts = []
     limited = []
@@ -63,9 +78,10 @@ def for_run(receipts: list[dict]) -> dict:
             facts.extend(
                 {"label": analysis.OUTCOMES[k], "value": v} for k, v in counts.items() if k in analysis.OUTCOMES
             )
-            if type(scope.get("met")) is int:
+            if include_rule_scope and type(scope.get("met")) is int:
                 label = "满足适用条件" + (f"（{scope['condition']}）" if scope.get("condition") else "")
                 facts.append({"label": label, "subject": title, "value": scope["met"], "unit": "条"})
+                rule_results[-1] = f"本次满足适用条件的记录有 {scope['met']} 条。" + rule_results[-1]
                 if scope.get("unknown"):
                     limited.append(f"另有 {scope['unknown']} 条记录的适用条件待核实。")
             if counts.get("needs_review"):

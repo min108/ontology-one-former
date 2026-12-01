@@ -151,6 +151,7 @@ class HarnessRuntime:
                 system += "本次打开的是业务对象。明细和原行用 object.query，统计用 object.aggregate，可一次求多个量。"
 
         elif assistant == "analyst" and any(t.id == "semantic.search" for t in tools):
+            context["workspace_tenant_id"] = person.tenant_id
             context["matching_records"] = await asyncio.to_thread(discovery.shortlist, content["text"])
             system += (
                 "matching_records 是当前机构已发布、本人可读且名称或已发布摘要与问题相关的档案。每个编号来自实际目录。"
@@ -162,6 +163,7 @@ class HarnessRuntime:
                 "已发布规则自身负责判断条件、例外和缺失值。核对全表时 where 留空，日期放在 as_of；"
                 "仅用户点名另取某批、某单位或某记录时，才另填 where，否则会漏掉待核实业务。"
                 "引用的编号须逐字来自 matching_records、已打开页面或实际查到的回执，缺少编号先查名称。"
+                "查本机构档案省略 tenant_id。对知识档案追溯出处只传 entity_id。source_page 专用于材料原件编号。"
                 "仅在用户明确只要搜索，或没有适合的档案时，检索具体的业务名称。"
             )
 
@@ -189,13 +191,21 @@ class HarnessRuntime:
                     plan = planning.scope_scene(plan, tools, scene)
                 if "matching_records" in context:
                     plan = discovery.reference_plan(content["text"], plan, context["matching_records"], tools)
-                    plan = await asyncio.to_thread(discovery.bind_reads, plan, context["matching_records"], tools)
+                    plan = await asyncio.to_thread(
+                        discovery.bind_reads, plan, context["matching_records"], tools, content["text"]
+                    )
                 return planning.validate_reads(plan, tools, defaults, record), "harness", planning.usage(attempts)
             except HTTPException as error:
                 if attempt or not isinstance(error.detail, dict) or error.detail.get("code") != "HARNESS_INCOMPLETE":
                     raise
                 issue = "回复未形成完整的计划对象。"
             except planning.PlanIssue as error:
+                if attempt and isinstance(error, planning.WorkspaceScopeMismatch):
+                    return (
+                        Plan(reply="请先打开目标机构获准使用的工作区，再从其档案核对原件。"),
+                        "harness",
+                        planning.usage(attempts),
+                    )
                 if (
                     attempt
                     and isinstance(error, planning.UnknownWorkspaceRecord)

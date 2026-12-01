@@ -84,6 +84,16 @@ class AnalyticalPlan(unittest.TestCase):
         calc = Plan.model_validate({"steps": [{"capability": "object.aggregate", "arguments": self.args}]})
         self.assertEqual(discovery.reference_plan(question, calc, [record], tools), calc)
 
+    def test_trace_parameters_keep_requested_original_pages_and_explicit_tenant_limits(self) -> None:
+        record = {"kind": "knowledge", "id": "D"}
+        local = {"entity_id": "D", "source_page": {"offset": 0}}
+        self.assertEqual(discovery.scoped_reference(local, record, "本处规定怎么办？", "org-1"), {"entity_id": "D"})
+        self.assertEqual(discovery.scoped_reference(local, record, "请查第 1 页", "org-1"), local)
+        with self.assertRaises(planning.WorkspaceScopeMismatch):
+            discovery.scoped_reference({**local, "tenant_id": "other"}, record, "请查其他机构", "org-1")
+        pinned = {"entity_id": "M", "tenant_id": "org-1", "source_page": {"offset": 40}}
+        self.assertEqual(discovery.scoped_reference(pinned, {"kind": "material"}, "查原文", "org-1"), pinned)
+
     def test_only_unique_current_field_labels_are_resolved(self) -> None:
         properties = [
             {"key": "items", "name": "件数", "datatype": "integer"},

@@ -64,6 +64,13 @@ class PlanIssue(ValueError):
     """A retryable schema issue, with platform-authored feedback only."""
 
 
+class WorkspaceScopeMismatch(PlanIssue):
+    def __init__(self) -> None:
+        super().__init__(
+            "所填机构与已签入工作区不一致。本机构查询可省略 tenant_id；如需另一机构，请说明应打开其获准的工作区。"
+        )
+
+
 class UnknownWorkspaceRecord(PlanIssue):
     def __init__(self) -> None:
         super().__init__("请使用 matching_records 中实际的档案编号及相应类型。没有所需编号时按原问题检索业务名称。")

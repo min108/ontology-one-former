@@ -165,7 +165,25 @@ def reference_plan(question: str, plan: Plan, records: list[dict], directory: li
     return plan.model_copy(update={"steps": steps[:4]})
 
 
-def bind_reads(plan: Plan, candidates: list[dict], directory: list[Capability]) -> Plan:
+def scoped_reference(args: dict, record: dict, question: str, tenant: str) -> dict:
+    """Bind a local published record to its actual institution and distinguish a dossier from a file page."""
+    args = dict(args)
+    target = args.get("tenant_id")
+    if isinstance(target, str) and target != tenant:
+        from backend.assistant.planning import WorkspaceScopeMismatch
+
+        raise WorkspaceScopeMismatch()
+    if (
+        record["kind"] == "knowledge"
+        and args.get("source_page") in ({}, {"offset": 0})
+        and not re.search(r"第.{0,5}页|首页|页码|偏移|从第.{0,6}字", question)
+    ):
+        # A dossier's trace returns its authorized original and anchor. A material ID is required for a raw page.
+        args.pop("source_page")
+    return args
+
+
+def bind_reads(plan: Plan, candidates: list[dict], directory: list[Capability], question: str = "") -> Plan:
     """Check IDs in a workspace read plan while the model can still repair a misspelled target."""
     from backend.assistant import planning
 
@@ -204,6 +222,12 @@ def bind_reads(plan: Plan, candidates: list[dict], directory: list[Capability]) 
                                 raise
                             raise planning.UnknownWorkspaceRecord() from error
                 record = known[ident]
+                if (
+                    question
+                    and name in {"evidence.trace", "semantic.describe"}
+                    and any(r["id"] == ident for r in candidates)
+                ):
+                    args = scoped_reference(args, record, question, scope.tenant_id)
                 if expected and record["kind"] != expected:
                     raise planning.UnknownWorkspaceRecord()
                 if expected and (props := (record.get("object") or {}).get("properties")):
