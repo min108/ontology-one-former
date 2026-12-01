@@ -255,15 +255,15 @@ test("R12 reader intake keeps catalog search and starts a member guide from one 
     );
     await button(page, c.r12_answer_guide_question).click();
     expect((await recording).status()).toBe(200);
-    await expect(
-      page.getByRole("heading", {
-        name: "看到什么结果，经办人就可以结束这项办理？",
-      }),
-    ).toBeVisible();
+    const nextQuestion = page.getByRole("heading", {
+      name: "看到什么结果，经办人就可以结束这项办理？",
+    });
+    await expect(nextQuestion).toBeVisible();
     await page.reload();
     await expect(
       page.getByText("经办人收到保证金到期通知。", { exact: true }),
     ).toBeVisible();
+    await expect(nextQuestion).toBeVisible();
     await shot(page, "scenario-guide");
     await viewer.page.goto("/build/scenarios/" + scenario_id + "/guide");
     await expect(
