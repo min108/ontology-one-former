@@ -205,3 +205,5 @@ Linux 候选 `9b7139b` 已通过新装。另一个候选 `beebb90` 的基础验�
 经办员从标准档案选定有 18 行的签收台账，再从原书签进入实例图。G6 画布呈现报送单位、批次、工作表、已确认原字段、标准与两条原行样例。可逐项读取每条关系的真实方向，展开字段方案，或打开同一批次的完整原行。图中把演示来源和经办人实际上传的来源分别计数。筛选单位、台账和字段时，过期视口不会覆盖新选择。已保存的视口仍按原有坐标解释。
 
 浏览器先翻到第二页核对第 11 条原始签收，再打开图谱的两个样例。放大后以实际画布坐标点击字段和标准，刷新后以相同坐标再次选中同一对节点，最后从图中打开完整原行核对经办人。另用两个不同账号核对前序批次权限。获准账号能看见前序编号，另一人依旧能核对当前两条样例。原实例图实现及其专属样式已退役，旧界面目录余 44 个文件。[全图](r12-evidence/confirmed-field-graph.png) · [实点与清理回执](r12-evidence/confirmed-field-graph.json) · [两账号复核](../../../tests/r12/test_dataset_library.py)
+
+Windows 候选 `ffbafff` 的 292 项原生单元中 10 项按平台跳过，标准用户新装 13 项和原版升级 11 项全部通过。便携包大小为 211,497,514 字节，SHA-256 为 `e71780be7a95f6e83bc1fec1741488b8ad441160aa6a376afa76fa570a8cb906`。Linux 同源码已在隔离网络完成新装。后续 `a041a81` 的快速层发现图谱导航测试里有四个样本名称不符合词表规则。现已换成具体收件样本的名称，保留原有视口、离开与工作区切换断言。[Windows 交付](https://github.com/min108/ontology-one-former/actions/runs/46548889842/artifacts/15442052692) · [Linux 交付](https://github.com/min108/ontology-one-former/actions/runs/46548889845/artifacts/15441010935) · [Windows 原生实测](r12-evidence/windows-workflow.json) · [快速层记录](https://github.com/min108/ontology-one-former/actions/runs/46553897996)
