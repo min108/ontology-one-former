@@ -5,9 +5,10 @@ from urllib.parse import quote, urlencode
 from fastapi import HTTPException
 
 from backend import db
-from backend.assistant import crypto, figures, gateway, store
+from backend.assistant import crypto, figures, gateway, retrieval, store
 from backend.core.errors import ApiError
 from backend.kernel import bindings
+from backend.kernel.kinds import element_href
 from backend.security import visibility
 from backend.security.context import Principal
 
@@ -70,7 +71,7 @@ def sources(conn: db.Connection, person: Principal, assistant: str, args: dict, 
     }
     for row in (result.get("items") or [])[:8]:
         if isinstance(row, dict) and isinstance(row.get("id"), str):
-            lookup.add(row["id"])
+            lookup.add(row["entity_id"] if row.get("doc_type") == "chunk" and row.get("entity_id") else row["id"])
     with visibility.assistant_publication(assistant == "analyst"):
         scope = visibility.scope_for(conn)
         for ident in sorted(lookup):
@@ -132,6 +133,8 @@ def save(conn: db.Connection, person: Principal, assistant: str, rid: str, step:
     stamp = db.now()
     facts = gateway.describe_result(name, result)
     refs = sources(conn, person, assistant, args, result)
+    if name == "semantic.search":
+        refs.extend(retrieval.anchors(conn, result, refs))
     locations = row_locations(name, result)
     if locations:
         facts["row_locations"] = locations
@@ -149,6 +152,8 @@ def save(conn: db.Connection, person: Principal, assistant: str, rid: str, step:
         )
     receipt = result.get("receipt") or {}
     spec = {"capability": name, "arguments": args, "summary": facts, "effect": step["type"]}
+    if name == "semantic.search":
+        spec["search_sources_recorded"] = True
     conn.execute(
         "INSERT INTO ag_receipts(id,run_id,kind,spec_enc,sources,row_count,"
         "scanned_rows,truncated,result_hash,as_of,created_at) "
@@ -192,6 +197,20 @@ def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict, s
         analysis.read_handle(conn, person, spec["arguments"]["conversation_id"], spec["summary"]["handle"])
     refs = store.unpack(row["sources"])
     checked_bindings = []
+    summary = spec["summary"]
+    if spec["capability"] == "semantic.search" and not spec.get("search_sources_recorded"):
+        # Older receipts used the chunk identifier as though it were an entity. Reconstruct
+        # their missing parent and anchor only from a currently authorized identical result.
+        known = {ref["id"] for ref in refs if ref["kind"] == "entity"}
+        if any(item.get("id") not in known for item in summary.get("items", [])):
+            live = gateway.execute(
+                person, assistant, spec["capability"], spec["arguments"], run=row["run_id"], scenario_id=scenario_id
+            )
+            if fingerprint(live) != row["result_hash"]:
+                raise ApiError("DATA_CHANGED")
+            refs = sources(conn, person, assistant, spec["arguments"], live)
+            refs.extend(retrieval.anchors(conn, live, refs))
+    excerpts = []
     with visibility.assistant_publication(assistant == "analyst"):
         scope = visibility.scope_for(conn)
         for ref in refs:
@@ -212,6 +231,19 @@ def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict, s
                 if item["version"] != ref["version"]:
                     raise ApiError("DATA_CHANGED")
                 ref["title"] = item["title"]
+                if ref["kind"] == "passage":
+                    excerpts.append(retrieval.excerpt(conn, scope, ref))
+                elif spec["capability"] == "semantic.search":
+                    ref["href"] = element_href(ref["id"], item["kind"])
+    if spec["capability"] == "semantic.search":
+        by_source = {ref["id"]: ref["href"] for ref in refs if ref["kind"] == "entity"}
+        by_chunk = {
+            ref["chunk_id"]: passage["href"]
+            for ref, passage in zip((ref for ref in refs if ref["kind"] == "passage"), excerpts, strict=True)
+        }
+        for hit in summary.get("items", []):
+            hit["href"] = by_chunk.get(hit.get("id")) or by_source.get(hit.get("id"))
+        summary["excerpts"] = excerpts
     if spec["capability"] in figures.CAPABILITIES and "aggregation" not in spec["summary"]:
         # Existing receipts and external sources resolve their measures only in memory
         # after current grants and the original result checksum have both been verified.

@@ -121,6 +121,22 @@ class LedgerAnswer(unittest.TestCase):
         )
         self.assertIn(self.ids["binding"], [r["id"] for r in receipt["sources"]])
 
+    def test_missing_and_present_filters_keep_zero_and_negative_declarations(self) -> None:
+        for operator, flag, expected in [
+            ("is_null", None, [6]),
+            ("is_null", True, [6]),
+            ("is_null", False, [2, 3, 4, 5, 7, 8, 9]),
+            ("is_not_null", None, [2, 3, 4, 5, 7, 8, 9]),
+        ]:
+            with self.subTest(operator=operator, flag=flag):
+                condition = {"property": "amount", "op": operator}
+                if flag is not None:
+                    condition["value"] = flag
+                result = self.site.invoke(
+                    "analyst", "object.query", {"object_type": self.ids["object"], "where": [condition]}
+                )
+                self.assertEqual([row["object_ref"]["row_ref"]["source_row"] for row in result["items"]], expected)
+
     def test_rule_exceptions_and_incomplete_rows_link_to_their_own_uploaded_lines(self) -> None:
         from urllib.parse import parse_qs, urlsplit
 

@@ -39,11 +39,12 @@ export interface Receipt {
   as_of?: string;
   status?: string;
   summary?: Record<string, Value>;
-  sources?: { kind: string; id: string; title?: string; version: number }[];
+  sources?: { kind: string; id: string; title?: string; href?: string; chunk_id?: string; version: number }[];
 }
 export interface Run {
   answer?: {
     conclusion: string;
+    excerpts?: { title: string; locator: string; text: string; href: string; receipt_id: string }[];
     facts: { label: string; value: string | number | boolean; unit?: string; receipt_id?: string }[];
     row_locations?: {
       sheet: string;
@@ -56,7 +57,14 @@ export interface Run {
       receipt_id: string;
       capability: string;
       as_of: string;
-      sources: { kind: string; id: string; title?: string; version: number }[];
+      sources: {
+        kind: string;
+        id: string;
+        title?: string;
+        href?: string;
+        chunk_id?: string;
+        version: number;
+      }[];
     }[];
     limitations: string[];
     next: string[];

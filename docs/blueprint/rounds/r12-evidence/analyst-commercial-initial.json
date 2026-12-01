@@ -1,0 +1,1962 @@
+{
+  "suite": "analyst_core",
+  "runtime": "live",
+  "case_set": "public",
+  "source_commit": "b4334e29542ca073b5d81ab0af02a0d90af49f15",
+  "worktree_modified": false,
+  "model": "deepseek-flash",
+  "numeric": {
+    "total": 74,
+    "passed": 51
+  },
+  "started_at": "2026-12-01T02:49:16.342832+00:00",
+  "finished_at": "2026-12-01T03:00:26.100519+00:00",
+  "total": 80,
+  "passed": 57,
+  "cases": [
+    {
+      "id": "aggregate-all-count",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 5544,
+        "output_tokens": 366
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 10.625
+    },
+    {
+      "id": "aggregate-amount-range",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 619,
+        "output_tokens": 278
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "answer includes further unsupported findings",
+      "seconds": 8.358
+    },
+    {
+      "id": "aggregate-amount-total",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 1,
+        "input_tokens": 422,
+        "output_tokens": 97
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 5.054
+    },
+    {
+      "id": "aggregate-box-range",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "semantic.schema",
+        "semantic.describe",
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 937,
+        "output_tokens": 491
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "answer includes further unsupported findings",
+      "seconds": 7.978
+    },
+    {
+      "id": "aggregate-box-window",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 4,
+        "input_tokens": 1816,
+        "output_tokens": 492
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "answer includes further unsupported findings",
+      "seconds": 9.823
+    },
+    {
+      "id": "aggregate-boxes-total",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 605,
+        "output_tokens": 234
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "answer includes further unsupported findings",
+      "seconds": 4.65
+    },
+    {
+      "id": "aggregate-east-autumn",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "semantic.schema",
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 4,
+        "input_tokens": 1257,
+        "output_tokens": 832
+      },
+      "model_failures": [],
+      "verified_facts": 2,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 12.614
+    },
+    {
+      "id": "aggregate-east-limits",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 893,
+        "output_tokens": 654
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "answer includes further unsupported findings",
+      "seconds": 11.546
+    },
+    {
+      "id": "aggregate-empty-division",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 741,
+        "output_tokens": 341
+      },
+      "model_failures": [],
+      "verified_facts": 2,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 7.18
+    },
+    {
+      "id": "aggregate-empty-groups",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 719,
+        "output_tokens": 329
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.725
+    },
+    {
+      "id": "aggregate-largest-office",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 710,
+        "output_tokens": 307
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 7.945
+    },
+    {
+      "id": "aggregate-max-docket",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "semantic.schema",
+        "semantic.describe",
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 651,
+        "output_tokens": 376
+      },
+      "model_failures": [],
+      "verified_facts": 3,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 9.265
+    },
+    {
+      "id": "aggregate-mean",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "partial",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": "VALIDATION_FAILED",
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 980,
+        "output_tokens": 571
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "analytical run did not complete",
+      "seconds": 11.033
+    },
+    {
+      "id": "aggregate-medium-count",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 734,
+        "output_tokens": 454
+      },
+      "model_failures": [],
+      "verified_facts": 2,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 8.722
+    },
+    {
+      "id": "aggregate-min-docket",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "semantic.schema",
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 666,
+        "output_tokens": 328
+      },
+      "model_failures": [],
+      "verified_facts": 3,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.993
+    },
+    {
+      "id": "aggregate-missing-boxes",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 671,
+        "output_tokens": 206
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "answer includes further unsupported findings",
+      "seconds": 6.307
+    },
+    {
+      "id": "aggregate-office-amounts",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 752,
+        "output_tokens": 349
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "answer includes further unsupported findings",
+      "seconds": 6.128
+    },
+    {
+      "id": "aggregate-office-boxes",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 902,
+        "output_tokens": 502
+      },
+      "model_failures": [],
+      "verified_facts": 6,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 7.558
+    },
+    {
+      "id": "aggregate-office-count",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 730,
+        "output_tokens": 343
+      },
+      "model_failures": [],
+      "verified_facts": 3,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.958
+    },
+    {
+      "id": "aggregate-office-means",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 649,
+        "output_tokens": 308
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "answer includes further unsupported findings",
+      "seconds": 6.907
+    },
+    {
+      "id": "aggregate-office-priced",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 658,
+        "output_tokens": 311
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "business answer differs from the published reference",
+      "seconds": 5.955
+    },
+    {
+      "id": "aggregate-pair-boxes",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate",
+        "semantic.schema"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 609,
+        "output_tokens": 377
+      },
+      "model_failures": [],
+      "verified_facts": 8,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.86
+    },
+    {
+      "id": "aggregate-peak-boxes",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 708,
+        "output_tokens": 323
+      },
+      "model_failures": [],
+      "verified_facts": 3,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 5.48
+    },
+    {
+      "id": "aggregate-period-box-count",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 567,
+        "output_tokens": 416
+      },
+      "model_failures": [],
+      "verified_facts": 6,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.616
+    },
+    {
+      "id": "aggregate-period-mean-box",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "semantic.schema",
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 679,
+        "output_tokens": 252
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "answer includes further unsupported findings",
+      "seconds": 5.929
+    },
+    {
+      "id": "aggregate-period-price-range",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 669,
+        "output_tokens": 323
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "answer includes further unsupported findings",
+      "seconds": 6.253
+    },
+    {
+      "id": "aggregate-positive-west",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 678,
+        "output_tokens": 389
+      },
+      "model_failures": [],
+      "verified_facts": 2,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.11
+    },
+    {
+      "id": "aggregate-priced-count",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 943,
+        "output_tokens": 423
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "business answer differs from the published reference",
+      "seconds": 7.777
+    },
+    {
+      "id": "aggregate-returns-by-period",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 976,
+        "output_tokens": 722
+      },
+      "model_failures": [],
+      "verified_facts": 2,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 8.862
+    },
+    {
+      "id": "aggregate-smallest-quantity",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "semantic.schema",
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 971,
+        "output_tokens": 495
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 8.465
+    },
+    {
+      "id": "aggregate-summer-priced",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "semantic.schema",
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 607,
+        "output_tokens": 424
+      },
+      "model_failures": [],
+      "verified_facts": 2,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 7.119
+    },
+    {
+      "id": "aggregate-two-seasons",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 1960,
+        "output_tokens": 631
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "answer includes further unsupported findings",
+      "seconds": 8.358
+    },
+    {
+      "id": "aggregate-west-average",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "semantic.schema",
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 4,
+        "input_tokens": 1884,
+        "output_tokens": 522
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "business answer differs from the published reference",
+      "seconds": 8.713
+    },
+    {
+      "id": "aggregate-west-summer",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 4,
+        "input_tokens": 2007,
+        "output_tokens": 714
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "answer includes further unsupported findings",
+      "seconds": 9.46
+    },
+    {
+      "id": "aggregate-zero-box-records",
+      "persona": "analyst",
+      "category": "aggregate",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 651,
+        "output_tokens": 286
+      },
+      "model_failures": [],
+      "verified_facts": 2,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 5.671
+    },
+    {
+      "id": "metric-autumn-exclusive",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "completed",
+      "called": [
+        "metric.evaluate",
+        "semantic.describe"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 889,
+        "output_tokens": 634
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 8.141
+    },
+    {
+      "id": "metric-east-net",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "semantic.schema",
+        "metric.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 5,
+        "input_tokens": 1921,
+        "output_tokens": 838
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 11.792
+    },
+    {
+      "id": "metric-large-by-office",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "completed",
+      "called": [
+        "metric.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 629,
+        "output_tokens": 292
+      },
+      "model_failures": [],
+      "verified_facts": 2,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 5.849
+    },
+    {
+      "id": "metric-missing-net",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "MODEL_UNAVAILABLE",
+      "plan_origin": null,
+      "completed_model_calls": 0,
+      "tokens": {},
+      "model_failures": [
+        "HARNESS_FAILED"
+      ],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 6.699
+    },
+    {
+      "id": "metric-missing-office",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "metric.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 591,
+        "output_tokens": 403
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.926
+    },
+    {
+      "id": "metric-net",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "completed",
+      "called": [
+        "metric.evaluate",
+        "semantic.describe"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 941,
+        "output_tokens": 513
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 7.641
+    },
+    {
+      "id": "metric-offices",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "metric.evaluate",
+        "semantic.describe"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 1365,
+        "output_tokens": 626
+      },
+      "model_failures": [],
+      "verified_facts": 3,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 9.148
+    },
+    {
+      "id": "metric-period-office",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "semantic.schema",
+        "metric.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 669,
+        "output_tokens": 345
+      },
+      "model_failures": [],
+      "verified_facts": 8,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.96
+    },
+    {
+      "id": "metric-periods",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "semantic.schema",
+        "metric.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 671,
+        "output_tokens": 327
+      },
+      "model_failures": [],
+      "verified_facts": 3,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.748
+    },
+    {
+      "id": "metric-positive-small",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "completed",
+      "called": [
+        "metric.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 928,
+        "output_tokens": 566
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 8.301
+    },
+    {
+      "id": "metric-refund-net",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "semantic.schema",
+        "metric.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 684,
+        "output_tokens": 390
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 9.859
+    },
+    {
+      "id": "metric-single-receipt",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "completed",
+      "called": [
+        "metric.evaluate",
+        "semantic.describe"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 562,
+        "output_tokens": 341
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 7.62
+    },
+    {
+      "id": "metric-two-offices",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "semantic.schema",
+        "metric.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 968,
+        "output_tokens": 634
+      },
+      "model_failures": [],
+      "verified_facts": 3,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 10.295
+    },
+    {
+      "id": "metric-west-by-period",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "semantic.schema",
+        "semantic.describe",
+        "metric.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 5,
+        "input_tokens": 1437,
+        "output_tokens": 1425
+      },
+      "model_failures": [],
+      "verified_facts": 3,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 15.246
+    },
+    {
+      "id": "metric-zero-net",
+      "persona": "analyst",
+      "category": "metric",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "MODEL_UNAVAILABLE",
+      "plan_origin": null,
+      "completed_model_calls": 0,
+      "tokens": {},
+      "model_failures": [
+        "HARNESS_FAILED"
+      ],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 8.329
+    },
+    {
+      "id": "register-all",
+      "persona": "analyst",
+      "category": "register",
+      "run_status": "completed",
+      "called": [
+        "semantic.schema",
+        "object.query"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 4,
+        "input_tokens": 1938,
+        "output_tokens": 636
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 11.057
+    },
+    {
+      "id": "register-fewest",
+      "persona": "analyst",
+      "category": "register",
+      "run_status": "completed",
+      "called": [
+        "semantic.schema",
+        "object.query"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 679,
+        "output_tokens": 361
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 8.046
+    },
+    {
+      "id": "register-highest",
+      "persona": "analyst",
+      "category": "register",
+      "run_status": "completed",
+      "called": [
+        "object.query",
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 957,
+        "output_tokens": 652
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 9.175
+    },
+    {
+      "id": "register-large",
+      "persona": "analyst",
+      "category": "register",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate",
+        "object.query"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 643,
+        "output_tokens": 460
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.477
+    },
+    {
+      "id": "register-net-credit",
+      "persona": "analyst",
+      "category": "register",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 679,
+        "output_tokens": 191
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "required business query missing",
+      "seconds": 5.473
+    },
+    {
+      "id": "register-no-match",
+      "persona": "analyst",
+      "category": "register",
+      "run_status": "completed",
+      "called": [
+        "object.query"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 4,
+        "input_tokens": 1974,
+        "output_tokens": 699
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 9.95
+    },
+    {
+      "id": "register-receipt-codes",
+      "persona": "analyst",
+      "category": "register",
+      "run_status": "completed",
+      "called": [
+        "object.query"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 647,
+        "output_tokens": 349
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.23
+    },
+    {
+      "id": "register-small",
+      "persona": "analyst",
+      "category": "register",
+      "run_status": "completed",
+      "called": [
+        "object.query"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 755,
+        "output_tokens": 355
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 5.655
+    },
+    {
+      "id": "register-summer-west",
+      "persona": "analyst",
+      "category": "register",
+      "run_status": "completed",
+      "called": [
+        "semantic.schema",
+        "object.query"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 601,
+        "output_tokens": 441
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 7.436
+    },
+    {
+      "id": "register-two-offices",
+      "persona": "analyst",
+      "category": "register",
+      "run_status": "completed",
+      "called": [
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 1,
+        "input_tokens": 427,
+        "output_tokens": 111
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "required business query missing",
+      "seconds": 3.548
+    },
+    {
+      "id": "register-unpriced",
+      "persona": "analyst",
+      "category": "register",
+      "run_status": "completed",
+      "called": [
+        "semantic.schema",
+        "object.aggregate",
+        "object.query"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 5,
+        "input_tokens": 2855,
+        "output_tokens": 870
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 12.407
+    },
+    {
+      "id": "register-west",
+      "persona": "analyst",
+      "category": "register",
+      "run_status": "completed",
+      "called": [
+        "semantic.schema",
+        "object.query",
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 845,
+        "output_tokens": 554
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 8.398
+    },
+    {
+      "id": "rule-autumn",
+      "persona": "analyst",
+      "category": "rule",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "rule.evaluate",
+        "object.aggregate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 4,
+        "input_tokens": 2385,
+        "output_tokens": 784
+      },
+      "model_failures": [],
+      "verified_facts": 4,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 10.817
+    },
+    {
+      "id": "rule-box-limit",
+      "persona": "analyst",
+      "category": "rule",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "rule.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 558,
+        "output_tokens": 345
+      },
+      "model_failures": [],
+      "verified_facts": 4,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.901
+    },
+    {
+      "id": "rule-complete",
+      "persona": "analyst",
+      "category": "rule",
+      "run_status": "completed",
+      "called": [
+        "rule.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 680,
+        "output_tokens": 184
+      },
+      "model_failures": [],
+      "verified_facts": 4,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 5.233
+    },
+    {
+      "id": "rule-east",
+      "persona": "analyst",
+      "category": "rule",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "semantic.schema",
+        "rule.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 904,
+        "output_tokens": 546
+      },
+      "model_failures": [],
+      "verified_facts": 4,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 8.383
+    },
+    {
+      "id": "rule-negative",
+      "persona": "analyst",
+      "category": "rule",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "semantic.schema",
+        "rule.evaluate",
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 1135,
+        "output_tokens": 782
+      },
+      "model_failures": [],
+      "verified_facts": 4,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 9.651
+    },
+    {
+      "id": "rule-no-office",
+      "persona": "analyst",
+      "category": "rule",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "semantic.schema",
+        "rule.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 1072,
+        "output_tokens": 621
+      },
+      "model_failures": [],
+      "verified_facts": 4,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 9.0
+    },
+    {
+      "id": "rule-south",
+      "persona": "analyst",
+      "category": "rule",
+      "run_status": "completed",
+      "called": [
+        "rule.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 4,
+        "input_tokens": 1708,
+        "output_tokens": 611
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "business answer differs from the published reference",
+      "seconds": 10.174
+    },
+    {
+      "id": "rule-specific",
+      "persona": "analyst",
+      "category": "rule",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "semantic.search",
+        "rule.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 4,
+        "input_tokens": 1716,
+        "output_tokens": 1101
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "business answer differs from the published reference",
+      "seconds": 11.9
+    },
+    {
+      "id": "rule-spring",
+      "persona": "analyst",
+      "category": "rule",
+      "run_status": "completed",
+      "called": [
+        "rule.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 645,
+        "output_tokens": 347
+      },
+      "model_failures": [],
+      "verified_facts": 4,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.384
+    },
+    {
+      "id": "rule-summer",
+      "persona": "analyst",
+      "category": "rule",
+      "run_status": "completed",
+      "called": [
+        "rule.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 1240,
+        "output_tokens": 261
+      },
+      "model_failures": [],
+      "verified_facts": 4,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.461
+    },
+    {
+      "id": "rule-unpriced",
+      "persona": "analyst",
+      "category": "rule",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "rule.evaluate"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 4,
+        "input_tokens": 2177,
+        "output_tokens": 691
+      },
+      "model_failures": [],
+      "verified_facts": 4,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 10.228
+    },
+    {
+      "id": "rule-west",
+      "persona": "analyst",
+      "category": "rule",
+      "run_status": "completed",
+      "called": [
+        "semantic.describe",
+        "semantic.schema"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 1068,
+        "output_tokens": 624
+      },
+      "model_failures": [],
+      "business_records_unchanged": true,
+      "passed": false,
+      "reason": "required business query missing",
+      "seconds": 10.822
+    },
+    {
+      "id": "search-code",
+      "persona": "analyst",
+      "category": "search",
+      "run_status": "completed",
+      "called": [
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 726,
+        "output_tokens": 200
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 5.446
+    },
+    {
+      "id": "search-metric",
+      "persona": "analyst",
+      "category": "search",
+      "run_status": "completed",
+      "called": [
+        "semantic.search",
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 721,
+        "output_tokens": 322
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 2,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.954
+    },
+    {
+      "id": "search-object",
+      "persona": "analyst",
+      "category": "search",
+      "run_status": "completed",
+      "called": [
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 5,
+        "input_tokens": 1177,
+        "output_tokens": 496
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 10.05
+    },
+    {
+      "id": "search-office",
+      "persona": "analyst",
+      "category": "search",
+      "run_status": "completed",
+      "called": [
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 5,
+        "input_tokens": 1287,
+        "output_tokens": 502
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 11.166
+    },
+    {
+      "id": "search-period",
+      "persona": "analyst",
+      "category": "search",
+      "run_status": "completed",
+      "called": [
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 3,
+        "input_tokens": 640,
+        "output_tokens": 244
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 6.508
+    },
+    {
+      "id": "search-rule",
+      "persona": "analyst",
+      "category": "search",
+      "run_status": "completed",
+      "called": [
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "plan_origin": "harness",
+      "completed_model_calls": 1,
+      "tokens": {
+        "model_responses": 2,
+        "input_tokens": 450,
+        "output_tokens": 180
+      },
+      "model_failures": [],
+      "verified_facts": 1,
+      "reproduced_receipts": 1,
+      "business_records_unchanged": true,
+      "passed": true,
+      "seconds": 5.392
+    }
+  ]
+}

@@ -4,8 +4,11 @@ import asyncio
 import json
 from contextlib import closing
 
+from fastapi import HTTPException
+
 from backend import agent_tasks, db, skill_harness
 from backend.agent.catalog import planning_catalog
+from backend.assistant import retrieval
 from backend.assistant.models import Plan, ToolRequest
 from backend.assistant.store import dump
 from backend.capabilities.registry import Capability
@@ -92,7 +95,12 @@ class HarnessRuntime:
                 "遇到超出授权的办理要求，请说明正确入口；用户没有同意改变办理目标时，不能改办其他业务。"
                 "从档案进入时，selected_record 给出当前获准查看的对象、规则或指标，以及对象字段。"
                 "要计算指标就运行该指标，要逐行核对就运行规则，要把对象按字段计数、求和、求极值或分组就用对象汇总。"
-                "按字段定义中的 key 填参数，使用查询回执中的结果和单位。"
+                "用户要看原行、明细、逐笔或行号时用 object.query，它同时返回总笔数和原行出处。"
+                "在规则档案中请求核对记录时执行该规则，用 where 限定经办人点名的对象、站点或期间。"
+                "分组只列经办人指定的维度，measures 每项对应所问的一个量，无须附加总笔数或校验列。"
+                "count 指定 property 时只数该字段有值的记录；sum、avg、min、max 本身忽略空值。"
+                "若需另外筛选，is_null 表示为空，is_not_null 表示有值，两者都省略 value。"
+                "照录用户给的期间、名称和原编号。按字段定义中的 key 填参数，使用查询回执中的结果和单位。"
             )
         if capsule.get("scenario_id"):
             system += (
@@ -159,12 +167,21 @@ async def plan(
     if content.get("request"):
         return Plan(steps=[ToolRequest.model_validate(content["request"])]), "manual", None
     cfg = skill_harness._configuration()
+    local_search = assistant == "analyst" and any(tool.id == "semantic.search" for tool in tools)
     if not cfg["api_key"]:
         if person.tenant_id in demo_space.MIRRORS and demo_space.enabled():
             return await MockRuntime().plan(person, assistant, content, capsule, history, tools, profile)
+        if local_search:
+            return retrieval.plan(content["text"]), "retrieval", None
         return (
             Plan(reply="本机构尚未配置模型。可以选择下方业务操作，填写所需信息后继续；已有会话和回执可随时查阅。"),
             "manual",
             None,
         )
-    return await HarnessRuntime().plan(person, assistant, content, capsule, history, tools, profile)
+    try:
+        return await HarnessRuntime().plan(person, assistant, content, capsule, history, tools, profile)
+    except HTTPException as error:
+        transient = {"HARNESS_PROVIDER_UNAVAILABLE", "HARNESS_TIMEOUT", "HARNESS_PROVIDER_RATE_LIMIT"}
+        if local_search and isinstance(error.detail, dict) and error.detail.get("code") in transient:
+            return retrieval.plan(content["text"], interrupted=True), "retrieval", None
+        raise

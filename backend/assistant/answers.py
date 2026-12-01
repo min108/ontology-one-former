@@ -11,6 +11,7 @@ def for_run(receipts: list[dict]) -> dict:
     limited = []
     basis = []
     locations = []
+    excerpts = []
     for r in available:
         summary = r.get("summary", {})
         first_fact = len(facts)
@@ -27,6 +28,7 @@ def for_run(receipts: list[dict]) -> dict:
         for position in summary.get("row_locations", []):
             outcome = analysis.OUTCOMES.get(position.get("outcome"))
             locations.append({**position, "outcome": outcome, "receipt_id": r["id"]})
+        excerpts.extend({**excerpt, "receipt_id": r["id"]} for excerpt in summary.get("excerpts", []))
         counts = summary.get("counts")
         aggregate = summary.get("aggregation")
         if isinstance(aggregate, dict):
@@ -62,6 +64,8 @@ def for_run(receipts: list[dict]) -> dict:
     limited.append("仅覆盖当前工作区及本人获准使用的来源，其他机构和未发布内容不计入。")
     if not basis:
         conclusion = "本次没有可核验的查询依据，暂不能给出业务结论。"
+    elif all(r["capability"] == "semantic.search" and r["summary"].get("total") == 0 for r in available):
+        conclusion = "已检索本人可见的已发布内容，暂未找到足够依据。可以用制度名或原话重新查找。"
     elif any(x["label"] == "不符" for x in facts):
         conclusion = (
             "本次规则核对中，"
@@ -78,6 +82,7 @@ def for_run(receipts: list[dict]) -> dict:
         "facts": facts[:20],
         "sources": basis,
         "row_locations": locations[:20],
+        "excerpts": excerpts[:8],
         "limitations": list(dict.fromkeys(limited)),
         "next": ["analysis" if basis else "search", "feedback", "save_question"],
     }

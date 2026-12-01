@@ -1,0 +1,21 @@
+{
+  "provider": "synthetic_messages_real_sdk",
+  "material": "regulation-plain.txt",
+  "status": "passed",
+  "channel": "browser_ui",
+  "selection": "R9 governed demo assistant",
+  "repetitions": 1,
+  "consecutive": true,
+  "source_commit": "b4334e29542ca073b5d81ab0af02a0d90af49f15",
+  "model_name": "synthetic-r2",
+  "base_url": "http://127.0.0.1:39313",
+  "services_stopped": true,
+  "databases_removed": true,
+  "model_requests": 0,
+  "fixture_accounts": [
+    "admin",
+    "modeler",
+    "reviewer",
+    "superadmin"
+  ]
+}

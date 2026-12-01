@@ -67,8 +67,11 @@ def compile_conditions(conditions: list[Condition], properties: dict) -> list[tu
             raise ApiError("VALIDATION_FAILED", "筛选条件引用了未绑定的属性。")
         value = condition.value
         kind = properties[key].get("datatype", "string")
-        if op == "is_null":
-            result.append((key, op, None))
+        if op in {"is_null", "is_not_null"}:
+            # Explicit boolean false negates the unary test. Zero, a blank cell
+            # and a missing property must remain distinct throughout a scan.
+            expected_null = op == "is_null"
+            result.append((key, "is_null", not expected_null if value is False else expected_null))
             continue
         values = value if op == "in" else [value]
         if not isinstance(values, list) or not 1 <= len(values) <= 50:
@@ -84,7 +87,7 @@ def matches(values: dict, conditions: list[tuple]) -> bool:
     for key, op, wanted in conditions:
         value = values.get(key)
         if op == "is_null":
-            if value is not None:
+            if (value is None) != wanted:
                 return False
         elif (
             value is None

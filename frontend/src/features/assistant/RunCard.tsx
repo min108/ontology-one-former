@@ -85,7 +85,13 @@ export function RunCard({
                       return (
                         <li key={i}>
                           {typeof row.id === 'string' && typeof row.title === 'string' ? (
-                            <Link to={routeFor('element', row.id)}>{row.title}</Link>
+                            typeof row.href === 'string' ? (
+                              <Link to={row.href}>{row.title}</Link>
+                            ) : r.capability === 'semantic.search' ? (
+                              row.title
+                            ) : (
+                              <Link to={routeFor('element', row.id)}>{row.title}</Link>
+                            )
                           ) : (
                             Object.entries(row)
                               .map(([k, v]) => nameOf(k) + ' ' + scalar(v as Value))
@@ -104,9 +110,9 @@ export function RunCard({
                   </small>
                   <ul>
                     {r.sources?.map((s) => (
-                      <li key={s.kind + s.id}>
+                      <li key={s.kind + s.id + (s.chunk_id || '')}>
                         {s.kind === 'entity' ? (
-                          <Link to={routeFor('element', s.id)}>{s.title || c.r9_basis_query}</Link>
+                          <Link to={s.href || routeFor('element', s.id)}>{s.title || c.r9_basis_query}</Link>
                         ) : (
                           s.id
                         )}{' '}

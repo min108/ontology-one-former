@@ -17,7 +17,9 @@ class ObjectType(StrictModel):
 
 class Condition(StrictModel):
     property: Property
-    op: Literal["eq", "ne", "gt", "gte", "lt", "lte", "in", "is_null", "contains"] = "eq"
+    op: Literal["eq", "ne", "gt", "gte", "lt", "lte", "in", "is_null", "is_not_null", "contains"] = Field(
+        default="eq", description="is_null 只取空值，is_not_null 只取有值的记录，两者均可省略 value。"
+    )
     value: Scalar | Annotated[list[Scalar], Field(min_length=1, max_length=50)] = None
 
 
@@ -52,6 +54,8 @@ class ObjectQuery(ObjectScope):
 
 
 class Measure(StrictModel):
+    """每项对应用户请求的一个量。count 不指定属性时数全部记录，指定属性时只数有值的记录。"""
+
     alias: Property = Field(alias="as")
     agg: Literal["count", "sum", "avg", "min", "max"]
     property: Property | None = None

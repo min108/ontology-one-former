@@ -70,6 +70,16 @@ export function Answer({ run, cid }: { run: Run; cid: string }) {
         </ul>
       )}
       <h3>{c.r9_basis}</h3>
+      {answer.excerpts?.map((excerpt) => (
+        <figure key={excerpt.receipt_id + excerpt.href}>
+          <blockquote>{excerpt.text}</blockquote>
+          <figcaption>
+            <Link to={excerpt.href}>
+              {excerpt.title} · {excerpt.locator} · {c.r3_main_view_original}
+            </Link>
+          </figcaption>
+        </figure>
+      ))}
       <ul>
         {answer.sources.map((ref) => (
           <li key={ref.receipt_id}>
@@ -77,7 +87,7 @@ export function Answer({ run, cid }: { run: Run; cid: string }) {
             {ref.sources
               ?.filter((r) => r.kind === 'entity')
               .map((r) => (
-                <Link key={r.id} to={'/ontology/elements/' + encodeURIComponent(r.id)}>
+                <Link key={r.id} to={r.href || '/ontology/elements/' + encodeURIComponent(r.id)}>
                   {r.title || c.r9_basis_query} · {c.r2_report_version} {r.version}
                 </Link>
               ))}

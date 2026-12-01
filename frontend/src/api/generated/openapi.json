@@ -3057,6 +3057,7 @@
         "properties": {
           "op": {
             "default": "eq",
+            "description": "is_null 只取空值，is_not_null 只取有值的记录，两者均可省略 value。",
             "enum": [
               "eq",
               "ne",
@@ -3066,6 +3067,7 @@
               "lte",
               "in",
               "is_null",
+              "is_not_null",
               "contains"
             ],
             "title": "Op",
@@ -16987,6 +16989,7 @@
       },
       "backend__capabilities__object_models__Measure": {
         "additionalProperties": false,
+        "description": "每项对应用户请求的一个量。count 不指定属性时数全部记录，指定属性时只数有值的记录。",
         "properties": {
           "agg": {
             "enum": [
