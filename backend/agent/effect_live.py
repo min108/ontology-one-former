@@ -306,13 +306,18 @@ def product_answer(world: World, pack: Path, question: dict) -> tuple[dict, dict
         details.update(model_calls=details.get("completed_model_calls", 0), tool_calls=details["called"])
         return answer, mapped, details
     finally:
-        detail = receipt(actor.get("/api/v2/agent/conversations/" + cid))["data"]
-        for run in detail["runs"]:
-            if run["status"] in {"queued", "running", "waiting_user"}:
-                receipt(actor.post("/api/v2/agent/cancel", json={"conversation_id": cid, "run_id": run["id"]}))
-        receipt(actor.post("/api/v2/agent/conversations/" + cid + "/archive", json={}))
-        receipt(actor.post("/api/v2/agent/conversations/" + cid + "/erase", json={"confirm": True}))
-        require(actor.get("/api/v2/agent/conversations/" + cid).status_code == 404, "evaluation chat still readable")
+        close_evaluation_chat(world, actor, cid)
+
+
+def close_evaluation_chat(world: World, actor: TestClient, cid: str) -> None:
+    receipt = world.site.fixture.receipt
+    detail = receipt(actor.get("/api/v2/agent/conversations/" + cid))["data"]
+    for run in detail["runs"]:
+        if run["status"] in {"queued", "running", "waiting_user"}:
+            receipt(actor.post("/api/v2/agent/cancel", json={"conversation_id": cid, "run_id": run["id"]}))
+    receipt(actor.post("/api/v2/agent/conversations/" + cid + "/archive", json={}))
+    receipt(actor.post("/api/v2/agent/conversations/" + cid + "/erase", json={"confirm": True}))
+    require(actor.get("/api/v2/agent/conversations/" + cid).status_code == 404, "evaluation chat still readable")
 
 
 def error_code(error: Exception) -> str:
