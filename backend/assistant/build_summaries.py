@@ -12,18 +12,23 @@ from backend.domains.source_claims import unsupported_obligations
 from backend.security import visibility
 from backend.security.context import Principal
 
-_SOURCE = re.compile(
-    r"(?:签入说明|原办理说明|办理说明|原话|原文|原说明|原始说明|已核实全文|本人补充|经办人补录)"
-    r"(?:如下|为|是)?[\s：:]*[“「『\"]([^”」』\"]+)[”」』\"]"
+_LABEL = r"(?:签入说明|原办理说明|办理说明|原话|原文|原说明|原始说明|已核实全文|本人补充|经办人补录)"
+_SOURCE = re.compile(rf"(?:{_LABEL}(?:如下|为|是)?[\s：:]*|(?:根据|依据|按)\s*)[“「『\"]([^”」』\"]+)[”」』\"]")
+_PLAIN = re.compile(rf"{_LABEL}[ \t]*(?:如下|为|是)?[ \t]*[：:]\s*(.+)", re.S)
+_NEXT_REQUEST = re.compile(
+    r"(?:\n+|(?<=[。！？]))[ \t]*(?=(?:请|帮我|现在请|只需|只要)[^\n。！？]{0,48}(?:摘要|对象说明|正文|草稿|发起确认))"
 )
-_PLAIN = re.compile(r"(?:签入说明|原办理说明|原话|原文|已核实全文)[ \t]*(?:如下|为|是)?[：:][ \t]*([^\n]+)")
-_DRAFT = ("整理", "起草", "拟", "归纳", "概括", "改写", "写一", "写成", "撰写", "候选")
+_DIRECT_VALUE = re.compile(
+    r"(?:摘要|对象说明|对象简介)(?:字段|内容)?\s*(?:改成|改为|修改为|替换为|更新为|填写为|写为|设为)\s*\S|"
+    r"(?:修改|更新|填写|保存)(?:这个|当前|该)?对象的?(?:摘要|说明|简介)\s*(?:为|成|[：:])\s*\S"
+)
+_DRAFT = ("整理", "起草", "拟", "归纳", "概括", "改写", "写一", "写成", "撰写", "候选", "修改", "更新", "改成", "改为")
 
 
 def original_words(question: str) -> list[str]:
     spans = [s.strip() for s in _SOURCE.findall(question) if s.strip()]
     if not spans and (plain := _PLAIN.search(question)):
-        words = re.split(r"(?<=[。！？])\s*(?:请|帮我|现在|只需|只要)", plain[1], maxsplit=1)[0].strip()
+        words = _NEXT_REQUEST.split(plain[1], maxsplit=1)[0].strip()
         if words:
             spans.append(words)
     return list(dict.fromkeys(spans))
@@ -32,7 +37,13 @@ def original_words(question: str) -> list[str]:
 def sources(question: str, entity_id: str | None, history: list[dict]) -> list[str] | None:
     if not any(w in question for w in ("摘要", "对象说明", "对象简介")) or not any(w in question for w in _DRAFT):
         return None
-    if any(w in question for w in ("原样保存", "照录", "逐字保存", "按原样采用", "我手工填写")):
+    words = original_words(question)
+    request = question
+    for passage in words:
+        request = request.replace(passage, "")
+    if _DIRECT_VALUE.search(request) or any(
+        w in request for w in ("原样保存", "照录", "逐字保存", "按原样采用", "我手工填写")
+    ):
         return None
     if "对象" not in question:
         if not entity_id:
@@ -40,7 +51,6 @@ def sources(question: str, entity_id: str | None, history: list[dict]) -> list[s
         with closing(db.connect()) as conn:
             if visibility.visible_entity(conn, entity_id)["kind"] != "object_type":
                 return None
-    words = original_words(question)
     if not words and any(w in question for w in ("上条", "上述", "上面的", "前述", "刚才", "继续")):
         previous = next((m["text"] for m in reversed(history) if m["role"] == "user"), "")
         if len(previous) < 600:
