@@ -393,36 +393,85 @@ def docx(spec: dict) -> bytes:
     else:
         verify(spec)
     document = official_document()
+    modern = current and spec.get("_office_layout") == 2
+    evidence = []
+    appendices = []
+    figure_number = table_number = 0
 
     def paragraph(text: str, title: bool = False) -> Paragraph:
         return word_paragraph(document, text, title)
 
+    def caption(text: str, *, keep_next: bool = False) -> None:
+        p = paragraph(text)
+        p.style = document.styles["Caption"]
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.first_line_indent = Pt(0)
+        p.paragraph_format.keep_with_next = keep_next
+        for run in p.runs:
+            _font(run, {"font": "黑体", "size_pt": 12})
+            run.italic = False
+
+    def write_table(columns: list, rows: list) -> None:
+        table = document.add_table(rows=0, cols=len(columns))
+        table.style = "Table Grid"
+        for index, row in enumerate([columns, *rows]):
+            word_row = table.add_row()
+            if modern and index == 0:
+                word_row._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
+            for cell, value in zip(word_row.cells, row, strict=True):
+                cell.text = editions.text(value) if current else xml_text(value)
+                p = cell.paragraphs[0]
+                p.paragraph_format.line_spacing = 1
+                if modern and index == 0:
+                    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                for run in p.runs:
+                    _font(run, {"font": "黑体", "size_pt": 12} if modern and index == 0 else LAYOUT["table"])
+
     paragraph(spec["title"], title=True)
     paragraph(spec["source_label"])
     for block in spec["blocks"]:
-        if current and block.get("title"):
+        if modern and block["type"] == "evidence_list":
+            evidence.append(block)
+            continue
+        if current and block.get("title") and not (modern and block["type"] in editions.TABLES):
             heading = paragraph(block["title"])
             heading.style = document.styles["Heading 1"]
             for run in heading.runs:
                 _font(run, {"font": "黑体", "size_pt": 16})
-        if current and block["type"] == "chart":
+        if modern and block["type"] == "chart":
+            figure_number += 1
+            png, description, legend = editions.labelled_chart(block["rows"])
+            image = document.add_paragraph()
+            image.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            image.paragraph_format.line_spacing = 1
+            image.paragraph_format.keep_with_next = True
+            shape = image.add_run().add_picture(io.BytesIO(png), width=Cm(14))
+            shape._inline.docPr.set("descr", xml_text(description))
+            title = block.get("title") or "分类数量分布"
+            caption(f"图 {figure_number} {title}" + ("（图示前 18 类）" if len(block["rows"]) > 18 else ""))
+            if legend:
+                paragraph("图中类别　" + "，".join(legend))
+        elif current and block["type"] == "chart":
             document.add_picture(io.BytesIO(editions.png_chart(block["rows"])), width=Cm(14))
         if block["type"] == "paragraph" or (current and block["type"] not in editions.TABLES):
             if block.get("text"):
                 paragraph(block["text"])
         else:
-            table = document.add_table(rows=0, cols=len(block["columns"]))
-            table.style = "Table Grid"
-            for row in [block["columns"], *(block["rows"][:50] if current else block["rows"])]:
-                cells = table.add_row().cells
-                for cell, text in zip(cells, row, strict=True):
-                    cell.text = (
-                        editions.text(text) if current else xml_text(text)
-                    )  # Literal text: never a Word field or formula.
-                    p = cell.paragraphs[0]
-                    p.paragraph_format.line_spacing = 1
-                    for run in p.runs:
-                        _font(run, LAYOUT["table"])
+            columns = editions.display_columns(spec, block)
+            rows = block["rows"]
+            if modern:
+                table_number += 1
+                title = block.get("title") or "查询明细"
+                caption(f"表 {table_number} {title}", keep_next=True)
+                if len(rows) > 50:
+                    note = f"本版收录 {len(rows)} 条，Word 正文展示前 50 条。"
+                    if "xlsx" in spec.get("formats", spec["meta"]["formats"]):
+                        note += f"同版 Excel 数据附表收录全部 {len(rows)} 条。"
+                    else:
+                        note += "其余记录列于文末附表。"
+                        appendices.append((title, columns, rows[50:]))
+                    paragraph(note).paragraph_format.keep_with_next = True
+            write_table(columns, rows[:50] if current else rows)
         p = paragraph("")
         for key in block["citations"]:
             link = OxmlElement("w:hyperlink")
@@ -433,7 +482,14 @@ def docx(spec: dict) -> bytes:
             run.append(text)
             link.append(run)
             p._p.append(link)
-    paragraph("依据清单")
+    heading = paragraph((evidence[0].get("title") if evidence else "") or "依据清单")
+    if modern:
+        heading.style = document.styles["Heading 1"]
+        for run in heading.runs:
+            _font(run, {"font": "黑体", "size_pt": 16})
+        for block in evidence:
+            if block.get("text"):
+                paragraph(block["text"])
     for index, (key, source) in enumerate(spec["citations"].items(), 1):
         p = paragraph(f"[{key}]{source['title']} · 第 {source['version']} 版")
         start, end = OxmlElement("w:bookmarkStart"), OxmlElement("w:bookmarkEnd")
@@ -444,4 +500,8 @@ def docx(spec: dict) -> bytes:
         p._p.append(end)
         paragraph(source["quote"])
         paragraph(source["locator"] + " · " + source["path"])
+    for number, (title, columns, rows) in enumerate(appendices, 1):
+        document.add_page_break()
+        caption(f"附表 {number} {title}（续）", keep_next=True)
+        write_table(columns, rows)
     return word_bytes(document)
