@@ -1,0 +1,108 @@
+{
+  "date_utc": "2026-12-01",
+  "task": "U09 签入应用人员在向导内完成前三步",
+  "baseline_product_commit": "e8281aa4ec93ebb098ba17eac29863d0b8c1c367",
+  "baseline_test_only_commit": "bd612da8dc147c189c0bf9d523f62d4a92c2bf0c",
+  "baseline_observation": "在原产品上，真实界面完成起点、终点、范围和目标的答复。第五问显示‘开始办理后，经办人先做哪一步？’，仅有保存原话，登记步骤的操作缺失。",
+  "product_commit": "47595b25ebda92164ce9bcf13ad2f514f485df34",
+  "tested_commit": "e8a68856c05da5b9a8ade9d77d3d9cd68364f045",
+  "channel": "browser_ui",
+  "browser_spec": "e2e/r12-reader-intake.spec.mjs",
+  "guide_walk": "e2e/r12-guide-steps.mjs",
+  "status": "passed",
+  "environment": "系统 Chromium、已构建的前端、签入会话、API 与后台作业、一次性 MySQL",
+  "normal": {
+    "workspace": "中信装备演示区 demo-eqp",
+    "role": "已签入的应用人员，所建场景负责人，全局建设权限为假",
+    "time_window": "从在工作台填写一句话之前开始，到浏览器显示第 4 步为止。普通用户的全部业务填写由 Playwright 操作页面。账号建立、练习区加载、登录以及后续刷新核对另计。",
+    "elapsed_seconds": 8.095,
+    "previous_product_run_seconds": 8.758,
+    "whole_test_seconds_including_setup": 32.3,
+    "confirmed_writes_in_api_audit": {
+      "scenario.advance": 3,
+      "scenario.guide_record": 4,
+      "scenario.panorama_update": 4,
+      "scenario.problem_save": 1,
+      "scenario.propose": 1,
+      "scenario.usage_save": 1
+    },
+    "confirmed_writes_total": 14,
+    "persisted_after_reload": {
+      "step": 4,
+      "lifecycle": "building",
+      "named_steps_and_actors": [
+        [
+          "登记到期通知",
+          "合同经办人"
+        ],
+        [
+          "核对到账凭证",
+          "财务经办人"
+        ],
+        [
+          "归档签收回执",
+          "档案经办人"
+        ]
+      ],
+      "confirmed_flags": [
+        false,
+        false,
+        false
+      ],
+      "problem": "经办人要反复核对到账凭证。",
+      "linked_step": "核对到账凭证",
+      "priority_selected": 2,
+      "usage": "哪些到期保证金还缺到账凭证？",
+      "usage_type_selected": "check",
+      "acceptance_entered": "列明合同、到期日及可复核的到账回执。",
+      "decision_left_to_a_person": "是否通知财务催办由负责人决定。"
+    }
+  },
+  "contributor": {
+    "whole_test_seconds_including_setup": 12.6,
+    "test_setup": "通过签入负责人的业务接口准备已有场景和补充人成员关系。随后由补充人通过真实页面操作。",
+    "observed": "补充人可以留下本人的署名原话。刷新问卷后仍是同一题，存储的步骤数为零。向导没有登记办理步骤的操作。"
+  },
+  "mysql": {
+    "modules": [
+      "tests.r12.test_guide_registration",
+      "tests.r6.test_scenario_flow",
+      "tests.r8.test_guided_flow.GuidedConstruction.test_consultation_is_signed_and_scenario_assistant_cannot_switch_target"
+    ],
+    "passed": 6,
+    "checks": [
+      "补充人与非成员对办理步骤、问题和用法的正式写入均收到 HTTP 403。",
+      "使用过时场景版本、已填经办方及冲突步骤标识时，档案不会多写一条。",
+      "原有步骤的原件版本、经办方、既有确认和原连接保留。新增步骤由经办人显式登记，确认标志保持为假。",
+      "缺失实际条件或负责人确认时，原来的步骤推进门禁继续执行。"
+    ]
+  },
+  "frontend_regression": {
+    "passed": 37,
+    "files": 3,
+    "production_build": "passed"
+  },
+  "public_guide": {
+    "suite": "scenario_guide",
+    "runtime": "mock",
+    "case_set": "public",
+    "source_commit": "b6b8997bdf75f82722921a09772422420a171250",
+    "passed": 41,
+    "total": 41
+  },
+  "wider_mysql_suite": {
+    "passed": 11,
+    "total": 12,
+    "case": "tests.r8.test_guided_flow.GuidedConstruction.test_isolated_explanation_and_repair",
+    "observation": "独立技能执行器返回 RESOURCE_LIMIT，测试预期 ASSERTION_FAILED；相同用例在原始 e8281aa 的新解包副本中单跑也得到 RESOURCE_LIMIT。"
+  },
+  "model_requests_in_browser": 0,
+  "services_stopped": true,
+  "databases_removed": true,
+  "measurement_scope": "自动化计时记录固定题面的页面办理速度。真实新手的理解时间、临场回答与通过不同备选输入完成任务的成绩另行走查。",
+  "screenshots_sha256": {
+    "guide-register-usage.png": "7b01f21386d95e6e35f8e2719c76bd3b9c576ae94eed9820ad35050d203f97f9",
+    "guide-three-steps.png": "ecf818020c5da913991becc206eec43c9e3880490438e2e30a1cbdb3c4eadbdf",
+    "guide-contributor-original.png": "278dfd8039448de5302f1d8084968915475be3e5648d5047f155d20ef286bce6"
+  }
+}
