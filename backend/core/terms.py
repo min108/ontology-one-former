@@ -2113,8 +2113,8 @@ TERMS = json.loads(
     '","progress":"查看材料进展","sceneLimit":"请将场景命题写在 500'
     ' 字以内。","saveGuideStep":"登记办理步骤","saveGuideActor"'
     ':"登记经办方","guideMaterial":"按名称选择依据（可选）","guideAct'
-    'orHint":"现在可以填经办方，也可以下一问再填。","guideStepLimit":"办'
-    '理步骤名称可写 1 至 100 字。","guideActorLimit":"经办方可写 1 至'
-    ' 160 字。","guideAnswerLimit":"本题答复可写 1 至 500 字。"}'
-    "}"
+    'orHint":"现在可以填经办方，也可以下一问再填。","guideStepCount":"已'
+    '登记 {count} 个办理步骤","guideStepLimit":"办理步骤名称可写 1 至'
+    ' 100 字。","guideActorLimit":"经办方可写 1 至 160 字。","g'
+    'uideAnswerLimit":"本题答复可写 1 至 500 字。"}}'
 )

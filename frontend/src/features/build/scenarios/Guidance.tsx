@@ -315,6 +315,20 @@ export function Guide({
                 .replace('{name}', stepNames[query.data.step - 1])}
             </p>
             <h3>{query.data.question}</h3>
+            {query.data.step === 1 && scene.steps.length > 0 && (
+              <details>
+                <summary>
+                  {terms.readerIntake.guideStepCount.replace('{count}', String(scene.steps.length))}
+                </summary>
+                <ol>
+                  {scene.steps.map((step) => (
+                    <li key={step.key}>
+                      {[step.name, ...(step.actors || []).flatMap((a) => a.note || [])].join(' · ')}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
           </>
         ) : (
           <ResourceState error={query.error?.message} reload={() => void query.refetch()} />
@@ -323,7 +337,12 @@ export function Guide({
           <div className={s.stack}>
             <label>
               {c.r8_narrative}
-              <Input.TextArea maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} />
+              <Input.TextArea
+                disabled={busy}
+                maxLength={4000}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+              />
             </label>
             <GuideMaterial scene={scene} value={material} onChange={setMaterial} />
             {query.data && (

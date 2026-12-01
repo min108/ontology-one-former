@@ -55,7 +55,12 @@ export async function completeGuide(page, sceneId, startedAt) {
     ["归档签收回执", "档案经办人"],
   ];
   for (const [i, [name, actor]] of steps.entries()) {
-    if (i) await visibleQuestion("按已记录的顺序，接下来还有哪一步？");
+    if (i) {
+      await expect(
+        guide.getByText("已登记 " + i + " 个办理步骤", { exact: true }),
+      ).toBeVisible();
+      await visibleQuestion("按已记录的顺序，接下来还有哪一步？");
+    }
     await field.fill(name);
     await expect(button(guide, "登记办理步骤")).toBeVisible();
     if (i) await guide.getByLabel(c.r6_actor, { exact: true }).fill(actor);

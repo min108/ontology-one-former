@@ -65,6 +65,7 @@ export function GuideAnswer({ question, scene, text, material, busy, act, onSave
             {c.r6_actor}
             <Input
               aria-label={c.r6_actor}
+              disabled={busy}
               value={actor}
               maxLength={160}
               placeholder={words.guideActorHint}
@@ -108,6 +109,7 @@ export function GuideAnswer({ question, scene, text, material, busy, act, onSave
           <Select
             mode="multiple"
             aria-label={c.r6_select_step}
+            disabled={busy}
             value={keys}
             onChange={setKeys}
             options={scene.steps.map((v) => ({ value: v.key, label: v.name }))}
@@ -115,7 +117,14 @@ export function GuideAnswer({ question, scene, text, material, busy, act, onSave
         </label>
         <label>
           {c.r6_priority}
-          <InputNumber aria-label={c.r6_priority} min={1} max={10} value={priority} onChange={setPriority} />
+          <InputNumber
+            disabled={busy}
+            aria-label={c.r6_priority}
+            min={1}
+            max={10}
+            value={priority}
+            onChange={setPriority}
+          />
         </label>
         {q.length > 500 && <Alert type="info" title={words.guideAnswerLimit} />}
         <div className={s.actions}>
@@ -138,6 +147,7 @@ export function GuideAnswer({ question, scene, text, material, busy, act, onSave
           <Select
             mode="multiple"
             aria-label={c.r6_select_problem}
+            disabled={busy}
             value={problems}
             onChange={setProblems}
             options={scene.problems
@@ -149,6 +159,7 @@ export function GuideAnswer({ question, scene, text, material, busy, act, onSave
           <span>{c.r6_usage_type}</span>
           <Radio.Group
             aria-label={c.r6_usage_type}
+            disabled={busy}
             value={kind}
             onChange={(e) => setKind(e.target.value)}
             options={['basis', 'check', 'compute', 'advise'].map((v) => ({ value: v, label: labels[v] }))}
@@ -156,11 +167,16 @@ export function GuideAnswer({ question, scene, text, material, busy, act, onSave
         </div>
         <label>
           {c.r6_standard}
-          <Input maxLength={500} value={acceptance} onChange={(e) => setAcceptance(e.target.value)} />
+          <Input
+            disabled={busy}
+            maxLength={500}
+            value={acceptance}
+            onChange={(e) => setAcceptance(e.target.value)}
+          />
         </label>
         <label>
           {c.r6_decision}
-          <Input maxLength={500} value={human} onChange={(e) => setHuman(e.target.value)} />
+          <Input disabled={busy} maxLength={500} value={human} onChange={(e) => setHuman(e.target.value)} />
         </label>
         {q.length > 500 && <Alert type="info" title={words.guideAnswerLimit} />}
         <div className={s.actions}>
