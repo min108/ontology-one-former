@@ -14,6 +14,7 @@ from backend.capabilities.elements import ElementGet, get_element
 from backend.capabilities.gate_models import GateResult, GateWaivers
 from backend.capabilities.read import read_capability
 from backend.capabilities.registry import capability
+from backend.capabilities.scenario_models import ScenarioVersion
 from backend.core.errors import ApiError, StrictModel
 from backend.kernel import gates
 from backend.kernel.kinds import requires_quality_gates
@@ -28,6 +29,7 @@ class ElementMetadata(StrictModel):
 
 
 class ElementCreate(StrictModel):
+    scenario: ScenarioVersion | None = None
     kind: str = Field(min_length=1, max_length=64)
     title: str = Field(min_length=1, max_length=250)
     summary: str = Field(default="", max_length=16000)
@@ -177,7 +179,10 @@ def mutation(
 
 @mutation("element.create_draft", "创建要素草稿", ElementCreate)
 def create_draft(ctx: CapabilityContext, body: ElementCreate) -> ElementDetailResult:
-    result = core._create_entity(body.model_dump(exclude_none=True))
+    result = core._create_entity(
+        body.model_dump(exclude_none=True, exclude={"scenario"}),
+        scene=(ctx.principal, body.scenario) if body.scenario else None,
+    )
     return get_element(ctx, ElementGet(entity_id=result["id"]))
 
 

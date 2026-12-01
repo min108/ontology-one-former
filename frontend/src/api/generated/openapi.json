@@ -4154,6 +4154,16 @@
             "title": "Payload",
             "type": "object"
           },
+          "scenario": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioVersion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "summary": {
             "default": "",
             "maxLength": 16000,

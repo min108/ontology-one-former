@@ -50,16 +50,20 @@ def write(
 ) -> tuple[db.Connection, dict]:
     TenantTarget.require_local(ctx.principal, None)
     conn = ctx.require_transaction()
-    record, scope = scoped(conn, ctx.principal, body.scenario_id, lock=True)
+    return conn, writable_record(conn, ctx.principal, body, permission)
+
+
+def writable_record(conn: db.Connection, principal: Principal, body: ScenarioVersion, permission: str) -> dict:
+    record, scope = scoped(conn, principal, body.scenario_id, lock=True)
     if permission and (
         not scope.membership
-        or permission not in permissions_for(ctx.principal, scope)
+        or permission not in permissions_for(principal, scope)
         or (permission == "scenario.manage" and scope.membership != "owner")
     ):
         raise ApiError("PERMISSION_DENIED")
     if record["state_version"] != body.version:
         raise ApiError("VERSION_CONFLICT", "场景档案已更新，请重新打开这一步。")
-    return conn, record
+    return record
 
 
 def touch(conn: db.Connection, record: dict) -> dict:

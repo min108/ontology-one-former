@@ -62,20 +62,15 @@ test('R11 seven chapters use the signed world, report and source-level statistic
     }
     await verifyComparison(page);
     await capture('effect-comparison');
-    const book = await context.newPage();
-    try {
-      await book.goto('/govern/value');
-      await expect(book.getByRole('heading',{name:c.r11_heading_7})).toBeVisible();
-      await verifyComparison(book);
-      await book.screenshot({path:resolve(evidence,'r12-value-ledger.png'), animations:'disabled'});
-    } finally {
-      await book.close();
-    }
     await button(page,c.r11_heading_4).click();
     await button(page,c.r11_report_link).click();
     await expect(page.getByText('【演示】保证金核查报告',{exact:true}).first()).toBeVisible();
     const formal = await login(browser, 'superadmin');
     try {
+      await formal.page.goto('/govern/value');
+      await expect(formal.page.getByRole('heading',{name:c.r11_heading_7})).toBeVisible();
+      await verifyComparison(formal.page);
+      await formal.page.screenshot({path:resolve(evidence,'r12-value-ledger.png'), animations:'disabled'});
       await formal.page.goto('/admin/demo');
       await manage(c.r11_world_clear, formal.page);
       await expect(button(formal.page, c.r11_world_restore)).toBeVisible();

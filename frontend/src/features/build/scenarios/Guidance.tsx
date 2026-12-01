@@ -1,3 +1,4 @@
+import { ManualAssetCreate } from '../../ontology/ManualAssetCreate';
 import { AutoComplete, Button, Input, Select } from 'antd';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -488,6 +489,9 @@ function Gap({ item, scene, act }: { item: Requirement; scene: Dossier; act: Act
             >
               {c.r8_save_gap}
             </Button>
+            {['missing', 'drafting', 'verify'].includes(item.status) && (
+              <ManualAssetCreate kind={item.kind} scenario={{ scenario_id: scene.id, version: scene.state_version }} />
+            )}
             <Link
               to={
                 plan === 'ask'

@@ -203,7 +203,7 @@ async def create(request: Request):
     return await asyncio.to_thread(_create_entity, body)
 
 
-def _create_entity(b):
+def _create_entity(b, *, scene=None):
     b = {**b, "kind": canonical_kind(b.get("kind", "knowledge"))}
     title = str(b.get("title", "")).strip()
     if not title:
@@ -235,8 +235,19 @@ def _create_entity(b):
         from ...skills import guard_generic_entity
         from ...kernel import elements as element_kernel
 
+        from ...domains import scenarios
+
         guard_generic_entity(c, body=b)
-        created = element_kernel.create_draft(c, b)
+        record = None
+        if scene:
+            principal, target = scene
+            record = scenarios.writable_record(c, principal, target, "scenario.build")
+            if not governed or record["lifecycle"] not in {"building", "proposed"}:
+                raise HTTPException(409, "请在建设中的场景起草业务要素。")
+        created = element_kernel.create_draft(c, b, module_id=record["module_id"] if record else None)
+        if record:
+            scenarios.attach(c, principal, record, created["id"])
+            scenarios.touch(c, record)
         eid = created["id"]
         linked = False
         for parent_key in ("project_id", "case_id", "related_asset_id"):

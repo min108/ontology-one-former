@@ -10,7 +10,11 @@ import styles from '../build/Build.module.css';
 const copy = terms.labels;
 const newKinds = ['term', 'object_type', 'link_type', 'metric', 'process', 'position', 'party'] as const;
 const manualKinds = ['data', 'rule', 'knowledge', 'skill', ...newKinds] as const;
-export function ManualAssetCreate({ kind, catalog = false }: { kind: string; catalog?: boolean }) {
+export function ManualAssetCreate({ kind, catalog = false, scenario }: {
+  kind: string;
+  catalog?: boolean;
+  scenario?: NonNullable<ElementCreate['scenario']>;
+}) {
   const identity = useBuildIdentity(),
     lifetime = useLifetime(),
     navigate = useNavigate();
@@ -32,6 +36,7 @@ export function ManualAssetCreate({ kind, catalog = false }: { kind: string; cat
         'element.create_draft',
         {
           kind: target,
+          ...(scenario && { scenario }),
           title: title.trim(),
           summary: content.trim(),
           payload: newKinds.some((k) => k === target)
