@@ -2,6 +2,7 @@ import { Alert, Button, Checkbox, Input, Select, Table, Tabs } from 'antd';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ConfirmCard, FoldRow, PageHeader, PageLayout, StatusTag } from '../../../ui';
+import { terms } from '../../../i18n/zh-CN';
 import { useWorkspaceGuard } from '../../../app/useWorkspaceGuard';
 import { useSessionStore } from '../../../state/session';
 import { ResourceState } from '../../admin/shared';
@@ -12,7 +13,7 @@ import layout from '../Build.module.css';
 type Field = {
   column: string;
   name: string;
-  state: 'pending' | 'confirmed' | 'excluded';
+  state: 'pending' | 'confirmed' | 'excluded' | 'restricted';
   transform: string;
   standard_title: string | null;
   reason: string;
@@ -31,7 +32,12 @@ type Profile = {
   columns: Field[];
   suggestions: { column: string; candidates: Option[] }[];
 };
-const states = { pending: c.r6_pending_field, confirmed: c.r6_mapped_field, excluded: c.r6_ignore_field };
+const states = {
+  pending: c.r6_pending_field,
+  confirmed: c.r6_mapped_field,
+  excluded: c.r6_ignore_field,
+  restricted: terms.assetRecords.restricted,
+};
 type Next = (name: string, body: object) => Promise<void>;
 function ColumnEditor({
   field,
@@ -239,10 +245,12 @@ function Ledger({ id }: { id: string }) {
               activeKey={tab}
               onChange={setTab}
               items={[
-                ...Object.entries(states).map(([v, t]) => ({
-                  key: v,
-                  label: t + ' (' + info.columns.filter((f) => f.state === v).length + ')',
-                })),
+                ...Object.entries(states)
+                  .filter(([v]) => v !== 'restricted' || info.columns.some((f) => f.state === v))
+                  .map(([v, t]) => ({
+                    key: v,
+                    label: t + ' (' + info.columns.filter((f) => f.state === v).length + ')',
+                  })),
                 { key: 'all', label: c.r6_all_columns },
               ]}
             />
@@ -273,7 +281,8 @@ function Ledger({ id }: { id: string }) {
                 {
                   title: c.r6_edit,
                   render: (_, f) =>
-                    canEdit && (
+                    canEdit &&
+                    f.state !== 'restricted' && (
                       <Button
                         autoInsertSpace={false}
                         aria-label={c.r6_edit}
@@ -340,7 +349,11 @@ function Ledger({ id }: { id: string }) {
                 <Checkbox checked={ack} onChange={(e) => setAck(e.target.checked)}>
                   {c.r6_ack_columns}
                 </Checkbox>
-                <Button type="primary" disabled={!info.grain_confirmed} onClick={() => setConfirm(true)}>
+                <Button
+                  type="primary"
+                  disabled={!info.grain_confirmed || info.columns.some((f) => f.state === 'restricted')}
+                  onClick={() => setConfirm(true)}
+                >
                   {c.r6_publish_book}
                 </Button>
               </FoldRow>

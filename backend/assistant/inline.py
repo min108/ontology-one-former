@@ -270,6 +270,11 @@ def detail(person: Principal, cid: str, rid: str, *, summary: bool = False) -> d
                 or record["config"] != skill_harness._configuration()["revision"]
             ):
                 raise ApiError("DATA_CHANGED")
+            if data["operation"] == "dataset_mapping":
+                from ..datasets import readable_recognition
+
+                if not readable_recognition(conn, data["entity_id"], record["result"]):
+                    raise ApiError("NOT_FOUND")
             out["result"] = record["result"]
         else:
             check_refs(conn, set(data["refs"]))

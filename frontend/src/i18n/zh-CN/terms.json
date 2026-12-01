@@ -3845,6 +3845,7 @@
     "batch": "报送批次",
     "mappingVersion": "字段对应版本",
     "grainPending": "一行记录的业务含义待确认",
+    "restricted": "此项对应需要字段标准的阅读权限",
     "row": "行",
     "page": "页",
     "total": "共",

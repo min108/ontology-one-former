@@ -4,6 +4,7 @@ from contextlib import closing
 from pathlib import Path
 import json, uuid, os, hashlib, asyncio
 from ...db import initialize, entity_json, log, now, ROOT, current_org_id
+from ...datasets import redact_mapping_reasons, visible_dictionary_activities, visible_mapping_history
 from ...asset_kinds import canonical_entity, canonical_kind
 from ...projects import authorize_work_record, authorize_work_version, work_catalog_predicate
 from ...version import APP_VERSION
@@ -286,6 +287,9 @@ def versions(eid: str):
                 if current and current["kind"] == "task" and not current["payload"].get("project_id"):
                     r["snapshot"]["payload"].pop("project_id", None)
                 redact_local_payloads(c, [r["snapshot"]])
+        if current and current["kind"] == "dataset":
+            _, reasons = visible_mapping_history(c, eid)
+            redact_mapping_reasons(rows, reasons)
         return {"items": rows}
 
 
@@ -352,6 +356,7 @@ def detail(eid: str, version: int = 0):
         d["activities"] = [
             dict(r) for r in c.execute("SELECT * FROM activities WHERE entity_id=? ORDER BY id DESC LIMIT 30", (eid,))
         ]
+        d["activities"] = visible_dictionary_activities(c, d["activities"])
         redact_local_payloads(c, [d])
         return d
 
@@ -636,17 +641,16 @@ def activity(entity_id: str = "", limit: int = 50):
         if entity_id:
             w += " AND a.entity_id=?"
             a.append(entity_id)
-        return {
-            "items": [
-                dict(r)
-                for r in c.execute(
-                    "SELECT a.*,e.title entity_title FROM activities a LEFT JOIN entities e ON e.id=a.entity_id"
-                    + w
-                    + " ORDER BY a.id DESC LIMIT ?",
-                    a + [min(limit, 200)],
-                )
-            ]
-        }
+        rows = [
+            dict(r)
+            for r in c.execute(
+                "SELECT a.*,e.title entity_title FROM activities a LEFT JOIN entities e ON e.id=a.entity_id"
+                + w
+                + " ORDER BY a.id DESC LIMIT ?",
+                a + [min(limit, 200)],
+            )
+        ]
+        return {"items": visible_dictionary_activities(c, rows)}
 
 
 @router.get("/api/relations")

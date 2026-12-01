@@ -139,11 +139,14 @@ def book(conn: db.Connection, body: Sheet, *, version: int | None = None) -> tup
     pick = next((s for s in sheets if s["name"] == body.sheet), None) if body.sheet else next(iter(sheets), None)
     if not pick:
         raise ApiError("NOT_FOUND", "未找到这张原始工作表。")
-    fields = datasets.mapping_for_sheet(datasets.mappings_for(conn, entity["id"]), pick["name"])
+    mappings = datasets._visible_mappings(conn, datasets.mappings_for(conn, entity["id"]))
+    fields = datasets.mapping_for_sheet(mappings, pick["name"])
     return entity, sheets, pick, fields
 
 
 def state(column: dict) -> str:
+    if column.get("mapping_restricted"):
+        return "restricted"
     if column["status"] == "confirmed":
         return "confirmed"
     if column.get("payload", {}).get("r6_excluded"):
@@ -189,6 +192,8 @@ def profile(ctx: CapabilityContext, body: Sheet) -> InstanceResult:
             (e["id"], pick["name"], str(e["version"])),
         ).fetchone()
         proposals = bindings.decode(latest["state"]).get("columns", []) if latest else []
+        restricted = {v["column_name"] for v in fields.values() if v.get("mapping_restricted")}
+        proposals = [p for p in proposals if p["column"] not in restricted]
         permitted = visibility.visible_entities(
             conn,
             {s["id"] for p in proposals for s in p.get("candidates", [])},

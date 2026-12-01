@@ -2040,8 +2040,9 @@ TERMS = json.loads(
     '","invalid":"转换待核","prev":"上一页数据实例","next":"下一页数'
     '据实例","history":"正在阅读的标准版本","current":"实例采用的现行版本"'
     ',"batch":"报送批次","mappingVersion":"字段对应版本","grain'
-    'Pending":"一行记录的业务含义待确认","row":"行","page":"页","to'
-    'tal":"共","place":"第","transforms":{"identity":"保'
-    '留原值","trim":"去除首尾空格","scale10000":"万元换算为元","scal'
-    'e0.0001":"元换算为万元"}}}'
+    'Pending":"一行记录的业务含义待确认","restricted":"此项对应需要字段标准'
+    '的阅读权限","row":"行","page":"页","total":"共","place":'
+    '"第","transforms":{"identity":"保留原值","trim":"去除首尾'
+    '空格","scale10000":"万元换算为元","scale0.0001":"元换算为万元"'
+    "}}}"
 )

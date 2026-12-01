@@ -133,7 +133,7 @@ def mapping_confirmation_version(conn, mapping, current_standard):
             "SELECT snapshot FROM dataset_mapping_versions WHERE dataset_id=? ORDER BY version DESC",
             (mapping["dataset_id"],),
         ):
-            for old in json.loads(row["snapshot"] or "[]"):
+            for old in _mapping_snapshot(json.loads(row["snapshot"] or "[]")):
                 op = old.get("payload") or {}
                 if (
                     old.get("column_name") != mapping["column_name"]
@@ -208,6 +208,50 @@ def mappings_for(conn, dataset_id):
             value["payload"]["reason"] = "原已确认对应的标准项已修订或下架，须按当前已发布版本重新核对"
         result.append(value)
     return result
+
+
+def _mapping_references(mapping):
+    payload = mapping.get("payload") or {}
+    return {
+        ident
+        for ident in (mapping.get("standard_id"), payload.get("dictionary_draft_id"))
+        if isinstance(ident, str) and ident
+    }
+
+
+def _visible_mappings(conn, rows, hidden=None):
+    """Keep original column locations readable when the associated standard is private."""
+    if hidden is None:
+        ids = {ident for row in rows for ident in _mapping_references(row)}
+        hidden = restricted_ids(conn, ids) if ids else set()
+    if not hidden:
+        return rows
+    visible = []
+    for row in rows:
+        if not _mapping_references(row).intersection(hidden):
+            visible.append(row)
+            continue
+        payload = row.get("payload") or {}
+        visible.append(
+            {
+                "dataset_id": row.get("dataset_id"),
+                "column_name": row["column_name"],
+                "standard_id": None,
+                "standard_title": None,
+                "standard_status": None,
+                "transform": "identity",
+                "status": "unmapped",
+                "mapping_restricted": True,
+                "payload": {k: payload[k] for k in ("source_column", "sheet_names") if k in payload},
+            }
+        )
+    return visible
+
+
+def _require_mapping_access(conn, mappings):
+    ids = {ident for mapping in mappings for ident in _mapping_references(mapping)}
+    if ids and restricted_ids(conn, ids):
+        raise HTTPException(404, "所选标准或字段对应不在当前可办理范围。")
 
 
 def mapping_source(mapping):
@@ -322,9 +366,11 @@ def column_stats(conn, dataset_id, sheet=None):
     return stats
 
 
-def readiness(conn, dataset_id):
-    sheets = sheets_for(conn, dataset_id)
-    mappings = mappings_for(conn, dataset_id)
+def readiness(conn, dataset_id, *, mappings=None, sheets=None):
+    if sheets is None:
+        sheets = sheets_for(conn, dataset_id)
+    if mappings is None:
+        mappings = _visible_mappings(conn, mappings_for(conn, dataset_id))
     unconfirmed = [
         ("、".join(m["payload"].get("sheet_names", [])) + " · " + mapping_source(m))
         if m["payload"].get("source_column")
@@ -753,7 +799,7 @@ def detail(dataset_id: str):
     with db() as conn:
         entity = get_entity(conn, dataset_id)
         sheets = sheets_for(conn, dataset_id)
-        mappings = mappings_for(conn, dataset_id)
+        mappings = _visible_mappings(conn, mappings_for(conn, dataset_id))
         count = conn.execute("SELECT COUNT(*) n FROM dataset_rows WHERE dataset_id=?", (dataset_id,)).fetchone()["n"]
         org = conn.execute("SELECT title FROM entities WHERE id=?", (entity["org_id"],)).fetchone()
         _project_batch_links(conn, [entity])
@@ -763,7 +809,7 @@ def detail(dataset_id: str):
             "columns": sheets[0]["columns"] if sheets else [],
             "mappings": mappings,
             "stats": {"rows": count, "sheets": len(sheets), "columns": len(mappings), **column_stats(conn, dataset_id)},
-            "readiness": readiness(conn, dataset_id),
+            "readiness": readiness(conn, dataset_id, mappings=mappings, sheets=sheets),
             "org_title": org["title"] if org else entity["org_id"],
         }
 
@@ -910,7 +956,10 @@ def save_mappings_in(conn, dataset_id, body):
         or len({m.column_name for m in body.mappings}) != len(body.mappings)
     ):
         raise HTTPException(422, "请选择1至500个不重复的原字段")
-    known = {m["column_name"] for m in mappings_for(conn, dataset_id)}
+    known = {m["column_name"]: m for m in mappings_for(conn, dataset_id)}
+    _require_mapping_access(conn, (known[item.column_name] for item in body.mappings if item.column_name in known))
+    _require_mapping_access(conn, ({"payload": item.payload} for item in body.mappings))
+    visible, params = local_sensitivity()
     for item in body.mappings:
         if item.column_name not in known:
             raise HTTPException(422, f"原表不存在字段：{item.column_name}")
@@ -918,11 +967,14 @@ def save_mappings_in(conn, dataset_id, body):
             raise HTTPException(422, "当前支持直接对应、万元转元、元转万元和清理首尾空格")
         if item.status not in ("confirmed", "suggested", "unmapped"):
             raise HTTPException(422, "字段状态无效")
-        if (
-            item.standard_id
-            and not conn.execute("SELECT 1 FROM entities WHERE id=? AND kind='data'", (item.standard_id,)).fetchone()
-        ):
-            raise HTTPException(422, f"标准数据项不存在：{item.standard_id}")
+        standard = None
+        if item.standard_id:
+            row = conn.execute(
+                f"SELECT e.* FROM entities e WHERE e.id=? AND e.kind='data' AND {visible}", (item.standard_id, *params)
+            ).fetchone()
+            if not row:
+                raise HTTPException(422, "标准数据项不存在或不在当前范围。")
+            standard = entity_json(row)
         if item.status == "confirmed" and not item.standard_id:
             raise HTTPException(422, "确认对应前请选择标准数据项；无适合项时保留原字段")
         review_id = item.payload.get("ai_review_id")
@@ -932,8 +984,11 @@ def save_mappings_in(conn, dataset_id, body):
             ).fetchone()
             if not review_row or review_row["dataset_version"] != entity["version"]:
                 raise HTTPException(409, "该AI建议已过期或不属于当前台账，请重新识别或人工核对")
+            receipt = json.loads(review_row["payload"])
+            if not _can_read_recognition(conn, receipt):
+                raise HTTPException(404, "该次核对记录不在当前可读范围。")
             result = next(
-                (r for r in json.loads(review_row["payload"])["items"] if r["column_name"] == item.column_name),
+                (r for r in receipt["items"] if r["column_name"] == item.column_name),
                 None,
             )
             if (
@@ -943,12 +998,10 @@ def save_mappings_in(conn, dataset_id, body):
                 or result["transform"] != item.transform
             ):
                 raise HTTPException(422, "所选AI建议不完整或已被校验拦截，请改用人工核对")
-            standard_now = conn.execute("SELECT version FROM entities WHERE id=?", (item.standard_id,)).fetchone()
-            if not standard_now or standard_now["version"] != result["standard_version"]:
+            if not standard or standard["version"] != result["standard_version"]:
                 raise HTTPException(409, "建议依据的标准项已经修订，请重新识别或人工核对")
-        if item.standard_id:
-            standard = entity_json(conn.execute("SELECT * FROM entities WHERE id=?", (item.standard_id,)).fetchone())
-            old_mapping = next(m for m in mappings_for(conn, dataset_id) if m["column_name"] == item.column_name)
+        if standard:
+            old_mapping = known[item.column_name]
             checks = mapping_checks(
                 old_mapping,
                 standard,
@@ -1157,10 +1210,13 @@ class RecognitionBody(BaseModel):
 
 
 def _current_standards(conn):
+    visible, params = local_sensitivity()
     return [
         entity_json(r)
         for r in conn.execute(
-            "SELECT * FROM entities WHERE kind='data' AND status NOT IN ('archived','rejected') AND COALESCE(json_extract(payload,'$.active_asset'),json_extract(payload,'$.active'),1)!=0"
+            f"SELECT e.* FROM entities e WHERE e.kind='data' AND e.status NOT IN ('archived','rejected') AND {visible} "
+            "AND COALESCE(json_extract(e.payload,'$.active_asset'),json_extract(e.payload,'$.active'),1)!=0",
+            params,
         )
     ]
 
@@ -1212,7 +1268,7 @@ def field_candidates(
         mapping = next(
             (
                 m
-                for m in mapping_for_sheet(mappings_for(conn, dataset_id), sheet_name).values()
+                for m in mapping_for_sheet(_visible_mappings(conn, mappings_for(conn, dataset_id)), sheet_name).values()
                 if m["column_name"] == column_name
             ),
             None,
@@ -1252,19 +1308,69 @@ def _model_standard(s):
     }
 
 
+def _can_read_recognition(conn, receipt):
+    # Model explanations can draw on any field in the same request, including alternatives.
+    inputs = receipt.get("dictionary_inputs")
+    if isinstance(inputs, list):
+        return not restricted_ids(conn, inputs) if inputs else True
+    listed = set()
+    complete = True
+    for item in receipt.get("items", []):
+        alternatives = {a["id"] for a in item.get("alternatives", []) if a.get("id")}
+        count = (item.get("retrieval") or {}).get("reviewed_candidates")
+        if count != len(alternatives):
+            complete = False
+        listed.update(alternatives)
+        if item.get("standard_id"):
+            listed.add(item["standard_id"])
+    if listed and restricted_ids(conn, listed):
+        return False
+    if complete:
+        return True
+    # Older receipts kept at most eight of the candidates seen by the model.
+    visible, params = local_sensitivity()
+    return not conn.execute(
+        f"SELECT 1 FROM entities e WHERE e.kind='data' AND NOT ({visible}) LIMIT 1", params
+    ).fetchone()
+
+
+def readable_recognition(conn, dataset_id, result):
+    if not isinstance(result, dict) or not result.get("id"):
+        return False
+    row = conn.execute(
+        "SELECT payload FROM dataset_ai_reviews WHERE dataset_id=? AND id=?", (dataset_id, result["id"])
+    ).fetchone()
+    return bool(row and _can_read_recognition(conn, json.loads(row["payload"])))
+
+
 @router.get("/datasets/{dataset_id}/mapping-recognitions")
 def mapping_recognitions(dataset_id: str, sheet_name: str = ""):
     with db() as conn:
         get_entity(conn, dataset_id)
         where = "dataset_id=?" + (" AND sheet_name=?" if sheet_name else "")
         args = [dataset_id] + ([sheet_name] if sheet_name else [])
-        records = [
-            dict(json.loads(r["payload"]), id=r["id"], created_at=r["created_at"], dataset_version=r["dataset_version"])
-            for r in conn.execute(
-                f"SELECT * FROM dataset_ai_reviews WHERE {where} ORDER BY created_at DESC,rowid DESC LIMIT 10", args
-            )
-        ]
-        return {"items": records}
+        readable = []
+        position = []
+        while len(readable) < 10:
+            page = conn.execute(
+                f"SELECT * FROM dataset_ai_reviews WHERE {where} "
+                + ("AND (COALESCE(created_at,''),rowid)<(?,?) " if position else "")
+                + "ORDER BY created_at DESC,rowid DESC LIMIT 20",
+                [*args, *position],
+            ).fetchall()
+            for row in page:
+                record = json.loads(row["payload"])
+                if _can_read_recognition(conn, record):
+                    record.pop("dictionary_inputs", None)
+                    readable.append(
+                        dict(record, id=row["id"], created_at=row["created_at"], dataset_version=row["dataset_version"])
+                    )
+                    if len(readable) == 10:
+                        break
+            if len(page) < 20:
+                break
+            position = [page[-1]["created_at"] or "", page[-1]["rowid"]]
+        return {"items": readable}
 
 
 @router.post("/datasets/{dataset_id}/mapping-recognize")
@@ -1280,7 +1386,13 @@ async def recognize_mappings(dataset_id: str, body: RecognitionBody):
             raise HTTPException(422, "请选择当前台账中的工作表")
         sheet = _sheet_context(conn, dataset_id, sheet)
         all_sheets = [sheet if s["name"] == sheet["name"] else s for s in all_sheets]
-        scoped = list(mapping_for_sheet(mappings_for(conn, dataset_id), body.sheet_name).values())
+        scoped = [
+            m
+            for m in mapping_for_sheet(
+                _visible_mappings(conn, mappings_for(conn, dataset_id)), body.sheet_name
+            ).values()
+            if not m.get("mapping_restricted")
+        ]
         selected = (
             set(body.column_names)
             if body.column_names
@@ -1501,6 +1613,7 @@ async def recognize_mappings(dataset_id: str, body: RecognitionBody):
         "model": ai.config().get("model"),
         "mode": "online",
         "workflow_version": "context-retrieval-v2",
+        "dictionary_inputs": sorted({ident for candidates in allowed.values() for ident in candidates}),
         "state": "partial" if failures else "completed",
         "input_scope": "单位、当前工作表与表头、一行含义、本地统计的值形态、全字典检索所得标准定义；不传输原始明细值",
         "dictionary_count": len(standards),
@@ -1512,6 +1625,8 @@ async def recognize_mappings(dataset_id: str, body: RecognitionBody):
     await asyncio.to_thread(assert_execution_principal_current, principal, require_write=True)
     with db() as conn:
         latest = get_entity(conn, dataset_id)
+        if not _can_read_recognition(conn, payload):
+            raise HTTPException(409, "识别期间字典授权已变化，请按当前范围重新核对。")
         if latest["version"] != entity["version"]:
             raise HTTPException(409, "识别期间台账已更新，本轮结果未应用，请刷新后重新识别")
         conn.execute(
@@ -1525,6 +1640,7 @@ async def recognize_mappings(dataset_id: str, body: RecognitionBody):
             f"{body.sheet_name}：识别{len(results)}个字段，可复核{sum(x['can_apply'] for x in results)}项，待重试{len(failures)}项；等待人工复核",
         )
     await asyncio.to_thread(ai._principal, principal)
+    payload.pop("dictionary_inputs", None)
     return dict(payload, id=review_id, dataset_version=entity["version"], created_at=now())
 
 
@@ -1555,6 +1671,7 @@ def create_dictionary_draft(dataset_id: str, body: DictionaryDraftBody):
         mapping = next((m for m in mappings_for(conn, dataset_id) if m["column_name"] == body.column_name), None)
         if not mapping:
             raise HTTPException(422, "原字段不存在")
+        _require_mapping_access(conn, [mapping])
         title = body.title.strip()
         if len(title) < 2 or any(
             not str(getattr(body, field)).strip()
@@ -1577,7 +1694,10 @@ def create_dictionary_draft(dataset_id: str, body: DictionaryDraftBody):
             if re.sub(r"[\s（）()·_\-]", "", r["title"]).lower() == normalized
         ]
         if duplicates:
-            existing = duplicates[0]
+            hidden = restricted_ids(conn, (row["id"] for row in duplicates))
+            existing = next((row for row in duplicates if row["id"] not in hidden), None)
+            if existing is None:
+                raise HTTPException(409, "当前无法登记这一名称，请联系本机构字典负责人。")
             return {
                 "created": False,
                 "entity": existing,
@@ -1715,7 +1835,9 @@ def publish_dataset(dataset_id: str, body: PublishBody):
 
 def publish_dataset_in(conn, dataset_id, body):
     entity = get_entity(conn, dataset_id, lock=True)
-    state = readiness(conn, dataset_id)
+    mappings = mappings_for(conn, dataset_id)
+    _require_mapping_access(conn, mappings)
+    state = readiness(conn, dataset_id, mappings=mappings)
     if state["grain_missing"]:
         raise HTTPException(422, "请先确认各工作表的一行含义：" + "、".join(state["grain_missing"]))
     if state["unconfirmed"] and not body.acknowledge_unconfirmed:
@@ -1754,7 +1876,7 @@ def quality(dataset_id: str, sheet: str = ""):
         payer = set()
         receiver = set()
         today = date.today().isoformat()
-        all_mappings = mappings_for(conn, dataset_id)
+        all_mappings = _visible_mappings(conn, mappings_for(conn, dataset_id))
         sheet_maps = {s["name"]: mapping_for_sheet(all_mappings, s["name"]) for s in sheets_for(conn, dataset_id)}
 
         def add(code, row, values):
@@ -1859,20 +1981,63 @@ def quality(dataset_id: str, sheet: str = ""):
         }
 
 
+def _mapping_snapshot(value):
+    # The original service stores a list. Some imported snapshots wrap the same list.
+    if isinstance(value, dict):
+        value = value.get("mappings", value.get("items"))
+    return value if isinstance(value, list) else []
+
+
+def visible_mapping_history(conn, dataset_id):
+    editions = [
+        {**dict(row), "snapshot": _mapping_snapshot(json.loads(row["snapshot"] or "[]"))}
+        for row in conn.execute(
+            "SELECT * FROM dataset_mapping_versions WHERE dataset_id=? ORDER BY version DESC", (dataset_id,)
+        )
+    ]
+    refs = {ident for edition in editions for row in edition["snapshot"] for ident in _mapping_references(row)}
+    hidden = restricted_ids(conn, refs) if refs else set()
+    reasons = set()
+    if hidden:
+        for edition in editions:
+            rows = edition["snapshot"]
+            if any(_mapping_references(row) & hidden for row in rows):
+                reasons.add(edition["reason"])
+                edition["reason"] = ""
+                edition["snapshot"] = _visible_mappings(conn, rows, hidden)
+    return editions, reasons
+
+
+def redact_mapping_reasons(versions, reasons):
+    for version in versions:
+        if version["reason"] in reasons:
+            version["reason"] = ""
+
+
+def visible_dictionary_activities(conn, rows):
+    # Original audit entries contain the draft id after the user-supplied name.
+    draft_rows = {}
+    for row in rows:
+        if row["action"] == "提出标准增补":
+            match = re.search(r"（(D-ADD-[0-9A-Fa-f]+)），待业务审核发布$", row["detail"] or "")
+            draft_rows[row["id"]] = match.group(1) if match else None
+    if not draft_rows:
+        return rows
+    hidden = restricted_ids(conn, (ident for ident in draft_rows.values() if ident))
+    blocked = {row_id for row_id, ident in draft_rows.items() if ident is None or ident in hidden}
+    return [row for row in rows if row["id"] not in blocked]
+
+
 @router.get("/datasets/{dataset_id}/versions")
 def dataset_versions(dataset_id: str):
     with db() as conn:
         entity = get_entity(conn, dataset_id)
-        mappings = [
-            {**dict(row), "snapshot": json.loads(row["snapshot"])}
-            for row in conn.execute(
-                "SELECT * FROM dataset_mapping_versions WHERE dataset_id=? ORDER BY version DESC", (dataset_id,)
-            )
-        ]
+        mappings, hidden_reasons = visible_mapping_history(conn, dataset_id)
         histories = [
             {**dict(row), "snapshot": json.loads(row["snapshot"])}
             for row in conn.execute("SELECT * FROM versions WHERE entity_id=? ORDER BY version DESC", (dataset_id,))
         ]
+        redact_mapping_reasons(histories, hidden_reasons)
         batches = []
         visible, params = local_sensitivity()
         for row in conn.execute(
@@ -1887,6 +2052,7 @@ def dataset_versions(dataset_id: str):
                 "SELECT * FROM activities WHERE entity_id=? ORDER BY id DESC LIMIT 30", (dataset_id,)
             )
         ]
+        activity = visible_dictionary_activities(conn, activity)
         _project_batch_links(
             conn, [*batches, *(row["snapshot"] for row in histories if isinstance(row["snapshot"], dict))]
         )
@@ -1921,7 +2087,9 @@ def export_dataset(dataset_id: str, sheet: str = "", q: str = "", standardized: 
         columns = list(
             dict.fromkeys(c["name"] for s in all_sheets if not sheet or s["name"] == sheet for c in s["columns"])
         )
-        all_mappings = [m for m in mappings_for(conn, dataset_id) if m["status"] == "confirmed"]
+        all_mappings = [
+            m for m in _visible_mappings(conn, mappings_for(conn, dataset_id)) if m["status"] == "confirmed"
+        ]
         mappings = mapping_for_sheet(all_mappings, effective_sheet) if effective_sheet else {}
 
     def stream():
