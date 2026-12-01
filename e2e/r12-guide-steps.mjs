@@ -79,6 +79,10 @@ export async function completeGuide(page, sceneId, startedAt) {
   await field.fill(problem);
   await expect(button(guide, c.r6_save_problem)).toBeDisabled();
   await choose(c.r6_select_step, steps[1][0]);
+  await expect(button(guide, c.r6_save_problem)).toBeDisabled();
+  await guide
+    .getByRole("spinbutton", { name: c.r6_priority, exact: true })
+    .fill("2");
   await save("problem_save", () => button(guide, c.r6_save_problem).click());
   await visibleQuestion("已登记优先问题，现在明确希望怎样用它来核对业务吗？");
   await advance();
@@ -89,7 +93,7 @@ export async function completeGuide(page, sceneId, startedAt) {
   await field.fill(question);
   await expect(button(guide, c.r6_save_usage)).toBeDisabled();
   await choose(c.r6_select_problem, problem);
-  await choose(c.r6_usage_type, c.r6_check);
+  await guide.getByRole("radio", { name: c.r6_check, exact: true }).check();
   await guide
     .getByLabel(c.r6_standard)
     .fill("列明合同、到期日及可复核的到账回执。");
@@ -119,6 +123,7 @@ export async function completeGuide(page, sceneId, startedAt) {
   ).toEqual(steps.map((s) => [...s, false]));
   expect(state.problems[0]).toMatchObject({
     title: problem,
+    priority: 2,
     step_keys: [state.steps[1].key],
   });
   expect(state.usages[0]).toMatchObject({

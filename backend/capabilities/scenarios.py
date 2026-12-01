@@ -180,15 +180,15 @@ def panorama(ctx: CapabilityContext, body: m.Panorama) -> InstanceResult:
                 raise ApiError("PRECONDITION_FAILED")
             if steps:
                 last = steps[-1]
-                last["next"] = [*last.get("next", []), part.key]
+                last["next"] = [*(last.get("next") or []), part.key]
             steps.append(change)
         else:
             if not existing or existing["name"] != part.name or existing.get("actors"):
                 raise ApiError("VERSION_CONFLICT")
             existing["actors"] = change["actors"]
-            original_refs = existing.get("source_refs", [])
+            original_refs = existing.get("source_refs") or []
             existing["source_refs"] = [*original_refs, *(r for r in refs if r not in original_refs)]
-        original_refs = previous.get("source_refs", [])
+        original_refs = previous.get("source_refs") or []
         refs = [*original_refs, *(r for r in refs if r not in original_refs)]
         record_guide_entry(
             ctx, conn, record, body, 1, part.actor if body.mode == "fill_actor" else part.name, {"step_key": part.key}
@@ -203,7 +203,9 @@ def panorama(ctx: CapabilityContext, body: m.Panorama) -> InstanceResult:
         "source_refs": refs,
     }
     if old:
-        elements.update_draft(conn, old, {"version": old["version"], "payload": {**old["payload"], **payload}})
+        if body.mode != "replace":
+            payload = {"steps": steps, "source_refs": refs}
+        elements.update_draft(conn, old, {"version": old["version"], "payload": {**previous, **payload}})
     else:
         flow = elements.create_draft(
             conn,
