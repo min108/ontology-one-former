@@ -561,7 +561,7 @@ def lock_changeset(conn: db.Connection, ident: str) -> dict:
         raise proposals.domain_action(result)
     if result["status"] == "abandoned":
         raise ApiError("PRECONDITION_FAILED", "此方案已关闭，请先恢复核对。")
-    material_submissions.claim_available(conn, result)
+    material_submissions.handle_if_submission(conn, result)
     return result
 
 
@@ -571,9 +571,10 @@ def set_abandoned(conn: db.Connection, ident: str, token: str, abandon: bool) ->
     if not row:
         raise ApiError("NOT_FOUND")
     record = decode(row)
-    if person.user_id not in {record["created_by"], record["assigned_to"]} and not material_submissions.claim_available(
-        conn, record
-    ):
+    if not material_submissions.handle_if_submission(conn, record) and person.user_id not in {
+        record["created_by"],
+        record["assigned_to"],
+    }:
         raise ApiError("PERMISSION_DENIED", "请由方案创建人或经办人办理。")
     items = [
         decode(r)

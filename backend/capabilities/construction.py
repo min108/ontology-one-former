@@ -358,6 +358,8 @@ def publish(ctx: CapabilityContext, body: BookPublish) -> InstanceResult:
 @read_capability("workflow.next_actions", "查看本人的下一步办理事项", EmptyInput, InstanceResult)
 def next_actions(ctx: CapabilityContext, _body: EmptyInput) -> InstanceResult:
     TenantTarget.require_local(ctx.principal, None)
+    if ctx.principal.readonly or not TenantTarget.is_local_view(ctx.principal):
+        return InstanceResult(data={"items": [], "submissions": []})
     with closing(ctx.connection_factory()) as conn:
         runs = conn.execute(
             "SELECT id,recipe,title,status,changeset_id,input FROM recipe_runs "
