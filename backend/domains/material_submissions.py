@@ -2,6 +2,7 @@
 
 from backend import db, jobs
 from backend.capabilities.context import CapabilityContext
+from backend.core.errors import ApiError
 from backend.infra.migrations import database_name
 from backend.security import store, visibility
 from backend.security.permissions import can_edit_build
@@ -26,14 +27,9 @@ def construction_owner(conn: db.Connection) -> str | None:
     return row["id"] if row else None
 
 
-def claim_available(conn: db.Connection, plan: dict) -> bool:
-    """The first builder who handles an unassigned provider plan takes it in the same write transaction."""
-    if (
-        plan.get("assigned_to")
-        or plan["origin"] != "recipe"
-        or not conn.principal
-        or not can_edit_build(conn.principal)
-    ):
+def handle_if_submission(conn: db.Connection, plan: dict) -> bool:
+    """The assigned builder handles the plan. First handling claims an unassigned plan under its row lock."""
+    if plan["origin"] != "recipe":
         return False
     run = conn.execute(
         "SELECT input->>'$.material_id' AS material_id FROM recipe_runs WHERE id=? AND changeset_id=? "
@@ -42,8 +38,12 @@ def claim_available(conn: db.Connection, plan: dict) -> bool:
     ).fetchone()
     if not run:
         return False
+    actor = conn.principal
+    if not actor or not can_edit_build(actor) or plan.get("assigned_to") not in {None, actor.user_id}:
+        raise ApiError("PERMISSION_DENIED")
     visibility.require_local_element(conn, run["material_id"])
-    conn.execute("UPDATE changesets SET assigned_to=? WHERE id=?", (conn.principal.user_id, plan["id"]))
+    if not plan.get("assigned_to"):
+        conn.execute("UPDATE changesets SET assigned_to=? WHERE id=?", (actor.user_id, plan["id"]))
     return True
 
 

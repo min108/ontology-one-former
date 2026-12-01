@@ -69,6 +69,10 @@ class ReaderSubmission(unittest.TestCase):
         material = result.json()["data"]["id"]
         receipt = work(reader)["submissions"][0]
         self.assertEqual((receipt["title"], receipt["status"]), (title, "queued"))
+        for scope in ("group", "org:hq"):
+            reader.headers["X-Query-Scope"] = scope
+            self.assertEqual(work(reader), {"items": [], "submissions": []})
+        del reader.headers["X-Query-Scope"]
         self.assertEqual(upload(reader).json()["data"]["id"], material)
         self.assertEqual(len(work(reader)["submissions"]), 1)
         self.assertEqual(upload(reader, "另一个文件").status_code, 409)
@@ -145,7 +149,9 @@ class ReaderSubmission(unittest.TestCase):
         document = reader.post(
             "/api/v2/sources/upload",
             data={"kind": "material", "token": "provider-named-owner"},
-            files={"file": ("项目交接要点.txt", "移交时清点原件并留存签收清单。".encode(), "text/plain")},
+            files={
+                "file": ("项目交接要点.txt", "第一条 经办人须在移交时核对清单并留存签收原件。".encode(), "text/plain")
+            },
         )
         self.assertEqual(document.status_code, 200, document.text)
         material = document.json()["data"]["id"]
@@ -155,9 +161,16 @@ class ReaderSubmission(unittest.TestCase):
                 asyncio.run(build.run_recipe(run["id"]))
         work = self.invoke(owner, "workflow.next_actions", {})["items"]
         plan = next(row["href"].split("/")[-1] for row in work if "项目交接要点" in row["title"])
-        self.assertEqual(self.invoke(owner, "changeset.get", {"changeset_id": plan})["assigned_to"], principal.user_id)
-        others = self.invoke(self.login("b1.nonowner"), "workflow.next_actions", {})["items"]
+        proposal = self.invoke(owner, "changeset.get", {"changeset_id": plan})
+        self.assertEqual(proposal["assigned_to"], principal.user_id)
+        other = self.login("b1.nonowner")
+        others = self.invoke(other, "workflow.next_actions", {})["items"]
         self.assertFalse(any("项目交接要点" in row["title"] for row in others))
+        denied = other.post(
+            "/api/v2/capabilities/changeset.decide_items:invoke",
+            json={"changeset_id": plan, "item_ids": [proposal["items"][0]["id"]], "decision": "rejected"},
+        )
+        self.assertEqual(denied.status_code, 403, denied.text)
 
     def test_sentence_requires_a_writable_local_workspace_and_membership_to_continue(self) -> None:
         reader = self.login("b1.analyst")
