@@ -99,9 +99,7 @@ class OfficeLayout(unittest.TestCase):
             "md": "6303b5de17ae58d40138f6439ec745946d432ac6851e4e0128be054c4162506c",
         }
         source = current()
-        self.assertEqual(
-            {fmt: hashlib.sha256(editions.produce(source, fmt)).hexdigest() for fmt in expected}, expected
-        )
+        self.assertEqual({fmt: hashlib.sha256(editions.produce(source, fmt)).hexdigest() for fmt in expected}, expected)
         upgraded = source | {"_office_layout": 3}
         document = Document(io.BytesIO(editions.produce(upgraded, "docx")))
         for part in (document.element, document.sections[0].footer._element):
