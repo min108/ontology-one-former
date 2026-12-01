@@ -8,6 +8,8 @@
 
 ## 2 硬规则摘要
 
+R12 的表格计算和实名建设助手核验见 [R12 报告](docs/blueprint/rounds/R12-REPORT.md#从原始台账计算两期差额和疑似重复付款)。`backend/domains/analysis_tables.py` 与 `analysis_comparisons.py` 处理 13 种声明式计算；`backend/agent/catalog.py` 为当前问题安排优先工具，完整目录、确认与权限由原业务层执行。
+
 完整定义见 `docs/blueprint/BLUEPRINT.md` 0.3；本轮已确认裁决见 R1-PLAN §3。
 
 - G1：保留会话、CSRF、默认拒绝策略、机构隔离、审计触发器、原文锚点、技能隔离、外部源边界与 MCP。

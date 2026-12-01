@@ -9442,6 +9442,38 @@
       "Operation": {
         "additionalProperties": false,
         "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "baseline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline"
+          },
           "column": {
             "anyOf": [
               {
@@ -9479,10 +9511,53 @@
             "title": "Comparison",
             "type": "string"
           },
+          "current": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
           "descending": {
             "default": false,
             "title": "Descending",
             "type": "boolean"
+          },
+          "detection": {
+            "default": "duplicate",
+            "enum": [
+              "duplicate",
+              "threshold",
+              "change"
+            ],
+            "title": "Detection",
+            "type": "string"
+          },
+          "expression": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expression"
           },
           "join_type": {
             "default": "inner",
@@ -9493,6 +9568,13 @@
             "title": "Join Type",
             "type": "string"
           },
+          "limit": {
+            "default": 10,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
           "measures": {
             "items": {
               "$ref": "#/components/schemas/backend__domains__analysis_tables__Measure"
@@ -9501,6 +9583,19 @@
             "title": "Measures",
             "type": "array"
           },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
           "op": {
             "enum": [
               "filter",
@@ -9508,10 +9603,30 @@
               "group_aggregate",
               "sort",
               "join",
-              "pivot"
+              "pivot",
+              "derive",
+              "top_n",
+              "share",
+              "rank",
+              "compare",
+              "dedupe",
+              "detect"
             ],
             "title": "Op",
             "type": "string"
+          },
+          "period_column": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Column"
           },
           "right_key": {
             "anyOf": [

@@ -1,0 +1,79 @@
+{
+  "browser": {
+    "provider": "synthetic_messages_real_sdk",
+    "material": "regulation-plain.txt",
+    "status": "passed",
+    "channel": "browser_ui",
+    "selection": "R12 analyst derives",
+    "repetitions": 1,
+    "consecutive": true,
+    "source_commit": "0ff13dec5d15da3d7c537789ce8b7ff43c911803",
+    "model_name": "synthetic-r2",
+    "services_stopped": true,
+    "databases_removed": true,
+    "model_requests": 0,
+    "fixture_accounts": [
+      "admin",
+      "modeler",
+      "reviewer",
+      "superadmin"
+    ]
+  },
+  "worktree_modified": true,
+  "tests": "tests/r12/test_analysis_comparisons.py, tests/r9/test_analysis_reports.py",
+  "backend_cases": 7,
+  "passed": 7,
+  "independent_reference": "demo/packs/group-demo/expected/ledger-facts.json",
+  "matched_ids": {
+    "PF01": [
+      "EQP-C001",
+      "EQP-C002",
+      "EQP-C003",
+      "EQP-C004"
+    ],
+    "PF02": [
+      "CON-C001",
+      "CON-C002",
+      "CON-C003"
+    ],
+    "PF03": [
+      [
+        "EQP-P013",
+        "EQP-P014"
+      ],
+      [
+        "EQP-P016",
+        "EQP-P017"
+      ],
+      [
+        "EQP-P019",
+        "EQP-P020"
+      ],
+      [
+        "EQP-P022",
+        "EQP-P023"
+      ],
+      [
+        "EQP-P025",
+        "EQP-P026"
+      ]
+    ],
+    "PF04": [
+      [
+        "CON-P010",
+        "CON-P011"
+      ],
+      [
+        "CON-P013",
+        "CON-P014"
+      ]
+    ]
+  },
+  "settlement": {
+    "unit": "元",
+    "baseline": 160,
+    "current": 240,
+    "difference": 80,
+    "change_percent": 50
+  }
+}

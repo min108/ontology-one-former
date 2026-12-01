@@ -112,6 +112,7 @@ def turn(site: Site, source: str, case: dict, mode: str, result: dict) -> None:
         action = run["actions"][0]
         require(action["capability_id"] == step["capability"], "different write offered")
         proposed = action.get("arguments", {})
+        result["offered_answer_field"] = proposed.get("answer_field")
         require(proposed.get("text") == expected["verbatim"], "statement is not verbatim")
         require(proposed.get("answer_field") == expected.get("field"), "unrequested change to a scenario field")
         require(

@@ -3,6 +3,46 @@ import {test,expect} from './runtime.mjs';
 import {evidence} from './fixture.mjs';
 import {login,button,c} from './r3-support.mjs';
 const shot=(page,name)=>page.screenshot({path:resolve(evidence,'r9-'+name+'.png'),animations:'disabled'});
+test('R12 analyst derives a signed settlement column and reopens a two-period comparison',async({browser})=>{
+ test.setTimeout(100000);
+ const {page,context}=await login(browser,'modeler');
+ async function select(label,option){
+   const field=page.getByRole('combobox',{name:label,exact:true});
+   await field.click();
+   await field.fill(option);
+   await expect(field).toHaveAttribute('aria-expanded','true');
+   await field.press('Enter');
+ }
+ try{
+   await page.goto('/apply/analysis');
+   await page.getByLabel(c.r9_input_file).setInputFiles({name:'两期收款原表.csv',mimeType:'text/csv',
+     buffer:Buffer.from('单位,期间,到账额（元）\n甲单位,上期,80\n甲单位,本期,120\n乙单位,本期,50\n')});
+   await expect(page.getByRole('cell',{name:'120',exact:true})).toBeVisible();
+   await select(c.r9_op,c.r12_derive);
+   await page.getByLabel(c.r12_result_column,{exact:true}).fill('到账两倍');
+   await select(c.r12_insert_field,'到账额（元）');
+   const expr=page.getByLabel(c.r12_formula,{exact:true});
+   await expr.fill((await expr.inputValue())+' * 2');
+   await button(page,c.r9_run).click();
+   await expect(page.getByRole('cell',{name:'240',exact:true})).toBeVisible();
+   await select(c.r9_op,c.r12_compare_periods);
+   await select(c.r9_column,'到账两倍');
+   await select(c.r9_group,'单位');
+   await page.keyboard.press('Escape');
+   await select(c.r12_period_field,'期间');
+   await page.getByLabel(c.r12_base_period,{exact:true}).fill('上期');
+   await page.getByLabel(c.r12_current_period,{exact:true}).fill('本期');
+   await button(page,c.r9_run).click();
+   const row=page.getByRole('row').filter({has:page.getByRole('cell',{name:'甲单位',exact:true})});
+   await expect(row.getByRole('cell')).toHaveText(['甲单位','160','240','80','50']);
+   const incomplete=page.getByRole('row').filter({has:page.getByRole('cell',{name:'乙单位',exact:true})});
+   await expect(incomplete.getByRole('cell',{name:'100',exact:true})).toBeVisible();
+   await page.reload();
+   await expect(row.getByRole('cell')).toHaveText(['甲单位','160','240','80','50']);
+   await expect(page.getByText(/两期收款原表\.csv/).last()).toBeVisible();
+   await shot(page,'two-period-source');
+ }finally{await context.close()}
+});
 test('R9 private workbook becomes an independently readable office report and a signed feedback item',async({browser})=>{
  test.setTimeout(150000);const {page,context}=await login(browser,'modeler');
  try{

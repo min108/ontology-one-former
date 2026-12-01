@@ -289,6 +289,7 @@ def turn(site: Site, shared: dict, case: dict, mode: str, result: dict) -> None:
             continue
         require(name in offered, "required construction capability missing")
         if registry.entries[name].confirm != "L0":
+            stage["offered_actions"] = [action["capability_id"] for action in run["actions"]]
             require(
                 run["status"] == "waiting_user" and writes == [name] and len(run["actions"]) == 1,
                 "missing exact confirmation",

@@ -100,7 +100,7 @@ def validate_reads(
     if not plan.steps and not plan.reply.strip():
         raise PlanIssue("请为用户提交一个有内容的答复或实际可办理的步骤。")
     # Direct SDK tools use an underscore where the capability gateway uses its namespace separator.
-    aliases = {tool.id.replace(".", "_", 1): tool for tool in tools if tool.confirm == "L0"}
+    aliases = {tool.id.replace(".", "_", 1): tool for tool in tools}
     seen: set[tuple[str, str]] = set()
     steps = []
     for step in plan.steps:
@@ -109,6 +109,11 @@ def validate_reads(
             # A write separates the observably different read states. The gateway
             # retains sole responsibility for authorization and human confirmation.
             seen.clear()
+            if tool:
+                # Validate the proposal without materializing omitted optional fields.
+                # Recipe-specific validators distinguish omitted fields from supplied defaults.
+                tool.input.model_validate(step.arguments)
+                step = step.model_copy(update={"capability": tool.id})
             steps.append(step)
             continue
         args = dict(step.arguments)

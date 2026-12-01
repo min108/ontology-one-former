@@ -83,7 +83,11 @@ class HarnessRuntime:
             else "围绕已发布业务对象、口径与规则分析，引用实际查询回执；遇到缺口如实说明。"
         )
         directory = planning_catalog(
-            tools, assistant, scenario=bool(capsule.get("scenario_id")), group=person.tenant_id in {"hq", "demo-hq"}
+            tools,
+            assistant,
+            scenario=bool(capsule.get("scenario_id")),
+            group=person.tenant_id in {"hq", "demo-hq"},
+            question=content["text"],
         )
         system = (
             "你是机构本体助手。" + role + ' 输出 JSON 对象 {"reply":"给用户的一段话","steps":[]}。reply 始终为字符串。'
@@ -102,7 +106,14 @@ class HarnessRuntime:
         )
         if assistant == "builder" and not capsule.get("scenario_id"):
             system += (
-                "按用户点明的当前工序办理。整理原制度用配方 A，台账接入先确认粒度和字段对应，再校验和提交绑定。"
+                "用户已指明操作和编号时，现在就拟出这项操作。经办人将在下一屏核对确认卡。"
+                "上传的原制度整理候选用 recipe.start，参数只有 recipe=A、material_id。"
+                "台账接入并推荐对应关系用 recipe.start，recipe=B、dataset_id、version。"
+                "看实际原行用 dataset.rows。确定一行含义用 dataset.confirm_grain，grain 写引号中的原话。"
+                "逐列处置用 dataset.confirm_column。保存已核对的对象和台账对应关系用 binding.save_draft。"
+                "给对象提议字段用 object.suggest，同时给出对象和台账编号；采用其中字段用 object.adopt_properties，"
+                "只加入点名的 keys，identity 仅在要求改变标识时填写。"
+                "对一个或多个指定条目接受、排除或暂缓用 changeset.decide_items，传入该方案和条目清单。"
                 "经验访谈的署名原话照录，形成候选后另行采纳或送审。"
                 "技能的结构校验、隔离测试、解释已完成的测试、修订已有文件、提交技能审核各是独立工序。"
                 "只修入口一处时，skill.repair 的 entrypoint_edit 写当前版本、唯一原文、替换内容和理由。"
@@ -134,13 +145,16 @@ class HarnessRuntime:
                 "它会读取当前进度、缺口和下一问。"
                 "明确要求另做缺口分析时才安排 scenario.gap_analyze。"
                 "记本人原话用 scenario.guide_record 的 text。默认省略 answer_field。"
-                "仅当本人明确指定用原话填写起点、终点、范围或目标时才写相应字段。"
+                "本人要求用原话作为当前问题的答复时，将 scenario.answer_field 填为 answer_field；"
+                "本人点名要填写起点、终点、范围或目标时填写相应字段。"
                 "即使原话看似能回答当前问题，要求只记录陈述时仍只保存文字。"
                 "场景操作可省略已签入的 scenario_id 和 version，每次只拟定一个写入，等待经办人确认。"
                 "本会话已绑定当前场景。若用户想切换场景或处理另一场景的事项，提示从场景目录打开目标场景后启动向导。"
                 "此时直接给出入口和下一步，steps 留空，避免把当前场景的情况当作另一场景的资料。"
             )
         context = {"recent_turns": history, "context_ids": capsule, "question": content["text"]}
+        if assistant == "builder" and not capsule.get("scenario_id"):
+            context["available_operations"] = {row["name"]: row["title"] for row in directory}
         scene = None
         if capsule.get("scenario_id"):
             scene = await asyncio.to_thread(scenario_state, person, capsule["scenario_id"])

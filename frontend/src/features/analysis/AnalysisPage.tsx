@@ -10,6 +10,7 @@ import { c, useWorkAction } from '../build/workbenches/shared';
 import { display, invoke, type Scalar } from '../ontology/objects/model';
 import { read, write, type Detail, type Directory } from '../assistant/model';
 import s from '../build/Build.module.css';
+import { comparisonOperations, ComparisonControls, isComparison } from './ComparisonControls';
 
 type Grid = {
   handle: string;
@@ -17,6 +18,7 @@ type Grid = {
   row_count: number;
   preview: Record<string, Scalar>[];
   truncated: boolean;
+  formula_fields?: Record<string, string>;
   sheets?: string[];
   sources: { kind: string; label: string; id: string }[];
 };
@@ -28,6 +30,7 @@ const operations = {
   group_aggregate: c.r9_group_aggregate,
   join: c.r9_join,
   pivot: c.r9_pivot,
+  ...comparisonOperations,
 };
 const measures = { count: c.r9_count, sum: c.r9_sum, avg: c.r9_avg, min: c.r9_min, max: c.r9_max };
 const comparisons = {
@@ -220,17 +223,21 @@ function Workspace({ identity }: { identity: string }) {
             ...(metric === 'count' ? {} : { column: metricColumn || field }),
           },
         ];
-      void action.run<Grid>(
-        'analysis.compute',
-        {
-          ...base,
-          handle: result.handle,
-          operation: op,
-          ...(operation === 'join' ? { right_handle: other.data?.handle } : {}),
-        },
-        (x) => setQuery({ conversation: cid, handle: x.handle }),
-      );
+      applyOperation(op);
     };
+  function applyOperation(op: Record<string, unknown>) {
+    if (!result) return;
+    void action.run<Grid>(
+      'analysis.compute',
+      {
+        ...base,
+        handle: result.handle,
+        operation: op,
+        ...(operation === 'join' ? { right_handle: other.data?.handle } : {}),
+      },
+      (x) => setQuery({ conversation: cid, handle: x.handle }),
+    );
+  }
   const choose = (value: string) =>
     setQuery({
       conversation: cid,
@@ -338,113 +345,130 @@ function Workspace({ identity }: { identity: string }) {
                 {c.r9_op}
                 <Select
                   aria-label={c.r9_op}
+                  className={s['filter-value']}
+                  showSearch={{ optionFilterProp: 'label' }}
+                  virtual={false}
                   value={operation}
                   options={options(operations)}
                   onChange={setOp}
                 />
               </label>
-              {['filter', 'sort', 'join', 'pivot'].includes(operation) && (
-                <label>
-                  {c.r9_column}
-                  <Select
-                    aria-label={c.r9_column}
-                    value={field}
-                    options={fields(cols)}
-                    onChange={setColumn}
-                  />
-                </label>
-              )}
-              {['select', 'group_aggregate', 'pivot'].includes(operation) && (
-                <label>
-                  {operation === 'select' ? c.r9_columns : c.r9_group}
-                  <Select
-                    aria-label={operation === 'select' ? c.r9_columns : c.r9_group}
-                    mode="multiple"
-                    value={groups}
-                    options={fields(cols)}
-                    onChange={setGroups}
-                  />
-                </label>
-              )}
-              {operation === 'filter' && (
+              {isComparison(operation) ? (
+                <ComparisonControls
+                  key={result.handle + operation}
+                  method={operation}
+                  columns={cols}
+                  symbols={result.formula_fields || {}}
+                  run={applyOperation}
+                  disabled={directory.data?.table_analysis_enabled === false}
+                  busy={action.busy}
+                />
+              ) : (
                 <>
-                  <label>
-                    {c.r9_condition}
-                    <Select
-                      aria-label={c.r9_condition}
-                      value={compare}
-                      options={options(comparisons)}
-                      onChange={setCompare}
-                    />
-                  </label>
-                  <label>
-                    {c.r9_value}
-                    <Input value={filter} onChange={(e) => setFilter(e.target.value)} />
-                  </label>
-                </>
-              )}
-              {operation === 'sort' && (
-                <Checkbox checked={desc} onChange={(e) => setDesc(e.target.checked)}>
-                  {c.r9_down}
-                </Checkbox>
-              )}
-              {operation === 'join' && (
-                <>
-                  <label>
-                    {c.r9_second}
-                    <Select
-                      aria-label={c.r9_second}
-                      value={second || undefined}
-                      options={picks}
-                      onChange={setSecond}
-                    />
-                  </label>
-                  <label>
-                    {c.r9_right_key}
-                    <Select
-                      aria-label={c.r9_right_key}
-                      value={rightKey || other.data?.columns[0]}
-                      options={fields(other.data?.columns || [])}
-                      onChange={setRightKey}
-                    />
-                  </label>
-                </>
-              )}
-              {['group_aggregate', 'pivot'].includes(operation) && (
-                <>
-                  <label>
-                    {c.r9_method}
-                    <Select
-                      aria-label={c.r9_method}
-                      value={metric}
-                      options={options(measures)}
-                      onChange={setMetric}
-                    />
-                  </label>
-                  {metric !== 'count' && (
+                  {['filter', 'sort', 'join', 'pivot'].includes(operation) && (
                     <label>
-                      {c.r9_measure}
+                      {c.r9_column}
                       <Select
-                        aria-label={c.r9_measure}
-                        value={metricColumn || field}
+                        aria-label={c.r9_column}
+                        value={field}
                         options={fields(cols)}
-                        onChange={setMetricColumn}
+                        onChange={setColumn}
                       />
                     </label>
                   )}
+                  {['select', 'group_aggregate', 'pivot'].includes(operation) && (
+                    <label>
+                      {operation === 'select' ? c.r9_columns : c.r9_group}
+                      <Select
+                        aria-label={operation === 'select' ? c.r9_columns : c.r9_group}
+                        mode="multiple"
+                        value={groups}
+                        options={fields(cols)}
+                        onChange={setGroups}
+                      />
+                    </label>
+                  )}
+                  {operation === 'filter' && (
+                    <>
+                      <label>
+                        {c.r9_condition}
+                        <Select
+                          aria-label={c.r9_condition}
+                          value={compare}
+                          options={options(comparisons)}
+                          onChange={setCompare}
+                        />
+                      </label>
+                      <label>
+                        {c.r9_value}
+                        <Input value={filter} onChange={(e) => setFilter(e.target.value)} />
+                      </label>
+                    </>
+                  )}
+                  {operation === 'sort' && (
+                    <Checkbox checked={desc} onChange={(e) => setDesc(e.target.checked)}>
+                      {c.r9_down}
+                    </Checkbox>
+                  )}
+                  {operation === 'join' && (
+                    <>
+                      <label>
+                        {c.r9_second}
+                        <Select
+                          aria-label={c.r9_second}
+                          value={second || undefined}
+                          options={picks}
+                          onChange={setSecond}
+                        />
+                      </label>
+                      <label>
+                        {c.r9_right_key}
+                        <Select
+                          aria-label={c.r9_right_key}
+                          value={rightKey || other.data?.columns[0]}
+                          options={fields(other.data?.columns || [])}
+                          onChange={setRightKey}
+                        />
+                      </label>
+                    </>
+                  )}
+                  {['group_aggregate', 'pivot'].includes(operation) && (
+                    <>
+                      <label>
+                        {c.r9_method}
+                        <Select
+                          aria-label={c.r9_method}
+                          value={metric}
+                          options={options(measures)}
+                          onChange={setMetric}
+                        />
+                      </label>
+                      {metric !== 'count' && (
+                        <label>
+                          {c.r9_measure}
+                          <Select
+                            aria-label={c.r9_measure}
+                            value={metricColumn || field}
+                            options={fields(cols)}
+                            onChange={setMetricColumn}
+                          />
+                        </label>
+                      )}
+                    </>
+                  )}
+                  <Button
+                    onClick={nextOp}
+                    loading={action.busy}
+                    disabled={
+                      directory.data?.table_analysis_enabled === false ||
+                      (operation === 'join' && !other.data) ||
+                      (operation === 'select' && !groups.length)
+                    }
+                  >
+                    {c.r9_run}
+                  </Button>
                 </>
               )}
-              <Button
-                onClick={nextOp}
-                loading={action.busy}
-                disabled={
-                  directory.data?.table_analysis_enabled === false ||
-                  (operation === 'join' && !other.data) ||
-                  (operation === 'select' && !groups.length)
-                }
-              >
-                {c.r9_run}
-              </Button>
             </div>
             {other.error && <Alert type="error" title={other.error.message} />}
           </section>

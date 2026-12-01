@@ -85,8 +85,66 @@ SCENARIO = (
 )
 
 
-def planning_catalog(tools: list[Capability], assistant: str, *, scenario: bool, group: bool) -> list[dict]:
+BUILD_TOPICS = (
+    (
+        ("技能", "隔离测试", "用例"),
+        (
+            "skill.workbench",
+            "skill.draft",
+            "skill.validate",
+            "skill.test",
+            "skill.explain_failure",
+            "skill.repair",
+            "skill.submit",
+        ),
+    ),
+    (
+        ("对象", "标识属性"),
+        (
+            "object.suggest",
+            "object.adopt_properties",
+            "impact.analyze",
+            "element.start_revision",
+            "element.submit_draft",
+            "evidence.trace",
+        ),
+    ),
+    (
+        ("台账", "工作表", "绑定", "一行含义"),
+        (
+            "dataset.profile",
+            "dataset.rows",
+            "dataset.confirm_grain",
+            "dataset.confirm_column",
+            "recipe.start",
+            "binding.save_draft",
+            "binding.validate",
+            "binding.submit",
+        ),
+    ),
+    (("访谈", "受访", "原话"), ("interview.record", "interview.get", "interview.finish", "changeset.decide_items")),
+    (
+        ("制度", "条文", "方案", "条目", "原件"),
+        (
+            "source.read_text",
+            "recipe.start",
+            "recipe.status",
+            "changeset.get",
+            "changeset.decide_items",
+            "changeset.apply",
+            "changeset.apply_and_submit",
+        ),
+    ),
+)
+
+
+def planning_catalog(
+    tools: list[Capability], assistant: str, *, scenario: bool, group: bool, question: str = ""
+) -> list[dict]:
     priority = SCENARIO if scenario else BUILDER if assistant == "builder" else ANALYST
+    if assistant == "builder" and not scenario and question:
+        topical = [name for words, names in BUILD_TOPICS if any(w in question for w in words) for name in names]
+        priority = tuple(dict.fromkeys((*topical, *priority)))
     visible = {tool.id for tool in tools}
     eligible = [name for name in priority if name in visible and (name != "federation.query" or group)]
     core = set(eligible[:MAX_DIRECT_TOOLS])

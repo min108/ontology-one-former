@@ -86,6 +86,21 @@ class ReportWorkflow(unittest.TestCase):
         self.assertEqual(table["sources"][0]["kind"], "attachment")
         handle = shared | {"handle": table["handle"]}
         self.assertEqual(other.post("/api/v2/capabilities/analysis.inspect:invoke", json=handle).status_code, 404)
+        field = next(key for key, label in table["formula_fields"].items() if label == "到账金额")
+        multiplied = call(
+            "analysis.compute",
+            handle
+            | {
+                "operation": {"op": "derive", "name": "到账两倍", "expression": field + " * 2"},
+            },
+        )
+        self.assertEqual([r["到账两倍"] for r in multiplied["preview"]], [265, 430, 205])
+        second_handle = shared | {"handle": multiplied["handle"]}
+        replay = call("analysis.inspect", second_handle)
+        self.assertEqual((replay["result_hash"], replay["sources"]), (multiplied["result_hash"], table["sources"]))
+        self.assertEqual(
+            other.post("/api/v2/capabilities/analysis.inspect:invoke", json=second_handle).status_code, 404
+        )
         summary = call(
             "analysis.compute",
             handle

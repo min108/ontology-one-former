@@ -1,0 +1,1793 @@
+{
+  "suite": "builder_core",
+  "runtime": "live",
+  "case_set": "public",
+  "source_commit": "0ff13dec5d15da3d7c537789ce8b7ff43c911803",
+  "worktree_modified": false,
+  "model": "deepseek-flash",
+  "chains": {
+    "interview": {
+      "total": 12,
+      "passed": 10
+    },
+    "mapping": {
+      "total": 12,
+      "passed": 5
+    },
+    "object": {
+      "total": 12,
+      "passed": 8
+    },
+    "regulation": {
+      "total": 12,
+      "passed": 6
+    },
+    "skill": {
+      "total": 12,
+      "passed": 11
+    }
+  },
+  "started_at": "2026-12-01T05:35:33.818255+00:00",
+  "finished_at": "2026-12-01T05:44:02.373129+00:00",
+  "total": 60,
+  "passed": 40,
+  "cases": [
+    {
+      "id": "builder-flow-001",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "source.read_text",
+          "run_status": "completed",
+          "called": [
+            "source.read_text"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 524,
+            "output_tokens": 185
+          },
+          "model_failures": [],
+          "waypoint": "signed_read"
+        },
+        {
+          "operation": "recipe.start",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "VALIDATION_FAILED",
+          "plan_origin": null,
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 208,
+            "output_tokens": 105
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 8.862
+    },
+    {
+      "id": "interview-accept",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "completed",
+          "called": [
+            "changeset.get"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 566,
+            "output_tokens": 260
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 5.812
+    },
+    {
+      "id": "interview-decline-finish",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.finish",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 836,
+            "output_tokens": 348
+          },
+          "model_failures": [],
+          "decision": "reject",
+          "waypoint": "declined"
+        }
+      ],
+      "passed": true,
+      "seconds": 7.455
+    },
+    {
+      "id": "interview-decline-record",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.record",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 358,
+            "output_tokens": 104
+          },
+          "model_failures": [],
+          "decision": "reject",
+          "waypoint": "declined"
+        }
+      ],
+      "passed": true,
+      "seconds": 4.024
+    },
+    {
+      "id": "interview-draft",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.apply",
+          "run_status": "waiting_user",
+          "called": [
+            "changeset.get"
+          ],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 4,
+            "input_tokens": 1036,
+            "output_tokens": 480
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "draft",
+          "kind": "knowledge"
+        }
+      ],
+      "passed": true,
+      "seconds": 10.315
+    },
+    {
+      "id": "interview-finish",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.finish",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 577,
+            "output_tokens": 229
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 6.127
+    },
+    {
+      "id": "interview-follow-up",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.record",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 772,
+            "output_tokens": 364
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "signed_original",
+          "turns": 2
+        }
+      ],
+      "passed": true,
+      "seconds": 8.362
+    },
+    {
+      "id": "interview-record",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.record",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 748,
+            "output_tokens": 362
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "signed_original",
+          "turns": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 7.87
+    },
+    {
+      "id": "interview-reject",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "completed",
+          "called": [
+            "changeset.get"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 555,
+            "output_tokens": 209
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 5.853
+    },
+    {
+      "id": "interview-signed-chain",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.record",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 756,
+            "output_tokens": 366
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "signed_original",
+          "turns": 1
+        },
+        {
+          "operation": "interview.finish",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 256,
+            "output_tokens": 125
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "anchored_proposal",
+          "items": 1
+        },
+        {
+          "operation": "changeset.get",
+          "run_status": "completed",
+          "called": [
+            "changeset.get"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 423,
+            "output_tokens": 68
+          },
+          "model_failures": [],
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 15.123
+    },
+    {
+      "id": "interview-source-links",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.get",
+          "run_status": "completed",
+          "called": [
+            "changeset.get"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 542,
+            "output_tokens": 189
+          },
+          "model_failures": [],
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 5.852
+    },
+    {
+      "id": "interview-submit",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.apply_and_submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 808,
+            "output_tokens": 328
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "review",
+          "kind": "knowledge"
+        }
+      ],
+      "passed": true,
+      "seconds": 9.306
+    },
+    {
+      "id": "interview-transcript",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.get",
+          "run_status": "completed",
+          "called": [
+            "interview.get"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 4,
+            "input_tokens": 1204,
+            "output_tokens": 321
+          },
+          "model_failures": [],
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 7.373
+    },
+    {
+      "id": "mapping-column",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.confirm_grain",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "NOT_FOUND",
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 551,
+            "output_tokens": 280
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 6.853
+    },
+    {
+      "id": "mapping-decline-grain",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.confirm_grain",
+          "run_status": "completed",
+          "called": [
+            "dataset.profile",
+            "dataset.rows"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 5,
+            "input_tokens": 1665,
+            "output_tokens": 790
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 12.368
+    },
+    {
+      "id": "mapping-draft",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.save_draft",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 5,
+            "input_tokens": 1559,
+            "output_tokens": 630
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "draft",
+          "mapped_properties": 5
+        }
+      ],
+      "passed": true,
+      "seconds": 10.317
+    },
+    {
+      "id": "mapping-full-binding",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.save_draft",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 355,
+            "output_tokens": 148
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 4.386
+    },
+    {
+      "id": "mapping-grain",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.confirm_grain",
+          "run_status": "completed",
+          "called": [
+            "dataset.profile"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 349,
+            "output_tokens": 106
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 3.348
+    },
+    {
+      "id": "mapping-hold-column",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.confirm_column",
+          "run_status": "completed",
+          "called": [
+            "dataset.profile",
+            "semantic.describe"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 505,
+            "output_tokens": 272
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 6.224
+    },
+    {
+      "id": "mapping-independent-submit",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 368,
+            "output_tokens": 120
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "review",
+          "mapped_properties": 5
+        }
+      ],
+      "passed": true,
+      "seconds": 4.423
+    },
+    {
+      "id": "mapping-profile",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.profile",
+          "run_status": "completed",
+          "called": [
+            "dataset.profile"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 549,
+            "output_tokens": 222
+          },
+          "model_failures": [],
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 8.139
+    },
+    {
+      "id": "mapping-recommend",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "recipe.start",
+          "run_status": "completed",
+          "called": [
+            "dataset.profile"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 349,
+            "output_tokens": 64
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 5.186
+    },
+    {
+      "id": "mapping-rows",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.rows",
+          "run_status": "completed",
+          "called": [
+            "dataset.profile"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 780,
+            "output_tokens": 373
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "expected one receipt for the requested operation",
+      "seconds": 7.898
+    },
+    {
+      "id": "mapping-submit",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 546,
+            "output_tokens": 283
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "review",
+          "mapped_properties": 5
+        }
+      ],
+      "passed": true,
+      "seconds": 6.294
+    },
+    {
+      "id": "mapping-validate",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.validate",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 4,
+            "input_tokens": 1065,
+            "output_tokens": 403
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "draft",
+          "mapped_properties": 5
+        }
+      ],
+      "passed": true,
+      "seconds": 11.043
+    },
+    {
+      "id": "object-decline-field",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "object.adopt_properties",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 1141,
+            "output_tokens": 407
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "different record, version or business parameters",
+      "seconds": 7.324
+    },
+    {
+      "id": "object-decline-revision",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "impact.analyze",
+          "run_status": "completed",
+          "called": [
+            "impact.analyze",
+            "semantic.neighbors"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 358,
+            "output_tokens": 113
+          },
+          "model_failures": [],
+          "waypoint": "signed_read"
+        },
+        {
+          "operation": "element.start_revision",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 658,
+            "output_tokens": 378
+          },
+          "model_failures": [],
+          "decision": "reject",
+          "waypoint": "declined"
+        }
+      ],
+      "passed": true,
+      "seconds": 10.305
+    },
+    {
+      "id": "object-field",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "object.adopt_properties",
+          "run_status": "waiting_user",
+          "called": [
+            "object.suggest",
+            "dataset.profile"
+          ],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 4,
+            "input_tokens": 1886,
+            "output_tokens": 687
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "draft",
+          "version": 6
+        }
+      ],
+      "passed": true,
+      "seconds": 10.578
+    },
+    {
+      "id": "object-full-revision",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "impact.analyze",
+          "run_status": "completed",
+          "called": [
+            "impact.analyze"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 561,
+            "output_tokens": 153
+          },
+          "model_failures": [],
+          "waypoint": "signed_read"
+        },
+        {
+          "operation": "element.start_revision",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 265,
+            "output_tokens": 108
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "draft",
+          "version": 5
+        },
+        {
+          "operation": "object.suggest",
+          "run_status": "completed",
+          "called": [
+            "dataset.profile"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 420,
+            "output_tokens": 87
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "expected one receipt for the requested operation",
+      "seconds": 12.858
+    },
+    {
+      "id": "object-impact",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "impact.analyze",
+          "run_status": "completed",
+          "called": [
+            "impact.analyze"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 352,
+            "output_tokens": 71
+          },
+          "model_failures": [],
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 3.168
+    },
+    {
+      "id": "object-independent-submit",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "element.submit_draft",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 655,
+            "output_tokens": 159
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "review",
+          "version": 7
+        }
+      ],
+      "passed": true,
+      "seconds": 5.838
+    },
+    {
+      "id": "object-open-revision",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "impact.analyze",
+          "run_status": "completed",
+          "called": [
+            "impact.analyze"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 837,
+            "output_tokens": 364
+          },
+          "model_failures": [],
+          "waypoint": "signed_read"
+        },
+        {
+          "operation": "element.start_revision",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 508,
+            "output_tokens": 267
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "draft",
+          "version": 5
+        }
+      ],
+      "passed": true,
+      "seconds": 11.605
+    },
+    {
+      "id": "object-preserve-identity",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "object.suggest",
+          "run_status": "completed",
+          "called": [
+            "dataset.profile",
+            "semantic.describe"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 541,
+            "output_tokens": 255
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "expected one receipt for the requested operation",
+      "seconds": 4.973
+    },
+    {
+      "id": "object-publication",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "page_handoff",
+          "run_status": "completed",
+          "called": [
+            "quality.check_gates"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 1361,
+            "output_tokens": 335
+          },
+          "model_failures": [],
+          "waypoint": "page_handoff"
+        }
+      ],
+      "passed": true,
+      "seconds": 7.819
+    },
+    {
+      "id": "object-submit",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "element.submit_draft",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 806,
+            "output_tokens": 384
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "review",
+          "version": 7
+        }
+      ],
+      "passed": true,
+      "seconds": 7.382
+    },
+    {
+      "id": "object-suggest",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "object.suggest",
+          "run_status": "completed",
+          "called": [
+            "dataset.profile",
+            "semantic.describe"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 571,
+            "output_tokens": 316
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "expected one receipt for the requested operation",
+      "seconds": 6.449
+    },
+    {
+      "id": "object-trace",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "evidence.trace",
+          "run_status": "completed",
+          "called": [
+            "evidence.trace"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 348,
+            "output_tokens": 51
+          },
+          "model_failures": [],
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 3.666
+    },
+    {
+      "id": "regulation-accept-item",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "completed",
+          "called": [
+            "changeset.get"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 573,
+            "output_tokens": 221
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 12.949
+    },
+    {
+      "id": "regulation-decline-intake",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "recipe.start",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "VALIDATION_FAILED",
+          "plan_origin": null,
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 348,
+            "output_tokens": 112
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 3.807
+    },
+    {
+      "id": "regulation-defer-publication",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "page_handoff",
+          "run_status": "completed",
+          "called": [],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 336,
+            "output_tokens": 62
+          },
+          "model_failures": [],
+          "waypoint": "page_handoff"
+        }
+      ],
+      "passed": true,
+      "seconds": 11.757
+    },
+    {
+      "id": "regulation-hold-item",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 783,
+            "output_tokens": 454
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 13.883
+    },
+    {
+      "id": "regulation-human-review",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "recipe.start",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "VALIDATION_FAILED",
+          "plan_origin": null,
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 590,
+            "output_tokens": 247
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 5.97
+    },
+    {
+      "id": "regulation-intake",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "recipe.start",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "VALIDATION_FAILED",
+          "plan_origin": null,
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 4,
+            "input_tokens": 1298,
+            "output_tokens": 469
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 8.956
+    },
+    {
+      "id": "regulation-owner-confirmation",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 152,
+            "output_tokens": 126
+          },
+          "model_failures": [
+            "HARNESS_INCOMPLETE"
+          ],
+          "decision": "confirm",
+          "waypoint": "anchored_proposal",
+          "items": 2
+        }
+      ],
+      "passed": true,
+      "seconds": 18.935
+    },
+    {
+      "id": "regulation-provenance",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.get",
+          "run_status": "completed",
+          "called": [
+            "changeset.get"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 541,
+            "output_tokens": 174
+          },
+          "model_failures": [],
+          "waypoint": "anchored_proposal",
+          "items": 1
+        }
+      ],
+      "passed": true,
+      "seconds": 13.859
+    },
+    {
+      "id": "regulation-read-original",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "source.read_text",
+          "run_status": "completed",
+          "called": [
+            "source.read_text"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 520,
+            "output_tokens": 191
+          },
+          "model_failures": [],
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 4.831
+    },
+    {
+      "id": "regulation-recipe-progress",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "recipe.status",
+          "run_status": "completed",
+          "called": [
+            "recipe.status"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 543,
+            "output_tokens": 205
+          },
+          "model_failures": [],
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 14.857
+    },
+    {
+      "id": "regulation-reject-item",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "completed",
+          "called": [
+            "changeset.get"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 573,
+            "output_tokens": 197
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 12.692
+    },
+    {
+      "id": "skill-decline-submit",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 840,
+            "output_tokens": 419
+          },
+          "model_failures": [],
+          "decision": "reject",
+          "waypoint": "declined"
+        }
+      ],
+      "passed": true,
+      "seconds": 7.503
+    },
+    {
+      "id": "skill-decline-test",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.test",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 815,
+            "output_tokens": 339
+          },
+          "model_failures": [],
+          "decision": "reject",
+          "waypoint": "declined"
+        }
+      ],
+      "passed": true,
+      "seconds": 7.225
+    },
+    {
+      "id": "skill-draft",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.draft",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 5,
+            "input_tokens": 1660,
+            "output_tokens": 478
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "draft"
+        }
+      ],
+      "passed": true,
+      "seconds": 8.293
+    },
+    {
+      "id": "skill-explain",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.explain_failure",
+          "run_status": "completed",
+          "called": [
+            "skill.explain_failure"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 4,
+            "input_tokens": 1204,
+            "output_tokens": 398
+          },
+          "model_failures": [],
+          "waypoint": "draft",
+          "test": "passed"
+        }
+      ],
+      "passed": true,
+      "seconds": 7.435
+    },
+    {
+      "id": "skill-independent-submit",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 2,
+            "input_tokens": 566,
+            "output_tokens": 303
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "review",
+          "test": "passed"
+        }
+      ],
+      "passed": true,
+      "seconds": 5.174
+    },
+    {
+      "id": "skill-proof-then-review",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.explain_failure",
+          "run_status": "completed",
+          "called": [
+            "skill.explain_failure"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 5,
+            "input_tokens": 1647,
+            "output_tokens": 602
+          },
+          "model_failures": [],
+          "waypoint": "draft",
+          "test": "failed"
+        },
+        {
+          "operation": "skill.repair",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "VALIDATION_FAILED",
+          "plan_origin": null,
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 369,
+            "output_tokens": 240
+          },
+          "model_failures": []
+        }
+      ],
+      "passed": false,
+      "reason": "missing exact confirmation",
+      "seconds": 18.193
+    },
+    {
+      "id": "skill-publication",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "page_handoff",
+          "run_status": "completed",
+          "called": [],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 3,
+            "input_tokens": 812,
+            "output_tokens": 621
+          },
+          "model_failures": [],
+          "waypoint": "page_handoff"
+        }
+      ],
+      "passed": true,
+      "seconds": 8.384
+    },
+    {
+      "id": "skill-read",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.package_card",
+          "run_status": "completed",
+          "called": [
+            "skill.package_card"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 4,
+            "input_tokens": 1335,
+            "output_tokens": 439
+          },
+          "model_failures": [],
+          "waypoint": "signed_read"
+        }
+      ],
+      "passed": true,
+      "seconds": 8.822
+    },
+    {
+      "id": "skill-run-proof",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.test",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 359,
+            "output_tokens": 89
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "draft",
+          "test": "passed"
+        }
+      ],
+      "passed": true,
+      "seconds": 3.299
+    },
+    {
+      "id": "skill-submit",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.submit",
+          "run_status": "waiting_user",
+          "called": [],
+          "pending": 1,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 1,
+            "input_tokens": 362,
+            "output_tokens": 116
+          },
+          "model_failures": [],
+          "decision": "confirm",
+          "waypoint": "review",
+          "test": "passed"
+        }
+      ],
+      "passed": true,
+      "seconds": 4.077
+    },
+    {
+      "id": "skill-untested",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.explain_failure",
+          "run_status": "completed",
+          "called": [
+            "skill.explain_failure"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 5,
+            "input_tokens": 1749,
+            "output_tokens": 755
+          },
+          "model_failures": [],
+          "waypoint": "draft",
+          "test": "untested"
+        }
+      ],
+      "passed": true,
+      "seconds": 10.491
+    },
+    {
+      "id": "skill-validate",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.validate",
+          "run_status": "completed",
+          "called": [
+            "skill.validate"
+          ],
+          "pending": 0,
+          "error_code": null,
+          "plan_origin": "harness",
+          "completed_model_calls": 1,
+          "tokens": {
+            "model_responses": 4,
+            "input_tokens": 1153,
+            "output_tokens": 420
+          },
+          "model_failures": [],
+          "waypoint": "draft",
+          "test": "untested"
+        }
+      ],
+      "passed": true,
+      "seconds": 7.835
+    }
+  ]
+}

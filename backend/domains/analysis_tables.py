@@ -29,7 +29,21 @@ class Measure(StrictModel):
 
 
 class Operation(StrictModel):
-    op: Literal["filter", "select", "group_aggregate", "sort", "join", "pivot"]
+    op: Literal[
+        "filter",
+        "select",
+        "group_aggregate",
+        "sort",
+        "join",
+        "pivot",
+        "derive",
+        "top_n",
+        "share",
+        "rank",
+        "compare",
+        "dedupe",
+        "detect",
+    ]
     columns: list[Column] = Field(default_factory=list, max_length=50)
     column: Column | None = None
     right_key: Column | None = None
@@ -38,10 +52,38 @@ class Operation(StrictModel):
     descending: bool = False
     measures: list[Measure] = Field(default_factory=list, max_length=12)
     join_type: Literal["inner", "left"] = "inner"
+    name: Column | None = None
+    expression: str | None = Field(default=None, min_length=1, max_length=500)
+    as_of: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    limit: int = Field(default=10, ge=1, le=MAX_ROWS)
+    period_column: Column | None = None
+    baseline: Scalar = None
+    current: Scalar = None
+    detection: Literal["duplicate", "threshold", "change"] = "duplicate"
 
     @model_validator(mode="after")
     def validate_shape(self) -> Self:
-        if self.op in {"filter", "sort", "join", "pivot"} and not self.column:
+        trend = self.op == "compare" or (self.op == "detect" and self.detection == "change")
+        numeric_test = self.op == "detect" and self.detection in {"threshold", "change"}
+        if self.op == "derive" and (not self.name or not self.expression or not self.expression.strip()):
+            raise ValueError("请填写新列名和计算式")
+        if self.op in {"top_n", "rank"} and "descending" not in self.model_fields_set:
+            self.descending = True
+        if trend and (
+            not self.period_column
+            or self.baseline in ("", None)
+            or self.current in ("", None)
+            or self.baseline == self.current
+            or self.period_column in self.columns
+        ):
+            raise ValueError("请选择期间字段及两个不同的期间，分组字段不能重复包含期间")
+        if numeric_test and (type(self.value) not in (int, float) or (self.detection == "change" and self.value < 0)):
+            raise ValueError("请填写要核对的数值界限或变动百分比")
+        if numeric_test and self.detection == "threshold" and self.comparison not in {"gt", "gte", "lt", "lte"}:
+            raise ValueError("请明确数值界限的比较方式")
+        if (
+            self.op in {"filter", "sort", "join", "pivot", "top_n", "rank", "share"} or trend or numeric_test
+        ) and not self.column:
             raise ValueError("请选择操作字段")
         if self.op == "select" and not self.columns:
             raise ValueError("请选择展示字段")
@@ -172,11 +214,11 @@ def grouping(rows: list[dict], fields: list[str]) -> dict:
 def matches(cell: Scalar, action: Operation) -> bool:
     value, op = action.value, action.comparison
     if op == "contains":
-        return cell is not None and str(value or "") in str(cell)
+        return cell is not None and value is not None and str(value) in str(cell)
     if op in {"eq", "ne"}:
         same = cell == value
         return same if op == "eq" else not same
-    if cell is None or value is None:
+    if cell in (None, "") or value is None:
         return False
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         left, right = number(cell), number(value)
@@ -192,6 +234,10 @@ def compute(left: dict, action: Operation, right: dict | None = None) -> dict:
     requested.update(m.column for m in action.measures if m.column)
     if requested - set(columns) or any(m.function != "count" and not m.column for m in action.measures):
         raise ApiError("VALIDATION_FAILED", "计算使用了表格之外的字段。")
+    from backend.domains import analysis_comparisons
+
+    if action.op in analysis_comparisons.EXTENDED:
+        return analysis_comparisons.compute(left, action)
     clipped = left["truncated"]
     if action.op == "filter":
         return grid(columns, [r for r in rows if matches(r[action.column], action)], clipped)

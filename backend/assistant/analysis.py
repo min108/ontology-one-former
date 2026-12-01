@@ -151,7 +151,10 @@ def digest(table: dict) -> str:
 
 
 def describe(ident: str, recipe: dict, table: dict) -> dict:
+    from backend.domains.analysis_comparisons import formula_fields
+
     return {
+        "formula_fields": formula_fields(table["columns"]),
         "handle": ident,
         "columns": table["columns"],
         "row_count": len(table["rows"]),
@@ -226,6 +229,10 @@ def calculate(ctx: CapabilityContext, cid: str, ident: str, operation: tables.Op
         if second:
             other, right = read_handle(conn, ctx.principal, cid, second)
             origins.append(other)
+        if operation.op == "derive" and not operation.as_of:
+            from backend.kernel.oxl import as_of_date
+
+            operation = operation.model_copy(update={"as_of": as_of_date().isoformat()})
         value = tables.compute(left, operation, right)
         recipe = {"type": "compute", "operation": operation.model_dump(mode="json"), "inputs": origins}
 
