@@ -104,7 +104,7 @@ function Reports({ id, identity }: { id?: string; identity: string }) {
       if (!lifetime.current?.signal.aborted) setBusy('');
     }
   }
-  const source = sourceKey && report?.spec.citations[sourceKey];
+  const source = sourceKey ? report?.spec.citations[sourceKey] : undefined;
   const citations = report ? Object.keys(report.spec.citations) : [];
   const preview =
     report?.spec.blocks.find((item) => item.type === 'paragraph' && item.citations.length) ??
@@ -300,7 +300,7 @@ function Reports({ id, identity }: { id?: string; identity: string }) {
         open={Boolean(source)}
         onClose={() => setSourceKey(undefined)}
         title={source ? source.source_title || source.title : undefined}
-        footer={source && <Link to={source.path}>{actions.r3_report_open_material}</Link>}
+        footer={source?.path && <Link to={source.path}>{actions.r3_report_open_material}</Link>}
       >
         {source && (
           <>

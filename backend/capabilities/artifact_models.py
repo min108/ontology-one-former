@@ -76,6 +76,8 @@ class ArtifactDetail(ArtifactSummary):
     template: str = "official"
     visibility: str = "private"
     can_edit: bool = False
+    can_share: bool = False
+    source_conversation_erased: bool = False
     files: list[dict] = Field(default_factory=list)
     spec: ArtifactSpec
     versions: list[ArtifactVersion]

@@ -750,6 +750,11 @@
             "title": "Can Edit",
             "type": "boolean"
           },
+          "can_share": {
+            "default": false,
+            "title": "Can Share",
+            "type": "boolean"
+          },
           "created_at": {
             "title": "Created At",
             "type": "string"
@@ -769,6 +774,11 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "source_conversation_erased": {
+            "default": false,
+            "title": "Source Conversation Erased",
+            "type": "boolean"
           },
           "source_kind": {
             "title": "Source Kind",

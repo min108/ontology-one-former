@@ -67,9 +67,10 @@ def add(person: Principal, cid: str, file: UploadFile) -> dict:
                     "data/runtime/assistant/" + ident + ".ag",
                     person.user_id,
                     stamp,
-                    store.until(30),
+                    None,
                 ),
             )
+            conn.execute("UPDATE ag_conversations SET updated_at=? WHERE id=?", (stamp, cid))
             conn.commit()
         except BaseException:
             path.unlink(missing_ok=True)

@@ -12,6 +12,7 @@ from backend import db, provenance
 from backend.core.errors import ApiError
 from backend.domains.artifacts import editions, render
 from backend.security.context import require_context
+from backend.security.permissions import permissions_for
 from backend.security.store import assert_principal_current
 
 
@@ -245,10 +246,24 @@ def get(ident: str) -> dict:
         result.update({key: json.loads(version[key]) for key in ("spec", "files", "data_manifest", "citations")})
         from backend.domains.artifacts import workshop
 
-        workshop.authorize(conn, require_context(), result, result["spec"])
+        erased = workshop.authorize_download(conn, require_context(), result, result["current_version"], result["spec"])
+        if erased:
+            result["source_conversation_erased"] = True
+            for citation in result["spec"]["citations"].values():
+                entity = citation.get("entity_id")
+                citation["path"] = "/ontology/elements/" + entity if entity else ""
+            result["citations"] = result["spec"]["citations"]
+        person = require_context()
+        shared = result["owner_user_id"] != person.user_id
+        result["can_edit"] = not shared and "artifact.create" in permissions_for(person)
+        result["can_share"] = (
+            result["can_edit"]
+            and result["status"] == "final"
+            and result["visibility"] == "private"
+            and result["final_version"] == result["current_version"]
+            and workshop.can_share_source(result["spec"])
+        )
         result["spec"] = {k: v for k, v in result["spec"].items() if not k.startswith("_")}
-        result["can_edit"] = result["owner_user_id"] == require_context().user_id
-        shared = not result["can_edit"]
         if shared:
             result.pop("conversation_id", None)
             for ref in result["spec"]["citations"].values():
@@ -304,7 +319,7 @@ def download(ident: str, version: int, format: str) -> bytes:
         from backend.domains.artifacts import workshop
 
         spec = json.loads(row["spec"])
-        workshop.authorize(conn, require_context(), asset, spec)
+        workshop.authorize_download(conn, require_context(), asset, version, spec)
         stored = next((file for file in json.loads(row["files"]) if file["format"] == format), None)
         if not stored:
             raise ApiError("NOT_FOUND", "该版本没有保存此格式。")

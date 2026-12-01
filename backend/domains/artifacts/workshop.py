@@ -54,6 +54,41 @@ def authorize(conn: db.Connection, person: Principal, asset: dict, spec: dict, *
             raise ApiError("DATA_CHANGED")
 
 
+def can_share_source(spec: dict) -> bool:
+    return spec.get("schema") == "report-1" and all(
+        source["type"] == "query" for source in analysis.leaves(spec["_recipe"])
+    )
+
+
+def authorize_download(conn: db.Connection, person: Principal, asset: dict, version: int, spec: dict) -> bool:
+    """Recheck a signed edition. Return whether its private original conversation has been erased."""
+    if (
+        spec.get("schema") == "report-1"
+        and asset.get("final_version") == version
+        and asset["owner_user_id"] == person.user_id
+        and asset["visibility"] == "private"
+        and asset["status"] in {"final", "archived"}
+    ):
+        origins = analysis.leaves(spec["_recipe"])
+        if any(root["type"] == "attachment" for root in origins):
+            conversation = conn.execute(
+                "SELECT status FROM ag_conversations WHERE id=?", (asset["conversation_id"],)
+            ).fetchone()
+            if not conversation or conversation["status"] == "erasing":
+                # A private upload can only originate in its owner's general analysis workspace.
+                # Any published query mixed with it still requires the current grant and exact result hash.
+                store.workspace(person, "analyst", conn=conn)
+                references(conn, person, spec["_recipe"])
+                for root in origins:
+                    if root["type"] == "query":
+                        analysis.query_table(person, root)
+                    elif root["type"] != "attachment":
+                        raise ApiError("EVIDENCE_NOT_FOUND")
+                return True
+    authorize(conn, person, asset, spec)
+    return False
+
+
 def block(kind: str, title: str, keys: list[str], **fields: object) -> dict:
     return {"id": "B-" + uuid4().hex[:12], "type": kind, "title": title, "text": "", "citations": keys, **fields}
 
@@ -181,7 +216,7 @@ def build(
     return {"id": ident, "version": 1, "title": title, "status": "draft", "href": "/apply/artifacts/" + ident}
 
 
-def current(ctx: CapabilityContext, ident: str, version: int) -> tuple:
+def current(ctx: CapabilityContext, ident: str, version: int, *, allow_frozen: bool = False) -> tuple:
     conn = ctx.require_transaction()
     asset = service._owned(conn, ident, lock=True)
     if asset["current_version"] != version:
@@ -192,7 +227,10 @@ def current(ctx: CapabilityContext, ident: str, version: int) -> tuple:
     spec = store.unpack(row["spec"])
     if spec.get("schema") != "report-1":
         raise ApiError("PRECONDITION_FAILED", "请从应用助手的已核对结果创建可编辑成果。")
-    authorize(conn, ctx.principal, asset, spec)
+    if allow_frozen:
+        authorize_download(conn, ctx.principal, asset, version, spec)
+    else:
+        authorize(conn, ctx.principal, asset, spec)
     return conn, asset, spec, row["run_id"]
 
 
@@ -230,11 +268,11 @@ def new_version(conn: db.Connection, asset: dict, spec: dict, rid: str, note: st
 
 
 def decision(ctx: CapabilityContext, body: Version, action: str) -> dict:
-    conn, asset, spec, _ = current(ctx, body.artifact_id, body.expected_version)
+    conn, asset, spec, _ = current(ctx, body.artifact_id, body.expected_version, allow_frozen=action == "archive")
     if action == "share":
         if asset["status"] != "final" or asset["final_version"] != body.expected_version:
             raise ApiError("PRECONDITION_FAILED", "请先定稿再共享。")
-        if any(s["type"] == "attachment" for s in analysis.leaves(spec["_recipe"])):
+        if not can_share_source(spec):
             raise ApiError("PERMISSION_DENIED", "该成果引用了私有附件，仅本人可查看。")
         conn.execute("UPDATE artifacts SET visibility='org',updated_at=? WHERE id=?", (db.now(), asset["id"]))
         status = "final"

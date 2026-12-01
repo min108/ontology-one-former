@@ -116,7 +116,13 @@ class HarnessRuntime:
             record = await asyncio.to_thread(selected_record, capsule["entity_id"])
             context["selected_record"] = record
             defaults = planning.bind_directory(directory, record)
-            system += "对当前档案查要素、查原行、汇总、核对或试算时，目录标有默认值的档案编号可省略。"
+            system += "对当前档案查原行、汇总或试算时，可省略本档案的编号。已安排的步骤平台会执行一次。"
+            if record["kind"] == "rule":
+                system += "本次打开的是已发布规则。核对时一次提交该规则及所问筛选，执行结果自带四类结论和采用的版本。"
+            elif record["kind"] == "metric":
+                system += "本次打开的是已发布指标。metric.evaluate 按正式口径计算，可在同一次查询指定筛选或分组。"
+            elif record["kind"] == "object_type":
+                system += "本次打开的是业务对象。明细和原行用 object.query，统计用 object.aggregate，可一次求多个量。"
 
         messages = [
             {"role": "system", "content": system},
@@ -143,7 +149,7 @@ class HarnessRuntime:
                 if attempt or not isinstance(error.detail, dict) or error.detail.get("code") != "HARNESS_INCOMPLETE":
                     raise
                 issue = "回复未形成完整的计划对象。"
-            except planning.FieldIssue as error:
+            except planning.PlanIssue as error:
                 if attempt:
                     raise ApiError("VALIDATION_FAILED", str(error)) from error
                 issue = str(error)

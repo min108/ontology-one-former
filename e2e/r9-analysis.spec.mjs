@@ -14,9 +14,12 @@ test('R9 private workbook becomes an independently readable office report and a 
  await page.getByRole('combobox',{name:c.r9_method}).click();await page.getByText(c.r9_sum,{exact:true}).last().click();
  await page.getByRole('combobox',{name:c.r9_measure}).click();await page.getByText('到账金额',{exact:true}).last().click();
  await button(page,c.r9_run).click();await expect(page.getByRole('cell',{name:'235',exact:true})).toBeVisible();await shot(page,'computed');
+ const sourceConversation=new URL(page.url()).searchParams.get('conversation');
+ expect(sourceConversation).toBeTruthy();
  await page.getByLabel(c.r9_title,{exact:true}).fill('退款到账汇总');
  await page.getByRole('combobox',{name:c.r9_template}).click();await page.getByText(c.r9_ledger_export,{exact:true}).last().click();
  await button(page,c.r9_make).click();await expect(page.getByRole('heading',{name:'退款到账汇总',exact:true})).toBeVisible();
+ const reportAddress=page.url();
  const downloaded=page.waitForEvent('download');await button(page,c.r9_download_xlsx).click();expect((await downloaded).suggestedFilename()).toMatch(/\.xlsx$/);
  await button(page,c.r9_preview_html).click();const frame=page.frameLocator('iframe[title="'+c.r9_preview_html+'"]');
  await expect(frame.getByRole('heading',{name:'退款到账汇总',exact:true})).toBeVisible();await shot(page,'report');
@@ -24,6 +27,22 @@ test('R9 private workbook becomes an independently readable office report and a 
  await page.getByLabel(c.r9_comment).fill('经办人需要核对原件的保存期限。');await button(page,c.r9_feedback_action).click();
  await page.getByRole('link',{name:c.r9_feedback_result,exact:true}).click();await expect(page.getByRole('heading',{name:'需要确认退款回单保管期'})).toBeVisible();await shot(page,'feedback');
  await page.goto('/apply/events');await expect(page.getByRole('link',{name:'退款到账汇总',exact:true})).toBeVisible();
+ await page.goto(reportAddress);
+ await button(page,c.r9_finalize).click();
+ await button(page,c.r9_commit).click();
+ await expect(page.getByText(c.r9_final+' · '+c.r9_private,{exact:true})).toBeVisible();
+ await page.goto('/apply/assistant?conversation='+encodeURIComponent(sourceConversation));
+ await button(page,c.r7_archive).click();
+ await page.locator('summary').filter({hasText:c.r7_manage}).click();
+ await button(page,c.r7_erase).click();
+ const erased=page.waitForResponse(r=>r.url().endsWith('/'+sourceConversation+'/erase') && r.request().method()==='POST');
+ await page.locator('.ant-popconfirm').getByRole('button',{name:c.r7_erase,exact:true}).click();
+ expect((await erased).status()).toBe(200);
+ await page.goto(reportAddress);
+ await expect(page.getByText(c.r12_frozen_after_erasure,{exact:true})).toBeVisible();
+ await button(page,c.r9_preview_html).click();
+ await expect(page.frameLocator('iframe').getByRole('heading',{name:'退款到账汇总',exact:true})).toBeVisible();
+ await shot(page,'retained-private-final');
  }finally{await context.close()}
 });
 test('R9 governed demo assistant obtains eight violations and three uncertain deposits then exports the calculation',async({browser})=>{

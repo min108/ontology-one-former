@@ -91,13 +91,13 @@ def check_capsule(conn: db.Connection, person: Principal, assistant: str, capsul
             raise ApiError("NOT_FOUND")
 
 
-def owned(conn: db.Connection, person: Principal, cid: str, *, lock: bool = False) -> dict:
+def owned(conn: db.Connection, person: Principal, cid: str, *, lock: bool = False, erasing: bool = False) -> dict:
     TenantTarget.require_local(person, None)
     row = conn.execute(
         "SELECT * FROM ag_conversations WHERE id=? AND owner_user_id=?" + (" FOR UPDATE" if lock else ""),
         (cid, person.user_id),
     ).fetchone()
-    if not row:
+    if not row or (row["status"] == "erasing" and not erasing):
         raise ApiError("NOT_FOUND")
     workspace(person, row["assistant"], row["scenario_id"], conn)
     return row
@@ -143,7 +143,7 @@ def conversations(person: Principal, assistant: str, scenario_id: str | None = N
     with closing(db.connect()) as conn:
         workspace(person, assistant, scenario_id, conn)
         rows = conn.execute(
-            "SELECT * FROM ag_conversations WHERE owner_user_id=? AND assistant=? "
+            "SELECT * FROM ag_conversations WHERE owner_user_id=? AND assistant=? AND status<>'erasing' "
             + ("AND scenario_id=? " if scenario_id else "AND scenario_id IS NULL AND mode='general' ")
             + "ORDER BY updated_at DESC,id LIMIT 100",
             (person.user_id, assistant, scenario_id) if scenario_id else (person.user_id, assistant),
@@ -175,10 +175,14 @@ def event(conn: db.Connection, rid: str, kind: str, payload: dict) -> None:
     )
 
 
+def queue_table() -> str:
+    return "`" + database_name(identity._config()["database"]) + "`.ontology_task_queue"
+
+
 def enqueue(conn: db.Connection, person: Principal, cid: str, rid: str, *, resume: bool = False) -> None:
     # Control and tenant databases are on the same MySQL installation. Both writes
     # use the very same InnoDB transaction so a crash cannot orphan a pending turn.
-    table = "`" + database_name(identity._config()["database"]) + "`.ontology_task_queue"
+    table = queue_table()
     slot = jobs._slot(person.tenant_id, "agent_run", rid)
     principal = dump(asdict(person))
     if resume:
@@ -240,11 +244,13 @@ def post(person: Principal, body: Turn) -> dict:
         reconcile_owned(conn, person, cid)
         check_capsule(conn, person, row["assistant"], unpack(row["context"]) or {})
         existing = conn.execute("SELECT * FROM ag_runs WHERE id=?", (rid,)).fetchone()
+        old = conn.execute(
+            "SELECT id,content_enc FROM ag_messages WHERE conversation_id=? AND run_id=? AND role='user'", (cid, rid)
+        ).fetchone()
+        if old and not existing:
+            raise ApiError("ACTION_EXPIRED", "这次办理记录已满一年。可查阅原对话，或重新发起办理。")
         if existing:
-            old = conn.execute(
-                "SELECT id,content_enc FROM ag_messages WHERE run_id=? AND role='user'", (rid,)
-            ).fetchone()
-            if crypto.unseal(person.tenant_id, old["id"], "message", old["content_enc"]) != content:
+            if not old or crypto.unseal(person.tenant_id, old["id"], "message", old["content_enc"]) != content:
                 raise ApiError("IDEMPOTENCY_CONFLICT")
             return selected(existing, RUN_FIELDS)
         if row["status"] != "active":
@@ -507,20 +513,13 @@ def rename(person: Principal, cid: str, title: str) -> dict:
 
 
 def erase(person: Principal, cid: str) -> dict:
-    from backend.assistant.attachments import location
+    from backend.assistant import retention
 
     with closing(db.connect()) as conn, conn:
-        row = owned(conn, person, cid, lock=True)
-        if row["status"] != "archived":
+        row = owned(conn, person, cid, lock=True, erasing=True)
+        if row["status"] == "archived":
+            retention.redact(conn, cid)
+        elif row["status"] != "erasing":
             raise ApiError("PRECONDITION_FAILED", "请先归档会话，再确认删除。")
-        attachments = [r[0] for r in conn.execute("SELECT id FROM ag_attachments WHERE conversation_id=?", (cid,))]
-        for table in ("ag_events", "ag_receipts", "ag_pending_actions", "ag_steps"):
-            conn.execute(
-                f"DELETE FROM {table} WHERE run_id IN (SELECT id FROM ag_runs WHERE conversation_id=?)", (cid,)
-            )
-        for table in ("ag_analysis_handles", "ag_messages", "ag_attachments", "ag_runs"):
-            conn.execute(f"DELETE FROM {table} WHERE conversation_id=?", (cid,))
-        conn.execute("DELETE FROM ag_conversations WHERE id=?", (cid,))
-    for file in attachments:
-        location(file).unlink(missing_ok=True)
+    retention.finish(cid)
     return {"id": cid, "erased": True}

@@ -24,6 +24,8 @@
 
 ## 3 代码地图
 
+- 机构会话与助手办理的留存在 `backend/assistant/retention.py`，用户删除与后台到期任务使用同一清理过程。个人定稿的读取在 `backend/domains/artifacts/workshop.py` 核对当前账号和来源。区间输入在 `features/ontology/objects/InstanceFilter`，具体日期及金额按已发布字段类型解释。
+
 - 分析助手的汇总数值、分组和签收行位置在 `backend/assistant/figures.py`、`receipts.py` 和 `answers.py`。按给定位置读取须在已授权的已发布绑定上同时核对绑定与台账版本。公开数值题在 `evals/analyst_core`，复算方法见 `evals/README.md`。
 
 - 旧定稿复算的规则回执兼容在 `backend/assistant/receipts.py`。内网介质的持久助手扩容、停机及恢复由 `scripts/drills/offline_worker_scale.py` 实测，保留站点原账号及四种原报告的摘要。

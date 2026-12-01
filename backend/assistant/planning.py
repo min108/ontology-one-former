@@ -33,7 +33,7 @@ def bind_directory(rows: list[dict], record: dict) -> dict[str, tuple[str, str]]
     return defaults
 
 
-class FieldIssue(ValueError):
+class PlanIssue(ValueError):
     """A retryable schema issue, with platform-authored feedback only."""
 
 
@@ -51,7 +51,7 @@ def resolve_properties(args: dict, properties: list[dict]) -> dict:
         if len(matches) == 1:
             return next(iter(matches))
         if len(properties) < 100:
-            raise FieldIssue("请从当前档案的 properties 选取唯一的字段 key。分组、筛选或明细列都须有相应属性。")
+            raise PlanIssue("请从当前档案的 properties 选取唯一的字段 key。分组、筛选或明细列都须有相应属性。")
         return value
 
     args = deepcopy(args)
@@ -70,14 +70,18 @@ def validate_reads(
     plan: Plan, tools: list[Capability], defaults: dict[str, tuple[str, str]], record: dict | None = None
 ) -> Plan:
     directory = {tool.id: tool for tool in tools}
-    previous = None
+    if not plan.steps and not plan.reply.strip():
+        raise PlanIssue("请为用户提交一个有内容的答复或实际可办理的步骤。")
+    # Direct SDK tools use an underscore where the capability gateway uses its namespace separator.
+    aliases = {tool.id.replace(".", "_", 1): tool for tool in tools if tool.confirm == "L0"}
+    seen: set[tuple[str, str]] = set()
     steps = []
     for step in plan.steps:
-        tool = directory.get(step.capability)
+        tool = directory.get(step.capability) or aliases.get(step.capability)
         if not tool or tool.confirm != "L0":
             # A write separates the observably different read states. The gateway
             # retains sole responsibility for authorization and human confirmation.
-            previous = None
+            seen.clear()
             steps.append(step)
             continue
         args = dict(step.arguments)
@@ -99,12 +103,17 @@ def validate_reads(
             try:
                 compile_conditions(parsed.where, {item["key"]: item for item in props})
             except ApiError as error:
-                raise FieldIssue("请核对 where 中的字段类型、操作与区间上下限。") from error
-        signature = (tool.id, dump(parsed.model_dump(by_alias=True, mode="json")))
+                raise PlanIssue("请核对 where 中的字段类型、操作与区间上下限。") from error
+        values = parsed.model_dump(by_alias=True, mode="json")
+        if isinstance(values.get("where"), list):
+            # Conditions form a conjunction. Presentation and sort order remain part of the request.
+            values["where"] = sorted(values["where"], key=dump)
+        signature = (tool.id, dump(values))
         repeatable = tool.id in OBJECT_READS or tool.id in DEFINITION_READS or tool.id == "semantic.describe"
-        if not repeatable or signature != previous:
+        if not repeatable or signature not in seen:
             steps.append(ToolRequest(capability=tool.id, arguments=args))
-        previous = signature if repeatable else None
+        if repeatable:
+            seen.add(signature)
     return plan.model_copy(update={"steps": steps})
 
 

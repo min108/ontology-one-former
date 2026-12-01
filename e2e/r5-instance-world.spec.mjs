@@ -30,6 +30,26 @@ test('R5 signed demo discovers published objects, graph and rule findings', asyn
     await ot.click();
     await expect(page.getByText('CON-G001', { exact: true }).first()).toBeVisible();
     await capture(page, 'instance');
+    async function choose(label, value) {
+      await page.getByRole('combobox', {name:label}).click();
+      await page.locator('.ant-select-dropdown:visible').getByText(value,{exact:true}).click();
+    }
+    await choose(c.r5_filter_property, '保证金金额');
+    await choose(c.r5_filter_op, c.r12_inclusive_bounds);
+    await page.getByLabel(c.r12_range_low,{exact:true}).fill('2500.00');
+    await expect(button(page,c.r5_filters)).toBeDisabled();
+    await page.getByLabel(c.r12_range_high,{exact:true}).fill('2513.47');
+    await button(page,c.r5_filters).click();
+    await expect(page.getByRole('cell',{name:'CON-G003',exact:true})).toHaveCount(0);
+    for (const code of ['CON-G001','CON-G002'])
+      await expect(page.getByRole('cell',{name:code,exact:true})).toBeVisible();
+    await capture(page,'inclusive-amount');
+    await choose(c.r5_filter_property, '实退日期');
+    await choose(c.r5_filter_op, c.r12_present_value);
+    await expect(page.getByLabel(c.r5_filter_value,{exact:true})).toHaveCount(0);
+    await button(page,c.r5_filters).click();
+    await expect(page.getByRole('cell',{name:'CON-G012',exact:true})).toBeVisible();
+    await expect(page.getByRole('cell',{name:'CON-G001',exact:true})).toHaveCount(0);
     await page.goto('/ontology/graph');
     await page
       .getByRole('searchbox', { name: c.r5_graph_search })

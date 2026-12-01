@@ -53,6 +53,20 @@ class AnalyticalPlan(unittest.TestCase):
         self.assertEqual([step.arguments.get("object_type") for step in checked.steps], ["RECORD-1", None, "RECORD-2"])
         self.assertNotIn("object_type", plan.steps[0].arguments)
 
+    def test_read_deduplication_spans_metadata_and_canonical_sdk_names(self) -> None:
+        filters = [{"property": "n", "op": "gt", "value": 0}, {"property": "n", "op": "lt", "value": 12}]
+        steps = [
+            {"capability": "object_aggregate", "arguments": {**self.args, "where": filters}},
+            {"capability": "semantic.describe", "arguments": {}},
+            {"capability": "object.aggregate", "arguments": {**self.args, "where": filters[::-1]}},
+        ]
+        defaults = {"object.aggregate": ("object_type", "CURRENT"), "semantic.describe": ("entity_id", "CURRENT")}
+        outcome = planning.validate_reads(Plan.model_validate({"steps": steps}), self.tools, defaults)
+        self.assertEqual([s.capability for s in outcome.steps], ["object.aggregate", "semantic.describe"])
+        self.assertEqual(outcome.steps[0].arguments["where"], filters)
+        with self.assertRaises(planning.PlanIssue):
+            planning.validate_reads(Plan(reply=" "), self.tools, defaults)
+
     def test_only_unique_current_field_labels_are_resolved(self) -> None:
         properties = [
             {"key": "items", "name": "件数", "datatype": "integer"},
@@ -70,7 +84,7 @@ class AnalyticalPlan(unittest.TestCase):
         self.assertEqual(step.arguments["measures"][0]["property"], "items")
         self.assertEqual(args["measures"][0]["property"], "件数")
         for key in ["金额", "unknown"]:
-            with self.assertRaises(planning.FieldIssue):
+            with self.assertRaises(planning.PlanIssue):
                 planning.validate_reads(plan({**args, "group_by": [key]}), self.tools, defaults, record)
         other = {**self.args, "object_type": "OTHER", "group_by": ["unrelated_key"]}
         self.assertEqual(planning.validate_reads(plan(other), self.tools, defaults, record).steps[0].arguments, other)

@@ -8,6 +8,7 @@ import { ResourceState, useResource } from '../../admin/shared';
 import type { ElementListResult } from '../../../api/generated/types';
 import { PageHeader, PageLayout, StatusTag, FoldRow } from '../../../ui';
 import styles from '../../build/Build.module.css';
+import { InstanceFilter, type InstanceCondition } from './InstanceFilter';
 import { QuestionPanel } from './QuestionPanel';
 import { BindingPanel } from './BindingPanel';
 import {
@@ -59,11 +60,7 @@ function TableView({ schema }: { schema: ObjectSchema }) {
   const live = schema.bindings.filter((b) => b.status === 'published');
   const [binding, setBinding] = useState(live.find((b) => b.id === params.get('binding'))?.id ?? live[0]?.id),
     [page, setPage] = useState(0),
-    [field, setField] = useState(''),
-    [op, setOp] = useState('eq'),
-    [text, setText] = useState(''),
-    [conditions, setConditions] =
-      useState<{ property: string; op: string; value: string }[]>(initialConditions),
+    [conditions, setConditions] = useState<InstanceCondition[]>(initialConditions),
     [selected, setSelected] = useState<Instance>(),
     [link, setLink] = useState(''),
     [measure, setMeasure] = useState(''),
@@ -116,39 +113,13 @@ function TableView({ schema }: { schema: ObjectSchema }) {
             reset();
           }}
         />
-        <Select
-          aria-label={c.r5_filter_property}
-          placeholder={c.r5_filter_property}
-          allowClear
-          value={field || undefined}
-          options={fields}
-          onChange={(v) => setField(v ?? '')}
-        />
-        <Select
-          aria-label={c.r5_filter_op}
-          value={op}
-          options={[
-            { value: 'eq', label: c.r5_eq },
-            { value: 'gt', label: c.r5_gt },
-            { value: 'lt', label: c.r5_lt },
-            { value: 'contains', label: c.r5_contains },
-          ]}
-          onChange={setOp}
-        />
-        <Input
-          aria-label={c.r5_filter_value}
-          placeholder={c.r5_enter_text}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
-        <Button
-          onClick={() => {
-            setConditions(field && text ? [{ property: field, op, value: text }] : []);
+        <InstanceFilter
+          schema={schema}
+          apply={(next) => {
+            setConditions(next);
             reset();
           }}
-        >
-          {c.r5_filters}
-        </Button>
+        />
       </div>
       {data.error && <Alert type="error" title={data.error.message} />}
       {data.data && (

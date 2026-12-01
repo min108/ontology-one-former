@@ -1,0 +1,42 @@
+{
+  "source_base": "06a79c7933f059c21c947d47fd857b88616b5f17",
+  "working_tree_changes": true,
+  "channel": "browser_ui",
+  "transport": "signed HTTP from Chromium; local synthetic business data",
+  "browser": {
+    "passed": 2,
+    "failed": 0,
+    "seconds": 25.1,
+    "accounts": [
+      "superadmin acting as CON demo viewer",
+      "modeler"
+    ],
+    "tests": [
+      "e2e/r5-instance-world.spec.mjs",
+      "e2e/r9-analysis.spec.mjs"
+    ],
+    "model_requests": 0
+  },
+  "backend": {
+    "passed": 7,
+    "seconds": 76.349,
+    "tests": [
+      "tests.r12.test_conversation_retention",
+      "tests.r9.test_analysis_reports",
+      "tests.r12.test_recovery_evaluations"
+    ],
+    "public_recovery": {
+      "passed": 26,
+      "total": 26
+    }
+  },
+  "analysis_contract_tests": {
+    "passed": 16,
+    "seconds": 57.095,
+    "tests": [
+      "tests.r12.test_planning_reads",
+      "tests.r12.test_analyst_figures",
+      "tests.r12.test_effective_editions"
+    ]
+  }
+}

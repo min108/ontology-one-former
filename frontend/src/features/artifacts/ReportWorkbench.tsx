@@ -77,6 +77,7 @@ export default function ReportWorkbench({
         <p>
           {status[report.status || 'draft']} · {report.visibility === 'org' ? c.r9_org : c.r9_private}
         </p>
+        {report.source_conversation_erased && <Alert type="info" title={c.r12_frozen_after_erasure} />}
         {op.feedback}
         {error && <Alert type="error" title={error} />}
         <div className={s.actions}>
@@ -101,17 +102,17 @@ export default function ReportWorkbench({
                 okText={c.r9_commit}
                 onConfirm={() => action('artifact.finalize')}
               >
-                <Button>{c.r9_finalize}</Button>
+                <Button autoInsertSpace={false}>{c.r9_finalize}</Button>
               </Popconfirm>
             </>
           )}
-          {report.can_edit && report.status === 'final' && report.visibility !== 'org' && (
+          {report.can_share && (
             <Popconfirm
               title={c.r9_scope_note}
               okText={c.r9_commit}
               onConfirm={() => action('artifact.share')}
             >
-              <Button>{c.r9_share}</Button>
+              <Button autoInsertSpace={false}>{c.r9_share}</Button>
             </Popconfirm>
           )}
           {report.can_edit && report.status !== 'archived' && (
@@ -120,7 +121,7 @@ export default function ReportWorkbench({
               okText={c.r9_commit}
               onConfirm={() => action('artifact.archive')}
             >
-              <Button>{c.r9_archive}</Button>
+              <Button autoInsertSpace={false}>{c.r9_archive}</Button>
             </Popconfirm>
           )}
         </div>

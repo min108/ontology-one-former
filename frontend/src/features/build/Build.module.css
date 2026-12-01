@@ -15,6 +15,11 @@
   max-width: var(--zy-full);
 }
 
+.filter-value {
+  width: var(--zy-filter-field-min);
+  max-width: var(--zy-full);
+}
+
 .stack {
   display: flex;
   flex-direction: column;

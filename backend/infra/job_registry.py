@@ -28,9 +28,10 @@ def _ask_remind() -> None:
 
 
 def _retention_cleanup() -> None:
-    from backend.assistant.expiry import sweep
+    from backend.assistant import expiry, retention
 
-    sweep()
+    expiry.sweep()
+    retention.clean()
 
 
 HANDLERS = MappingProxyType(

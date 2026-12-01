@@ -178,6 +178,20 @@ class ReportWorkflow(unittest.TestCase):
         self.assertTrue(proposal["items"])
         self.assertIn("converted", {e["result"].get("status") for e in call("event.list", {})["items"]})
 
+        frozen = {fmt: download(fmt) for fmt in ("html", "docx", "xlsx", "md")}
+        self.receipt(analyst.post("/api/v2/agent/conversations/" + cid + "/archive"))
+        self.receipt(analyst.post("/api/v2/agent/conversations/" + cid + "/erase", json={"confirm": True}))
+        self.assertEqual(analyst.get("/api/v2/agent/conversations/" + cid).status_code, 404)
+        after = self.receipt(analyst.get(path))["data"]
+        self.assertTrue(after["source_conversation_erased"])
+        self.assertFalse(after["can_share"])
+        self.assertEqual(after["spec"]["citations"]["c1"]["path"], "")
+        self.assertEqual({fmt: download(fmt) for fmt in frozen}, frozen)
+        self.assertEqual(other.get(folder + "xlsx").status_code, 404)
+        self.assertEqual(analyst.get(path + "/versions/1/files/xlsx").status_code, 404)
+        self.assertEqual(call("artifact.archive", v)["status"], "archived")
+        self.assertEqual(download("xlsx"), frozen["xlsx"])
+
     def test_shared_public_result_checks_current_grants_and_frozen_versions(self) -> None:
         import asyncio
         from contextlib import closing

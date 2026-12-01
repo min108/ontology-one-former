@@ -456,6 +456,7 @@ def application_environment(settings, *, root=False):
             "ONTOLOGY_EMERGENCY_ADMIN",
             "ONTOLOGY_SKILL_SCRIPTS",
             "ONTOLOGY_TABLE_ANALYSIS",
+            "ONTOLOGY_CONVERSATION_RETENTION_DAYS",
             "ONTOLOGY_TRUSTED_ORIGINS",
             "ONTOLOGY_COOKIE_SECURE",
         ):
