@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { legacyRedirect, primaryNavigation, secondaryNavigation, workspaceFor } from './navigation';
+import {
+  legacyRedirect,
+  primaryNavigation,
+  readerPathAllowed,
+  secondaryNavigation,
+  workspaceFor,
+} from './navigation';
 
 const oldRoles = ['admin', 'modeler', 'reviewer'];
 const completed = new Set(['/admin/users', '/admin/model', '/admin/backup', '/admin/system', '/admin/demo']);
@@ -20,6 +26,12 @@ describe('workspace navigation contracts', () => {
   for (const role of ['viewer', 'analyst']) {
     it(`uses the declared three workspaces for ${role}`, () => {
       expect(primaryNavigation(role).map((item) => item.key)).toEqual(['home', 'ontology', 'apply']);
+      const principal = { role, superadmin: false, permissions: ['artifact.read'] };
+      expect(secondaryNavigation('apply', principal, completed).map((item) => item.href)).toContain(
+        '/apply/value',
+      );
+      expect(readerPathAllowed('/apply/value')).toBe(true);
+      expect(readerPathAllowed('/govern/reviews')).toBe(false);
     });
   }
   it('does not admit an unknown role', () => {

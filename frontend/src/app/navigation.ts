@@ -49,6 +49,7 @@ const entries: Record<Workspace, RouteEntry[]> = {
     { key: 'analysis', label: terms.labels.r9_analysis, href: '/apply/analysis' },
     { key: 'work-events', label: terms.labels.r9_events, href: '/apply/events' },
     { key: 'reports', label: terms.labels.r2_reports_title, href: '/apply/artifacts' },
+    { key: 'personal-value', label: terms.valueLedger.title, href: '/apply/value' },
   ],
   govern: [
     { key: 'reviews', label: terms.labels.r2_reviews_title, href: '/govern/reviews' },
@@ -86,6 +87,7 @@ export function readerPathAllowed(pathname: string): boolean {
     pathname === '/apply/skills' ||
     pathname === '/apply/analysis' ||
     pathname === '/apply/events' ||
+    pathname === '/apply/value' ||
     pathname === '/govern/feedback' ||
     pathname === '/applications' ||
     /^\/apply\/artifacts(?:\/ART-[a-f0-9]{16})?$/.test(pathname) ||
@@ -114,6 +116,9 @@ export function secondaryNavigation(
 ): RouteEntry[] {
   if (!primaryNavigation(principal.role).some((item) => item.key === workspace)) return [];
   return entries[workspace].filter((entry) => {
+    if (entry.key === 'personal-value')
+      return isReadingRole(principal.role) && principal.permissions.includes('artifact.read');
+    if (entry.key === 'value') return principal.permissions.includes('artifact.read');
     if (isReadingRole(principal.role))
       return (
         readerPathAllowed(entry.href) &&

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect } from './runtime.mjs';
 import { evidence } from './fixture.mjs';
-import { login, button, c } from './r3-support.mjs';
+import { login, loginCredentials, createUser, initialPassword, unique, terms, button, c } from './r3-support.mjs';
 
 test('R11 seven chapters use the signed world, report and source-level statistics', async ({ browser }) => {
   const { context, page } = await login(browser, 'superadmin');
@@ -70,7 +70,22 @@ test('R11 seven chapters use the signed world, report and source-level statistic
       await formal.page.goto('/govern/value');
       await expect(formal.page.getByRole('heading',{name:c.r11_heading_7})).toBeVisible();
       await verifyComparison(formal.page);
-      await formal.page.screenshot({path:resolve(evidence,'r12-value-ledger.png'), animations:'disabled'});
+      const name = unique('r12.value');
+      await createUser(formal.page, name, { role: 'analyst', org: 'hq' });
+      const ordinary = await browser.newContext({ baseURL: process.env.E2E_BASE_URL, viewport: { width:1366, height:768 } });
+      try {
+        const reader = await ordinary.newPage();
+        await loginCredentials(reader, name, initialPassword);
+        await reader.goto('/apply');
+        await reader.getByRole('link',{name:terms.valueLedger.title,exact:true}).click();
+        await expect(reader).toHaveURL(/\/apply\/value$/);
+        await verifyComparison(reader);
+        await expect(reader.getByRole('region',{name:terms.valueLedger.period}).getByRole('cell',{name:'0',exact:true})).toHaveCount(4);
+        await reader.screenshot({path:resolve(evidence,'r12-value-ledger.png'), animations:'disabled'});
+        await reader.goto('/govern/value?period=recent#me');
+        await expect(reader).toHaveURL(/\/apply\/value\?period=recent#me$/);
+        await verifyComparison(reader);
+      } finally { await ordinary.close(); }
       await formal.page.goto('/admin/demo');
       await manage(c.r11_world_clear, formal.page);
       await expect(button(formal.page, c.r11_world_restore)).toBeVisible();

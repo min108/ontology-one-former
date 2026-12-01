@@ -49,6 +49,9 @@ class EffectComparison(unittest.TestCase):
         )
         self.assertEqual(money_display({"value": "0.10", "unit": "万元"}, "元"), "1000元（原回执 0.10万元）")
         self.assertIsNone(requested_money_unit({"text": "达到二十万元门槛的有几份？"}))
+        self.assertIsNone(requested_money_unit({"text": "以元数据为准，按元素归类，共有多少元素？"}))
+        self.assertEqual(requested_money_unit({"text": "请以万元为单位列示这个季度的合计。"}), "万元")
+        self.assertIsNone(requested_money_unit({"text": "分别按元和万元展示，金额是多少元、多少万元？"}))
         self.assertEqual(money_display({"value": 10, "unit": "份"}, "元"), "10份")
         summary = {
             "aggregation": {

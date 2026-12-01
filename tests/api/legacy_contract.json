@@ -937,5 +937,8 @@
   },
   "r12_scenario_functions": {
     "_create_entity": "9eead9913e746dcd87390112e4e5cbd67851dbfecb546b5451cff5e4236977c0"
+  },
+  "r12_scoped_draft_functions": {
+    "_create_entity": "abea87eaf1f198534d26f5d7f74103cfd35c1ce0a4fef7e3cf1329333c27ed6e"
   }
 }

@@ -23,7 +23,14 @@ def asks_for_scope(message: dict) -> bool:
 
 def requested_money_unit(message: dict) -> str | None:
     text = message.get("text") or ""
-    units = set(re.findall(r"(?:多少|换算为|换算成|折合|折算为|以|单位为|按)\s*(万元|元)(?:人民币)?", text))
+    units = set(
+        re.findall(
+            r"(?:多少|换算为|换算成|折合|折算为|单位为|"
+            r"(?:以|按)(?=\s*(?:万元|元)(?:人民币)?\s*(?:为?单位|计[算价量]|[显展表列]示|口径|统计|[，。！？、,.!?]|$)))"
+            r"\s*(万元|元)(?!素|件|数据)(?:人民币)?",
+            text,
+        )
+    )
     return units.pop() if len(units) == 1 else None
 
 

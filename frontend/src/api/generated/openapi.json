@@ -3288,6 +3288,55 @@
         "title": "Core",
         "type": "object"
       },
+      "CreatedScenarioDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "entity_id": {
+            "maxLength": 191,
+            "minLength": 1,
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "data",
+              "rule",
+              "knowledge",
+              "skill",
+              "object_type",
+              "metric",
+              "term",
+              "process"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "scenario_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "version",
+          "entity_id",
+          "kind",
+          "title"
+        ],
+        "title": "CreatedScenarioDraft",
+        "type": "object"
+      },
       "CredentialRotate": {
         "additionalProperties": false,
         "properties": {
@@ -13786,6 +13835,94 @@
         "title": "ScenarioDefinition",
         "type": "object"
       },
+      "ScenarioDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "maxLength": 16000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "data",
+              "rule",
+              "knowledge",
+              "skill",
+              "object_type",
+              "metric",
+              "term",
+              "process"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "requirement_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Id"
+          },
+          "scenario_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 250,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "usage_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usage Id"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "version",
+          "kind",
+          "title",
+          "content"
+        ],
+        "title": "ScenarioDraft",
+        "type": "object"
+      },
+      "ScenarioDraftResult": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CreatedScenarioDraft"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ScenarioDraftResult",
+        "type": "object"
+      },
       "ScenarioDraftTarget": {
         "additionalProperties": false,
         "properties": {
@@ -18962,6 +19099,9 @@
                     "$ref": "#/components/schemas/AskId"
                   },
                   {
+                    "$ref": "#/components/schemas/ScenarioDraft"
+                  },
+                  {
                     "$ref": "#/components/schemas/backend__capabilities__scenario_models__Decision"
                   },
                   {
@@ -19258,6 +19398,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/RuleCasesResult"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ScenarioDraftResult"
                     },
                     {
                       "$ref": "#/components/schemas/DescribeResult"

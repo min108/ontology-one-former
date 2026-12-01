@@ -129,7 +129,7 @@ export const completedAdministration = new Set([
 
 export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const scope = useScopeStore((state) => state.scopeKey);
   const group = <GroupPage key={scope} />;
   const forbidden = (
@@ -138,6 +138,9 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
       action={{ label: terms.actions.shell_back_home, onClick: () => navigate('/') }}
     />
   );
+  const canViewValue = principal.permissions.includes('artifact.read');
+  if (isReadingRole(principal.role) && pathname === '/govern/value' && canViewValue)
+    return <Navigate to={'/apply/value' + search + hash} replace />;
   if (isReadingRole(principal.role) && !readerPathAllowed(pathname)) return forbidden;
   return (
     <Suspense
@@ -220,7 +223,8 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
         <Route path="/apply/analysis" element={<AnalysisPage />} />
         <Route path="/apply/events" element={<EventsPage />} />
         <Route path="/govern/feedback" element={<FeedbackPage />} />
-        <Route path="/govern/value" element={<ValueLedger />} />
+        <Route path="/apply/value" element={canViewValue ? <ValueLedger /> : forbidden} />
+        <Route path="/govern/value" element={canViewValue ? <ValueLedger /> : forbidden} />
         <Route path="/apply/artifacts" element={<ReportsPage />} />
         <Route path="/apply/artifacts/:id" element={<ReportsPage />} />
         {primaryNavigation(principal.role)
