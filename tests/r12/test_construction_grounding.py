@@ -7,7 +7,8 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from backend import field_matching
-from backend.assistant import runtime
+from backend.assistant import build_summaries, runtime
+from backend.assistant.models import Plan, ToolRequest
 
 
 class ConstructionGrounding(unittest.TestCase):
@@ -104,3 +105,18 @@ class ConstructionGrounding(unittest.TestCase):
         self.assertIn(paraphrase, plan.reply)
         self.assertNotIn("上报", plan.reply)
         self.assertEqual(total["model_responses"], 2)
+
+    def test_edit_from_multiline_source_keeps_exceptions_in_the_offered_write(self) -> None:
+        words = "封条破损时不得签收。\n但补交原签收联后可以登记。"
+        question = "请根据原文修改对象摘要。原文如下：\n" + words + "\n请把摘要写到草稿。"
+        self.assertEqual(build_summaries.sources(question, None, []), [words])
+        arguments = {"entity_id": "OT-X", "version": 5, "summary": "封条破损时不得签收。"}
+        proposed = Plan(steps=[ToolRequest(capability="element.update_draft", arguments=arguments)])
+        checked, _ = asyncio.run(build_summaries.grounded(None, proposed, question, [words], "fast", None))
+        self.assertEqual(checked.steps[0].arguments, {**arguments, "summary": words})
+        self.assertIn(words, checked.reply)
+
+    def test_quoted_source_and_explicit_manual_replacement(self) -> None:
+        phrase = "归还档案时核对原册和借用联。"
+        self.assertEqual(build_summaries.sources(f"根据“{phrase}”更新对象摘要。", None, []), [phrase])
+        self.assertIsNone(build_summaries.sources("请把对象摘要改成休息日也必须登记。", None, []))
