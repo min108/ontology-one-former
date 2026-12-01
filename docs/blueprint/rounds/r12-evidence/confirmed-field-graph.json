@@ -1,0 +1,25 @@
+{
+  "source_commit": "771ed873e3aafd2bdd8ef2790792298984b1a8fa",
+  "status": "passed",
+  "channel": "browser_ui",
+  "selection": "R12 数据档案从映射",
+  "model_requests": 0,
+  "fixture_accounts": [
+    "admin",
+    "modeler",
+    "reviewer",
+    "superadmin"
+  ],
+  "databases_removed": true,
+  "services_stopped": true,
+  "browser": "Local Chromium 156",
+  "actions": [
+    "核对十八条原件行及选定批次",
+    "从标准档案打开实例关系图",
+    "按方向查看字段与标准及两条原行样例",
+    "缩放后按书签坐标点击字段和标准节点",
+    "刷新再次按相同坐标点击相同节点",
+    "打开所选批次的完整原行并核对经办人"
+  ],
+  "test_sha256": "9b2e612582c091adaed25327ec11661f783dd7ed3fe7a267e25522fe51cc2979"
+}

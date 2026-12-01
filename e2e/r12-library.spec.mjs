@@ -409,14 +409,31 @@ test('R12 数据档案从映射进入原表第二页并核对同一完整原行'
       return url.pathname + url.search;
     };
     const bookmarked = viewState();
-    const beforeReload = await canvas.screenshot();
+    // Hit-test the same two known node centers against the real canvas before
+    // and after reload. The old bookmark stores origin offsets to 0.1 CSS px.
+    const checkPositions = async () => {
+      const params = new URL(p.url()).searchParams;
+      const x = Number(params.get('ivx')),
+        y = Number(params.get('ivy')),
+        zoom = Number(params.get('ivz'));
+      const graphRegion = p.getByRole('region', { name: '实例关系图画布' });
+      for (const [center, label, target] of [
+        [118, '标准数据项', standard.title],
+        [438, '已确认原字段', '签收事项'],
+      ]) {
+        await canvas.click({ position: { x: x + center * zoom, y: y + 256 * zoom } });
+        await expect(graphRegion.locator('strong')).toHaveText(label + ' · ' + target);
+      }
+    };
+    await checkPositions();
     await p.reload();
     await expect(canvas).toHaveAttribute('aria-busy', 'false');
     expect(viewState()).toBe(bookmarked);
-    const afterReload = await canvas.screenshot({
+    await checkPositions();
+    await button(p, '适应实例图').click();
+    await canvas.screenshot({
       path: test.info().outputPath('instance-source-graph.png'),
     });
-    expect(afterReload.equals(beforeReload)).toBe(true);
     await examples.getByRole('link', { name: '查看完整原行' }).first().click();
     await expect(p).toHaveURL((u) => u.pathname === '/datasets/' + ds && u.searchParams.has('row'));
     await expect(p.getByText('经办1', { exact: true }).first()).toBeVisible();
