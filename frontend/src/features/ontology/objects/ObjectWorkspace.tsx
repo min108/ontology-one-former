@@ -1,6 +1,7 @@
 import ObjectSuggestions from '../../build/workbenches/ObjectSuggestions';
 import { Alert, Button, Input, Select, Table } from 'antd';
 import { useState } from 'react';
+import { terms } from '../../../i18n/zh-CN';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useBuildIdentity } from '../../build/shared';
 import { ResourceState, useResource } from '../../admin/shared';
@@ -26,6 +27,8 @@ export function ReceiptView({ receipt }: { receipt: Receipt }) {
       {receipt.truncated && <Alert type="warning" title={c.r5_partial} />}
       <p>
         {c.r5_scan} {receipt.scanned_rows} · {c.r5_matches} {receipt.matched_rows}
+        {receipt.evaluated_rows !== undefined &&
+          ` · ${terms.assetRecords.evaluatedRows} ${receipt.evaluated_rows}`}
       </p>
       <ul>
         {receipt.bindings.map((b) => (

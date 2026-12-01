@@ -4,6 +4,7 @@ import json
 import os
 import unittest
 from contextlib import closing
+from unittest.mock import patch
 
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
@@ -160,6 +161,13 @@ class ObjectFlow(unittest.TestCase):
         self.assertEqual(totals["items"], [{"total": "333.94", "n": 3}])
         findings = call(reader, "rule.evaluate", {"entity_id": ids["rule"], "binding_id": live["id"]})
         self.assertEqual(findings["counts"], {"pass": 2, "violate": 1, "not_applicable": 0, "needs_review": 0})
+        with patch("backend.kernel.rules.monotonic", side_effect=[0.0, float("inf")]):
+            partial = call(reader, "rule.evaluate", {"entity_id": ids["rule"], "binding_id": live["id"]})
+        self.assertTrue(partial["receipt"]["truncated"])
+        self.assertEqual(partial["receipt"]["scanned_rows"], 3)
+        self.assertEqual(partial["evaluated_rows"], 1)
+        self.assertEqual(partial["receipt"]["evaluated_rows"], sum(partial["counts"].values()))
+        self.assertEqual(len(partial["items"]), 1)
         metric = call(reader, "metric.evaluate", {"entity_id": ids["metric"], "binding_id": live["id"]})
         self.assertEqual((metric["items"], metric["unit"]), ([{"value": "333.94"}], "元"))
         self.assertEqual(metric["receipt"]["scanned_rows"], 3)

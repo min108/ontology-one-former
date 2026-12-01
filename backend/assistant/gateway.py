@@ -238,6 +238,7 @@ def describe_result(name: str, result: dict) -> dict:
             "status",
             "total",
             "matched_rows",
+            "evaluated_rows",
             "scanned_rows",
             "truncated",
             "changeset_id",
@@ -271,7 +272,9 @@ def describe_result(name: str, result: dict) -> dict:
         ]
     receipt = result.get("receipt")
     if isinstance(receipt, dict):
-        summary["receipt"] = {k: receipt[k] for k in ("scanned_rows", "matched_rows", "truncated") if k in receipt}
+        summary["receipt"] = {
+            k: receipt[k] for k in ("scanned_rows", "matched_rows", "evaluated_rows", "truncated") if k in receipt
+        }
     for k in ("totals", "counts", "metrics", "result", "value"):
         v = result.get(k)
         if isinstance(v, (int, float, bool)) or (isinstance(v, str) and len(v) <= 100):

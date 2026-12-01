@@ -126,13 +126,16 @@ def evaluate(ctx: CapabilityContext, body: RunEvaluation, kind: str) -> dict:
         if kind == "rule":
             findings = rules.evaluate(
                 entity,
-                [{**r, "input": _input_values(r["input"])} for r in result.rows],
+                ({**r, "input": _input_values(r["input"])} for r in result.rows),
                 day,
                 properties=result.properties,
                 relations=declared,
+                deadline=deadline,
             )
+            result.truncated |= len(findings) < len(result.rows)
             count = Counter(item["outcome"] for item in findings)
             response = {
+                "evaluated_rows": len(findings),
                 "counts": {k: count[k] for k in ("pass", "violate", "not_applicable", "needs_review")},
                 "items": [{k: row[k] for k in ("outcome", "reason", "object_ref")} for row in findings[:limit]],
                 "verification_note": "标记为不符的记录请回到原始台账核实。",
@@ -172,4 +175,7 @@ def evaluate(ctx: CapabilityContext, body: RunEvaluation, kind: str) -> dict:
             raise ApiError("VERSION_CONFLICT")
         if current["version"] != entity["version"]:
             raise ApiError("VERSION_CONFLICT")
-    return {**response, "receipt": objects.receipt(ctx, result, kind + ".evaluate")}
+    return {
+        **response,
+        "receipt": objects.receipt(ctx, result, kind + ".evaluate", evaluated_rows=response.get("evaluated_rows")),
+    }

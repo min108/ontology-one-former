@@ -50,6 +50,7 @@ export type Receipt = {
   id: string;
   scanned_rows: number;
   matched_rows: number;
+  evaluated_rows?: number;
   truncated: boolean;
   bindings: { id: string; source_id: string; source_version: number }[];
 };

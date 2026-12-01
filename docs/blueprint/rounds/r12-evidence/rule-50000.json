@@ -1,0 +1,117 @@
+{
+  "status": "passed",
+  "started_at": "2026-12-01T00:45:16.047675+00:00",
+  "python": "3.12.14",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "backend_sha256": {
+    "objects.py": "327d2ddb5b1893941f81ddc710ed4e1de410e2649368e6ef69891a022cff4cf1",
+    "instance_evaluation.py": "f1f7f93bb8b81862105c87de1376924011510beae9a29f5db0faa441c2841554",
+    "rules.py": "d45585796d0129a4c493d00b646cb78785bcae3e61f822311f43b944de48689f"
+  },
+  "base_commit": "088fc2446fc9c5117b348b4c2bf5a7eb63cfce14",
+  "roles": [
+    "modeler",
+    "reviewer",
+    "viewer"
+  ],
+  "rows": 50000,
+  "source_sha256": "d94a94f59d1eada5051fce12c0b11cd3304791bb5d52a896ec952f6f97903f3d",
+  "rule": "amount <= 200",
+  "expected": {
+    "pass": 24400,
+    "violate": 24249,
+    "not_applicable": 0,
+    "needs_review": 1351
+  },
+  "limit_seconds": 20,
+  "fixture": "Published synthetic dictionary and rule. CSV upload, row confirmation, independent approval and evaluation use the application HTTP service.",
+  "source_id": "DS-AEE9B8EFDD18",
+  "binding_id": "BND-696849755d4d4c0f8bef5b20028698d6",
+  "runs": [
+    {
+      "seconds": 3.182,
+      "counts": {
+        "pass": 24400,
+        "violate": 24249,
+        "not_applicable": 0,
+        "needs_review": 1351
+      },
+      "evaluated_rows": 50000,
+      "receipt": {
+        "id": "QRY-f28c546e26ca4389a853751614afec64",
+        "operation": "rule.evaluate",
+        "scanned_rows": 50000,
+        "matched_rows": 50000,
+        "truncated": false,
+        "bindings": [
+          {
+            "id": "BND-696849755d4d4c0f8bef5b20028698d6",
+            "version": 4,
+            "source_id": "DS-AEE9B8EFDD18",
+            "source_version": 4,
+            "object_type": "CAP-OT-CONTRACT"
+          }
+        ],
+        "evaluated_rows": 50000
+      },
+      "returned_details": 2
+    },
+    {
+      "seconds": 2.377,
+      "counts": {
+        "pass": 24400,
+        "violate": 24249,
+        "not_applicable": 0,
+        "needs_review": 1351
+      },
+      "evaluated_rows": 50000,
+      "receipt": {
+        "id": "QRY-710ccbb10cac4ec8b427304cd1ec4137",
+        "operation": "rule.evaluate",
+        "scanned_rows": 50000,
+        "matched_rows": 50000,
+        "truncated": false,
+        "bindings": [
+          {
+            "id": "BND-696849755d4d4c0f8bef5b20028698d6",
+            "version": 4,
+            "source_id": "DS-AEE9B8EFDD18",
+            "source_version": 4,
+            "object_type": "CAP-OT-CONTRACT"
+          }
+        ],
+        "evaluated_rows": 50000
+      },
+      "returned_details": 2
+    },
+    {
+      "seconds": 2.647,
+      "counts": {
+        "pass": 24400,
+        "violate": 24249,
+        "not_applicable": 0,
+        "needs_review": 1351
+      },
+      "evaluated_rows": 50000,
+      "receipt": {
+        "id": "QRY-ca6aad74d7a34d91b4d3623ad1438bf7",
+        "operation": "rule.evaluate",
+        "scanned_rows": 50000,
+        "matched_rows": 50000,
+        "truncated": false,
+        "bindings": [
+          {
+            "id": "BND-696849755d4d4c0f8bef5b20028698d6",
+            "version": 4,
+            "source_id": "DS-AEE9B8EFDD18",
+            "source_version": 4,
+            "object_type": "CAP-OT-CONTRACT"
+          }
+        ],
+        "evaluated_rows": 50000
+      },
+      "returned_details": 2
+    }
+  ],
+  "finished_at": "2026-12-01T00:45:40.964687+00:00"
+}

@@ -10,6 +10,7 @@ from time import monotonic
 from uuid import uuid4
 
 from fastapi import HTTPException
+from pymysql.err import OperationalError
 
 from backend import db, sources
 from backend.capabilities.context import CapabilityContext, TenantTarget
@@ -83,26 +84,47 @@ def _source_pages(
 def read_rows(conn: db.Connection, binding: dict, limit: int, deadline: float) -> tuple[list, bool]:
     if binding["source_kind"] != "dataset":
         return _source_pages(binding, conn, limit, deadline)
-    result = conn.execute(
-        "SELECT r.row_no,r.values_json,s.source_row FROM dataset_rows r "
-        "JOIN dataset_row_sources s ON s.dataset_id=r.dataset_id AND s.row_no=r.row_no "
-        "JOIN entities d ON d.id=r.dataset_id AND r.org_id <=> d.org_id "
-        "WHERE r.dataset_id=? AND s.sheet_name=? ORDER BY r.row_no LIMIT ?",
-        (binding["source_id"], binding["sheet_name"], limit + 1),
-    ).fetchall()
-    rows = [
-        (
-            bindings.decode(r["values_json"]),
-            {
-                "dataset_id": binding["source_id"],
-                "sheet": binding["sheet_name"],
-                "row_no": r["row_no"],
-                "source_row": r["source_row"],
-            },
+    rows = []
+    last = None
+    while True:
+        remaining_ms = int((deadline - monotonic()) * 1000)
+        if remaining_ms <= 0:
+            return rows, True
+        size = min(1000, limit - len(rows))
+        args = [binding["source_id"], binding["sheet_name"]]
+        if last is not None:
+            args.append(last)
+        try:
+            page = conn.execute(
+                f"SELECT /*+ MAX_EXECUTION_TIME({remaining_ms}) */ r.row_no,r.values_json,s.source_row "
+                "FROM dataset_rows r JOIN dataset_row_sources s ON s.dataset_id=r.dataset_id AND s.row_no=r.row_no "
+                "JOIN entities d ON d.id=r.dataset_id AND r.org_id <=> d.org_id "
+                "WHERE r.dataset_id=? AND s.sheet_name=? "
+                + ("AND r.row_no>? " if last is not None else "")
+                + "ORDER BY r.row_no LIMIT ?",
+                (*args, size + 1),
+            ).fetchall()
+        except OperationalError as exc:
+            if exc.args and exc.args[0] == 3024:  # MySQL's per-statement execution deadline
+                return rows, True
+            raise
+        rows.extend(
+            (
+                bindings.decode(r["values_json"]),
+                {
+                    "dataset_id": binding["source_id"],
+                    "sheet": binding["sheet_name"],
+                    "row_no": r["row_no"],
+                    "source_row": r["source_row"],
+                },
+            )
+            for r in page[:size]
         )
-        for r in result[:limit]
-    ]
-    return rows, len(result) > limit
+        if len(page) <= size:
+            return rows, False
+        if len(rows) >= limit:
+            return rows, True
+        last = page[size - 1]["row_no"]
 
 
 def typed_row(binding: dict, raw: dict, ref: dict) -> dict:
@@ -235,7 +257,7 @@ def recheck(ctx: CapabilityContext, result: Scan) -> None:
             bindings.verify(conn, scope, now)
 
 
-def receipt(ctx: CapabilityContext, result: Scan, kind: str) -> dict:
+def receipt(ctx: CapabilityContext, result: Scan, kind: str, *, evaluated_rows: int | None = None) -> dict:
     recheck(ctx, result)
     ident = "QRY-" + uuid4().hex
     summary = {
@@ -254,6 +276,8 @@ def receipt(ctx: CapabilityContext, result: Scan, kind: str) -> dict:
             for b in result.bindings
         ],
     }
+    if evaluated_rows is not None:
+        summary["evaluated_rows"] = evaluated_rows
     store.append_audit(ctx.principal, "object_query", ident, "success", summary)
     return {"id": ident, **summary}
 

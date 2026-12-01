@@ -1,8 +1,9 @@
 """Pure, deterministic rule/metric test execution; no ledger queries or model calls."""
 
-from collections.abc import Sequence
+from collections.abc import Iterable
 from copy import deepcopy
 from datetime import date, datetime
+from time import monotonic
 
 from backend.kernel import oxl
 
@@ -108,11 +109,12 @@ def _truth(value: object) -> bool | None:
 
 def evaluate(
     rule: dict,
-    objects: Sequence[dict],
+    objects: Iterable[dict],
     as_of: str | date | datetime | None = None,
     *,
     properties: oxl.PropertyDeclarations = (),
     relations: oxl.RelationDeclarations | None = None,
+    deadline: float | None = None,
 ) -> list[dict]:
     """Evaluate supplied rows only, preserving explicit object/source references.
 
@@ -137,6 +139,8 @@ def evaluate(
     meta = rule.get("_meta") or rule.get("meta") or payload.get("_meta") or {}
     results = []
     for index, obj in enumerate(objects):
+        if deadline is not None and monotonic() >= deadline:
+            break
         if not isinstance(obj, dict):
             raise oxl.OXLError("value", "核对对象需要提供属性记录。")
         values = obj.get("input", obj)
