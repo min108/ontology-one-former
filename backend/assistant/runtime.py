@@ -138,9 +138,19 @@ class HarnessRuntime:
             )
         context = {"recent_turns": history, "context_ids": capsule, "question": content["text"]}
         summary_words = None
+        selected_interview = None
         if assistant == "builder" and not capsule.get("scenario_id"):
             summary_words = await asyncio.to_thread(
                 build_summaries.sources, content["text"], capsule.get("entity_id"), history
+            )
+            if {"changeset.get", "changeset.decide_items"} <= {t.id for t in tools}:
+                selected_interview = await asyncio.to_thread(interview_edits.requested, person, content["text"])
+        if selected_interview is not None:
+            context["selected_interview_edit"] = selected_interview
+            system += (
+                "selected_interview_edit 是已按本次账号核查的所选方案、条目和访谈原句。本人要求编辑确认时，"
+                "直接为这一个经验条目拟定有据的标题、正文及请求的条件，使用 changeset.decide_items 的 edited 操作。"
+                "保持原话限定的条件、动作和例外；没有写明的要求须待核。"
             )
         if summary_words is not None:
             context["object_summary_sources"] = summary_words
@@ -216,6 +226,8 @@ class HarnessRuntime:
                 )
                 attempts.append(response["usage"])
                 plan = Plan.model_validate_json(response["text"])
+                if selected_interview is not None:
+                    plan = interview_edits.explicit_plan(plan, selected_interview)
                 if (
                     assistant == "builder"
                     and not capsule.get("scenario_id")

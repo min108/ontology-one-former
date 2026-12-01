@@ -10,6 +10,21 @@ from backend.assistant.models import Plan, ToolRequest
 
 
 class InterviewGrounding(unittest.TestCase):
+    def test_only_an_explicit_single_item_edit_can_offer_a_source_quote_for_confirmation(self) -> None:
+        source = "移交时核对封签。但另有签认联时可先登记。"
+        question = "请编辑方案 CS-0a 的经验条目 CSI-0b，请发起一次编辑确认。"
+        with patch.object(interview_edits, "originals", return_value=[source]) as read:
+            self.assertIsNone(interview_edits.requested(None, question + "暂不发起确认。"))
+            self.assertIsNone(interview_edits.requested(None, question + "另选条目 CSI-0c。"))
+            selected = interview_edits.requested(None, question)
+        read.assert_called_once()
+        plan = interview_edits.explicit_plan(
+            Plan(steps=[ToolRequest(capability="changeset.get", arguments={})]), selected
+        )
+        self.assertEqual(plan.steps[0].arguments["edit"]["content"], source)
+        self.assertEqual(plan.steps[0].arguments["item_ids"], ["CSI-0b"])
+        self.assertFalse(interview_edits.explicit_plan(plan, {**selected, "originals": []}).steps)
+
     def test_unsourced_precondition_and_structured_fields_do_not_survive(self) -> None:
         source = "临时保管的物品应由移交人和保管人共同核实交接联。"
         edit = {
