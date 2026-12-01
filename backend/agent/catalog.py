@@ -71,6 +71,7 @@ SCENARIO = (
     "scenario.ask_draft",
     "scenario.gap_analyze",
     "scenario.requirement_update",
+    "scenario.create_draft",
     "scenario.fill",
     "scenario.merge_check",
     "semantic.search",

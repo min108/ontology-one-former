@@ -10,6 +10,11 @@ GUIDED = {
     "scenario.merge_reopen": ("L2", "scenario.manage", {**V, "summary": "需要补充依据"}),
     "scenario.guide": ("L0", "", S),
     "scenario.gap_analyze": ("L0", "", S),
+    "scenario.create_draft": (
+        "L1",
+        "scenario.build",
+        {**V, "usage_id": 1, "kind": "rule", "title": "核对条件", "content": "按已签收的回单逐笔核对。"},
+    ),
     "scenario.fill": ("L0", "", S),
     "scenario.merge_check": ("L0", "", S),
     "scenario.ask_inbox": ("L0", "", {}),

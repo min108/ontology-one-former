@@ -9,11 +9,22 @@ from pydantic import Field, field_validator
 from backend.capabilities.context import CapabilityContext, TenantTarget
 from backend.capabilities.object_models import InstanceResult
 from backend.capabilities.read import EmptyInput, read_capability
-from backend.capabilities.scenario_models import Id, Note, Requirement, ScenarioId, ScenarioVersion, Short
+from backend.capabilities.scenario_models import (
+    CreatedScenarioDraft,
+    Id,
+    Note,
+    Requirement,
+    ScenarioDraft,
+    ScenarioDraftResult,
+    ScenarioId,
+    ScenarioVersion,
+    Short,
+)
 from backend.capabilities.scenarios import action
 from backend.core.errors import StrictModel
 from backend.domains import consultations as asks
 from backend.domains import scenario_guidance as guide
+from backend.kernel.kinds import get_kind
 
 
 class AskItem(StrictModel):
@@ -128,6 +139,30 @@ def update(ctx: CapabilityContext, body: Requirement) -> InstanceResult:
     return InstanceResult(data=guide.save_requirement(ctx, body))
 
 
+@action("create_draft", "起草本场景业务要素", ScenarioDraft, "scenario.build", output=ScenarioDraftResult)
+def create_draft(ctx: CapabilityContext, body: ScenarioDraft) -> ScenarioDraftResult:
+    payload = (
+        {"schema": body.kind + "/1", "definition": body.content}
+        if get_kind(body.kind).payload_schema
+        else {"content": body.content}
+    )
+    asset, change = guide.create_draft(
+        ctx.require_transaction(),
+        ctx.principal,
+        body,
+        {"kind": body.kind, "title": body.title, "summary": body.content, "payload": payload},
+    )
+    return ScenarioDraftResult(
+        data=CreatedScenarioDraft(
+            entity_id=asset["id"],
+            title=asset["title"],
+            kind=asset["kind"],
+            scenario_id=change["scenario_id"],
+            version=change["version"],
+        )
+    )
+
+
 @read_capability("scenario.fill", "列出需要办理的补齐步骤", ScenarioId, InstanceResult, assistants=["builder"])
 def fill(ctx: CapabilityContext, body: ScenarioId) -> InstanceResult:
     data = guide.gaps(ctx, body)
@@ -136,7 +171,7 @@ def fill(ctx: CapabilityContext, body: ScenarioId) -> InstanceResult:
         "dataset": "dataset.profile",
         "ask": "scenario.ask_draft",
         "decision": "scenario.decide",
-        "ai_draft": "element.create_draft",
+        "ai_draft": "scenario.create_draft",
         "task": "scenario.task_create",
     }
     return InstanceResult(
@@ -147,7 +182,9 @@ def fill(ctx: CapabilityContext, body: ScenarioId) -> InstanceResult:
                     "title": i["title"],
                     "requirement_id": i["id"],
                     "plan": i.get("fill_plan") or "ask",
-                    "capability": actions[i.get("fill_plan") or "ask"],
+                    "capability": "scenario.requirement_update"
+                    if i.get("fill_plan") == "ai_draft" and not i["can_create_draft"]
+                    else actions[i.get("fill_plan") or "ask"],
                 }
                 for i in data["items"]
                 if i["status"] in {"missing", "verify"}

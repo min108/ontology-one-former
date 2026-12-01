@@ -206,6 +206,7 @@
     "impact": "场景、事项和任务按负责人或成员职责流转，里程碑和已交材料记录提交人。",
     "regressions": [
       "tests/r6/test_scenario_flow.py::ScenarioFlow::test_manual_dossier_from_proposition_to_followup",
+      "tests/r6/test_scenario_flow.py::ScenarioFlow::test_delegated_creation_uses_only_the_current_scenario_membership",
       "tests/r8/test_guided_flow.py::GuidedConstruction::test_previously_accepted_scene_freezes_reused_object_and_requires_another_reviewer",
       "tests/r12/test_review_authors.py::ReviewAuthors::test_special_project_candidate_keeps_previous_editor",
       "tests/r12/test_special_delivery.py::SpecialArchives::test_shared_capabilities_gate_review_and_reuse_original_records",
@@ -244,6 +245,7 @@
       "capability scenario.ask_forward state_change backend.capabilities.guidance.forward",
       "capability scenario.ask_send state_change backend.capabilities.guidance.send",
       "capability scenario.ask_withdraw state_change backend.capabilities.guidance.withdraw",
+      "capability scenario.create_draft write_draft backend.capabilities.guidance.create_draft",
       "capability scenario.decide state_change backend.capabilities.scenarios.decide",
       "capability scenario.followup_save write_draft backend.capabilities.scenarios.followup",
       "capability scenario.guide_record write_draft backend.capabilities.guidance.record",

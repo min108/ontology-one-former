@@ -12,6 +12,8 @@ from fastapi import HTTPException
 
 from backend import db
 from backend.asset_kinds import canonical_entity, canonical_kind
+from backend.capabilities.scenario_models import ScenarioVersion
+from backend.core.errors import ApiError
 from backend.kernel import rules
 from backend.kernel.kinds import get_kind, persisted_kind, requires_quality_gates
 from backend.kernel.metadata import SNAPSHOT_META_FIELDS, get_meta, sync_meta
@@ -263,6 +265,29 @@ def _guard_experience_payload(
 def create_draft(
     conn: db.Connection, body: dict, *, module_id: str | None = None, contributors: tuple[str, ...] = ()
 ) -> dict:
+    from backend.kernel import modules
+
+    module = modules.get_module(conn, module_id, lock=True) if module_id else None
+    if module:
+        modules.require_management(require_context(), module)
+    return _create_draft(conn, body, module, contributors)
+
+
+def create_for_scenario(conn: db.Connection, body: dict, target: ScenarioVersion) -> tuple[dict, dict]:
+    from backend.capabilities.context import TenantTarget
+    from backend.domains import scenarios
+    from backend.kernel import modules
+
+    actor = require_context()
+    TenantTarget.require_local(actor, None)
+    scene = scenarios.writable_record(conn, actor, target, "scenario.build")
+    module = modules.get_module(conn, scene["module_id"], lock=True)
+    if scene["lifecycle"] not in {"drafting", "building"} or module["module_type"] != "scenario":
+        raise ApiError("PRECONDITION_FAILED", "请在建设中的场景起草业务要素。")
+    return scene, _create_draft(conn, {"domain": scene["domain_code"], **body}, module, ())
+
+
+def _create_draft(conn: db.Connection, body: dict, module: dict | None, contributors: tuple[str, ...]) -> dict:
     _writable()
     kind = canonical_kind(body.get("kind", "knowledge"))
     _guard_experience_payload(kind, body.get("payload"))
@@ -290,7 +315,7 @@ def create_draft(
         "updated_at": stamp,
         "version": 1,
     }
-    entity = _prepare(conn, entity, module_id=module_id)
+    entity = _prepare(conn, entity, module_id=module["id"] if module else None)
     entity["payload"].pop("r2_review", None)
     if definition.governed:
         from backend.domains.reviews import record_editor
@@ -300,14 +325,10 @@ def create_draft(
         identity.pop("submitted_by", None)
         identity.pop("submitted_at", None)
     updates = {**_meta_updates(body), "owner_user_id": require_context().user_id}
-    if module_id:
-        from backend.kernel import modules
-
-        part = modules.get_module(conn, module_id, lock=True)
-        modules.require_management(require_context(), part)
-        if part["status"] != "active" or not definition.module_eligible:
+    if module:
+        if module["status"] != "active" or not definition.module_eligible:
             raise HTTPException(409, "该内容不能归入这个场景。")
-        updates["module_id"] = module_id
+        updates["module_id"] = module["id"]
     conn.execute(
         "INSERT INTO entities(id,kind,title,summary,domain,org_id,status,source_kind,payload,"
         "created_at,updated_at,version) "

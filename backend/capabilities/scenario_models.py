@@ -2,13 +2,14 @@
 
 from typing import Annotated, Literal, Self
 
-from pydantic import Field, model_validator
+from pydantic import Field, StringConstraints, model_validator
 
 from backend.core.errors import StrictModel
 
 Id = Annotated[str, Field(min_length=1, max_length=191)]
 Note = Annotated[str, Field(min_length=1, max_length=500)]
 Short = Annotated[str, Field(min_length=1, max_length=100)]
+DraftKind = Literal["data", "rule", "knowledge", "skill", "object_type", "metric", "term", "process"]
 
 
 class ScenarioId(StrictModel):
@@ -28,6 +29,22 @@ class ScenarioDraftTarget(ScenarioVersion):
         if self.requirement_id is not None and self.usage_id is not None:
             raise ValueError("请选择一个已登记的缺口或一项尚未登记缺口的用法。")
         return self
+
+
+class ScenarioDraft(ScenarioDraftTarget):
+    kind: DraftKind
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=250)]
+    content: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=16000)]
+
+
+class CreatedScenarioDraft(ScenarioVersion):
+    entity_id: Id
+    kind: DraftKind
+    title: str
+
+
+class ScenarioDraftResult(StrictModel):
+    data: CreatedScenarioDraft
 
 
 class Requirement(ScenarioVersion):

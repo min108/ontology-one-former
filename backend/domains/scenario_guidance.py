@@ -1,27 +1,59 @@
 """Find actual missing evidence and attach the scenario's acceptance to an independently reviewed release."""
 
 from contextlib import closing
+from typing import get_args
 
 from backend import db
 from backend.capabilities.context import CapabilityContext, TenantTarget
-from backend.capabilities.scenario_models import Requirement, ScenarioDraftTarget, ScenarioId, ScenarioVersion
+from backend.capabilities.scenario_models import (
+    DraftKind,
+    Requirement,
+    ScenarioDraftTarget,
+    ScenarioId,
+    ScenarioVersion,
+)
 from backend.core.errors import ApiError
 from backend.domains import consultations, guide_questions
 from backend.domains import scenarios as sc
-from backend.kernel import releases
+from backend.kernel import elements, releases
 from backend.security import visibility
 from backend.security.context import Principal
+from backend.security.permissions import PermissionScope, permissions_for
 
 KINDS = {"basis": "knowledge", "check": "rule", "compute": "data", "advise": "knowledge"}
 LABELS = {"basis": "原文依据", "check": "适用规则", "compute": "计算口径", "advise": "经验依据"}
 
 
-def member_scene(conn: db.Connection, ctx: CapabilityContext, cid: str) -> dict:
+def member_scene(conn: db.Connection, ctx: CapabilityContext, cid: str) -> tuple[dict, PermissionScope]:
     TenantTarget.require_local(ctx.principal, None)
     scene, scope = sc.scoped(conn, ctx.principal, cid)
     if not scope.membership:
         raise ApiError("NOT_SCENARIO_MEMBER")
-    return scene
+    return scene, scope
+
+
+def missing_requirement(usage: dict) -> dict:
+    title = LABELS[usage["usage_type"]] + " · " + usage["question"]
+    return {
+        "id": None,
+        "usage_ids": [usage["id"]],
+        "kind": KINDS[usage["usage_type"]],
+        "title": title if len(title) <= 100 else title[:99] + "…",
+        "core": True,
+        "status": "missing",
+        "candidates": [],
+        "entity_id": None,
+        "fill_plan": None,
+    }
+
+
+def accepts_draft(gap: dict) -> bool:
+    return (
+        gap["kind"] in get_args(DraftKind)
+        and gap["status"] in {"missing", "verify", "drafting"}
+        and not gap["entity_id"]
+        and not sc.read_json(gap["candidates"])
+    )
 
 
 def requirement_map(conn: db.Connection, scene: dict) -> list[dict]:
@@ -35,40 +67,39 @@ def requirement_map(conn: db.Connection, scene: dict) -> list[dict]:
         (scene["id"],),
     ):
         if row["id"] not in represented:
-            title = LABELS[row["usage_type"]] + " · " + row["question"]
-            saved.append(
-                {
-                    "id": None,
-                    "usage_ids": [row["id"]],
-                    "kind": KINDS[row["usage_type"]],
-                    "title": title if len(title) <= 100 else title[:99] + "…",
-                    "core": True,
-                    "status": "missing",
-                    "candidates": [],
-                    "entity_id": None,
-                    "fill_plan": None,
-                }
-            )
+            saved.append(missing_requirement(row))
+    ids = {r["entity_id"] for r in saved if r["entity_id"]}
     for r in saved:
-        pinned = sc.read_json(r.get("candidates")) or []
-        if r.get("entity_id"):
-            try:
-                item = visibility.visible_entity(conn, r["entity_id"])
-                if r["status"] == "reuse" and (
-                    item["status"] != "published"
-                    or any(v.get("id") == item["id"] and v.get("version") != item["version"] for v in pinned)
-                ):
-                    r["status"] = "verify"
-            except ApiError:
-                r.update(entity_id=None, status="verify", candidates=[])
         r["candidates"] = sc.read_json(r.get("candidates")) or []
+        ids.update(v["id"] for v in r["candidates"] if v.get("id"))
+    exposed = visibility.scenario_references(conn, scene["id"], ids)
+    for r in saved:
+        pinned = r["candidates"]
+        r["can_create_draft"] = accepts_draft(r) and scene["lifecycle"] in {"drafting", "building"}
+        item = exposed.get(r["entity_id"])
+        r["entity_title"] = item["title"] if item else None
+        r["candidates"] = [v for v in pinned if v.get("id") in exposed]
+        if r["entity_id"] and not item:
+            r.update(entity_id=None, status="verify")
+        elif (
+            item
+            and r["status"] == "reuse"
+            and (
+                item["status"] != "published"
+                or any(v.get("id") == item["id"] and v.get("version") != item["version"] for v in pinned)
+            )
+        ):
+            r["status"] = "verify"
     return saved
 
 
 def gaps(ctx: CapabilityContext, body: ScenarioId) -> dict:
     with closing(ctx.connection_factory()) as conn:
-        scene = member_scene(conn, ctx, body.scenario_id)
+        scene, scope = member_scene(conn, ctx, body.scenario_id)
         items = requirement_map(conn, scene)
+        if "scenario.build" not in permissions_for(ctx.principal, scope):
+            for item in items:
+                item["can_create_draft"] = False
         return {
             "scenario_id": scene["id"],
             "version": scene["state_version"],
@@ -83,43 +114,48 @@ def save_requirement(ctx: CapabilityContext, body: Requirement) -> dict:
     return store_requirement(conn, ctx.principal, scene, body)
 
 
-def assign_created_draft(
-    conn: db.Connection, actor: Principal, scene: dict, target: ScenarioDraftTarget, asset: dict
-) -> None:
+def create_draft(conn: db.Connection, actor: Principal, target: ScenarioDraftTarget, values: dict) -> tuple[dict, dict]:
+    scene, asset = elements.create_for_scenario(conn, values, target)
     if target.requirement_id is None and target.usage_id is None:
         sc.attach(conn, actor, scene, asset["id"])
-        sc.touch(conn, scene)
-        return
-    for gap in requirement_map(conn, scene):
-        matches = (
-            gap["id"] == target.requirement_id
-            if target.requirement_id is not None
-            else (gap["id"] is None and gap["usage_ids"] == [target.usage_id])
-        )
-        if not matches:
-            continue
-        if (
-            gap["kind"] != asset["kind"]
-            or gap["status"] not in {"missing", "verify", "drafting"}
-            or (gap["status"] == "drafting" and gap.get("entity_id"))
-        ):
-            raise ApiError("VERSION_CONFLICT", "该缺口已变更，请重新核对。")
-        body = Requirement(
-            scenario_id=scene["id"],
-            version=scene["state_version"],
-            requirement_id=gap["id"],
-            usage_ids=gap["usage_ids"],
-            kind=gap["kind"],
-            title=gap["title"],
-            core=bool(gap["core"]),
-            status="drafting",
-            entity_id=asset["id"],
-            plan=gap.get("fill_plan"),
-            reason=gap.get("exclude_reason") or "",
-        )
-        store_requirement(conn, actor, scene, body)
-        return
-    raise ApiError("NOT_FOUND")
+        return asset, sc.touch(conn, scene)
+    if target.requirement_id is not None:
+        row = conn.execute(
+            "SELECT * FROM scn_requirements WHERE id=? AND scenario_id=? FOR UPDATE",
+            (target.requirement_id, scene["id"]),
+        ).fetchone()
+        if not row:
+            raise ApiError("NOT_FOUND")
+        gap = dict(row) | {"usage_ids": sc.read_json(row["usage_ids"])}
+    else:
+        usage = conn.execute(
+            "SELECT id,question,usage_type FROM scn_usages WHERE id=? AND scenario_id=? AND status='active' FOR UPDATE",
+            (target.usage_id, scene["id"]),
+        ).fetchone()
+        if not usage:
+            raise ApiError("NOT_FOUND")
+        if conn.execute(
+            "SELECT id FROM scn_requirements WHERE scenario_id=? AND JSON_CONTAINS(usage_ids,?) LIMIT 1 FOR UPDATE",
+            (scene["id"], sc.dump(target.usage_id)),
+        ).fetchone():
+            raise ApiError("VERSION_CONFLICT")
+        gap = missing_requirement(usage)
+    if not accepts_draft(gap) or gap["kind"] != asset["kind"]:
+        raise ApiError("VERSION_CONFLICT", "该缺口已变更，请重新核对。")
+    body = Requirement(
+        scenario_id=scene["id"],
+        version=scene["state_version"],
+        requirement_id=gap["id"],
+        usage_ids=gap["usage_ids"],
+        kind=gap["kind"],
+        title=gap["title"],
+        core=bool(gap["core"]),
+        status="drafting",
+        entity_id=asset["id"],
+        plan=gap.get("fill_plan"),
+        reason=gap.get("exclude_reason") or "",
+    )
+    return asset, store_requirement(conn, actor, scene, body)
 
 
 def store_requirement(conn: db.Connection, actor: Principal, scene: dict, body: Requirement) -> dict:
@@ -131,7 +167,7 @@ def store_requirement(conn: db.Connection, actor: Principal, scene: dict, body: 
     if body.status in {"reuse", "drafting"}:
         if not body.entity_id:
             raise ApiError("VALIDATION_FAILED")
-        element = visibility.visible_entity(conn, body.entity_id)
+        element = sc.attach(conn, actor, scene, body.entity_id)
         if element["kind"] != body.kind or (body.status == "reuse" and element["status"] != "published"):
             raise ApiError("PRECONDITION_FAILED", "复用项须指向匹配类型的已发布要素。")
     elif body.entity_id:
@@ -169,8 +205,6 @@ def store_requirement(conn: db.Connection, actor: Principal, scene: dict, body: 
             "VALUES(?,?,?,?,?,?,?,?,?,?,'user')",
             (*fields, scene["id"]),
         ).lastrowid
-    if body.entity_id:
-        sc.attach(conn, actor, scene, body.entity_id)
     conn.execute(
         "UPDATE scn_requirements SET candidates=? WHERE id=?",
         (sc.dump([{"id": element["id"], "version": element["version"]}] if body.entity_id else []), ident),
@@ -218,7 +252,7 @@ def gate(conn: db.Connection, scene: dict) -> dict:
 
 def merge_check(ctx: CapabilityContext, body: ScenarioId) -> dict:
     with closing(ctx.connection_factory()) as conn:
-        scene = member_scene(conn, ctx, body.scenario_id)
+        scene, _ = member_scene(conn, ctx, body.scenario_id)
         return gate(conn, scene) | {"scenario_id": scene["id"], "version": scene["state_version"]}
 
 

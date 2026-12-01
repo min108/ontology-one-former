@@ -19,7 +19,15 @@ from backend.kernel import elements
 from backend.security import visibility
 
 
-def action(ident: str, title: str, model: type[StrictModel], permission: str, level: str = "L1") -> Callable:
+def action(
+    ident: str,
+    title: str,
+    model: type[StrictModel],
+    permission: str,
+    level: str = "L1",
+    *,
+    output: type[StrictModel] = InstanceResult,
+) -> Callable:
     scoped = permission in {"scenario.build", "scenario.manage", "scenario.contribute"}
     return capability(
         id="scenario." + ident,
@@ -36,7 +44,7 @@ def action(ident: str, title: str, model: type[StrictModel], permission: str, le
         else [],
         mcp=False,
         input=model,
-        output=InstanceResult,
+        output=output,
         preconditions=[],
         idempotent=False,
         audit="metadata",

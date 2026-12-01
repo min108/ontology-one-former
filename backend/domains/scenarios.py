@@ -96,7 +96,9 @@ def membership(conn: db.Connection, scenario: str, actor: str, role: str, invite
 
 
 def attach(conn: db.Connection, actor: Principal, record: dict, ident: str) -> dict:
-    entity = visibility.visible_entity(conn, ident, scope=visibility.scope_for(conn))
+    entity = visibility.scenario_references(conn, record["id"], [ident]).get(ident)
+    if not entity:
+        raise ApiError("NOT_FOUND")
     conn.execute(
         "INSERT INTO scn_refs(scenario_id,entity_id,source,created_by,created_at) VALUES(?,?,'manual',?,?) "
         "ON DUPLICATE KEY UPDATE entity_id=VALUES(entity_id)",
@@ -225,12 +227,11 @@ def dossier(ctx: CapabilityContext, ident: str) -> dict:
         }
         if not scope.membership:
             return {**public, "membership": "", "permissions": []}
-        sv = visibility.scope_for(conn)
         refs = [
             r[0]
             for r in conn.execute("SELECT entity_id FROM scn_refs WHERE scenario_id=? ORDER BY entity_id", (ident,))
         ]
-        exposed = visibility.visible_entities(conn, refs, scope=sv)
+        exposed = visibility.scenario_references(conn, ident, refs)
         steps = []
         if record["process_id"]:
             flow = conn.execute(

@@ -94,6 +94,7 @@ class GuidedConstruction(unittest.TestCase):
         directory = self.receipt(member.get("/api/v2/agent/workspaces/builder", params={"scenario_id": ident}))["data"]
         tools = {t["id"] for t in directory["tools"]}
         self.assertIn("scenario.guide", tools)
+        self.assertIn("scenario.create_draft", tools)
         self.assertNotIn("element.create_draft", tools)
         cid = self.receipt(
             member.post("/api/v2/agent/conversations", json={"assistant": "builder", "context": {"scenario_id": ident}})

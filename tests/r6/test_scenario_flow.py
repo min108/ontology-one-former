@@ -93,17 +93,106 @@ class ScenarioFlow(unittest.TestCase):
         act("advance", {"next_step": 4, "confirm": True})
         gap = self.business(owner, "scenario.gap_analyze", {"scenario_id": ident})["data"]["items"][0]
         self.assertTrue(gap["title"].endswith("…"))
+        self.assertTrue(gap["can_create_draft"])
         self.assertEqual(get(owner)["usages"][0]["question"], question)
         target = {"scenario_id": ident, "version": get(owner)["state_version"], "usage_id": gap["usage_ids"][0]}
         draft = {"title": "履约保证金签收条件", "kind": "rule", "scenario": target}
         path = "/api/v2/capabilities/element.create_draft:invoke"
         self.assertEqual(owner.post(path, json={**draft, "kind": "knowledge"}).status_code, 409)
-        asset = self.receipt(owner.post(path, json=draft))["data"]["entity"]
-        linked = self.business(owner, "scenario.gap_analyze", {"scenario_id": ident})["data"]["items"][0]
+        asset = self.business(
+            member,
+            "scenario.create_draft",
+            {**target, "kind": "rule", "title": draft["title"], "content": "核对合同签收日期。"},
+        )["data"]
+        self.assertEqual((asset["scenario_id"], asset["version"]), (ident, target["version"] + 1))
+        linked = self.business(member, "scenario.gap_analyze", {"scenario_id": ident})["data"]["items"][0]
         self.assertEqual(
-            (linked["status"], linked["entity_id"], linked["usage_ids"]), ("drafting", asset["id"], gap["usage_ids"])
+            (
+                linked["status"],
+                linked["entity_id"],
+                linked["entity_title"],
+                linked["usage_ids"],
+                linked["can_create_draft"],
+            ),
+            ("drafting", asset["entity_id"], draft["title"], gap["usage_ids"], False),
         )
+        self.assertIn(asset["title"], [r["title"] for r in get(member)["refs"]])
         self.assertEqual(owner.post(path, json=draft).status_code, 409)
+        private_rule = self.receipt(
+            owner.post(
+                path,
+                json={
+                    "kind": "rule",
+                    "title": "限场景负责人核对的条件",
+                    "meta": {"sensitivity": "restricted"},
+                    "scenario": {"scenario_id": ident, "version": get(owner)["state_version"]},
+                },
+            )
+        )["data"]["entity"]
+        act(
+            "requirement_update",
+            {
+                "requirement_id": linked["id"],
+                "kind": "rule",
+                "usage_ids": linked["usage_ids"],
+                "title": linked["title"],
+                "status": "drafting",
+                "entity_id": private_rule["id"],
+            },
+        )
+        hidden = self.business(member, "scenario.gap_analyze", {"scenario_id": ident})["data"]["items"][0]
+        self.assertEqual(
+            (
+                hidden["status"],
+                hidden["entity_id"],
+                hidden["entity_title"],
+                hidden["can_create_draft"],
+                hidden["candidates"],
+            ),
+            ("verify", None, None, False, []),
+        )
+        self.assertNotIn(private_rule["id"], [r["id"] for r in get(member)["refs"]])
+        fresh = {"scenario_id": ident, "version": get(owner)["state_version"], "requirement_id": linked["id"]}
+        replacement = member.post(
+            "/api/v2/capabilities/scenario.create_draft:invoke",
+            json={**fresh, "kind": "rule", "title": "另行起草的条件", "content": "核对签收。"},
+        )
+        self.assertEqual(replacement.status_code, 409, replacement.text)
+        self.assertEqual(
+            owner.post(path, json={"kind": "rule", "title": "另行起草的条件", "scenario": fresh}).status_code, 409
+        )
+        retained = self.business(owner, "scenario.gap_analyze", {"scenario_id": ident})["data"]
+        self.assertEqual(
+            (retained["version"], retained["items"][0]["entity_id"]), (fresh["version"], private_rule["id"])
+        )
+        # An authorized explicit decision can reopen the requirement, then either builder may fill it.
+        change = act(
+            "requirement_update",
+            {
+                "requirement_id": linked["id"],
+                "kind": "rule",
+                "usage_ids": linked["usage_ids"],
+                "title": linked["title"],
+                "status": "missing",
+            },
+        )
+        filled = self.business(
+            member,
+            "scenario.create_draft",
+            {**fresh, "version": change["version"], "kind": "rule", "title": "另行起草的条件", "content": "核对签收。"},
+        )["data"]
+        self.assertEqual(
+            self.business(owner, "scenario.gap_analyze", {"scenario_id": ident})["data"]["items"][0]["entity_id"],
+            filled["entity_id"],
+        )
+        from contextlib import closing
+
+        from backend import db
+        from backend.security.context import use_context
+
+        with use_context(self.identity(owner)), closing(db.connect()) as conn:
+            for title in (draft["title"], "另行起草的条件"):
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM entities WHERE title=?", (title,)).fetchone()[0], 1)
         act("decide", {"context": "催办条件", "text": "联系合同经办人后确认是否催办。"})
         act("advance", {"next_step": 5, "pending_reason": "履约台账还需经办人确认数据范围。"})
         act("followup_save", {"owner_user_id": member_id, "title": "核对台账范围", "due_date": "2026-12-15"})
@@ -192,6 +281,91 @@ class ScenarioFlow(unittest.TestCase):
         generic = self.receipt(owner.post(path, json={"kind": "data", "title": "常规签收登记"}))["data"]["entity"]
         self.assertNotEqual(generic["_meta"]["module_id"], state["module_id"])
         self.assertEqual(dossier()["state_version"], after["state_version"])
+
+    def test_delegated_creation_uses_only_the_current_scenario_membership(self) -> None:
+        from concurrent.futures import ThreadPoolExecutor
+        from contextlib import closing
+
+        from backend import db
+        from backend.security.context import use_context
+
+        owner = self.login("b1.modeler")
+        analyst = self.login("b1.analyst")
+        outsider = self.login("b1.nonowner")
+        ident = self.business(owner, "scenario.propose", {"title": "到账办理", "proposition": "按合同核对到账"})[
+            "data"
+        ]["scenario_id"]
+        target = {"scenario_id": ident}
+        path = "/api/v2/capabilities/scenario.create_draft:invoke"
+        unit = {"kind": "metric", "title": "本次到账金额", "content": "按合同逐笔合计到账金额。"}
+
+        def snapshot() -> dict:
+            return self.business(owner, "scenario.get", target)["data"]
+
+        def body() -> dict:
+            return {**target, "version": snapshot()["state_version"], **unit}
+
+        member = {"user_id": self.identity(analyst).user_id}
+        self.assertIn(outsider.post(path, json=body()).status_code, {403, 404})
+        self.business(
+            owner,
+            "scenario.member_invite",
+            {**target, "version": snapshot()["state_version"], **member, "role": "contributor"},
+        )
+        self.assertEqual(analyst.post(path, json=body()).status_code, 403)
+        self.business(
+            owner,
+            "scenario.member_invite",
+            {**target, "version": snapshot()["state_version"], **member, "role": "builder"},
+        )
+        generic = "/api/v2/capabilities/element.create_draft:invoke"
+        self.assertEqual(analyst.post(generic, json={"kind": "data", "title": unit["title"]}).status_code, 403)
+        self.assertEqual(
+            analyst.post(
+                generic,
+                json={
+                    "kind": "data",
+                    "title": unit["title"],
+                    "scenario": {**target, "version": snapshot()["state_version"]},
+                },
+            ).status_code,
+            403,
+        )
+        current = body()
+        for invalid in (
+            {"kind": "dataset"},
+            {"content": "   "},
+            {"payload": {"unit": "元"}},
+            {"usage_id": 1, "requirement_id": 1},
+        ):
+            self.assertEqual(analyst.post(path, json={**current, **invalid}).status_code, 422)
+        self.assertEqual(analyst.post(path, json={**current, "requirement_id": 99999999}).status_code, 404)
+        self.assertEqual(snapshot()["state_version"], current["version"])
+        # Two authorized tabs start from the same version. Only one new draft and reference can commit.
+        second_tab = self.login("b1.analyst")
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            posted = list(workers.map(lambda client: client.post(path, json=current), (analyst, second_tab)))
+        self.assertCountEqual([response.status_code for response in posted], [200, 409])
+        saved = next(response.json()["data"] for response in posted if response.status_code == 200)
+        sig = saved["entity_id"]
+        self.assertEqual(
+            saved,
+            {**target, "version": current["version"] + 1, "entity_id": sig, "title": unit["title"], "kind": "metric"},
+        )
+        self.assertIn(sig, [r["id"] for r in self.business(analyst, "scenario.get", target)["data"]["refs"]])
+        self.assertEqual(analyst.get("/api/v2/elements/" + sig).status_code, 404)
+        with use_context(self.identity(owner)), closing(db.connect()) as conn:
+            rows = conn.execute(
+                "SELECT e.id,m.module_id,e.status FROM entities e "
+                "JOIN entity_meta m ON m.entity_id=e.id WHERE e.title=?",
+                (unit["title"],),
+            ).fetchall()
+            self.assertEqual(
+                [(r["id"], r["module_id"], r["status"]) for r in rows], [(sig, snapshot()["module_id"], "draft")]
+            )
+        self.business(owner, "scenario.member_remove", {**target, "version": saved["version"], **member})
+        self.assertIn(analyst.post(path, json=body()).status_code, {403, 404})
+        self.assertIn(analyst.post("/api/v2/capabilities/scenario.get:invoke", json=target).status_code, {403, 404})
 
     def test_historical_project_keeps_its_tasks_and_submitted_work_has_one_inbox(self) -> None:
         import json

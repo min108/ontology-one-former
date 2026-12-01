@@ -109,6 +109,7 @@ SCENE_TOOLS = {
         "advance",
         "ref_add",
         "requirement_update",
+        "create_draft",
         "merge_submit",
         "acceptance",
     )

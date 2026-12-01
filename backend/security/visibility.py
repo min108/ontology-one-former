@@ -392,3 +392,26 @@ def visible_entity(conn: db.Connection, ident: str, *, scope: Scope | None = Non
     if entity is None:
         raise ApiError("NOT_FOUND")
     return entity
+
+
+def scenario_references(conn: db.Connection, scenario_id: str, ids: Iterable[str]) -> dict[str, dict]:
+    """A signed member may also see headers of working elements owned by this scenario's module."""
+    scope = scope_for(conn)
+    requested = set(ids)
+    result = visible_entities(conn, sorted(requested), scope=scope)
+    if scope.drafts or scope.metadata_only or scope.principal.readonly or _PUBLISHED_ASSISTANT.get():
+        return result
+    sensitivity, params = scope.sensitivity()
+    for batch in batched(sorted(requested - result.keys()), 500):
+        marks = ",".join("?" for _ in batch)
+        rows = conn.execute(
+            "SELECT e.id,e.kind,e.title,e.status,e.version FROM scn_scenarios s "
+            "JOIN scn_members m ON m.scenario_id=s.id AND m.user_id=? AND m.status='active' "
+            "JOIN ont_modules part ON part.id=s.module_id AND part.module_type='scenario' "
+            "JOIN entity_meta em ON em.module_id=part.id JOIN entities e ON e.id=em.entity_id "
+            f"WHERE s.id=? AND e.id IN ({marks}) AND e.status IN ('draft','returned','review','approved') "
+            f"AND COALESCE(JSON_EXTRACT(e.payload,'$.active_asset'),1)!=0 AND {sensitivity}",
+            (scope.principal.user_id, scenario_id, *batch, *params),
+        )
+        result.update((row["id"], dict(row)) for row in rows)
+    return result
