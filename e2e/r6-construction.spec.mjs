@@ -56,7 +56,8 @@ test('R6 manually build a scenario from proposition to fifth-step acceptance',as
   await createUser(page, username, { name: username, role: 'analyst', org: 'hq' });
   const member = await memberContext.newPage();
   await loginCredentials(member, username, initialPassword);
-  expect((await read(member, '/api/auth/session')).permissions.can_edit).toBe(false);
+  const memberSession = await read(member, '/api/auth/session');
+  expect(memberSession.permissions.can_edit).toBe(false);
   await page.goto('/build/scenarios');await page.locator('summary').filter({hasText:c.r6_scene_start}).click();
   await page.getByLabel(c.r6_scene_name).fill('保证金退还核对');await page.getByLabel(c.r6_proposition).fill('逐笔核对到期保证金办理状态');
   await commit(page,'scenario.propose',()=>button(page,c.r6_scene_start).click());
@@ -83,6 +84,7 @@ test('R6 manually build a scenario from proposition to fifth-step acceptance',as
   await commit(page, 'scenario.usage_save', () => button(page, c.r6_save_usage).click());
   await expect(page.getByRole('heading', { name: basisQuestion })).toBeVisible();
   await advance(true);
+  await expect(page.getByRole('heading', { name: c.r6_references, exact: true })).toBeVisible();
   const guideUrl = await page.getByRole('link', { name: c.r8_guide, exact: true }).getAttribute('href');
   async function invite(role) {
     await page.locator('summary').filter({ hasText: c.r6_members }).click();
@@ -143,6 +145,18 @@ test('R6 manually build a scenario from proposition to fifth-step acceptance',as
   await expect(basisGap.getByText(basisTitle, { exact: true })).toBeVisible();
   await ruleGap.scrollIntoViewIfNeeded();
   await capture(member, 'scenario-gap-draft');
+  const generalRecord = await member.request.get('/api/v2/elements/' + encodeURIComponent(ruleId), {
+    headers: { 'X-Workspace-Id': memberSession.workspace.tenant_id },
+  });
+  expect([403, 404]).toContain(generalRecord.status());
+  await member.getByRole('link', { name: c.r8_structured, exact: true }).first().click();
+  const references = member.locator('section').filter({
+    has: member.getByRole('heading', { name: c.r6_references, exact: true }),
+  });
+  for (const title of [ruleTitle, basisTitle]) {
+    await expect(references.getByText(title, { exact: true })).toBeVisible();
+    await expect(references.getByRole('link', { name: title, exact: true })).toHaveCount(0);
+  }
   await page.reload();
   await page.getByRole('link', { name: c.r8_guide, exact: true }).click();
   await expect(gap(page, '列出需要跟进的保证金').getByText(ruleTitle, { exact: true })).toBeVisible();

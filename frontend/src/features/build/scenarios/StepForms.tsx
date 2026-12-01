@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FoldRow } from '../../../ui';
 import { useRead } from '../../ontology/objects/model';
+import { useBuildIdentity } from '../shared';
 import layout from '../Build.module.css';
 import { c, labels, type Dossier, type Act } from './model';
 
@@ -302,6 +303,7 @@ export function Usages({ scene: s, act, enabled }: Props) {
   );
 }
 export function References({ scene: s, act, enabled }: Props) {
+  const { canRead } = useBuildIdentity();
   const [q, setQ] = useState(''),
     [id, setId] = useState<string>();
   const catalog = useRead<{ items: { id: string; title: string }[] }>(
@@ -315,7 +317,11 @@ export function References({ scene: s, act, enabled }: Props) {
       <ul>
         {s.refs.map((v) => (
           <li key={v.id}>
-            <Link to={'/ontology/elements/' + encodeURIComponent(v.id)}>{v.title}</Link>
+            {canRead || v.status === 'published' ? (
+              <Link to={'/ontology/elements/' + encodeURIComponent(v.id)}>{v.title}</Link>
+            ) : (
+              v.title
+            )}
           </li>
         ))}
       </ul>
