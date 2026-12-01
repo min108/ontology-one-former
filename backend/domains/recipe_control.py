@@ -15,8 +15,9 @@ def change(ctx: CapabilityContext, run_id: str, *, resume: bool) -> dict:
     TenantTarget.require_local(person, None)
     conn = ctx.require_transaction()
     run = conn.execute(
-        "SELECT id,recipe,input,status,changeset_id FROM recipe_runs WHERE id=? AND created_by=? FOR UPDATE",
-        (run_id, person.user_id),
+        "SELECT id,recipe,input,status,changeset_id FROM recipe_runs WHERE id=? AND "
+        "(created_by=? OR (input->>'$.provider_submission'='true' AND ?=1)) FOR UPDATE",
+        (run_id, person.user_id, int(resume and "build.edit" in ctx.permissions)),
     ).fetchone()
     if not run or run["recipe"] != "A":
         raise ApiError("NOT_FOUND")

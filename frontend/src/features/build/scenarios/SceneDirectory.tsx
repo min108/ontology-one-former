@@ -2,6 +2,7 @@ import { Alert, Button, Input, Table } from 'antd';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSessionStore } from '../../../state/session';
+import { isReadingRole } from '../../../app/navigation';
 import { ConfirmCard, FoldRow, PageHeader, PageLayout } from '../../../ui';
 import { ResourceState } from '../../admin/shared';
 import { invoke, useRead } from '../../ontology/objects/model';
@@ -21,6 +22,7 @@ export default function SceneDirectory() {
   const allowed = useSessionStore(
     (s) => s.permission_keys.includes('scenario.propose') && !s.session?.workspace.readonly,
   );
+  const reader = useSessionStore((s) => isReadingRole(s.session?.user.role));
   const canMigrate = useSessionStore(
     (st) => st.permission_keys.includes('build.edit') && !st.session?.workspace.readonly,
   );
@@ -156,7 +158,7 @@ export default function SceneDirectory() {
           {error && <Alert role="alert" type="error" title={error} />}
         </FoldRow>
       )}
-      <Link to="/projects">{c.r6_historical_projects}</Link>
+      {!reader && <Link to="/projects">{c.r6_historical_projects}</Link>}
     </PageLayout>
   );
 }

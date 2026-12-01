@@ -207,6 +207,8 @@ def harness_queue_summaries(principal, limit=20):
             href = (
                 ""
                 if starting
+                else "/#my-materials"
+                if (recipe.get("input") or {}).get("provider_submission")
                 else "/build/changesets/" + recipe["changeset_id"]
                 if recipe["changeset_id"]
                 else "/materials/" + entity_id

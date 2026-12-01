@@ -1,8 +1,8 @@
 import { AskInbox } from '../build/scenarios/Guidance';
 import { NextWork } from '../build/sources/SourceDesk';
-import { useState, type ReactNode } from 'react';
-import { Input } from 'antd';
-import { Link, useNavigate } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { ReaderEntry } from './ReaderEntry';
 import { useQueries } from '@tanstack/react-query';
 import type { ElementListResult } from '../../api/generated/types';
 import { api } from '../../api/client';
@@ -18,13 +18,19 @@ const copy = terms.labels;
 export function ReaderHome({ scope }: { scope: HomeScope }) {
   return (
     <PageLayout variant="workbench" header={<PageHeader title={copy.home} />}>
-      <ReaderContent scope={scope} />
+      <ReaderContent scope={scope} atHome />
     </PageLayout>
   );
 }
-export function ReaderContent({ scope, children }: { scope: HomeScope; children?: ReactNode }) {
-  const navigate = useNavigate();
-  const [text, setText] = useState('');
+export function ReaderContent({
+  scope,
+  children,
+  atHome = false,
+}: {
+  scope: HomeScope;
+  children?: ReactNode;
+  atHome?: boolean;
+}) {
   const overview = useResource<ElementListResult>('/v2/elements?pillar=asset&status=published&page_size=5');
   const reports = useResource<{ data: { items: { id: string; title: string }[] } }>('/v2/artifacts');
   const ids = Array.from(
@@ -57,16 +63,8 @@ export function ReaderContent({ scope, children }: { scope: HomeScope; children?
   return (
     <>
       {children}
-      <section className={styles.card}>
-        <h2>{copy.r4bl_ask_search}</h2>
-        <Input.Search
-          aria-label={copy.r2_catalog_search}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onSearch={(q) => navigate('/ontology/catalog?' + new URLSearchParams({ q }))}
-        />
-        <Link to={'/apply/assistant?' + new URLSearchParams({ q: text })}>{terms.actions.r2_ask}</Link>
-      </section>
+      <ReaderEntry atHome={atHome && scope.scopeKey === 'local'} />
+      <NextWork />
       <div className={[styles.columns, styles['reader-columns']].join(' ')}>
         <section className={styles.card}>
           <h2>{copy.r4bl_reader_overview}</h2>
@@ -119,7 +117,6 @@ export function ReaderContent({ scope, children }: { scope: HomeScope; children?
         )}
         <Link to="/showcase">{copy.r11_tour}</Link>
       </section>
-      <NextWork />
       <AskInbox />
     </>
   );

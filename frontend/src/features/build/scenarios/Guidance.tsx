@@ -247,7 +247,11 @@ export function Guide({
         <h2>{c.r8_guide}</h2>
         {query.data ? (
           <>
-            <p>{stepNames[query.data.step - 1]}</p>
+            <p>
+              {terms.readerIntake.sceneStep
+                .replace('{step}', String(query.data.step))
+                .replace('{name}', stepNames[query.data.step - 1])}
+            </p>
             <h3>{query.data.question}</h3>
           </>
         ) : (

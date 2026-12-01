@@ -1,5 +1,6 @@
 """Material and ledger desks reuse the original files, immutable readings and existing row/mapping stores."""
 
+import hashlib
 import uuid
 from contextlib import closing
 from contextvars import ContextVar
@@ -15,6 +16,7 @@ from backend.capabilities.objects import mutation
 from backend.capabilities.read import EmptyInput, read_capability
 from backend.capabilities.registry import capability
 from backend.core.errors import ApiError, StrictModel
+from backend.domains import material_submissions
 from backend.kernel import bindings, material_source
 from backend.security import visibility
 
@@ -113,8 +115,8 @@ def source(ctx: CapabilityContext, body: SourceId) -> InstanceResult:
             for r in conn.execute(
                 "SELECT id,status,stage_message,changeset_id,created_at FROM recipe_runs "
                 "WHERE JSON_UNQUOTE(JSON_EXTRACT(input,'$.material_id'))=? AND "
-                "created_by=? ORDER BY created_at DESC LIMIT 20",
-                (e["id"], ctx.principal.user_id),
+                "(created_by=? OR (input->>'$.provider_submission'='true' AND ?=1)) ORDER BY created_at DESC LIMIT 20",
+                (e["id"], ctx.principal.user_id, int("build.edit" in ctx.permissions)),
             )
         ]
         return InstanceResult(data={**{k: e[k] for k in ("id", "title", "summary", "status", "version")}, "runs": runs})
@@ -362,10 +364,12 @@ def next_actions(ctx: CapabilityContext, _body: EmptyInput) -> InstanceResult:
             "WHERE created_by=? ORDER BY created_at DESC LIMIT 12",
             (ctx.principal.user_id,),
         )
-        result = []
         scope = visibility.scope_for(conn)
+        result = material_submissions.inbox(conn, ctx, scope)
         for r in runs:
             source = bindings.decode(r["input"])
+            if source.get("provider_submission") or "draft.read" not in ctx.permissions:
+                continue
             origin = source.get("material_id") or source.get("dataset_id")
             if not origin or origin not in visibility.visible_entities(conn, [origin], scope=scope):
                 continue
@@ -378,13 +382,15 @@ def next_actions(ctx: CapabilityContext, _body: EmptyInput) -> InstanceResult:
             )
             result.append({"title": r["title"], "status": r["status"], "href": path})
         for r in conn.execute(
-            "SELECT s.id,s.title,s.lifecycle FROM scn_scenarios s JOIN scn_members "
+            "SELECT s.id,s.title,s.lifecycle,m.role FROM scn_scenarios s JOIN scn_members "
             "m ON m.scenario_id=s.id AND m.status='active' "
             "WHERE m.user_id=? ORDER BY s.updated_at DESC LIMIT 5",
             (ctx.principal.user_id,),
         ):
-            result.append({"title": r["title"], "status": r["lifecycle"], "href": "/build/scenarios/" + r["id"]})
-        return InstanceResult(data={"items": result})
+            guided = ctx.principal.role == "analyst" and r["role"] in {"owner", "builder"}
+            path = "/build/scenarios/" + r["id"] + ("/guide" if guided else "")
+            result.append({"title": r["title"], "status": r["lifecycle"], "href": path})
+        return InstanceResult(data={"items": result, "submissions": material_submissions.receipts(conn, ctx, scope)})
 
 
 class Upload(StrictModel):
@@ -421,8 +427,9 @@ def upload(ctx: CapabilityContext, body: Upload) -> InstanceResult:
     import asyncio
 
     from backend import materials
+    from backend.domains import build
 
-    TenantTarget.require_local(ctx.principal, None)
+    TenantTarget.require_local_write(ctx.principal)
     file = incoming_upload.get()
     if file is None:
         raise ApiError("VALIDATION_FAILED", "请从素材接入页选择原始文件。")
@@ -433,7 +440,29 @@ def upload(ctx: CapabilityContext, body: Upload) -> InstanceResult:
         )
         e = result["entity"]
     else:
-        e = asyncio.run(materials.upload_material(file, org, body.domain, "", "", "", body.token))
+        # The provider confirms a file, never an existing draft id. A retry shares
+        # the uploader's original and queue transaction, including after reconnect.
+        provider = "build.edit" not in ctx.permissions
+        token = (
+            hashlib.sha256((ctx.principal.user_id + ":" + body.token).encode()).hexdigest() if provider else body.token
+        )
+        with closing(ctx.connection_factory()) as conn, conn:
+            build.ensure_org_root(conn)
+
+        def handoff(conn: db.Connection, material_id: str) -> None:
+            if not conn.execute(
+                "SELECT 1 FROM activities WHERE entity_id=? AND action='上传材料' AND actor=? LIMIT 1",
+                (material_id, ctx.principal.user_id),
+            ).fetchone():
+                raise ApiError("NOT_FOUND")
+            build.queue_material(conn, material_id, idempotency_key=token, provider_submission=True)
+
+        saved = asyncio.run(
+            materials.receive_material(
+                file, org, body.domain, "", "", "", token, on_received=handoff if provider else None
+            )
+        )
+        e = saved["entity"]
     return InstanceResult(data={"id": e["id"], "title": e.get("title", file.filename or ""), "kind": body.kind})
 
 

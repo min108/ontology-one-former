@@ -13,6 +13,13 @@ export function useIncomingFiles(
 ): void {
   const session = useSessionStore((state) => state.session),
     scopeKey = useScopeStore((state) => state.scopeKey);
+  const canSubmit = useSessionStore((state) => state.permission_keys.includes('source.submit'));
+  const receivingContribution =
+    route === '/' &&
+    target === 'materials' &&
+    scopeKey === 'local' &&
+    session?.user.role === 'analyst' &&
+    canSubmit;
   const { pathname, key: locationKey } = useLocation();
   const [params, setParams] = useSearchParams();
   const id = params.get('intake') ?? '';
@@ -23,7 +30,7 @@ export function useIncomingFiles(
       isWorkspaceConfirmationOpen() ||
       isWorkspaceLeaving() ||
       !session ||
-      !session.permissions.can_edit ||
+      (!session.permissions.can_edit && !receivingContribution) ||
       session.workspace.readonly ||
       !id ||
       pathname !== route ||
@@ -46,5 +53,17 @@ export function useIncomingFiles(
       },
       { replace: true },
     );
-  }, [id, session, scopeKey, target, pathname, locationKey, receive, enabled, setParams, route]);
+  }, [
+    id,
+    session,
+    scopeKey,
+    target,
+    pathname,
+    locationKey,
+    receive,
+    enabled,
+    setParams,
+    route,
+    receivingContribution,
+  ]);
 }

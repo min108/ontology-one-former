@@ -42,7 +42,7 @@ export function WorkspaceHeader({
   assistantOpen?: boolean;
   collapsed?: boolean;
 }) {
-  const { session, switching, switchWorkspace } = useSessionStore();
+  const { session, permission_keys, switching, switchWorkspace } = useSessionStore();
   const scopeKey = useScopeStore((state) => state.scopeKey);
   const collapsed = useUiStore((state) => state.collapsed);
   const { pathname } = useLocation();
@@ -83,6 +83,11 @@ export function WorkspaceHeader({
     (role.permission !== 'scenario.build' || session.user.role !== 'viewer')
       ? role.label
       : undefined;
+  const readerCanContribute =
+    session.user.role === 'analyst' &&
+    scopeKey === 'local' &&
+    session.workspace.tenant_id === session.user.home_tenant_id &&
+    (permission_keys.includes('source.submit') || permission_keys.includes('scenario.propose'));
   const identityLabel = `${terms.labels.r3_ui_org_switch}：${session.workspace.name} ${roleLabel(session.user.role)}`;
   return (
     <TopBar
@@ -162,7 +167,7 @@ export function WorkspaceHeader({
               {memberLabel}
             </Tag>
           )}
-          {!memberLabel && (!session.permissions.can_edit || session.workspace.readonly) && (
+          {!memberLabel && ((!session.permissions.can_edit && !readerCanContribute) || session.workspace.readonly) && (
             <Tag
               className={styles.restriction}
               icon={

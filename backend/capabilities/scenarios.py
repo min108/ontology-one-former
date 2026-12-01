@@ -90,6 +90,7 @@ def get(ctx: CapabilityContext, body: m.ScenarioId) -> InstanceResult:
 
 @action("propose", "发起业务场景", m.ScenarioStart, "scenario.propose")
 def propose(ctx: CapabilityContext, body: m.ScenarioStart) -> InstanceResult:
+    TenantTarget.require_local_write(ctx.principal)
     return InstanceResult(data=service.create(ctx, body.title, body.proposition, body.domain, source_id=body.source_id))
 
 

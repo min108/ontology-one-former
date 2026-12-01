@@ -136,12 +136,13 @@ async function request<T>(path: string, init: RequestInit, format?: ResponseForm
 export function invokeCapability<T = unknown>(
   id: string,
   body: unknown,
-  options: Pick<RequestInit, 'signal'> = {},
+  options: Pick<RequestInit, 'signal'> & { idempotencyKey?: string } = {},
 ): Promise<T> {
   return api<T>('/v2/capabilities/' + encodeURIComponent(id) + ':invoke', {
     method: 'POST',
     body: JSON.stringify(body),
     signal: options.signal,
+    ...(options.idempotencyKey && { headers: { 'Idempotency-Key': options.idempotencyKey } }),
   });
 }
 

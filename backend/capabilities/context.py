@@ -48,3 +48,11 @@ class TenantTarget(StrictModel):
             isinstance(tenant_id, str) and tenant_id != principal.tenant_id
         ):
             raise ApiError("NOT_FOUND")
+
+    @staticmethod
+    def require_local_write(principal: Principal) -> None:
+        from backend.domains.federation.scope import requested
+
+        TenantTarget.require_local(principal, None)
+        if principal.readonly or requested() not in {None, "self", "org:" + principal.tenant_id}:
+            raise ApiError("PERMISSION_DENIED")
