@@ -75,6 +75,7 @@ const GovernFederation = lazy(() => import('../features/federation/GovernPage'))
 const ReportsPage = lazy(() => import('../features/artifacts/ReportsPage'));
 const ProjectDossier = lazy(() => import('../features/build/projects/ProjectDossier'));
 const TaskDossier = lazy(() => import('../features/build/projects/TaskDossier'));
+const DatasetDirectory = lazy(() => import('../features/build/datasets/DatasetDirectory'));
 const MaterialDirectory = lazy(() => import('../features/build/materials/MaterialDirectory'));
 const MaterialDetail = lazy(() => import('@legacy/pages/MaterialDetail'));
 const retained = [
@@ -85,7 +86,6 @@ const retained = [
     path: '/authority/:id',
     component: lazy(async () => ({ default: (await import('@legacy/pages/Authority')).AuthorityDetail })),
   },
-  { path: '/datasets', component: lazy(() => import('@legacy/pages/Datasets')) },
   { path: '/datasets/:id', component: lazy(() => import('@legacy/pages/DatasetDetail')) },
   { path: '/data-sources', component: lazy(() => import('@legacy/pages/DataSources')) },
   { path: '/data-sources/:sourceId', component: lazy(() => import('@legacy/pages/DataSources')) },
@@ -149,6 +149,7 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/materials" element={<MaterialDirectory />} />
+        <Route path="/datasets" element={<DatasetDirectory />} />
         <Route path="/assets" element={<AssetLibraryPage />} />
         <Route path="/knowledge/collections/:id" element={<CollectionsPage />} />
         <Route path="/showcase" element={<Showcase />} />

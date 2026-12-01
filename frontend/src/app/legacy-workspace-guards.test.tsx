@@ -3,7 +3,8 @@ import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-li
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { useSessionValue } from '@legacy/navigation';
 import { Modal } from '@legacy/components/ui';
-import { UploadDatasetModal } from '@legacy/pages/Datasets';
+import DatasetIntake from '../features/build/datasets/DatasetIntake';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthorityDetail } from '@legacy/pages/Authority';
 import { blankAuthoritySpec } from '@legacy/pages/authority-types';
 import { ModelForm } from '../features/admin/model/ModelPage';
@@ -23,14 +24,18 @@ vi.mock('@legacy/api', () => ({
   }),
 }));
 vi.mock('../api/client', () => ({
-  api: request,
+  api: (path: string, ...args: unknown[]) =>
+    path.startsWith('/entities?kind=organization')
+      ? Promise.resolve({ items: [{ id: 'org', title: 'Org' }] })
+      : request(path, ...args),
+  uploadForm: (...args: unknown[]) => request(...args),
   invokeCapability: () => Promise.resolve({ message: 'diagnostics', checks: [] }),
 }));
 vi.mock('../state/session', () => ({
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       session: {
-        permissions: { manage_users: true },
+        permissions: { manage_users: true, can_edit: true },
         workspace: { tenant_id: 'org', readonly: false },
         user: { id: 'user', home_tenant_id: 'org' },
       },
@@ -255,14 +260,17 @@ describe('real dataset upload batch', () => {
       });
     render(
       <MemoryRouter>
-        <UploadDatasetModal onClose={vi.fn()} onUploaded={vi.fn()} />
+        <QueryClientProvider client={new QueryClient()}>
+          <DatasetIntake onClose={vi.fn()} onUploaded={vi.fn()} />
+        </QueryClientProvider>
       </MemoryRouter>,
     );
+    await screen.findByRole('option', { name: 'Org' });
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'org' } });
     const fileInput = document.querySelector<HTMLInputElement>('input[type="file"]')!;
     fireEvent.change(fileInput, { target: { files: [new File(['a'], 'a.csv'), new File(['b'], 'b.csv')] } });
     expect(readWorkspaceGuards().dirtyCount).toBe(1);
-    fireEvent.click(document.querySelector<HTMLButtonElement>('.ds-modal-footer .btn-primary')!);
+    fireEvent.click(document.querySelector<HTMLButtonElement>('[data-dataset-submit]')!);
     expect(readWorkspaceGuards().uploadCount).toBe(1);
     const result = (id: string) => ({ entity: { id, payload: { row_count: 1, sheet_names: ['sheet'] } } });
     await act(async () => resolveFirst(result('a')));

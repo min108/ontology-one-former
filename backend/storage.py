@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import os
 import re
-from contextlib import contextmanager
+from collections.abc import Iterator
+from contextlib import ExitStack, contextmanager
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from threading import RLock
 
 from fastapi import HTTPException
+from fastapi.responses import Response, StreamingResponse
+from starlette.types import Receive, Scope, Send
 from .security.context import require_context
 from . import platform_io
 
@@ -160,26 +163,40 @@ class ScopedActivitySet:
             self._values.discard(self._key(value))
 
 
+class _StreamingFile(StreamingResponse):
+    """Keep the verified descriptor through the last send, including early client disconnects."""
+
+    def __init__(
+        self, chunks: Iterator[bytes], resources: ExitStack, *, media_type: str, headers: dict[str, str]
+    ) -> None:
+        super().__init__(chunks, media_type=media_type, headers=headers)
+        self.resources = resources
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            self.resources.close()
+
+
 def download_response(path, filename, media_type="application/octet-stream"):
-    """Open the authorized file now; stream that descriptor, never re-open a path."""
-    from fastapi.responses import StreamingResponse
     from urllib.parse import quote
 
-    handle = open_file(path, "rb")
-    stream = handle.__enter__()
+    headers = {
+        "Content-Disposition": "attachment; filename*=UTF-8''" + quote(str(filename)),
+        "X-Content-Type-Options": "nosniff",
+    }
+    # Read from the authorized descriptor once. Small originals fit in a single HTTP body.
+    first_block = 64 * 1024
+    with ExitStack() as handles:
+        stream = handles.enter_context(open_file(path, "rb"))
+        first = stream.read(first_block + 1)
+        if len(first) <= first_block:
+            return Response(first, media_type=media_type, headers=headers)
 
-    def chunks():
-        try:
+        def chunks():
+            yield first
             while data := stream.read(256 * 1024):
                 yield data
-        finally:
-            handle.__exit__(None, None, None)
 
-    return StreamingResponse(
-        chunks(),
-        media_type=media_type,
-        headers={
-            "Content-Disposition": "attachment; filename*=UTF-8''" + quote(str(filename)),
-            "X-Content-Type-Options": "nosniff",
-        },
-    )
+        return _StreamingFile(chunks(), handles.pop_all(), media_type=media_type, headers=headers)

@@ -133,6 +133,27 @@ def attach_context(conn, target_id, project_id="", task_id="", role="source_mate
     return project_id, task_id
 
 
+def require_read_context(conn, project_id="", task_id="", matter_id=""):
+    """Resolve the same signed parent dossier before listing its original files or ledgers."""
+    if not (project_id or task_id or matter_id):
+        return
+    from .projects import workspace_in
+
+    if matter_id:
+        require_local_element(conn, matter_id)
+        matter = conn.execute("SELECT payload FROM entities WHERE id=? AND kind='matter'", (matter_id,)).fetchone()
+        owner = json.loads(matter["payload"]).get("project_id") if matter else None
+        if not owner or (project_id and owner != project_id):
+            raise HTTPException(404, "未找到本专题的事项")
+        project_id = owner
+    if project_id:
+        workspace_in(conn, project_id, "project")
+    if task_id:
+        task = workspace_in(conn, task_id, "task")
+        if project_id and task["entity"]["payload"].get("project_id") != project_id:
+            raise HTTPException(404, "未找到本专题的任务")
+
+
 def validate_matter_context(conn, project_id="", task_id="", matter_id=""):
     """Extend existing ingress with a scoped ontology matter, without copying sources."""
     matter_id = str(matter_id or "").strip()

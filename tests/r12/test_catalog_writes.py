@@ -76,3 +76,44 @@ class CatalogWrites(unittest.TestCase):
                     [r["id"] for r in view["relations"][direction]], [f"period-check-{i:03d}" for i in range(120)]
                 )
                 self.assertEqual(view["relation_counts"][direction], 121)
+
+    def test_wire_projection_retains_native_json_business_values(self) -> None:
+        from fastapi.encoders import jsonable_encoder
+
+        from backend import graph
+        from backend.api.v1 import core
+        from backend.domains.federation import legacy as federation
+
+        admin = self.login("fixture.admin")
+        value = {"amount": 12.75, "verified": True, "notes": [None, "原件", 0], "office": {"code": "01"}}
+        entity = self.create(admin, "逐项核对合计金额", payload=value)
+        expected = {key: entity["payload"][key] for key in value}
+        self.assertEqual(expected, value)
+        ident = entity["id"]
+        # Compare the original Python projection with the actual HTTP body, including nested types.
+        with use_context(self.principal(admin)):
+            calls = (
+                ("/api/entities?page_size=4&kind=data", lambda: core.entities(kind="data", page=1, page_size=4)),
+                ("/api/entities/" + ident, lambda: core.detail(ident)),
+                ("/api/search?q=" + ident, lambda: core.search(ident)),
+                (
+                    "/api/graph?view=focus&node=" + ident,
+                    lambda: graph.graph(view="focus", node=ident, budget=80, limit=80, depth=1),
+                ),
+            )
+            for url, project in calls:
+                with self.subTest(url=url):
+                    response = admin.get(url)
+                    self.assertEqual(response.status_code, 200, response.text[:300])
+                    self.assertEqual(response.json(), jsonable_encoder(project()))
+        hq = self.login("fixture.superadmin")
+        with use_context(self.principal(hq)):
+            for path, project in (
+                ("overview", federation.overview),
+                ("graph", lambda: federation.graph(tenant_id="", kind="", q="", limit=100)),
+                ("search", lambda: federation.search(q="", kind="", status="", tenant_id="", page=1, page_size=30)),
+            ):
+                with self.subTest(path=path):
+                    got = hq.get("/api/federation/" + path)
+                    self.assertEqual(got.status_code, 200, got.text[:300])
+                    self.assertEqual(got.json(), jsonable_encoder(project()))

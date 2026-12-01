@@ -72,6 +72,12 @@ for (const role of roles) {
             await expect(content.locator("[data-page-title]")).toHaveText(/\S/);
             await expect(content.getByRole("heading",{name:key==="project"?"任务分解与办理":"办理指引与核对项",exact:true})).toBeVisible();
             await expect(content.getByRole("heading",{name:key==="project"?"推进记录":"办理记录",exact:true})).toBeVisible();
+          } else if (key === "datasets") {
+            await expect(content.locator('[data-page-template="list"]')).toBeVisible();
+            await expect(content.locator('[data-page-title]')).toHaveText("数据台账导入");
+            await expect(content.getByRole("searchbox", {name:"搜索台账"})).toBeVisible();
+            await expect(content.getByRole("combobox", {name:"按单位筛选"})).toBeVisible();
+            await expect(content.locator('[data-ledger-entries] [data-ledger-entry]')).toHaveCount(2);
           } else if (key === "materials") {
             await expect(page.locator('[data-page-template="list"] [data-page-title]')).toHaveText("素材整理");
             await expect(content.getByRole("searchbox", {name:"搜索材料名称或摘要",exact:true})).toBeVisible();

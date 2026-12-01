@@ -303,7 +303,7 @@ def _counts(tenant, **filters):
     }
 
 
-@router.get("/overview")
+@router.get("/overview", response_model=dict)
 def overview():
     principal, tenants = _scope()
     results, unavailable = _parallel(tenants, _counts)
@@ -368,7 +368,7 @@ def _search_rows(tenant, q, kind, status, offset, size, exclude_root=False):
         return [_metadata(row, tenant) for row in rows]
 
 
-@router.get("/search")
+@router.get("/search", response_model=dict)
 def search(
     q: str = Query("", max_length=300),
     kind: str = Query("", max_length=64),
@@ -721,7 +721,7 @@ def _graph_pages(tenants, q, kind, limit):
     return pages, unavailable
 
 
-@router.get("/graph")
+@router.get("/graph", response_model=dict)
 def graph(
     tenant_id: str = Query("", max_length=100),
     kind: str = Query("", max_length=64),

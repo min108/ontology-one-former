@@ -1083,7 +1083,7 @@ def relation_detail(relation_id: str, reading: Literal["business", "original"] =
     }
 
 
-@router.get("/graph")
+@router.get("/graph", response_model=dict)
 def graph(
     view: str = "",
     mode: str = "overview",

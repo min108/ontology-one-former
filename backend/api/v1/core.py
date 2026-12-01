@@ -66,7 +66,7 @@ def catalog():
         }
 
 
-@router.get("/api/entities")
+@router.get("/api/entities", response_model=dict)
 def entities(
     kind: str = "",
     q: str | None = None,
@@ -136,7 +136,7 @@ def entities(
         return {"items": items, "total": total, "page": page, "page_size": page_size}
 
 
-@router.get("/api/search")
+@router.get("/api/search", response_model=dict)
 def search(q: str = ""):
     return entities(q=q, page_size=25)
 
@@ -196,7 +196,7 @@ def entity_facets(
         return result
 
 
-@router.post("/api/entities")
+@router.post("/api/entities", response_model=dict)
 async def create(request: Request):
     body = await request.json()
     return await asyncio.to_thread(_create_entity, body)
@@ -316,7 +316,7 @@ def _visible_relation_endpoints(conn):
     return f"({source}) AND ({target}) AND ({work})", (*source_args, *target_args, *ids)
 
 
-@router.get("/api/entities/{eid}")
+@router.get("/api/entities/{eid}", response_model=dict)
 def detail(eid: str, version: int = 0):
     with closing(connect()) as c, c:
         require_local_element(c, eid)

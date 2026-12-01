@@ -1241,24 +1241,9 @@ def list_materials(
             args.append(value)
     where = " AND ".join(conditions)
     with closing(connect()) as conn, conn:
-        if project_id or task_id or matter_id:
-            from .projects import workspace_in
+        from .work_context import require_read_context
 
-            if matter_id:
-                require_local_element(conn, matter_id)
-                matter = conn.execute(
-                    "SELECT payload FROM entities WHERE id=? AND kind='matter'", (matter_id,)
-                ).fetchone()
-                owner = json.loads(matter["payload"]).get("project_id") if matter else None
-                if not owner or (project_id and owner != project_id):
-                    raise HTTPException(404, "未找到本专题的事项")
-                project_id = owner
-            if project_id:
-                workspace_in(conn, project_id, "project")
-            if task_id:
-                task = workspace_in(conn, task_id, "task")
-                if project_id and task["entity"]["payload"].get("project_id") != project_id:
-                    raise HTTPException(404, "未找到本专题的任务")
+        require_read_context(conn, project_id, task_id, matter_id)
         facets = {}
         for field, other, value in (("status", "source_kind", source_kind), ("source_kind", "status", status)):
             facet_where = base_where + (f" AND {other}=?" if value else "")

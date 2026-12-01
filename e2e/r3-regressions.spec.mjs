@@ -315,13 +315,13 @@ test("R3.1 dataset entry cards: fresh direct visit loads grid and flex styles", 
     // This fresh context never visits /data-sources, whose lazy CSS used to mask the defect.
     await page.goto("/datasets");
     await expect(
-      page.locator(".src-mode-options .src-mode-option"),
+      page.locator("[data-ledger-entries] [data-ledger-entry]"),
     ).toHaveCount(2);
     await page.waitForLoadState("networkidle");
     const snapshot = () =>
-      page.locator(".src-mode-options").evaluate((container) => ({
+      page.locator("[data-ledger-entries]").evaluate((container) => ({
         display: getComputedStyle(container).display,
-        cards: [...container.querySelectorAll(".src-mode-option")].map(
+        cards: [...container.querySelectorAll("[data-ledger-entry]")].map(
           (card) => {
             const box = card.getBoundingClientRect();
             const bounds = [...card.querySelectorAll("strong,span")].flatMap(
@@ -350,12 +350,12 @@ test("R3.1 dataset entry cards: fresh direct visit loads grid and flex styles", 
         ),
       }));
     assertDatasetCardsLayout(await snapshot());
-    await page.locator(".src-mode-options").evaluate((node) => {
+    await page.locator("[data-ledger-entries]").evaluate((node) => {
       node.style.display = "block";
     });
     const missingStyle = await snapshot();
     expect(() => assertDatasetCardsLayout(missingStyle)).toThrow(/grid/);
-    await page.locator(".src-mode-options").evaluate((node) => {
+    await page.locator("[data-ledger-entries]").evaluate((node) => {
       node.style.display = "";
     });
     assertDatasetCardsLayout(await snapshot());

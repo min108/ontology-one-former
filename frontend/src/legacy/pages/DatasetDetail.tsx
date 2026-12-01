@@ -6,7 +6,7 @@ import {Link,useNavigate,useParams,useSearchParams} from 'react-router-dom';
 import {AlertCircle,ArrowDownToLine,ArrowLeft,ArrowRight,Check,CheckCircle2,ChevronDown,Database,ExternalLink,FileSpreadsheet,GitBranch,History,Layers3,Link2,Pencil,Plus,Sparkles,Search,ShieldCheck,Table2,UploadCloud,X} from 'lucide-react';
 import {api,useApi,statusLabel,formatDate} from '../api';
 import {PageHeader,Card,Badge,Stat,Empty,Loading,Modal,EntityLink,useToast,FilterTabs,AiBadge} from '../components/ui';
-import {UploadDatasetModal} from './Datasets';
+import DatasetIntake from '../../features/build/datasets/DatasetIntake';
 import {RecordPicker,SectionTabs,Select} from '../components/workbench';
 import './datasets.css';
 import './field-matching.css';
@@ -119,6 +119,6 @@ export default function DatasetDetail(){
  {edit&&<MappingEditor datasetId={id} mapping={edit} sheet={sheet} onClose={()=>setEdit(null)} onSaved={reload}/>}
  {grainEdit&&<Modal title="确认一行记录的业务含义" onClose={()=>setGrainEdit(false)}><p className="muted">例如：“一行代表一份合同的一笔付款，合同编号可在不同付款行中重复”。请写清汇总、去重时应采用的业务粒度。</p><label className="form-field">{sheetName}<textarea className="input" rows={4} value={grain} onChange={e=>setGrain(e.target.value)} placeholder="这一行代表…"/></label><div className="ds-modal-footer"><AccessButton className="btn" onClick={()=>setGrainEdit(false)}>取消</AccessButton><AccessButton className="btn btn-primary" disabled={busy||grain.trim().length<2} onClick={saveGrain}>保存并确认</AccessButton></div></Modal>}
  {publish&&<Modal title="确认台账发布范围" onClose={()=>setPublish(false)}><div className="ds-upload-intro"><ShieldCheck size={28}/><div><strong>资料发布与可运行条件分别核对</strong><p>发布后，已确认字段可供适用的业务场景选用。原始字段及全部来源继续保留。</p></div></div><div className="ds-publish-numbers"><div><strong>{data.readiness.confirmed}</strong><span>已确认标准对应</span></div><div><strong>{data.readiness.unconfirmed.length}</strong><span>暂不进入标准化计算</span></div></div>{data.readiness.grain_missing.length>0&&<div className="ds-error">请先确认一行含义：{data.readiness.grain_missing.join('、')}</div>}{data.readiness.unconfirmed.length>0&&<><div className="ds-unconfirmed-list">{data.readiness.unconfirmed.map((c:string)=><Badge key={c}>{c}</Badge>)}</div><label className="ds-checkbox"><input type="checkbox" checked={ack} onChange={e=>setAck(e.target.checked)}/><span>我已了解：以上字段保留原貌，依赖这些字段的标准化计算暂不可用；业务场景仍需分别核对必需字段。</span></label></>}{!data.readiness.confirmed&&<div className="ds-notice">当前没有已确认的标准对应。本次仅发布可查阅的资料，不产生可用于标准化计算的字段。</div>}<div className="ds-modal-footer"><AccessButton className="btn" onClick={()=>setPublish(false)}>返回核对</AccessButton><AccessButton className="btn btn-primary" disabled={busy||data.readiness.grain_missing.length>0||(data.readiness.unconfirmed.length>0&&!ack)} onClick={doPublish}>{busy?'正在发布…':'确认发布'}</AccessButton></div></Modal>}
- {newBatch&&<UploadDatasetModal previous={entity} projectId={entity.payload.project_id||''} taskId={entity.payload.task_id||''} matterId={entity.payload.matter_id||''} onClose={()=>setNewBatch(false)} onUploaded={(e:any)=>{setNewBatch(false);navigate('/datasets/'+e.id)}}/>}
+ {newBatch&&<DatasetIntake previous={entity} context={{project_id:entity.payload.project_id||'',task_id:entity.payload.task_id||'',matter_id:entity.payload.matter_id||''}} onClose={()=>setNewBatch(false)} onUploaded={(e:any)=>{setNewBatch(false);navigate('/datasets/'+e.id)}}/>}
  </div>
 }

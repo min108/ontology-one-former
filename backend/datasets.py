@@ -26,6 +26,7 @@ from .work_context import validate_matter_context, attach_matter_context
 
 router = APIRouter()
 from .storage import scoped_path, upload_path, stored_path, open_file, read_bytes, write_bytes, download_response
+from .security.visibility import local_sensitivity, restricted_ids
 from .security.context import require_context
 
 MAX_UPLOAD = 50 * 1024 * 1024
@@ -81,12 +82,26 @@ def db():
 
 
 def get_entity(conn, dataset_id, *, lock=False):
+    visible, params = local_sensitivity()
     row = conn.execute(
-        "SELECT * FROM entities WHERE id=? AND kind='dataset'" + (" FOR UPDATE" if lock else ""), (dataset_id,)
+        f"SELECT e.* FROM entities e WHERE e.id=? AND e.kind='dataset' AND {visible}"
+        + (" FOR UPDATE OF e" if lock else ""),
+        (dataset_id, *params),
     ).fetchone()
     if not row:
         raise HTTPException(404, "未找到这份单位数据台账")
     return entity_json(row)
+
+
+def _project_batch_links(conn, records):
+    """Historical batch identifiers have the current access of the original ledger."""
+    payloads = [record["payload"] for record in records if isinstance(record.get("payload"), dict)]
+    previous = {p["previous_id"] for p in payloads if p.get("previous_id")}
+    if previous:
+        hidden = restricted_ids(conn, previous)
+        for payload in payloads:
+            if payload.get("previous_id") in hidden:
+                payload.pop("previous_id")
 
 
 def sheets_for(conn, dataset_id):
@@ -329,32 +344,54 @@ def readiness(conn, dataset_id):
 
 
 @router.get("/datasets")
-def list_datasets(q: str = "", org_id: str = "", page: int = Query(1, ge=1), page_size: int = Query(30, ge=1, le=100)):
+def list_datasets(
+    q: str = "",
+    org_id: str = "",
+    page: int = Query(1, ge=1),
+    page_size: int = Query(30, ge=1, le=100),
+    project_id: str = "",
+    task_id: str = "",
+    matter_id: str = "",
+):
+    from .work_context import require_read_context
+
     with db() as conn:
-        where = "kind='dataset'"
-        args = []
+        require_read_context(conn, project_id, task_id, matter_id)
+        visible, params = local_sensitivity()
+        scope = f"e.kind='dataset' AND {visible}"
+        bound = list(params)
+        if parent := (matter_id or task_id or project_id):
+            scope += " AND e.id IN (SELECT target FROM relations WHERE source=? AND status!='rejected')"
+            bound.append(parent)
+        where, args = scope, list(bound)
         if q:
-            where += " AND (title LIKE ? OR summary LIKE ?)"
+            where += " AND (e.title LIKE ? OR e.summary LIKE ?)"
             args += [f"%{q}%", f"%{q}%"]
         if org_id:
-            where += " AND org_id=?"
+            where += " AND e.org_id=?"
             args.append(org_id)
-        total = conn.execute(f"SELECT COUNT(*) n FROM entities WHERE {where}", args).fetchone()["n"]
+        total = conn.execute(f"SELECT COUNT(*) FROM entities e WHERE {where}", args).fetchone()[0]
         items = [
             entity_json(r)
             for r in conn.execute(
-                f"SELECT * FROM entities WHERE {where} ORDER BY updated_at DESC,id LIMIT ? OFFSET ?",
+                f"SELECT e.* FROM entities e WHERE {where} ORDER BY e.updated_at DESC,e.id LIMIT ? OFFSET ?",
                 args + [page_size, (page - 1) * page_size],
             )
         ]
         aggregate = conn.execute(
-            "SELECT COUNT(*) datasets,COUNT(DISTINCT org_id) organizations,SUM(CASE WHEN status='published' THEN 1 ELSE 0 END) published FROM entities WHERE kind='dataset'"
+            "SELECT COUNT(*) datasets,COUNT(DISTINCT e.org_id) organizations,"
+            f"COALESCE(SUM(e.status='published'),0) published FROM entities e WHERE {scope}",
+            bound,
         ).fetchone()
-        rows = conn.execute("SELECT COUNT(*) n FROM dataset_rows").fetchone()["n"]
+        rows = conn.execute(
+            f"SELECT COUNT(*) FROM dataset_rows r JOIN entities e ON e.id=r.dataset_id WHERE {scope}", bound
+        ).fetchone()[0]
         confirmed = sum(
             m["status"] == "confirmed"
-            for row in conn.execute("SELECT DISTINCT dataset_id FROM mappings")
-            for m in mappings_for(conn, row["dataset_id"])
+            for row in conn.execute(
+                f"SELECT DISTINCT e.id FROM entities e JOIN mappings m ON e.id=m.dataset_id WHERE {scope}", bound
+            )
+            for m in mappings_for(conn, row["id"])
         )
         for item in items:
             state = readiness(conn, item["id"])
@@ -363,9 +400,12 @@ def list_datasets(q: str = "", org_id: str = "", page: int = Query(1, ge=1), pag
         orgs = [
             dict(r)
             for r in conn.execute(
-                "SELECT e.org_id,COALESCE(o.title,e.org_id) title,COUNT(*) count FROM entities e LEFT JOIN entities o ON o.id=e.org_id WHERE e.kind='dataset' GROUP BY e.org_id"
+                "SELECT e.org_id,COALESCE(o.title,e.org_id) title,COUNT(*) count FROM entities e "
+                f"LEFT JOIN entities o ON o.id=e.org_id WHERE {scope} GROUP BY e.org_id ORDER BY title,e.org_id",
+                bound,
             )
         ]
+        _project_batch_links(conn, items)
         return {
             "items": items,
             "total": total,
@@ -599,25 +639,29 @@ def upload_dataset(
         parsed = parse_source(path, original_name)
         with db() as conn:
             conn.execute("BEGIN IMMEDIATE")
-            org = conn.execute("SELECT id FROM entities WHERE id=? AND kind='organization'", (org_id,)).fetchone()
-            if not org:
-                raise HTTPException(422, "请选择已登记的报送单位")
             if bool(import_group_id) != bool(import_item_id) or len(import_group_id) > 100 or len(import_item_id) > 100:
                 raise HTTPException(422, "上传组与文件标识应成对提供，长度不超过100字")
             if import_group_id:
+                # Claim the file before starting a read snapshot. Concurrent submissions wait for the first receipt.
+                conn.execute(
+                    "INSERT INTO dataset_import_receipts(group_id,item_id,dataset_id,sha256,org_id) VALUES(?,?,?,?,?) "
+                    "ON DUPLICATE KEY UPDATE group_id=dataset_import_receipts.group_id",
+                    (import_group_id, import_item_id, dataset_id, hasher.hexdigest(), org_id),
+                )
                 receipt = conn.execute(
-                    "SELECT * FROM dataset_import_receipts WHERE group_id=? AND item_id=?",
+                    "SELECT * FROM dataset_import_receipts WHERE group_id=? AND item_id=? FOR UPDATE",
                     (import_group_id, import_item_id),
                 ).fetchone()
-                if receipt:
+                if receipt["dataset_id"] != dataset_id:
+                    saved = get_entity(conn, receipt["dataset_id"])
+                    _project_batch_links(conn, [saved])
                     if receipt["sha256"] != hasher.hexdigest() or receipt["org_id"] != org_id:
                         raise HTTPException(409, "该文件已接入，请刷新结果；如需另报新资料，请重新添加文件")
                     path.unlink(missing_ok=True)
-                    return {
-                        "entity": get_entity(conn, receipt["dataset_id"]),
-                        "message": "已找回这份文件的接入结果，无需重复接入。",
-                        "reused": True,
-                    }
+                    return {"entity": saved, "message": "已找回这份文件的接入结果，无需重复接入。", "reused": True}
+            org = conn.execute("SELECT id FROM entities WHERE id=? AND kind='organization'", (org_id,)).fetchone()
+            if not org:
+                raise HTTPException(422, "请选择已登记的报送单位")
             project_id, task_id, matter_id = validate_matter_context(conn, project_id, task_id, matter_id)
             previous = get_entity(conn, previous_id) if previous_id else None
             if previous and previous["org_id"] != org_id:
@@ -669,11 +713,6 @@ def upload_dataset(
                     1,
                 ),
             )
-            if import_group_id:
-                conn.execute(
-                    "INSERT INTO dataset_import_receipts(group_id,item_id,dataset_id,sha256,org_id) VALUES(?,?,?,?,?)",
-                    (import_group_id, import_item_id, dataset_id, hasher.hexdigest(), org_id),
-                )
             attach_matter_context(
                 conn, dataset_id, project_id, task_id, matter_id, role="dataset", label="接入业务台账"
             )
@@ -713,6 +752,7 @@ def detail(dataset_id: str):
         mappings = mappings_for(conn, dataset_id)
         count = conn.execute("SELECT COUNT(*) n FROM dataset_rows WHERE dataset_id=?", (dataset_id,)).fetchone()["n"]
         org = conn.execute("SELECT title FROM entities WHERE id=?", (entity["org_id"],)).fetchone()
+        _project_batch_links(conn, [entity])
         return {
             "entity": entity,
             "sheets": sheets,
@@ -1830,12 +1870,11 @@ def dataset_versions(dataset_id: str):
             for row in conn.execute("SELECT * FROM versions WHERE entity_id=? ORDER BY version DESC", (dataset_id,))
         ]
         batches = []
-        if entity["payload"].get("previous_id"):
-            prior = conn.execute("SELECT * FROM entities WHERE id=?", (entity["payload"]["previous_id"],)).fetchone()
-            if prior:
-                batches.append(entity_json(prior))
+        visible, params = local_sensitivity()
         for row in conn.execute(
-            "SELECT * FROM entities WHERE kind='dataset' AND json_extract(payload,'$.previous_id')=?", (dataset_id,)
+            f"SELECT e.* FROM entities e WHERE e.kind='dataset' AND {visible} AND "
+            "(e.id=? OR e.payload->>'$.previous_id'=?) ORDER BY e.created_at,e.id",
+            (*params, entity["payload"].get("previous_id") or "", dataset_id),
         ):
             batches.append(entity_json(row))
         activity = [
@@ -1844,6 +1883,9 @@ def dataset_versions(dataset_id: str):
                 "SELECT * FROM activities WHERE entity_id=? ORDER BY id DESC LIMIT 30", (dataset_id,)
             )
         ]
+        _project_batch_links(
+            conn, [*batches, *(row["snapshot"] for row in histories if isinstance(row["snapshot"], dict))]
+        )
         return {
             "mapping_versions": mappings,
             "entity_versions": histories,

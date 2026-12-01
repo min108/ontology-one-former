@@ -28,7 +28,17 @@ export default async function setup(config) {
       await page
         .getByLabel("密码", { exact: true })
         .fill(accounts[role].password);
-      await page.getByRole("button", { name: /登录/ }).click();
+      const [signedIn] = await Promise.all([
+        page.waitForResponse((response) => new URL(response.url()).pathname === "/api/auth/login" && response.request().method() === "POST"),
+        page.getByRole("button", { name: /登录/ }).click(),
+      ]);
+      expect(signedIn.status()).toBe(200);
+      await expect(page.getByLabel("账号", { exact: true })).toHaveCount(0);
+      const live = await context.request.get("/api/auth/session");
+      expect(live.status()).toBe(200);
+      const session = await live.json();
+      expect(session.authenticated).toBe(true);
+      expect(session.user.username).toBe(accounts[role].username);
       await expect(page.locator("main").first()).toBeVisible();
       await expect(
         page.getByText("首次登录，请修改密码", { exact: true }),

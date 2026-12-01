@@ -114,6 +114,7 @@
     "pages/project-workspace.css",
     "pages/Impact.tsx",
     "pages/impact.css",
-    "pages/Materials.tsx"
+    "pages/Materials.tsx",
+    "pages/Datasets.tsx"
   ]
 }

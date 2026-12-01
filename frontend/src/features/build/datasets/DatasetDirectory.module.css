@@ -1,0 +1,33 @@
+.entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--zy-search-width), var(--zy-full)), 1fr));
+  gap: var(--zy-gap);
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--zy-space-2);
+  padding: var(--zy-space-5);
+  color: var(--zy-color-text);
+  background: var(--zy-color-surface);
+  border: var(--zy-border-width) solid var(--zy-color-border);
+  border-radius: var(--zy-radius-card);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+
+.entry span {
+  color: var(--zy-color-text-secondary);
+}
+
+.entry:focus-visible {
+  outline: var(--zy-focus-width) solid var(--zy-color-focus);
+}
+
+.entry:disabled {
+  cursor: default;
+}

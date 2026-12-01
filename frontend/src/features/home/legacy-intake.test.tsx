@@ -4,7 +4,7 @@ import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import MaterialDirectory from '../build/materials/MaterialDirectory';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { UploadDatasetModal } from '@legacy/pages/Datasets';
+import DatasetIntake from '../build/datasets/DatasetIntake';
 import { useSessionStore } from '../../state/session';
 import { useScopeStore } from '../../state/scope';
 import { setWorkspaceTransition } from '../../state/workspace-guard';
@@ -74,7 +74,13 @@ beforeEach(() => {
   vi.spyOn(XMLHttpRequest.prototype, 'send').mockImplementation(function (this: XMLHttpRequest, body) {
     posted.push(body as FormData);
     Object.defineProperty(this, 'status', { value: 200 });
-    Object.defineProperty(this, 'responseText', { value: JSON.stringify({ id: 'saved' }) });
+    Object.defineProperty(this, 'responseText', {
+      value: JSON.stringify(
+        (body as FormData).has('import_item_id')
+          ? { entity: { id: 'saved', payload: { row_count: 1, sheet_names: ['sheet'] } } }
+          : { id: 'saved' },
+      ),
+    });
     this.onload?.(new ProgressEvent('load'));
     this.onloadend?.(new ProgressEvent('loadend'));
   });
@@ -106,13 +112,13 @@ function mount(target: IntakeTarget, id = '', incoming: File[] = []) {
   return render(
     <StrictMode>
       <MemoryRouter initialEntries={[path]}>
-        {target === 'materials' ? (
-          <QueryClientProvider client={new QueryClient()}>
+        <QueryClientProvider client={new QueryClient()}>
+          {target === 'materials' ? (
             <MaterialDirectory />
-          </QueryClientProvider>
-        ) : (
-          <UploadDatasetModal onClose={vi.fn()} onUploaded={vi.fn()} />
-        )}
+          ) : (
+            <DatasetIntake onClose={vi.fn()} onUploaded={vi.fn()} />
+          )}
+        </QueryClientProvider>
         <AddTransfer target={target} files={incoming} />
       </MemoryRouter>
     </StrictMode>,
@@ -123,11 +129,17 @@ const duplicates = (target: IntakeTarget) =>
     (content) => new File([content], target === 'materials' ? 'same.md' : 'same.csv', { lastModified: 7 }),
   );
 async function upload(target: IntakeTarget) {
-  if (target === 'datasets')
-    for (const select of screen.getAllByRole('combobox'))
-      fireEvent.change(select, { target: { value: 'org' } });
+  if (target === 'datasets') {
+    await waitFor(() => expect(screen.getAllByRole('option', { name: 'Org' })).toHaveLength(3));
+    fireEvent.change(screen.getByRole('combobox', { name: terms.datasetLibrary.defaultOrg }), {
+      target: { value: 'org' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: terms.datasetLibrary.applyOrg }));
+    for (const select of screen.getAllByRole('combobox', { name: terms.datasetLibrary.org }))
+      expect(select).toHaveValue('org');
+  }
   const button = document.querySelector(
-    target === 'materials' ? '[data-material-submit]' : '.ds-modal-footer .btn-primary',
+    target === 'materials' ? '[data-material-submit]' : '[data-dataset-submit]',
   );
   expect(button).not.toBeNull();
   fireEvent.click(button!);
@@ -141,8 +153,9 @@ for (const target of ['materials', 'datasets'] as const) {
     const observe = () => {
       if (!readTransfer(id, scope, target))
         acceptedCounts.push(
-          document.querySelectorAll(target === 'materials' ? '[data-material-queued]' : '.ds-import-item')
-            .length,
+          document.querySelectorAll(
+            target === 'materials' ? '[data-material-queued]' : '[data-dataset-queued]',
+          ).length,
         );
     };
     window.addEventListener('ontology:home-transfers', observe);
@@ -180,10 +193,9 @@ for (const target of ['materials', 'datasets'] as const) {
     await screen.findByText(old.at(-1)!.name, { exact: true });
     fireEvent.click(screen.getByTestId('transfer'));
     const id = new URLSearchParams(window.location.search).get('intake')!;
-    await screen.findByText(
-      target === 'materials' ? terms.labels.home_material_limit : terms.labels.home_dataset_limit,
-      { exact: true },
-    );
+    const message =
+      target === 'materials' ? terms.labels.home_material_limit : terms.labels.home_dataset_limit;
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(message));
     expect(readTransfer(id, scope, target)?.files[0]).toBe(incoming);
     expect(screen.queryByText(incoming.name, { exact: true })).not.toBeInTheDocument();
     expect(posted).toHaveLength(0);
