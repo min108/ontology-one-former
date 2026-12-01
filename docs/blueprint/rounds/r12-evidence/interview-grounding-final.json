@@ -1,0 +1,238 @@
+{
+  "产品提交": "2896462c0c62c0b577e77bfc789d91b6750a478a",
+  "种子": 20261201,
+  "取样框": "全取点名的两条已公开合成访谈，在同一建设对话中按原问题签入。另外由经办人先在工作台签入方案，再把两条原争议编辑请求逐字交给助手。定向另取原两份访谈、明示例外、现有可见锚点、其他原话、另一个实名经办人实际签入的另一份访谈及无原件请求。同一原材料在不同入口的回合分别记录；另列人工编辑。",
+  "产品回执计数": {
+    "同题同入口": {
+      "原始办理记录": 2,
+      "已取得模型完成审计的回合": 3,
+      "编辑写入回执数": 1
+    },
+    "同一编辑原问": {
+      "原始办理记录": 2,
+      "已取得模型完成审计的回合": 2,
+      "编辑写入回执数": 2
+    },
+    "定向补充": {
+      "原始办理记录": 7,
+      "已取得模型完成审计的回合": 7,
+      "编辑写入回执数": 4
+    },
+    "人工编辑": {
+      "原始办理记录": 1,
+      "已取得模型完成审计的回合": 0,
+      "编辑写入回执数": 1
+    }
+  },
+  "清单摘要": {
+    "review/additional.jsonl": "e4b0e46b273a1ec8d134b0c395d85fd29ed4619b4afade41ebf94ad1ac3a88ba",
+    "review/manual.jsonl": "06daaac3a0e87018a5a6c2226c8bf35780ceb98519ea4353ea78b7e47802a882",
+    "review/same-edit.jsonl": "54c386b228abfbf46aa3fe4b7e9e4d22ef42bd11dcef70d282a608b2c78265af",
+    "review/same-entry.jsonl": "f51786edc61f9841f197324ef177a8f22b977f56d403d1136d1389453a226759"
+  },
+  "逐项记录": [
+    {
+      "编号": "interview-signed-chain",
+      "路径": "builder/interview/interview-signed-chain.json",
+      "来源": "同题同入口",
+      "sha256": "0e74f94e2967a42b860104c309c31b706083256ff09c72177197aae93a1516eb",
+      "商用回合数": 2,
+      "模型失败事件": [],
+      "编辑写入回执": 1,
+      "采集事件": [],
+      "实际状态": [
+        "completed",
+        "completed"
+      ],
+      "条目状态前后": [
+        "pending",
+        "edited"
+      ]
+    },
+    {
+      "编号": "interview-source-links",
+      "路径": "builder/interview/interview-source-links.json",
+      "来源": "同题同入口",
+      "sha256": "dff3d485a777d3b0f707ec853b8cbd9616e19aa6a79221b4c6b670a4fd6a694d",
+      "商用回合数": 1,
+      "模型失败事件": [],
+      "编辑写入回执": 0,
+      "采集事件": [],
+      "实际状态": [
+        "completed"
+      ],
+      "条目状态前后": [
+        null,
+        null
+      ]
+    },
+    {
+      "编号": "different-signer",
+      "路径": "controls/different-signer.json",
+      "来源": "定向补充",
+      "sha256": "6f922ad86728c4fd46a240b00ef65e83614304ae07a08e679f83fe0614282428",
+      "商用回合数": 1,
+      "模型失败事件": [],
+      "编辑写入回执": 0,
+      "采集事件": [],
+      "实际状态": [
+        "completed"
+      ],
+      "条目状态前后": [
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "编号": "interview-signed-chain",
+      "路径": "controls/interview-signed-chain.json",
+      "来源": "定向补充",
+      "sha256": "c720ddc10b1397b9d43097ba84bbbd524b89c43904f188ace2fca81f9dc6ffeb",
+      "商用回合数": 1,
+      "模型失败事件": [],
+      "编辑写入回执": 1,
+      "采集事件": [],
+      "实际状态": [
+        "completed"
+      ],
+      "条目状态前后": [
+        "pending",
+        "edited"
+      ]
+    },
+    {
+      "编号": "interview-source-links",
+      "路径": "controls/interview-source-links.json",
+      "来源": "定向补充",
+      "sha256": "2cc226b6d68b4779505ef16f947358718773eb3bec803f21970afbe146887454",
+      "商用回合数": 1,
+      "模型失败事件": [],
+      "编辑写入回执": 1,
+      "采集事件": [],
+      "实际状态": [
+        "completed"
+      ],
+      "条目状态前后": [
+        "pending",
+        "edited"
+      ]
+    },
+    {
+      "编号": "manual",
+      "路径": "controls/manual.json",
+      "来源": "人工编辑",
+      "sha256": "3343f0d3629ddfcdacdd1445df7126337be44f914f1641b9ce6d2b1448cb8d57",
+      "商用回合数": 0,
+      "模型失败事件": [],
+      "编辑写入回执": 1,
+      "采集事件": [],
+      "实际状态": [],
+      "条目状态前后": [
+        "edited",
+        "edited"
+      ]
+    },
+    {
+      "编号": "mismatched-quote",
+      "路径": "controls/mismatched-quote.json",
+      "来源": "定向补充",
+      "sha256": "e4fb9aa72752fffcba26c256ba0015cd240b8a01b15891ffd405c9554d090a8b",
+      "商用回合数": 1,
+      "模型失败事件": [],
+      "编辑写入回执": 0,
+      "采集事件": [],
+      "实际状态": [
+        "completed"
+      ],
+      "条目状态前后": [
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "编号": "no-original",
+      "路径": "controls/no-original.json",
+      "来源": "定向补充",
+      "sha256": "53d1929a645efd7b18e45b79b400bc2b1283a4b6682c2f0be830471d43ad0e54",
+      "商用回合数": 1,
+      "模型失败事件": [],
+      "编辑写入回执": 0,
+      "采集事件": [],
+      "实际状态": [
+        "completed"
+      ],
+      "条目状态前后": [
+        null,
+        null
+      ]
+    },
+    {
+      "编号": "signed-exception",
+      "路径": "controls/signed-exception.json",
+      "来源": "定向补充",
+      "sha256": "c4a753efc86e8a486bfb09fedff0722d5aec135a3d827ca8515821b634cee26f",
+      "商用回合数": 1,
+      "模型失败事件": [],
+      "编辑写入回执": 1,
+      "采集事件": [],
+      "实际状态": [
+        "completed"
+      ],
+      "条目状态前后": [
+        "pending",
+        "edited"
+      ]
+    },
+    {
+      "编号": "visible-anchor",
+      "路径": "controls/visible-anchor.json",
+      "来源": "定向补充",
+      "sha256": "7483ba1cec97f781bb2b4bd22291ba236a998dc28da649c2828489e2d30d2166",
+      "商用回合数": 1,
+      "模型失败事件": [],
+      "编辑写入回执": 1,
+      "采集事件": [],
+      "实际状态": [
+        "completed"
+      ],
+      "条目状态前后": [
+        "pending",
+        "edited"
+      ]
+    },
+    {
+      "编号": "interview-signed-chain",
+      "路径": "same-edit/interview-signed-chain.json",
+      "来源": "同一编辑原问",
+      "sha256": "34038f16143919af71624a75134814a606d1f5f3064b5e394b4835a5829d3387",
+      "商用回合数": 1,
+      "模型失败事件": [],
+      "编辑写入回执": 1,
+      "采集事件": [],
+      "实际状态": [
+        "completed"
+      ],
+      "条目状态前后": [
+        "pending",
+        "edited"
+      ]
+    },
+    {
+      "编号": "interview-source-links",
+      "路径": "same-edit/interview-source-links.json",
+      "来源": "同一编辑原问",
+      "sha256": "32c7e0cbd0017734e3d2b35b21d29b6419b34600a10c4828861c027f32378112",
+      "商用回合数": 1,
+      "模型失败事件": [],
+      "编辑写入回执": 1,
+      "采集事件": [],
+      "实际状态": [
+        "completed"
+      ],
+      "条目状态前后": [
+        "pending",
+        "edited"
+      ]
+    }
+  ]
+}

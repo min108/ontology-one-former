@@ -1,0 +1,13 @@
+
+Running 6 tests using 1 worker
+
+(node:2378785) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/r11-showcase.spec.mjs:7:1 › R11 seven chapters use the signed world, report and source-level statistics (2.8m)
+  ✓  2 e2e/r12-reader-intake.spec.mjs:47:1 › R12 reader intake from file to personal receipt and the institution construction desk (17.2s)
+  ✓  3 e2e/r12-reader-intake.spec.mjs:168:1 › R12 reader intake keeps catalog search and starts a member guide from one sentence (29.8s)
+  ✓  4 e2e/r12-reader-intake.spec.mjs:292:1 › R12 reader guide keeps a contributor's original statement separate from registered steps (8.7s)
+  ✓  5 e2e/r12-scene-assignees.spec.mjs:38:1 › R12 场景请教按姓名确认、正式发送、同名选择与任务人员范围 (24.5s)
+  ✓  6 e2e/r6-construction.spec.mjs:51:1 › R6 manually build a scenario from proposition to fifth-step acceptance (17.5s)
+
+  6 passed (4.5m)
