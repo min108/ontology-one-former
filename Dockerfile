@@ -35,4 +35,4 @@ COPY --from=frontend /build/dist ./frontend/dist/
 RUN chmod -R a+rX /app
 USER 10001:10001
 EXPOSE 8765
-CMD ["python", "-m", "uvicorn", "backend.main:app", "--http", "backend.infra.http_protocol:HTTPProtocol", "--host", "0.0.0.0", "--port", "8765", "--workers", "4"]
+CMD ["python", "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8765", "--workers", "4"]

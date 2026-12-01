@@ -993,8 +993,6 @@ class Supervisor:
                 "-m",
                 "uvicorn",
                 "backend.main:app",
-                "--http",
-                "backend.infra.http_protocol:HTTPProtocol",
                 "--app-dir",
                 str(ROOT),
                 "--host",

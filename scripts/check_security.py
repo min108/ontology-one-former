@@ -323,8 +323,6 @@ async def app(scope, receive, send):
                 "-m",
                 "uvicorn",
                 application,
-                "--http",
-                "backend.infra.http_protocol:HTTPProtocol",
                 "--host",
                 "127.0.0.1",
                 "--port",
