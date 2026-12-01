@@ -21,7 +21,7 @@ def _normal(text: str) -> str:
     return re.sub(r"[\s，,、：:。；;“”‘’\"]", "", unicodedata.normalize("NFKC", text))
 
 
-def unsupported_obligations(text: str, sources: list[str]) -> list[str]:
+def unsupported_obligations(text: str, sources: list[str], *, markers: re.Pattern[str] = _OBLIGATION) -> list[str]:
     """Return affirmative obligations absent as complete, equally scoped source sentences."""
     observed = _sentences(text)
     supplied = {_normal(s) for s in observed}
@@ -36,5 +36,5 @@ def unsupported_obligations(text: str, sources: list[str]) -> list[str]:
         s
         for s in observed
         if _normal(s) not in supported
-        and any(_OBLIGATION.search(part) and not _OPEN.match(part.strip()) for part in re.split(r"[，,：:]", s))
+        and any(markers.search(part) and not _OPEN.match(part.strip()) for part in re.split(r"[，,：:]", s))
     ]
