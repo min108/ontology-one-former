@@ -150,6 +150,40 @@ def resolve_properties(args: dict, properties: list[dict]) -> dict:
     return args
 
 
+_ONE_RECORD = re.compile(
+    r"(?:只|仅)(?:对|看|查|核对|计算|检查|评估|统计)\s*"
+    r"(?:(?:编号|单号|合同号|登记号)(?:为|是)?[：:]?\s*)?"
+    r"(?P<record>[A-Za-z][A-Za-z0-9_-]*\d[A-Za-z0-9_-]*)\s*(?:这|那)(?:一)?(?:张|笔|份|条|行|单)"
+)
+
+
+class RequestedScopeMissing(PlanIssue):
+    """A read would present a wider result than the user explicitly requested."""
+
+
+def check_requested_scope(steps: list[ToolRequest], question: str) -> None:
+    requests = [s for s in steps if s.capability in {"object.query", "object.aggregate", *DEFINITION_READS}]
+    if not requests:
+        return
+    single = _ONE_RECORD.search(question)
+    if single and not re.search(r"对比|比较|同时|另(?:外|查)|全表", question):
+        ident = single["record"]
+        for step in requests:
+            if not any(
+                (clause.get("op") == "eq" and clause.get("value") == ident)
+                or (clause.get("op") == "in" and clause.get("value") == [ident])
+                for clause in step.arguments.get("where", [])
+            ):
+                raise RequestedScopeMissing("用户只要求核对指定的单据，请用实际业务字段和所给编号限定 where。")
+    if re.search(r"原(?:始)?行|明细行", question) and re.search(r"在.{1,48}(?:中查|内查)|只(?:对|查|看)", question):
+        reads = [s for s in requests if s.capability == "object.query"]
+        if not reads or not all(s.arguments.get("where") or s.arguments.get("position") for s in reads):
+            raise RequestedScopeMissing(
+                "用户要查指定范围的原行。请用 object.query 按原问的站点、期间或编号填写 where。"
+                "多选同一字段时用 in；该回执同时给出匹配总数和原行位置。"
+            )
+
+
 def validate_reads(
     plan: Plan,
     tools: list[Capability],
@@ -208,6 +242,8 @@ def validate_reads(
             steps.append(ToolRequest(capability=tool.id, arguments=args))
         if repeatable:
             seen.add(signature)
+    if record and question:
+        check_requested_scope(steps, question)
     operations = {step.capability for step in steps}
     if (
         (record or {}).get("kind") == "object_type"

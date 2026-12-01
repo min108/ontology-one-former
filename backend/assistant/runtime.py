@@ -181,7 +181,10 @@ class HarnessRuntime:
             record = await asyncio.to_thread(selected_record, capsule["entity_id"])
             context["selected_record"] = record
             defaults = planning.bind_directory(directory, record)
-            system += "对当前档案查原行、汇总或试算时，可省略本档案的编号。已安排的步骤平台会执行一次。"
+            system += (
+                "对当前档案查原行、汇总或试算时，可省略本档案的编号。所指单据、多个地点、期间须进入筛选。"
+                "要求原行和笔数时用 object.query，回执有匹配总数。已安排的步骤平台会执行一次。"
+            )
             if record["kind"] == "rule":
                 system += "本次打开的是已发布规则。核对时一次提交该规则及所问筛选，执行结果自带四类结论和采用的版本。"
             elif record["kind"] == "metric":
@@ -262,6 +265,12 @@ class HarnessRuntime:
                     raise
                 issue = "回复未形成完整的计划对象。"
             except planning.PlanIssue as error:
+                if attempt and isinstance(error, planning.RequestedScopeMissing):
+                    return (
+                        Plan(reply="本次取数未能限定到问题所指的记录。请从档案的原始台账选取对应行或筛选值后重试。"),
+                        "harness",
+                        planning.usage(attempts),
+                    )
                 if attempt and isinstance(error, planning.WorkspaceScopeMismatch):
                     return (
                         Plan(reply="请先打开目标机构获准使用的工作区，再从其档案核对原件。"),

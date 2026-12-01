@@ -10,7 +10,7 @@ from fastapi import HTTPException
 
 from backend import skill_harness
 from backend.assistant import discovery, planning, runtime
-from backend.assistant.models import Plan
+from backend.assistant.models import Plan, ToolRequest
 from backend.capabilities.object_models import Condition, ObjectAggregate, ObjectQuery
 from backend.capabilities.semantic import DescribeInput
 from backend.core.errors import ApiError
@@ -28,6 +28,33 @@ class AnalyticalPlan(unittest.TestCase):
         self.tools = [self.obj, self.card]
         self.record = {"kind": "object_type", "id": "RECORD-1", "object": {"id": "RECORD-1", "properties": []}}
         self.args = {"measures": [{"agg": "count", "as": "n"}]}
+
+    def test_a_requested_record_or_filtered_source_rows_cannot_use_full_table_totals(self) -> None:
+        def request(name: str, **args: object) -> list[ToolRequest]:
+            return Plan.model_validate({"steps": [{"capability": name, "arguments": args}]}).steps
+
+        question = "只对 AP-307 这张单据核对本次规则。"
+        for where in ([], [{"property": "receipt", "op": "in", "value": ["AP-307", "AP-308"]}]):
+            with self.assertRaises(planning.RequestedScopeMissing):
+                planning.check_requested_scope(request("rule.evaluate", where=where), question)
+        verified = [{"property": "receipt", "op": "eq", "value": "AP-307"}]
+        planning.check_requested_scope(request("rule.evaluate", where=verified), question)
+        planning.check_requested_scope(request("rule.evaluate"), "请对全部单据核对规则。")
+        original = "在南北两个仓库中查冬季的入库原行，有几笔？"
+        for name in ("object.aggregate", "object.query"):
+            with self.assertRaises(planning.RequestedScopeMissing):
+                planning.check_requested_scope(request(name), original)
+        planning.check_requested_scope(
+            request(
+                "object.query",
+                where=[
+                    {"property": "仓库", "op": "in", "value": ["南仓", "北仓"]},
+                    {"property": "期间", "op": "eq", "value": "冬季"},
+                ],
+            ),
+            original,
+        )
+        planning.check_requested_scope(request("object.aggregate"), "汇总整份原表有几笔入库。")
 
     def test_amount_summary_needs_a_measure_but_source_line_requests_still_allow_query(self) -> None:
         read = SimpleNamespace(id="object.query", confirm="L0", input=ObjectQuery)
