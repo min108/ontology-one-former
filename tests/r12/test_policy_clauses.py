@@ -56,7 +56,7 @@ class OperativeClauses(unittest.IsolatedAsyncioTestCase):
             "title": "归档",
             "content": first,
             "source_chunk_ids": ["c"],
-            "source_quotes": [{"chunk_id": "c", "quote": first}],
+            "source_quotes": [{"chunk_id": "c", "quote": first + second + "\n"}],
         }
         for corrected in (second, "档案员应当保留未经核对的其他资料。"):
             guessed = {

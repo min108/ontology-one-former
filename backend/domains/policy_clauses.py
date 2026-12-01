@@ -78,7 +78,7 @@ def own_sentence(entry: dict, cid: str, sentence: str) -> bool:
         and isinstance(quotes[0], dict)
         and quotes[0].get("chunk_id") == cid
         and isinstance(quotes[0].get("quote"), str)
-        and ARTICLE.sub("", quotes[0]["quote"]).strip("。 ") == text
+        and ARTICLE.sub("", quotes[0]["quote"]).strip().rstrip("。") == text
     )
 
 
@@ -101,7 +101,7 @@ async def review_duties(parsed: dict, duties: dict[str, list[str]]) -> list:
             and q.get("chunk_id") == cid
             and isinstance(q.get("quote"), str)
             and len(q["quote"].strip()) >= 8
-            and q["quote"] in "".join(clauses)
+            and q["quote"].strip() in "".join(clauses)
             for v in linked
             for q in (v.get("source_quotes") or [])
             if isinstance(v.get("source_quotes"), list)
@@ -142,10 +142,10 @@ async def review_duties(parsed: dict, duties: dict[str, list[str]]) -> list:
                 isinstance(title, str)
                 and title.strip()
                 and isinstance(quote, str)
-                and quote in sentences
+                and quote.strip() in sentences
                 and len(quote) >= 8
             ):
-                found[quote] = title.strip()
+                found[quote.strip()] = title.strip()
         if len(found) != len(sentences) or len(set(found.values())) != len(sentences):
             for item in candidates:
                 if isinstance(item, dict) and item.get("kind") == "rule" and item.get("source_chunk_ids") == [cid]:
