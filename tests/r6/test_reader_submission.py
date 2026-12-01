@@ -83,6 +83,9 @@ class ReaderSubmission(unittest.TestCase):
         with use_context(self.identity(reader)), closing(db.connect()) as conn:
             job = conn.execute("SELECT id FROM jobs WHERE kind='recipe_run' AND entity_id=?", (material,)).fetchone()
             self.assertEqual(jobs.queue_status(job["id"])["status"], "queued")
+            self.assertEqual(
+                conn.execute("SELECT subtype FROM entity_meta WHERE entity_id=?", (material,)).fetchone()[0], "other"
+            )
             with patch.object(build, "model_available", return_value=False):
                 asyncio.run(build.run_recipe(job["id"]))
         check = work(self.login("b1.analyst"))
@@ -119,6 +122,8 @@ class ReaderSubmission(unittest.TestCase):
             "changeset.decide_items",
             {**body, "decision": "accepted", "item_ids": [x["id"] for x in proposal["items"]]},
         )
+        self.assertEqual(self.invoke(builder, "changeset.get", body)["assigned_to"], self.identity(builder).user_id)
+        self.assertFalse(any(title in i["title"] for i in work(self.login("b1.nonowner"))["items"]))
         assets = self.invoke(builder, "changeset.apply_and_submit", body)
         self.assertEqual(work(reader)["submissions"][0]["published"], 0)
         reviewed = self.login("b1.reviewer").post(
@@ -131,6 +136,28 @@ class ReaderSubmission(unittest.TestCase):
             conn.execute("UPDATE entity_meta SET sensitivity='restricted' WHERE entity_id=?", (material,))
         self.assertEqual(work(reader)["submissions"], [])
         self.assertFalse(any(title in i["title"] for i in work(builder)["items"]))
+
+    def test_provider_plan_prefers_the_local_common_module_owner(self) -> None:
+        reader, owner = self.login("b1.analyst"), self.login("b1.modeler")
+        principal = self.identity(owner)
+        with use_context(principal), closing(db.connect()) as conn, conn:
+            conn.execute("UPDATE ont_modules SET owner_user_id=? WHERE id='MOD-DEFAULT'", (principal.user_id,))
+        document = reader.post(
+            "/api/v2/sources/upload",
+            data={"kind": "material", "token": "provider-named-owner"},
+            files={"file": ("项目交接要点.txt", "移交时清点原件并留存签收清单。".encode(), "text/plain")},
+        )
+        self.assertEqual(document.status_code, 200, document.text)
+        material = document.json()["data"]["id"]
+        with use_context(self.identity(reader)), closing(db.connect()) as conn:
+            run = conn.execute("SELECT id FROM jobs WHERE entity_id=? AND kind='recipe_run'", (material,)).fetchone()
+            with patch.object(build, "model_available", return_value=False):
+                asyncio.run(build.run_recipe(run["id"]))
+        work = self.invoke(owner, "workflow.next_actions", {})["items"]
+        plan = next(row["href"].split("/")[-1] for row in work if "项目交接要点" in row["title"])
+        self.assertEqual(self.invoke(owner, "changeset.get", {"changeset_id": plan})["assigned_to"], principal.user_id)
+        others = self.invoke(self.login("b1.nonowner"), "workflow.next_actions", {})["items"]
+        self.assertFalse(any("项目交接要点" in row["title"] for row in others))
 
     def test_sentence_requires_a_writable_local_workspace_and_membership_to_continue(self) -> None:
         reader = self.login("b1.analyst")

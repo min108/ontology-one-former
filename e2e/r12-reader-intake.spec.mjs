@@ -92,6 +92,29 @@ test("R12 reader intake from file to personal receipt and the institution constr
     await expect(receipts).toContainText(title);
     await expect(receipts.getByRole("link")).toHaveCount(0);
     await shot(page, "material-receipt");
+    await page.goto("/ontology/catalog");
+    const transfer = await page.evaluateHandle(() => {
+      const drag = new DataTransfer();
+      drag.items.add(
+        new File(["原件未确认前只留在浏览器。"], "暂存清单.txt", {
+          type: "text/plain",
+        }),
+      );
+      return drag;
+    });
+    await page.dispatchEvent("body", "drop", { dataTransfer: transfer });
+    await expect(form.getByText("暂存清单.txt", { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(
+      (u) => u.pathname === "/" && u.searchParams.get("upload") === "1",
+    );
+    await page.keyboard.press("Escape");
+    await expect(form).toHaveCount(0);
+    await transfer.dispose();
+    await page.reload();
+    await expect(receipts).toContainText(title);
+    await expect(receipts.getByText("暂存清单", { exact: true })).toHaveCount(
+      0,
+    );
     await builder.page.goto("/");
     const proposal = builder.page.getByRole("link", {
       name: "《" + title + "》整理",
