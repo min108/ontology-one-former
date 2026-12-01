@@ -167,24 +167,25 @@ export function WorkspaceHeader({
               {memberLabel}
             </Tag>
           )}
-          {!memberLabel && ((!session.permissions.can_edit && !readerCanContribute) || session.workspace.readonly) && (
-            <Tag
-              className={styles.restriction}
-              icon={
-                session.permissions.can_review && !session.workspace.readonly ? (
-                  <ShieldCheck aria-hidden="true" />
-                ) : (
-                  <LockKeyhole aria-hidden="true" />
-                )
-              }
-            >
-              {session.workspace.readonly
-                ? terms.labels.r3_ui_readonly
-                : session.permissions.can_review
-                  ? terms.labels.r3_ui_reviewonly
-                  : terms.labels.r4bl_browse}
-            </Tag>
-          )}
+          {!memberLabel &&
+            ((!session.permissions.can_edit && !readerCanContribute) || session.workspace.readonly) && (
+              <Tag
+                className={styles.restriction}
+                icon={
+                  session.permissions.can_review && !session.workspace.readonly ? (
+                    <ShieldCheck aria-hidden="true" />
+                  ) : (
+                    <LockKeyhole aria-hidden="true" />
+                  )
+                }
+              >
+                {session.workspace.readonly
+                  ? terms.labels.r3_ui_readonly
+                  : session.permissions.can_review
+                    ? terms.labels.r3_ui_reviewonly
+                    : terms.labels.r4bl_browse}
+              </Tag>
+            )}
         </>
       }
       actions={
