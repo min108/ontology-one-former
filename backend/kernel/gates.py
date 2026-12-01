@@ -462,7 +462,9 @@ def run_cases(conn: db.Connection, entity: dict) -> dict:
     return run_test_cases(entity["kind"], entity.get("payload") or {}, **context)
 
 
-def _fingerprint(entity: dict, meta: dict, conn: db.Connection | None = None) -> str:
+def _fingerprint(
+    entity: dict, meta: dict, conn: db.Connection | None = None, *, include_candidates: bool | None = None
+) -> str:
     data = {key: entity.get(key) for key in ("id", "kind", "title", "summary", "domain")}
     data["payload"] = {key: value for key, value in entity.get("payload", {}).items() if key != "r2_review"}
     data["meta"] = {key: meta.get(key) for key in ("valid_from", "valid_to", "module_id", "subtype")}
@@ -489,6 +491,8 @@ def _fingerprint(entity: dict, meta: dict, conn: db.Connection | None = None) ->
     data["revision_id"] = revision
     data["field_sources"] = _object(meta.get("gates")).get("field_sources", {})
     if conn is not None:
+        if include_candidates is None:
+            include_candidates = entity.get("status") != "published"
         # A candidate's independent confirmation changes approval, not authored
         # content. Changing an endpoint/type or rejecting it changes the binding.
         # A return-generated follow-up task is workflow history, not authored content.
@@ -498,9 +502,9 @@ def _fingerprint(entity: dict, meta: dict, conn: db.Connection | None = None) ->
                 for row in conn.execute(
                     "SELECT r.source,r.target,r.type FROM relations r JOIN entities t ON t.id=r.target "
                     "WHERE (r.source=? OR r.target=?) "
-                    "AND (r.status IN ('confirmed','source_verified') OR (r.status='candidate' AND ?=0)) "
+                    "AND (r.status IN ('confirmed','source_verified') OR (r.status='candidate' AND ?=1)) "
                     "AND NOT (r.type='requires' AND t.kind='task')",
-                    (entity["id"], entity["id"], entity.get("status") == "published"),
+                    (entity["id"], entity["id"], include_candidates),
                 )
             }
         )
@@ -593,6 +597,7 @@ def check_entity(
     result = evaluate_checks(entity, meta, facts)
     stored = _object(meta.get("gates"))
     fingerprint = _fingerprint(original, meta, conn)
+    published = original["status"] == "published"
     for item in result["checks"]:
         application = _object(_object(stored.get("applications")).get(item["code"]))
         if item["can_waive"] and item["status"] == "fail" and application.get("fingerprint") == fingerprint:
@@ -605,13 +610,16 @@ def check_entity(
         if denial.get("fingerprint") == fingerprint:
             item["denial_reason"] = denial.get("reason", "")
         waiver = _object(_object(stored.get("waivers")).get(item["code"]))
-        if (
-            item["can_waive"]
-            and item["status"] == "fail"
-            and waiver.get("fingerprint") == fingerprint
-            and waiver.get("reason")
-        ):
-            item.update(status="waived", waiver_reason=waiver["reason"], reason="审核人员已记录豁免理由。")
+        if item["can_waive"] and item["status"] == "fail" and waiver.get("reason"):
+            expected = waiver.get("published_fingerprint") if published else None
+            if (expected or waiver.get("fingerprint")) == fingerprint:
+                item.update(status="waived", waiver_reason=waiver["reason"], reason="审核人员已记录豁免理由。")
+                if published and application.get("fingerprint") == waiver.get("fingerprint"):
+                    item.update(
+                        application_reason=application.get("reason", ""),
+                        application_by=application.get("name", ""),
+                        application_at=application.get("at", ""),
+                    )
     from backend.kernel.gate_fields import project
 
     person = get_context()
@@ -679,12 +687,14 @@ def waive(conn: db.Connection, entity: dict, reasons: dict[str, str]) -> dict:
             raise ApiError("PRECONDITION_FAILED", "建设人员尚未为此项缺口提交有效申请说明。")
     waivers = stored.setdefault("waivers", {})
     fingerprint = _fingerprint(entity, meta, conn)
+    released = _fingerprint(entity, meta, conn, include_candidates=False)
     for code, reason in reasons.items():
         waivers[code] = {
             "reason": reason.strip(),
             "by": person.user_id,
             "at": db.now(),
             "fingerprint": fingerprint,
+            "published_fingerprint": released,
             "version": entity["version"],
         }
         db.log(conn, entity["id"], "发布检查豁免", f"{LABELS[int(code[-1]) - 1]}：{reason.strip()}", person.username)

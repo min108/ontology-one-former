@@ -22,6 +22,7 @@ export function assertPublishedRepair(
   assert.equal(
     detail.gates.checks.find((check) => check.code === "QG1").status,
     "waived",
+    `The independent source waiver must still apply to published ${id}`,
   );
   assert.equal(
     detail.gates.checks.find((check) => check.code === "QG2").status,

@@ -1,0 +1,101 @@
+{
+  "site": "retained offline QA installation",
+  "version": "2.0.0",
+  "source_commit": "fad4e048ca82c7cfc59954128f653dcf77518023",
+  "retained_from": "c1dfe700b05ab676a34179202bb7a368ba3998c7",
+  "previously_verified": "d3a308effaa874dba6bf5c06ac8d1a6cdb60a4e8",
+  "intermediate": {
+    "commit": "64549c24cac9de17fe005712e1baeac1db04cf46",
+    "status": 409,
+    "error_code": "DATA_CHANGED",
+    "formats": [
+      "html",
+      "docx",
+      "xlsx",
+      "md"
+    ]
+  },
+  "checkpoints": {
+    "upgrade-2026-11-30T230137-430976+0000-40551fe6": {
+      "commit": "c1dfe700b05ab676a34179202bb7a368ba3998c7",
+      "version": "2.0.0"
+    },
+    "upgrade-2026-12-01T015359-965585+0000-e829a0f9": {
+      "commit": "d3a308effaa874dba6bf5c06ac8d1a6cdb60a4e8",
+      "version": "2.0.0"
+    },
+    "upgrade-2026-12-01T020748-240219+0000-01bba9dd": {
+      "commit": "64549c24cac9de17fe005712e1baeac1db04cf46",
+      "version": "2.0.0"
+    }
+  },
+  "network_internal": true,
+  "api_uid": 10001,
+  "actor": "group.admin",
+  "loaded_demo_after_upgrade": false,
+  "after_upgrade_equals_original": true,
+  "after_worker_restart_equals_original": true,
+  "checks": {
+    "ready": true,
+    "source": "signed_http",
+    "scenes": 7,
+    "steps_per_scene": 5,
+    "counts": {
+      "DEMO14-EQP-rule-approval": {
+        "violate": 2,
+        "needs_review": 6
+      },
+      "DEMO14-CON-rule-refund": {
+        "needs_review": 3,
+        "violate": 8
+      }
+    },
+    "group_statistics": [
+      3,
+      6
+    ],
+    "files": {
+      "html": {
+        "bytes": 9610,
+        "sha256": "1285f5b57209ac581b302a6fdd035f2f612aec811e400920ab5c55306e5076cc"
+      },
+      "docx": {
+        "bytes": 39719,
+        "sha256": "499716983ad1055ca97ff20fce4e6cb03dbe93101b50feb45910a7f499b984f5"
+      },
+      "xlsx": {
+        "bytes": 10858,
+        "sha256": "00827783051d689f5e78440ceb0571c33d74115b5326779a5c7c45894c07eb5f"
+      },
+      "md": {
+        "bytes": 5442,
+        "sha256": "b343316908598a162695a5512960a7e9ec33a8353c2df0a0100e9222463dddb8"
+      }
+    }
+  },
+  "workers": {
+    "commit": "fad4e048ca82c7cfc59954128f653dcf77518023",
+    "default": {
+      "api": 1,
+      "worker": 1,
+      "agent": 1,
+      "mysql": 1
+    },
+    "scaled": {
+      "agent-worker": 2,
+      "api": 1,
+      "worker": 1,
+      "agent": 1,
+      "mysql": 1
+    },
+    "stopped": {
+      "mysql": 1
+    },
+    "restored": {
+      "api": 1,
+      "worker": 1,
+      "agent": 1,
+      "mysql": 1
+    }
+  }
+}

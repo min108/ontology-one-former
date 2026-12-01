@@ -153,12 +153,31 @@ test("R4-A.1 AB1: current document facts and explicit omission confirmation pres
     expect(missing.length).toBeGreaterThan(0);
     expect(await page.locator("[data-confirm-no-exceptions]").count()).toBe(1);
     const confirmed = await confirmOmissions(page, proposal.id);
-    const expectedArticles = text
+    const articles = text
       .split("\n")
       .map((line) => line.trim())
-      .filter(
-        (line) => /^第[^条]+条/.test(line) && !/^第(?:六|九|十二)条/.test(line),
+      .filter((line) => /^第[一二三四五六七八九十]+条/.test(line));
+    expect(articles).toHaveLength(12);
+    for (const article of articles) {
+      expect(proposal.source_text).toContain(article);
+      const candidates = proposal.items.filter((item) =>
+        item.evidence.some((ref) => ref.quote === article),
       );
+      if (/^第(?:一|十一|十二)条/.test(article)) {
+        // Purpose, interpretation and commencement stay in the original.
+        expect(
+          candidates.filter((item) => item.after_data.kind === "rule"),
+        ).toHaveLength(0);
+      } else if (/^第(?:六|九)条/.test(article)) {
+        expect(candidates).toHaveLength(1);
+        expect(candidates[0].after_data.kind).toBe(
+          article.startsWith("第六条") ? "data" : "skill",
+        );
+      }
+    }
+    const expectedArticles = articles.filter(
+      (line) => !/^第(?:一|六|九|十一|十二)条/.test(line),
+    );
     const readyRuleIds = assertAllOrdinaryRulesReady(
       proposal,
       confirmed,
@@ -175,11 +194,14 @@ test("R4-A.1 AB1: current document facts and explicit omission confirmation pres
     const ready = confirmed.items.find((item) => item.id === readyRuleIds[0]);
     expect(ready).toBeTruthy();
     await pickItem(page, ready);
-    await selected(page)
-      .locator("summary")
-      .filter({ hasText: c.r4a1_legacy_facts })
-      .click();
     const preview = selected(page).locator("[data-governance-facts]");
+    const heading = selected(page)
+      .locator("summary")
+      .filter({ hasText: c.r4a1_legacy_facts });
+    await expect(preview).toBeVisible();
+    await heading.click();
+    await expect(preview).toBeHidden();
+    await heading.click();
     await expect(preview).toBeVisible();
     await expect(
       preview.locator(

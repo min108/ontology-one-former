@@ -88,6 +88,26 @@ class ReviewWrites(unittest.TestCase):
         self.assertFalse(result["checks"][0].get("application_reason"))
         self.assertIn("此内容的申请", str(get_meta(self.conn, entity["id"])["gates"]))
 
+    def test_published_waiver_tracks_confirmed_links_with_a_pending_link_already_in_review(self) -> None:
+        entity = self.draft()
+        target = self.create(kind="organization", title="档案接收单位")
+        with self.conn:
+            self.conn.execute(
+                "INSERT INTO relations(id,source,target,type,label,status,payload) VALUES(?,?,?,?,?,?,?)",
+                ("reviewed-pending", entity["id"], target["id"], "references", "", "candidate", "{}"),
+            )
+            gates.apply_for_waiver(self.conn, entity, {"QG1": "原件待补，已核实登记记录"})
+            entity = elements.transition(self.conn, entity, "review", "提交资料")
+        reviewer = replace(self.editor, user_id="independent", username="independent", role="reviewer")
+        with use_context(reviewer), self.conn:
+            gates.waive(self.conn, entity, {"QG1": "核过登记记录，允许本次发布"})
+            entity = elements.transition(self.conn, entity, "approved", "完成审核")
+            entity = elements.transition(self.conn, entity, "published", "发布")
+            source = gates.check_entity(self.conn, entity)["checks"][0]
+            self.assertEqual((source["status"], source["application_reason"]), ("waived", "原件待补，已核实登记记录"))
+            self.conn.execute("UPDATE relations SET status='confirmed' WHERE id=?", ("reviewed-pending",))
+            self.assertEqual(gates.check_entity(self.conn, entity)["checks"][0]["status"], "fail")
+
     def test_all_revision_editors_are_excluded_after_second_editor_submits(self) -> None:
         entity = self.draft()
         second = replace(self.editor, user_id="second", username="second")

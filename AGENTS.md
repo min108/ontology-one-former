@@ -24,6 +24,8 @@
 
 ## 3 代码地图
 
+- 旧定稿复算的规则回执兼容在 `backend/assistant/receipts.py`。内网介质的持久助手扩容、停机及恢复由 `scripts/drills/offline_worker_scale.py` 实测，保留站点原账号及四种原报告的摘要。
+
 - 持久助手工作进程由 `scripts/run_worker.py --agent-only` 启动。原兼容会话仍由一个服务保管。队列领取和租约在 `backend/jobs.py`，隔离 SDK 容量在 `backend/skill_harness.py`。三个进程、十二个实名任务的复核见 `scripts/benchmark_agent_workers.py`。
 
 - 已确认字段的实例图由 `features/ontology/graph/InstanceGraphPage` 使用 G6 绘制。原图谱书签保留单位、台账、来源和视口，样例链接打开同一批次的完整原行。字段目录、行页与实例图共用前序批次的授权投影。

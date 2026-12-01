@@ -32,6 +32,10 @@ jobs:
           test "$(docker exec ontology-intranet-ci-api-1 id -u)" = 10001
           docker exec -i ontology-intranet-ci-api-1 sh -c 'cat > /tmp/business_smoke.py' < "$GITHUB_WORKSPACE/scripts/drills/offline_site.py"
           docker exec -i ontology-intranet-ci-api-1 python /tmp/business_smoke.py --password-stdin < site-password > distribution/signed-business.json
+          python3 "$GITHUB_WORKSPACE/scripts/drills/offline_worker_scale.py" --media "$RUNNER_TEMP/media" --site "$RUNNER_TEMP/site" --output distribution/worker-scale.json
+          docker exec -i ontology-intranet-ci-api-1 sh -c 'cat > /tmp/business_smoke.py' < "$GITHUB_WORKSPACE/scripts/drills/offline_site.py"
+          docker exec -i ontology-intranet-ci-api-1 python /tmp/business_smoke.py --password-stdin --existing-world < site-password > distribution/after-worker-restart.json
+          cmp distribution/signed-business.json distribution/after-worker-restart.json
           cp media/source.json distribution/source.json
       - name: Write self-contained media and verify its checksum
         working-directory: ${{ runner.temp }}
