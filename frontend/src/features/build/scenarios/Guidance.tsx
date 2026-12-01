@@ -2,8 +2,9 @@ import { ManualAssetCreate } from '../../ontology/ManualAssetCreate';
 import { AutoComplete, Button, Input, Select } from 'antd';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { terms } from '../../../i18n/zh-CN';
 import { useSessionStore } from '../../../state/session';
-import { useRead } from '../../ontology/objects/model';
+import { invoke, useRead } from '../../ontology/objects/model';
 import { ResourceState } from '../../admin/shared';
 import { c, stepNames, type Act, type Dossier } from './model';
 import s from '../Build.module.css';
@@ -34,7 +35,9 @@ type Requirement = {
   status: string;
   usage_ids: number[];
   core: boolean;
-  entity_id?: string;
+  entity_id?: string | null;
+  entity_title?: string | null;
+  can_create_draft: boolean;
   fill_plan?: string;
 };
 const phrases: Record<string, string> = {
@@ -48,7 +51,7 @@ const phrases: Record<string, string> = {
   reuse: c.r8_reuse,
   excluded: c.r8_excluded,
   verify: c.r8_verify,
-  drafting: c.r6_drafting,
+  drafting: terms.statuses.requirement.drafting,
 };
 export function AskInbox() {
   const session = useSessionStore((v) => v.session);
@@ -188,7 +191,17 @@ function Consultation({ item, scene, act, me }: { item: Ask; scene: Dossier; act
     </article>
   );
 }
-export function Guide({ scene, act, busy }: { scene: Dossier; act: Act; busy: boolean }) {
+export function Guide({
+  scene,
+  act,
+  busy,
+  refreshScene,
+}: {
+  scene: Dossier;
+  act: Act;
+  busy: boolean;
+  refreshScene: () => Promise<unknown>;
+}) {
   const me = useSessionStore((v) => v.session?.user.id) || '';
   const query = useRead<{ question: string; step: number; version: number; answer_field?: string | null }>(
     'scenario.guide',
@@ -196,7 +209,7 @@ export function Guide({ scene, act, busy }: { scene: Dossier; act: Act; busy: bo
     true,
     scene.state_version,
   );
-  const gaps = useRead<{ items: Requirement[] }>(
+  const gaps = useRead<{ version: number; items: Requirement[] }>(
     'scenario.gap_analyze',
     { scenario_id: scene.id },
     true,
@@ -215,6 +228,7 @@ export function Guide({ scene, act, busy }: { scene: Dossier; act: Act; busy: bo
     [why, setWhy] = useState(''),
     [summary, setSummary] = useState('');
   const contributor = scene.permissions.includes('scenario.contribute');
+  const gapMap = gaps.data;
   const answerField = query.data?.version === scene.state_version ? query.data.answer_field : null;
   async function record(field?: string) {
     const saved = await act('guide_record', {
@@ -328,10 +342,19 @@ export function Guide({ scene, act, busy }: { scene: Dossier; act: Act; busy: bo
       </section>
       <section className={s.card}>
         <h2>{c.r8_gaps}</h2>
-        {!gaps.data ? (
+        {!gapMap ? (
           <ResourceState error={gaps.error?.message} reload={() => void gaps.refetch()} />
-        ) : gaps.data.items.length ? (
-          gaps.data.items.map((r, i) => <Gap key={r.id || 'n' + i} item={r} scene={scene} act={act} />)
+        ) : gapMap.items.length ? (
+          gapMap.items.map((r) => (
+            <Gap
+              key={r.id ?? 'usage-' + r.usage_ids[0]}
+              item={r}
+              scene={scene}
+              version={gapMap.version}
+              act={act}
+              refreshScene={refreshScene}
+            />
+          ))
         ) : (
           <p>{c.r8_no_gaps}</p>
         )}
@@ -421,7 +444,19 @@ function OriginalStatement({
     </blockquote>
   );
 }
-function Gap({ item, scene, act }: { item: Requirement; scene: Dossier; act: Act }) {
+function Gap({
+  item,
+  scene,
+  version,
+  act,
+  refreshScene,
+}: {
+  item: Requirement;
+  scene: Dossier;
+  version: number;
+  act: Act;
+  refreshScene: () => Promise<unknown>;
+}) {
   const [status, setStatus] = useState(item.status),
     [id, setId] = useState(item.entity_id || ''),
     [reason, setReason] = useState(''),
@@ -434,10 +469,30 @@ function Gap({ item, scene, act }: { item: Requirement; scene: Dossier; act: Act
     decision: c.r8_decision,
     ai_draft: c.r8_scene_assistant,
   };
+  async function createForGap(title: string, content: string, signal?: AbortSignal) {
+    await invoke(
+      'scenario.create_draft',
+      {
+        scenario_id: scene.id,
+        version,
+        ...(item.id === null ? { usage_id: item.usage_ids[0] } : { requirement_id: item.id }),
+        kind: item.kind,
+        title,
+        content,
+      },
+      signal,
+    );
+    if (!signal?.aborted) await refreshScene();
+  }
   return (
     <article>
       <h3>{item.title}</h3>
       <p>{phrases[item.status] || item.status}</p>
+      {item.entity_title && (
+        <p>
+          {c.r4bl_field_refers_to} · <strong>{item.entity_title}</strong>
+        </p>
+      )}
       {scene.permissions.includes('scenario.build') && (
         <div className={s.stack}>
           <Select
@@ -489,17 +544,7 @@ function Gap({ item, scene, act }: { item: Requirement; scene: Dossier; act: Act
             >
               {c.r8_save_gap}
             </Button>
-            {(['missing', 'verify'].includes(item.status) ||
-              (item.status === 'drafting' && !item.entity_id)) && (
-              <ManualAssetCreate
-                kind={item.kind}
-                scenario={{
-                  scenario_id: scene.id,
-                  version: scene.state_version,
-                  ...(item.id ? { requirement_id: item.id } : { usage_id: item.usage_ids[0] }),
-                }}
-              />
-            )}
+            {item.can_create_draft && <ManualAssetCreate kind={item.kind} createForGap={createForGap} />}
             <Link
               to={
                 plan === 'ask'

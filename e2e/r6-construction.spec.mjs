@@ -1,7 +1,7 @@
 import {resolve} from 'node:path';
 import {test,expect} from './runtime.mjs';
 import {evidence} from './fixture.mjs';
-import {login,button,c} from './r3-support.mjs';
+import {login,button,c,createUser,initialPassword,loginCredentials,read,terms,unique} from './r3-support.mjs';
 
 const capture=(page,name)=>page.screenshot({path:resolve(evidence,'r6-'+name+'.png'),animations:'disabled'});
 async function commit(page,id,click){
@@ -50,7 +50,13 @@ test('R6 drag a ledger from home, preserve raw values and publish confirmed fiel
 });
 test('R6 manually build a scenario from proposition to fifth-step acceptance',async({browser})=>{
  const {context,page}=await login(browser,'superadmin');
+ const memberContext=await browser.newContext({viewport:{width:1366,height:768},baseURL:process.env.E2E_BASE_URL});
  try{
+  const username = unique('r12.gap');
+  await createUser(page, username, { name: username, role: 'analyst', org: 'hq' });
+  const member = await memberContext.newPage();
+  await loginCredentials(member, username, initialPassword);
+  expect((await read(member, '/api/auth/session')).permissions.can_edit).toBe(false);
   await page.goto('/build/scenarios');await page.locator('summary').filter({hasText:c.r6_scene_start}).click();
   await page.getByLabel(c.r6_scene_name).fill('保证金退还核对');await page.getByLabel(c.r6_proposition).fill('逐笔核对到期保证金办理状态');
   await commit(page,'scenario.propose',()=>button(page,c.r6_scene_start).click());
@@ -68,23 +74,79 @@ test('R6 manually build a scenario from proposition to fifth-step acceptance',as
   await option(page,c.r6_select_problem,'哪笔保证金已经到期');await page.getByLabel(c.r6_usage,{exact:true}).fill('列出需要跟进的保证金');
   await page.getByLabel(c.r6_standard,{exact:true}).fill('列明合同号和到期日');await page.getByLabel(c.r6_decision,{exact:true}).fill('负责人决定是否催办');
   await commit(page,'scenario.usage_save',()=>button(page,c.r6_save_usage).click());await expect(page.getByRole('heading',{name:'列出需要跟进的保证金'})).toBeVisible();await capture(page,'scenario-usage');
+  const basisQuestion = '退还保证金需要留存什么依据';
+  await option(page, c.r6_select_problem, '哪笔保证金已经到期');
+  await option(page, c.r6_usage_type, c.r6_basis);
+  await page.getByLabel(c.r6_usage, { exact: true }).fill(basisQuestion);
+  await page.getByLabel(c.r6_standard, { exact: true }).fill('列明签收依据');
+  await page.getByLabel(c.r6_decision, { exact: true }).fill('经办人核对原件');
+  await commit(page, 'scenario.usage_save', () => button(page, c.r6_save_usage).click());
+  await expect(page.getByRole('heading', { name: basisQuestion })).toBeVisible();
   await advance(true);
-  await page.getByRole('link',{name:c.r8_guide,exact:true}).click();
-  await expect(page).toHaveURL(/\/guide(?:\?|$)/);
-  const guideUrl=page.url();
-  await button(page,c.r4a1_legacy_create).first().click();
-  const dialog=page.getByRole('dialog');
-  await dialog.getByLabel(c.r4a1_legacy_name,{exact:true}).fill('保证金催办所需签收凭据');
-  await dialog.getByLabel(c.r4a1_legacy_content,{exact:true}).fill('向经办岗核对该保证金的签收凭据。');
-  const draft=await commit(page,'element.create_draft',()=>button(dialog,c.r4a1_legacy_create_save).click());
-  await expect(page).toHaveURL(/\/ontology\/elements\//);
-  await page.goto(guideUrl);
-  await expect(page.getByRole('textbox',{name:c.r8_linked,exact:true})).toHaveValue(draft.entity.id);
-  await capture(page,'scenario-gap-draft');
+  const guideUrl = await page.getByRole('link', { name: c.r8_guide, exact: true }).getAttribute('href');
+  async function invite(role) {
+    await page.locator('summary').filter({ hasText: c.r6_members }).click();
+    const person = page.getByRole('combobox', { name: c.r6_select_person, exact: true });
+    await person.click();
+    await person.fill(username);
+    await page.locator('.ant-select-item-option-content').filter({ hasText: username }).click();
+    await option(page, c.r6_my_role, role);
+    await button(page, c.r6_invite).click();
+    await commit(page, 'scenario.member_invite', () => button(page, c.r6_confirm_action).click());
+  }
+  await invite(c.r6_contributor);
+  await member.goto(guideUrl);
+  const gap = (surface, question) =>
+    surface.getByRole('article').filter({ has: surface.getByRole('heading', { name: new RegExp(question) }) });
+  const ruleGap = gap(member, '列出需要跟进的保证金'),
+    basisGap = gap(member, basisQuestion);
+  await expect(ruleGap).toBeVisible();
+  await expect(button(ruleGap, c.r4a1_legacy_create)).toHaveCount(0);
+  await invite(c.r6_builder);
+  await member.reload();
+  await basisGap.getByRole('combobox', { name: c.r8_gap_status, exact: true }).click();
+  await member.locator('.ant-select-item-option-content').filter({ hasText: c.r8_verify }).click();
+  await commit(member, 'scenario.requirement_update', () => button(basisGap, c.r8_save_gap).click());
+  await expect(basisGap.locator('p').filter({ hasText: c.r8_verify })).toBeVisible();
+  async function fillGap(card, title, kind, target) {
+    await button(card, c.r4a1_legacy_create).click();
+    const dialog = member.getByRole('dialog', { name: c.r4a1_legacy_create_title });
+    await dialog.getByLabel(c.r4a1_legacy_name, { exact: true }).fill(title);
+    await dialog.getByLabel(c.r4a1_legacy_content, { exact: true }).fill('向经办岗核对该保证金的签收凭据。');
+    const request = member.waitForRequest(
+      (r) => r.url().endsWith('/scenario.create_draft:invoke') && r.method() === 'POST',
+    );
+    const draft = await commit(member, 'scenario.create_draft', () =>
+      button(dialog, c.r4a1_legacy_create_save).click(),
+    );
+    const input = (await request).postDataJSON();
+    expect(input[target]).toBeGreaterThan(0);
+    expect(input[target === 'usage_id' ? 'requirement_id' : 'usage_id']).toBeUndefined();
+    expect(draft).toMatchObject({ kind, title, scenario_id: input.scenario_id, version: input.version + 1 });
+    await expect(dialog).toHaveCount(0);
+    await expect(member).toHaveURL(/\/guide(?:\?|$)/);
+    await expect(card.getByText(title, { exact: true })).toBeVisible();
+    await expect(card.getByText(terms.statuses.requirement.drafting, { exact: true }).first()).toBeVisible();
+    await expect(card.getByRole('textbox', { name: c.r8_linked, exact: true })).toHaveValue(draft.entity_id);
+    await expect(button(card, c.r4a1_legacy_create)).toHaveCount(0);
+    return draft.entity_id;
+  }
+  const ruleTitle = '保证金催办所需签收凭据',
+    basisTitle = '保证金归档依据';
+  const ruleId = await fillGap(ruleGap, ruleTitle, 'rule', 'usage_id');
+  await fillGap(basisGap, basisTitle, 'knowledge', 'requirement_id');
+  await member.reload();
+  await expect(ruleGap.getByText(ruleTitle, { exact: true })).toBeVisible();
+  await expect(ruleGap.getByRole('textbox', { name: c.r8_linked, exact: true })).toHaveValue(ruleId);
+  await expect(basisGap.getByText(basisTitle, { exact: true })).toBeVisible();
+  await capture(member, 'scenario-gap-draft');
+  await page.reload();
+  await page.getByRole('link', { name: c.r8_guide, exact: true }).click();
+  await expect(gap(page, '列出需要跟进的保证金').getByText(ruleTitle, { exact: true })).toBeVisible();
   await page.getByRole('link',{name:c.r8_structured,exact:true}).first().click();
   await page.getByLabel(c.r6_pending_reason).fill('本次试跑待补充履约台账');await advance();
   await page.getByLabel(c.r6_trial_note).fill('人工核对了办理范围，缺少履约台账，还需补充。');
   await button(page,c.r6_capture_acceptance).click();await commit(page,'scenario.record_acceptance',()=>button(page,c.r6_confirm_action).click());
   await page.reload();await expect(page.getByText(/人工核对了办理范围.*还需补充/).first()).toBeVisible();await capture(page,'scenario-delivery');
- }finally{await context.close();}
+ }finally{await memberContext.close();await context.close();}
 });

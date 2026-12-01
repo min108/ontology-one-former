@@ -92,7 +92,9 @@ function Studio({ id }: { id: string }) {
           <>
             {error && <Alert role="alert" type="error" title={error} />}
             {notice && <Alert role="status" type="success" title={notice} />}
-            {guided && <Guide key={scene.id} scene={scene} act={act} busy={busy} />}
+            {guided && (
+              <Guide key={scene.id} scene={scene} act={act} busy={busy} refreshScene={data.refetch} />
+            )}
             {!guided && (
               <>
                 <section className={s.card}>

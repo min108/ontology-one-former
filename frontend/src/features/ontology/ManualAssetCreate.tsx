@@ -13,11 +13,11 @@ const manualKinds = ['data', 'rule', 'knowledge', 'skill', ...newKinds] as const
 export function ManualAssetCreate({
   kind,
   catalog = false,
-  scenario,
+  createForGap,
 }: {
   kind: string;
   catalog?: boolean;
-  scenario?: NonNullable<ElementCreate['scenario']>;
+  createForGap?: (title: string, content: string, signal?: AbortSignal) => Promise<void>;
 }) {
   const identity = useBuildIdentity(),
     lifetime = useLifetime(),
@@ -29,21 +29,25 @@ export function ManualAssetCreate({
     [error, setError] = useState('');
   const [chosen, setChosen] = useState<string>(manualKinds.find((k) => k === kind) ?? 'data');
   const target = catalog ? chosen : kind;
-  const supported = scenario
+  const canCreate = createForGap
     ? manualKinds.some((candidate) => candidate === kind)
-    : ['data', 'rule', 'knowledge'].includes(kind);
-  if (!identity.canEdit || (!catalog && !supported)) return null;
+    : identity.canEdit && (catalog || ['data', 'rule', 'knowledge'].includes(kind));
+  if (!canCreate) return null;
   async function create() {
     const signal = lifetime.current?.signal;
     if (busy || !title.trim() || !content.trim() || signal?.aborted) return;
     setBusy(true);
     setError('');
     try {
+      if (createForGap) {
+        await createForGap(title.trim(), content.trim(), signal);
+        if (!signal?.aborted) setOpen(false);
+        return;
+      }
       const result = await invokeCapability<ElementDetailResult>(
         'element.create_draft',
         {
           kind: target,
-          ...(scenario && { scenario }),
           title: title.trim(),
           summary: content.trim(),
           payload: newKinds.some((k) => k === target)
@@ -57,10 +61,7 @@ export function ManualAssetCreate({
         { signal },
       );
       if (!signal?.aborted)
-        navigate(
-          (catalog || scenario ? '/ontology/elements/' : '/assets/') +
-            encodeURIComponent(result.data.entity.id),
-        );
+        navigate((catalog ? '/ontology/elements/' : '/assets/') + encodeURIComponent(result.data.entity.id));
     } catch (failure) {
       if (!signal?.aborted) setError(failure instanceof Error ? failure.message : copy.r2_failure);
     } finally {
