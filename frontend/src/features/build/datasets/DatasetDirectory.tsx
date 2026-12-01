@@ -149,7 +149,7 @@ function LedgerList({ canEdit }: { canEdit: boolean }) {
       <details className={styles.card}>
         <summary>{c.guide}</summary>
         <ol>
-          {c.steps.map((step) => (
+          {Object.values(c.steps).map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>
