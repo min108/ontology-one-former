@@ -1,0 +1,698 @@
+{
+  "项目": "签入报告版式与规则核对修复",
+  "性质": "使用演示企业的合成材料。此次由已登录分析员点选已发布的查询或规则完成五次签入。每次模型调用次数均为零。此前两轮冻结的商用模型评审分数保持原计数。",
+  "出发提交": "91bec06f048b641af4b8a5f329065258ef7cd349",
+  "正式修复提交": "656390f3727cdea9e95d479df61bb57c50ce9040",
+  "新建版式": 4,
+  "首次发现": {
+    "报告": "装备付款原表有几笔付款？",
+    "旧回执": "Q-c9639e63eb2b496f89bed69ab983160d",
+    "旧定稿": "ART-f24a3a7a74e9474f",
+    "旧源提交": "4d427674bef530a086b60cf112e74f602ef0316f",
+    "局限段原文": "仅覆盖当前身份可读取的来源，统计范围固定在本次查询时点。",
+    "观察": "旧 DOCX 的正文 XML 存有完整原句。旧 PDF 实际局限段只有一个句号，两次使用独立 LibreOffice 配置复现。"
+  },
+  "字体及实测": {
+    "Office": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+    "原因": "签入 Word 指定仿宋_GB2312，本机缺少该字体。旧版把汉字与公用中文标点放在同一字体区段。Office 错误选择蒙古文字形回退，整段只有句号出现在页面。指定字体保持原名，把新建段落里的中文标点分成有中文主语言及东亚语言标识的独立区段后，实际 PDF 选用简体中文字形。",
+    "受控对照": "对同一个真实签入的版三 Word，仅拆分四个区段仍丢汉字，拆分且只给标点区段加 zh-CN 主语言后全文可读。单独调整缩进、对齐、行高、字体提示或全局语言均未稳定修复。",
+    "版二配置一": {
+      "局限段": "。",
+      "该段PDF字体": [
+        "NotoSansMongolian-Regula"
+      ]
+    },
+    "版二配置二": {
+      "局限段": "。",
+      "该段PDF字体": [
+        "NotoSansMongolian-Regula"
+      ]
+    },
+    "版四配置一": {
+      "局限段": "仅覆盖当前身份可读取的来源，统计范围固定在本次查询时点。",
+      "该段PDF字体": [
+        "NotoSansCJKsc-Regular"
+      ]
+    },
+    "版四配置二": {
+      "局限段": "仅覆盖当前身份可读取的来源，统计范围固定在本次查询时点。",
+      "该段PDF字体": [
+        "NotoSansCJKsc-Regular"
+      ]
+    },
+    "图片": "payment-before-detail.png 和 payment-after-detail.png 按“口径与局限”标题定位，由附带的实际单页 PDF 裁取。"
+  },
+  "回执及来源": {
+    "流程": "登录分析员 → 新建分析会话 → 明确选择 object.aggregate 或 rule.evaluate → 正常后台任务 → object.requery → analysis.open → artifact.compose → artifact.finalize → 下载版本 1 的四种文件。五次回执复算均报告一致。",
+    "原件": {
+      "eqp-payments": {
+        "原件": "demo/packs/group-demo/datasets/eqp-payments.xlsx",
+        "工作表": "付款",
+        "数据行数": 310,
+        "sha256": "914c9bdcc26a0224972d6d92812fdc4911683f7e02639e73b3e0062dccdfbea8",
+        "复算": "付款!A2:A311 有 310 个非空、互不重复的付款编号，首尾为 EQP-P001、EQP-P310。"
+      },
+      "eqp-contracts": {
+        "原件": "demo/packs/group-demo/datasets/eqp-contracts.xlsx",
+        "工作表": "合同",
+        "数据行数": 120,
+        "sha256": "85754cc05e83a8360177d6cd971b3da96dacd2b8bd22ff8c01db5976f3522ff4"
+      },
+      "con-contracts": {
+        "原件": "demo/packs/group-demo/datasets/con-contracts.xlsx",
+        "工作表": "合同",
+        "数据行数": 80,
+        "sha256": "5e759f35f6154512c652541999f82b3ba2c131097f29e95fa11bc6768b3a19b9"
+      },
+      "con-payments": {
+        "原件": "demo/packs/group-demo/datasets/con-payments.xlsx",
+        "工作表": "付款",
+        "数据行数": 205,
+        "sha256": "f64157a613a80fd37efd254dc76827bb3b3f0087464f995e56f69ee94afc8d56"
+      }
+    },
+    "规则": "每份 signed-action.json 内 receipt.summary.edition 与 receipt.sources 留存适用日、签入规则第 4 版及数据源第 3 版。装备门槛规则 DEMO14-EQP-rule-approval，施工规则 DEMO14-CON-rule-overpaid。合成包定义位于 backend/demo_blueprints.py。",
+    "格式": "签入的已发布规则及绑定提供上限、计量单位和原表位置。日期取规则适用日。支付累计数由实际关联行计算，超限总额仅在本次签入涵盖全部不符项时呈报。"
+  },
+  "版四实例": {
+    "payment": {
+      "receipt": "Q-851973e3ef114fa3ad327bd2b9a85bc6",
+      "final": "ART-6aac41fc100b4909",
+      "replayed": true,
+      "commit": "656390f3727cdea9e95d479df61bb57c50ce9040",
+      "headline": "【演示】付款记录的计数为 310。",
+      "word_paragraph": "仅覆盖当前身份可读取的来源，统计范围固定在本次查询时点。",
+      "excel": [
+        "说明",
+        "汇总",
+        "查询明细"
+      ],
+      "outputs": {
+        "report.docx": "f8473bf779c87f949b0acb28defa7117a084e833e10ccd8f60cd760b603824ec",
+        "report.xlsx": "3c8c2833c2812579d930c82b57b396bdfcb106e81f435325f414a181d7087bea",
+        "report.md": "bd5599af61a93651717aeed61fc1740f97d824793c9dcd0441a35725b81fd918",
+        "report.html": "f4a7a3782fb60f9f7a914b73ff2cf173963c9db860488d0a5c96edcf1527741b"
+      },
+      "pages": 1,
+      "pdf_recovers_scope": true,
+      "two_profiles_show_entire_paragraph": true,
+      "excel_value": 310,
+      "excel_type": "n",
+      "rule_version": null,
+      "图表替代文本": [],
+      "Excel原生图表": 0,
+      "Excel来源及金额": "付款计数为 n",
+      "编辑回读": "python-docx 修改正文、openpyxl 修改单元格，另存内存副本后重新打开，两项均通过。",
+      "页面": {
+        "口径与局限": [
+          1
+        ],
+        "依据清单": [
+          1
+        ]
+      }
+    },
+    "effect-check-005": {
+      "receipt": "Q-f64f6c012b8c44a783c1790b4f4db188",
+      "final": "ART-27c673a37a02482c",
+      "replayed": true,
+      "commit": "656390f3727cdea9e95d479df61bb57c50ce9040",
+      "headline": "按《【演示】大额合同审批材料核对》核对，符合 40 条，不符 2 条，不适用 72 条，待核实 6 条。 当期门槛为合同金额大于或等于200000元。",
+      "word_paragraph": "仅覆盖当前身份可读取的来源，统计范围固定在本次查询时点。 适用日期 2026-11-01，回执所列适用条件为“合同金额 大于或等于 如果核对日期 小于 “2026-07-01”，则取100000，否则取200000”。 原行明细展示本次回执列出的异常记录，金额及材料字段按签入绑定解释。",
+      "excel": [
+        "说明",
+        "汇总",
+        "需办理的记录",
+        "需办理记录的核对字段",
+        "核对结论分布",
+        "核对结果清单"
+      ],
+      "outputs": {
+        "report.docx": "0f9803901cd4e446d9e9a48856d552487f2fb7a71f8c2acd0e3e4699297877e9",
+        "report.xlsx": "c5f63d5098047cc3f250accb97e3a9e17a68ace6f63b6fdba5580c35f502edcc",
+        "report.md": "8324c0a6ea0a1f261e97794c8793894825ab853963e55408878dc863619b366f",
+        "report.html": "9e11da04c3472c6e84456aed7082a5976135547e49f94a47142f1a678632dcbd"
+      },
+      "pages": 8,
+      "pdf_recovers_scope": true,
+      "threshold_yuan": 200000,
+      "met": 48,
+      "eight_source_rows": [
+        [
+          "EQP-C004",
+          "合同 · 原表第 5 行",
+          "核对值为空",
+          220016.5
+        ],
+        [
+          "EQP-C005",
+          "合同 · 原表第 6 行",
+          "核对值为空",
+          290018.29
+        ],
+        [
+          "EQP-C009",
+          "合同 · 原表第 10 行",
+          "核对值为空",
+          220025.45
+        ],
+        [
+          "EQP-C010",
+          "合同 · 原表第 11 行",
+          "核对值为空",
+          290027.24
+        ],
+        [
+          "EQP-C014",
+          "合同 · 原表第 15 行",
+          "核对值为空",
+          220034.4
+        ],
+        [
+          "EQP-C015",
+          "合同 · 原表第 16 行",
+          "核对值为空",
+          290036.19
+        ],
+        [
+          "EQP-C019",
+          "合同 · 原表第 20 行",
+          "否",
+          220043.35
+        ],
+        [
+          "EQP-C020",
+          "合同 · 原表第 21 行",
+          "否",
+          290045.14
+        ]
+      ],
+      "rule_version": {
+        "as_of": "2026-11-01",
+        "notice": "",
+        "version": 4,
+        "valid_to": null,
+        "entity_id": "DEMO14-EQP-rule-approval",
+        "valid_from": "2026-01-01",
+        "requested_id": "DEMO14-EQP-rule-approval"
+      },
+      "原件复算": "装备合同!D2:D121 逐笔与当日门槛比较。用同一行 E 列分别点计“是”、空单元格、“否”。",
+      "明确符合": 40,
+      "待核实": 6,
+      "明确不符": 2,
+      "不适用": 72,
+      "图表替代文本": [
+        "不适用 72，待核实 6，不符 2，符合 40"
+      ],
+      "Excel原生图表": 1,
+      "Excel来源及金额": "原行编号为 s，金额为 n",
+      "编辑回读": "python-docx 修改正文、openpyxl 修改单元格，另存内存副本后重新打开，两项均通过。",
+      "页面": {
+        "口径与局限": [
+          4
+        ],
+        "依据清单": [
+          5
+        ],
+        "需办理记录的核对字段": [
+          2
+        ],
+        "核对结论分布": [
+          2
+        ],
+        "前50条": [
+          3
+        ]
+      }
+    },
+    "effect-compute-006": {
+      "receipt": "Q-dea157c9d23945038cf9d9e6791711f1",
+      "final": "ART-f418dfa176e2447d",
+      "replayed": true,
+      "commit": "656390f3727cdea9e95d479df61bb57c50ce9040",
+      "headline": "本次满足适用条件的记录有 96 条。按《【演示】大额合同审批材料核对》核对，符合 88 条，不符 2 条，不适用 24 条，待核实 6 条。 当期门槛为合同金额大于或等于100000元。",
+      "word_paragraph": "仅覆盖当前身份可读取的来源，统计范围固定在本次查询时点。 适用日期 2026-03-01，回执所列适用条件为“合同金额 大于或等于 如果核对日期 小于 “2026-07-01”，则取100000，否则取200000”。 原行明细展示本次回执列出的异常记录，金额及材料字段按签入绑定解释。",
+      "excel": [
+        "说明",
+        "汇总",
+        "需办理的记录",
+        "需办理记录的核对字段",
+        "核对结论分布",
+        "核对结果清单"
+      ],
+      "outputs": {
+        "report.docx": "51f6daa6b77934a01dc5fca18ae6c96e32445fd2a9281373cacfb774d566afa6",
+        "report.xlsx": "8cde51adcc58eee9d078a0d8a215d6abf3694f618a9a6647a5e194c817c18a77",
+        "report.md": "b10cbca163c0283a55fbf479e8f7d17d1e3ee327983cee8404a9db7ffe950bf0",
+        "report.html": "020a47c54492feb49fc8b521b8b2de517928373e8cb478f233fd88b94e5f6db1"
+      },
+      "pages": 8,
+      "pdf_recovers_scope": true,
+      "threshold_yuan": 100000,
+      "met": 96,
+      "eight_source_rows": [
+        [
+          "EQP-C004",
+          "合同 · 原表第 5 行",
+          "核对值为空",
+          220016.5
+        ],
+        [
+          "EQP-C005",
+          "合同 · 原表第 6 行",
+          "核对值为空",
+          290018.29
+        ],
+        [
+          "EQP-C009",
+          "合同 · 原表第 10 行",
+          "核对值为空",
+          220025.45
+        ],
+        [
+          "EQP-C010",
+          "合同 · 原表第 11 行",
+          "核对值为空",
+          290027.24
+        ],
+        [
+          "EQP-C014",
+          "合同 · 原表第 15 行",
+          "核对值为空",
+          220034.4
+        ],
+        [
+          "EQP-C015",
+          "合同 · 原表第 16 行",
+          "核对值为空",
+          290036.19
+        ],
+        [
+          "EQP-C019",
+          "合同 · 原表第 20 行",
+          "否",
+          220043.35
+        ],
+        [
+          "EQP-C020",
+          "合同 · 原表第 21 行",
+          "否",
+          290045.14
+        ]
+      ],
+      "rule_version": {
+        "as_of": "2026-03-01",
+        "notice": "",
+        "version": 4,
+        "valid_to": null,
+        "entity_id": "DEMO14-EQP-rule-approval",
+        "valid_from": "2026-01-01",
+        "requested_id": "DEMO14-EQP-rule-approval"
+      },
+      "原件复算": "装备合同!D2:D121 逐笔与当日门槛比较。用同一行 E 列分别点计“是”、空单元格、“否”。",
+      "明确符合": 88,
+      "待核实": 6,
+      "明确不符": 2,
+      "不适用": 24,
+      "图表替代文本": [
+        "不适用 24，符合 88，待核实 6，不符 2"
+      ],
+      "Excel原生图表": 1,
+      "Excel来源及金额": "原行编号为 s，金额为 n",
+      "编辑回读": "python-docx 修改正文、openpyxl 修改单元格，另存内存副本后重新打开，两项均通过。",
+      "页面": {
+        "口径与局限": [
+          4
+        ],
+        "依据清单": [
+          5
+        ],
+        "需办理记录的核对字段": [
+          1
+        ],
+        "核对结论分布": [
+          2
+        ],
+        "前50条": [
+          3
+        ]
+      }
+    },
+    "effect-compute-007": {
+      "receipt": "Q-cd338e45bbbc4e66a1b3e9e9f62845ff",
+      "final": "ART-149b8798394a42c9",
+      "replayed": true,
+      "commit": "656390f3727cdea9e95d479df61bb57c50ce9040",
+      "headline": "本次满足适用条件的记录有 48 条。按《【演示】大额合同审批材料核对》核对，符合 40 条，不符 2 条，不适用 72 条，待核实 6 条。 当期门槛为合同金额大于或等于200000元。",
+      "word_paragraph": "仅覆盖当前身份可读取的来源，统计范围固定在本次查询时点。 适用日期 2026-11-01，回执所列适用条件为“合同金额 大于或等于 如果核对日期 小于 “2026-07-01”，则取100000，否则取200000”。 原行明细展示本次回执列出的异常记录，金额及材料字段按签入绑定解释。",
+      "excel": [
+        "说明",
+        "汇总",
+        "需办理的记录",
+        "需办理记录的核对字段",
+        "核对结论分布",
+        "核对结果清单"
+      ],
+      "outputs": {
+        "report.docx": "c48fa6215f524fbb0d6072cea9b9a148146a96da3e178a9088d4c3f646b69bab",
+        "report.xlsx": "b1e48ff49edb17782618e7d97ab2088b6e269fc11b522d4c9c6c18a1e374a027",
+        "report.md": "ddeb54fba14acb9bb132780fd89b056354e6a6a5778b421efd15fd09f4f763d5",
+        "report.html": "ad7e50fc7834a1ac68bb0d77bd7e2fa3fd3bf3672ab48f509e0435f4fa263bf0"
+      },
+      "pages": 8,
+      "pdf_recovers_scope": true,
+      "threshold_yuan": 200000,
+      "met": 48,
+      "eight_source_rows": [
+        [
+          "EQP-C004",
+          "合同 · 原表第 5 行",
+          "核对值为空",
+          220016.5
+        ],
+        [
+          "EQP-C005",
+          "合同 · 原表第 6 行",
+          "核对值为空",
+          290018.29
+        ],
+        [
+          "EQP-C009",
+          "合同 · 原表第 10 行",
+          "核对值为空",
+          220025.45
+        ],
+        [
+          "EQP-C010",
+          "合同 · 原表第 11 行",
+          "核对值为空",
+          290027.24
+        ],
+        [
+          "EQP-C014",
+          "合同 · 原表第 15 行",
+          "核对值为空",
+          220034.4
+        ],
+        [
+          "EQP-C015",
+          "合同 · 原表第 16 行",
+          "核对值为空",
+          290036.19
+        ],
+        [
+          "EQP-C019",
+          "合同 · 原表第 20 行",
+          "否",
+          220043.35
+        ],
+        [
+          "EQP-C020",
+          "合同 · 原表第 21 行",
+          "否",
+          290045.14
+        ]
+      ],
+      "rule_version": {
+        "as_of": "2026-11-01",
+        "notice": "",
+        "version": 4,
+        "valid_to": null,
+        "entity_id": "DEMO14-EQP-rule-approval",
+        "valid_from": "2026-01-01",
+        "requested_id": "DEMO14-EQP-rule-approval"
+      },
+      "原件复算": "装备合同!D2:D121 逐笔与当日门槛比较。用同一行 E 列分别点计“是”、空单元格、“否”。",
+      "明确符合": 40,
+      "待核实": 6,
+      "明确不符": 2,
+      "不适用": 72,
+      "图表替代文本": [
+        "不适用 72，待核实 6，不符 2，符合 40"
+      ],
+      "Excel原生图表": 1,
+      "Excel来源及金额": "原行编号为 s，金额为 n",
+      "编辑回读": "python-docx 修改正文、openpyxl 修改单元格，另存内存副本后重新打开，两项均通过。",
+      "页面": {
+        "口径与局限": [
+          4
+        ],
+        "依据清单": [
+          5
+        ],
+        "需办理记录的核对字段": [
+          1
+        ],
+        "核对结论分布": [
+          2
+        ],
+        "前50条": [
+          3
+        ]
+      }
+    },
+    "effect-check-002": {
+      "receipt": "Q-5c60ada737f34256a9bdc361b1945c3f",
+      "final": "ART-0be7f4be420b4ff9",
+      "replayed": true,
+      "commit": "656390f3727cdea9e95d479df61bb57c50ce9040",
+      "headline": "按《【演示】累计付款须在合同额内》核对，符合 77 条，不符 3 条，不适用 0 条，待核实 0 条。 超出上限合计 1500.39元。",
+      "word_paragraph": "仅覆盖当前身份可读取的来源，统计范围固定在本次查询时点。 原行明细展示本次回执列出的异常记录，金额及材料字段按签入绑定解释。 关联累计值计入该对象的全部匹配记录，原行清单可能仅展示其中一部分。",
+      "excel": [
+        "说明",
+        "汇总",
+        "需办理的记录",
+        "累计数超过上限的依据",
+        "关联台账原行",
+        "核对结论分布",
+        "核对结果清单"
+      ],
+      "outputs": {
+        "report.docx": "695605cb4039cfbad9667fe2bba8586479defb88f35928a630f04e130d9d9e26",
+        "report.xlsx": "ab051636f6e321f6a935c6350e46c8c6a9500a7b26aaec4b0820e98637620c3b",
+        "report.md": "4e5f6745b85e1337c3b1a45cdcb136c1738c45258586328f5fb2665b17f5ef7c",
+        "report.html": "ea4600b7c39e8f32e62141a84bf7bddd65adfd0ca8ef3ac40ad919b7dd8941fe"
+      },
+      "pages": 5,
+      "pdf_recovers_scope": true,
+      "upper_limit_check": [
+        [
+          "CON-C001",
+          "合同 · 原表第 2 行",
+          80011.13,
+          80511.26,
+          500.13,
+          3
+        ],
+        [
+          "CON-C002",
+          "合同 · 原表第 3 行",
+          125012.92,
+          125513.05,
+          500.13,
+          3
+        ],
+        [
+          "CON-C003",
+          "合同 · 原表第 4 行",
+          175014.71,
+          175514.84,
+          500.13,
+          3
+        ]
+      ],
+      "payment_source_rows": [
+        [
+          "CON-C001",
+          "CON-P001",
+          "付款 · 原表第 2 行",
+          26835.71
+        ],
+        [
+          "CON-C001",
+          "CON-P002",
+          "付款 · 原表第 3 行",
+          26837.44
+        ],
+        [
+          "CON-C001",
+          "CON-P003",
+          "付款 · 原表第 4 行",
+          26838.11
+        ],
+        [
+          "CON-C002",
+          "CON-P004",
+          "付款 · 原表第 5 行",
+          41836.31
+        ],
+        [
+          "CON-C002",
+          "CON-P005",
+          "付款 · 原表第 6 行",
+          41838.04
+        ],
+        [
+          "CON-C002",
+          "CON-P006",
+          "付款 · 原表第 7 行",
+          41838.7
+        ],
+        [
+          "CON-C003",
+          "CON-P007",
+          "付款 · 原表第 8 行",
+          58503.57
+        ],
+        [
+          "CON-C003",
+          "CON-P008",
+          "付款 · 原表第 9 行",
+          58505.3
+        ],
+        [
+          "CON-C003",
+          "CON-P009",
+          "付款 · 原表第 10 行",
+          58505.97
+        ]
+      ],
+      "rule_version": {
+        "as_of": "2026-11-01",
+        "notice": "",
+        "version": 4,
+        "valid_to": null,
+        "entity_id": "DEMO14-CON-rule-overpaid",
+        "valid_from": "2026-01-01",
+        "requested_id": "DEMO14-CON-rule-overpaid"
+      },
+      "原件复算": "施工合同!A2:D4 与付款!A2:D10 按合同编号连接。原表金额单位为万元，各乘 10000。全体 80 份合同、205 条付款均参与核对。",
+      "图表替代文本": [
+        "不符 3，符合 77"
+      ],
+      "Excel原生图表": 1,
+      "Excel来源及金额": "原行编号为 s，金额为 n",
+      "编辑回读": "python-docx 修改正文、openpyxl 修改单元格，另存内存副本后重新打开，两项均通过。",
+      "页面": {
+        "口径与局限": [
+          4
+        ],
+        "依据清单": [
+          4
+        ],
+        "累计数超过上限的依据": [
+          1
+        ],
+        "关联台账原行": [
+          1
+        ],
+        "核对结论分布": [
+          2
+        ],
+        "前50条": [
+          2
+        ]
+      }
+    }
+  },
+  "历史字节": {
+    "历史候选源码": "a4ffabc5de037fbdeff612b29e1cc991f1548b55",
+    "基准样本": "历史候选同一报告样本分别导出无版号及版 1、2、3 的四格式。测试 tests/r9/test_office_layout.py 固定各自摘要。版四仅分配给新成稿。",
+    "历史样本摘要": {
+      "unversioned": {
+        "html": "997867eb6a6d2b2aaf3eff828d3667d18b254d8ac945e7edccbcf8c4fc7664ca",
+        "docx": "d249e2606143532d3bb5263fc64aa794ab0b4407cc777ab0608dd7b86eeff39e",
+        "xlsx": "f109647c45eb8e7c7be62f363c2ca12c7bdd3649ecd4a2d0e026e14ebf873d01",
+        "md": "aecad5e6e1d5a6b815e2ed38a5c8614e217d113b2c119ffd9b1e67087f049774"
+      },
+      "layout_one": {
+        "html": "997867eb6a6d2b2aaf3eff828d3667d18b254d8ac945e7edccbcf8c4fc7664ca",
+        "docx": "d249e2606143532d3bb5263fc64aa794ab0b4407cc777ab0608dd7b86eeff39e",
+        "xlsx": "f109647c45eb8e7c7be62f363c2ca12c7bdd3649ecd4a2d0e026e14ebf873d01",
+        "md": "aecad5e6e1d5a6b815e2ed38a5c8614e217d113b2c119ffd9b1e67087f049774"
+      },
+      "layout_two": {
+        "html": "0b62e7c0a7df7dd3c47ae59ce10208c3311b7369218970826a454e0deea28a8e",
+        "docx": "15b55539452a196a16d44c67da0ef2c73907cc5c0e2121c55602e62e4e448bb5",
+        "xlsx": "c84d33308ee5501cec0afb9898fbf1360ffd883357d9a265c8e28fc8e426467a",
+        "md": "6303b5de17ae58d40138f6439ec745946d432ac6851e4e0128be054c4162506c"
+      },
+      "layout_three": {
+        "html": "0b62e7c0a7df7dd3c47ae59ce10208c3311b7369218970826a454e0deea28a8e",
+        "docx": "b72ff7b44f27ce42457e32b8721396cba056d1366de5cf8e48223a56be40c4f1",
+        "xlsx": "c84d33308ee5501cec0afb9898fbf1360ffd883357d9a265c8e28fc8e426467a",
+        "md": "6303b5de17ae58d40138f6439ec745946d432ac6851e4e0128be054c4162506c"
+      }
+    },
+    "版二真实定稿": {
+      "回执": "Q-c9639e63eb2b496f89bed69ab983160d",
+      "定稿": "ART-f24a3a7a74e9474f",
+      "结果": {
+        "docx": {
+          "actual": "ad2543d1bf3b5fcb42b3058f41666d37eaeb32673f9d6cd644ea54fae85698f5",
+          "signed": "ad2543d1bf3b5fcb42b3058f41666d37eaeb32673f9d6cd644ea54fae85698f5",
+          "match": true
+        },
+        "html": {
+          "actual": "24644253808bce0b478d34ca0f8437cc5d79d209398329a2ef2af9b264829ae0",
+          "signed": "24644253808bce0b478d34ca0f8437cc5d79d209398329a2ef2af9b264829ae0",
+          "match": true
+        },
+        "md": {
+          "actual": "cd0c6a4d60d2e16f6d14e8ea1b70897f30c362c37ee443a1dcd6f4f05555aac0",
+          "signed": "cd0c6a4d60d2e16f6d14e8ea1b70897f30c362c37ee443a1dcd6f4f05555aac0",
+          "match": true
+        },
+        "xlsx": {
+          "actual": "f205e6b814f2b99dd40d71b8cbab9f5898ccee716d089b96ccf85bf8fd554dbe",
+          "signed": "f205e6b814f2b99dd40d71b8cbab9f5898ccee716d089b96ccf85bf8fd554dbe",
+          "match": true
+        }
+      },
+      "方法": "用同一付款报表规格和原回执签入字段、时间、列映射重构旧版报告，通过历史版式分支导出，与实际旧下载件逐字节复核。"
+    },
+    "版三真实定稿": {
+      "回执": "Q-c15749a3642d48bc951e18cffeac7a29",
+      "定稿": "ART-944280fc7b82471f",
+      "结果": {
+        "historical_source": "1f0d857a749ebcb6ffd478786ecb712daa783659",
+        "receipt": "Q-c15749a3642d48bc951e18cffeac7a29",
+        "artifact": "ART-944280fc7b82471f",
+        "outputs": {
+          "docx": {
+            "signed": "751f349377e604d90a706895c17c87f1cd60853ab34d554536827ec8b68c334c",
+            "actual": "751f349377e604d90a706895c17c87f1cd60853ab34d554536827ec8b68c334c",
+            "match": true
+          },
+          "xlsx": {
+            "signed": "36f2f45ed4999b9f466d725fad5f3bedd2d65e42f50bc4d63f8bc1017839b4ac",
+            "actual": "36f2f45ed4999b9f466d725fad5f3bedd2d65e42f50bc4d63f8bc1017839b4ac",
+            "match": true
+          },
+          "md": {
+            "signed": "26a321bf20a8f1fc7a0e9928945c22f5649807052224ae58a17dcf9b7fc110a4",
+            "actual": "26a321bf20a8f1fc7a0e9928945c22f5649807052224ae58a17dcf9b7fc110a4",
+            "match": true
+          },
+          "html": {
+            "signed": "c7fad8a89625e7df593674d9d2d3bf62388747cc323de27b320e51d96c8dafc9",
+            "actual": "c7fad8a89625e7df593674d9d2d3bf62388747cc323de27b320e51d96c8dafc9",
+            "match": true
+          }
+        }
+      },
+      "方法": "用当时公开的签入规格、计数列和原查询参数在现行代码导出。四种下载件的 SHA-256 均与中间版签收值相同。"
+    }
+  },
+  "测试": {
+    "单元": "22 项通过。tests.r4.test_rules、tests.r9.test_office_layout、tests.r12.test_rule_report_evidence。",
+    "数据库签入": "5 项通过。签入规则原行、正式 Word 金额来源、异常定位、截至日期及历史复算摘要，以及已审核绑定的金额。详细名称与结果在 ZIP 的 checks/ 目录。"
+  },
+  "适用范围": [
+    "本轮在所列 Linux LibreOffice 开发版环境观察两套独立配置。Word 与 Excel 的编辑在内存副本另存后读回。未在微软桌面版验证。",
+    "新业务证据只来自已签收、未裁列的直接规则查询。支持已识别的日期阈值及同单位的累计与上限比较。本次每份最多展示 8 条异常记录，每笔最多列 12 条相关台账行。累计仍使用该笔所有签入关联行。本组的 8 条装备和 9 条施工付款均完整列出。",
+    "三份装备题共用同一批合同，其中两份为同一十一月口径。Word 的依据页仍可见较长技术路径。正文注明前 50 条，Excel 收录本次完整结果。表格中的台账行以工作表名和行号定位。",
+    "此次独立的五份人工点选签入不更改第二轮商用评分 A1/B4，原十题中三份只有文字、两份执行失败。模型自动付款笔数和疑似重复付款的恢复由商业样本另测。"
+  ],
+  "材料": "signed-reports.zip 中 layout4 下是五份正式输出、各自的原始回执/公开规格与审阅 PDF。history 下保存版二和版三的真实计数原件。两个独立配置生成的版二和版四 PDF 均可比对。"
+}

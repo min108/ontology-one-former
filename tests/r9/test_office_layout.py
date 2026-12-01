@@ -80,44 +80,47 @@ def current() -> dict:
 
 
 class OfficeLayout(unittest.TestCase):
-    def test_pre_layout_version_reproduces_all_four_file_hashes(self) -> None:
+    def test_unversioned_and_layout_one_reproduce_all_four_file_hashes(self) -> None:
         expected = {
             "html": "997867eb6a6d2b2aaf3eff828d3667d18b254d8ac945e7edccbcf8c4fc7664ca",
             "docx": "d249e2606143532d3bb5263fc64aa794ab0b4407cc777ab0608dd7b86eeff39e",
             "xlsx": "f109647c45eb8e7c7be62f363c2ca12c7bdd3649ecd4a2d0e026e14ebf873d01",
             "md": "aecad5e6e1d5a6b815e2ed38a5c8614e217d113b2c119ffd9b1e67087f049774",
         }
-        self.assertEqual(
-            {fmt: hashlib.sha256(editions.produce(specimen(), fmt)).hexdigest() for fmt in expected}, expected
-        )
+        for source in (specimen(), specimen() | {"_office_layout": 1}):
+            with self.subTest(layout=source.get("_office_layout")):
+                self.assertEqual(
+                    {f: hashlib.sha256(editions.produce(source, f)).hexdigest() for f in expected}, expected
+                )
 
-    def test_signed_layout_two_bytes_and_layout_three_chinese_runs(self) -> None:
+    def test_layout_two_and_three_reproduce_all_four_file_hashes(self) -> None:
+        # These four editions were frozen from the historical a4ffabc build.
         expected = {
             "html": "0b62e7c0a7df7dd3c47ae59ce10208c3311b7369218970826a454e0deea28a8e",
             "docx": "15b55539452a196a16d44c67da0ef2c73907cc5c0e2121c55602e62e4e448bb5",
             "xlsx": "c84d33308ee5501cec0afb9898fbf1360ffd883357d9a265c8e28fc8e426467a",
             "md": "6303b5de17ae58d40138f6439ec745946d432ac6851e4e0128be054c4162506c",
         }
-        source = current()
-        self.assertEqual({fmt: hashlib.sha256(editions.produce(source, fmt)).hexdigest() for fmt in expected}, expected)
-        upgraded = source | {"_office_layout": 3}
-        document = Document(io.BytesIO(editions.produce(upgraded, "docx")))
+        for layout, hashes in (
+            (2, expected),
+            (3, expected | {"docx": "b72ff7b44f27ce42457e32b8721396cba056d1366de5cf8e48223a56be40c4f1"}),
+        ):
+            with self.subTest(layout=layout):
+                source = current() | {"_office_layout": layout}
+                self.assertEqual({f: hashlib.sha256(editions.produce(source, f)).hexdigest() for f in hashes}, hashes)
+
+    def test_layout_three_marks_chinese_runs(self) -> None:
+        document = Document(io.BytesIO(editions.produce(current() | {"_office_layout": 3}, "docx")))
         for part in (document.element, document.sections[0].footer._element):
             runs = part.xpath(".//w:rPr[w:rFonts/@w:eastAsia]")
             self.assertTrue(runs)
             self.assertTrue(all(run.xpath('./w:lang[@w:eastAsia="zh-CN"]') for run in runs))
-        for fmt in ("html", "xlsx", "md"):
-            self.assertEqual(editions.produce(source, fmt), editions.produce(upgraded, fmt))
 
     def test_layout_four_retains_text_and_marks_punctuation_without_changing_the_official_font(self) -> None:
-        source = current() | {"_office_layout": 3}
-        self.assertEqual(
-            hashlib.sha256(editions.produce(source, "docx")).hexdigest(),
-            "b72ff7b44f27ce42457e32b8721396cba056d1366de5cf8e48223a56be40c4f1",
-        )
+        source = current() | {"_office_layout": 4}
         value = "仅覆盖当前身份可读取的来源，统计范围固定在本次查询时点。"
         source["blocks"][2]["text"] = value
-        word = Document(io.BytesIO(editions.produce(source | {"_office_layout": 4}, "docx")))
+        word = Document(io.BytesIO(editions.produce(source, "docx")))
         paragraph = next(p for p in word.paragraphs if p.text == value)
         self.assertEqual(
             [r.text for r in paragraph.runs], ["仅覆盖当前身份可读取的来源", "，", "统计范围固定在本次查询时点", "。"]
