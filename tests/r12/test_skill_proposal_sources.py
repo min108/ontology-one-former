@@ -5,7 +5,7 @@ from typing import ClassVar
 from unittest.mock import AsyncMock, patch
 
 from backend import skill_harness
-from backend.domains.skill_proposals import unsupported_changes
+from backend.domains.skill_proposals import STARTER_INSTRUCTION, retain_source_outline, unsupported_changes
 
 
 class SourceBoundAuthoring(unittest.IsolatedAsyncioTestCase):
@@ -55,6 +55,22 @@ class SourceBoundAuthoring(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(unsupported_changes(files, {}, draft(source), [source]), [])
         self.assertEqual(unsupported_changes(files, {}, draft("超过两份必须上报。"), [source]), ["超过两份必须上报"])
+
+    def test_new_manual_skill_retains_whole_authorized_excerpt_and_leaves_examples_for_the_author(self) -> None:
+        text = "资料缺页时不得签收。但已补齐原件的除外。"
+        ref = {"anchor_id": "a-1", "quote": text, "locator": "第二条"}
+        files = {"SKILL.md": "# 收件核对\n\n" + STARTER_INSTRUCTION + "\n"}
+        manifest = {"source_refs": [ref], "steps": [], "test_cases": []}
+        result = retain_source_outline("起草一份纸面复核技能", files, manifest, "需财务书面确认")
+        self.assertEqual(result["manifest"]["steps"], [{"title": "核对第二条", "instruction": text}])
+        self.assertIn(text, result["files"]["SKILL.md"])
+        self.assertNotIn("需财务书面确认", result["files"]["SKILL.md"])
+        self.assertEqual(result["manifest"]["test_cases"], [])
+        self.assertEqual(manifest["steps"], [])
+        self.assertEqual(retain_source_outline("编写计算脚本", files, manifest, "退回")["files"], files)
+        self.assertEqual(
+            retain_source_outline("修订纸面说明", {"SKILL.md": "# 手工内容"}, manifest, "退回")["manifest"], manifest
+        )
 
     async def test_unrelated_authoring_without_attached_sources_keeps_its_original_workflow(self) -> None:
         change = {"files": {"SKILL.md": "按经办要求退回。"}, "manifest": {}}

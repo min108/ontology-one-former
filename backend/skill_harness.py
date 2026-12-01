@@ -889,7 +889,7 @@ def _safe_usage(value):
 
 
 async def propose_skill(principal, instruction, files, manifest, metadata, request_id, *, before_repair=None):
-    from .domains.skill_proposals import current_sources, unsupported_changes
+    from .domains.skill_proposals import current_sources, retain_source_outline, unsupported_changes
 
     result = await _invoke(principal, instruction, files, manifest, metadata, request_id)
     sources = current_sources(manifest, metadata)
@@ -910,11 +910,7 @@ async def propose_skill(principal, instruction, files, manifest, metadata, reque
         issues = unsupported_changes(files, manifest, result, sources)
         if not issues:
             return result
-    return {
-        "files": files,
-        "manifest": manifest,
-        "summary": "这份候选中有待核实的办理要求。请补充原文依据后再起草。“" + issues[0][:300] + "”",
-    }
+    return retain_source_outline(instruction, files, manifest, issues[0])
 
 
 @router.get("/status")

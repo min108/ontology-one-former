@@ -27,6 +27,7 @@ from .db import connect, current_org_id, entity_json, log, now
 from .security.context import require_context
 from .security.store import append_audit
 from .jobs import assert_execution_principal_current as assert_principal_current
+from .domains.skill_proposals import STARTER_INSTRUCTION
 
 router = APIRouter(prefix="/skills", tags=["skill-development"])
 BUILD = {"admin", "modeler"}
@@ -965,7 +966,7 @@ def create_package(body, transaction=None):
         + json.dumps((body.summary or body.title)[:1024], ensure_ascii=False)
         + "\n---\n\n# "
         + body.title
-        + "\n\n请补充技能说明、适用条件与操作步骤。\n"
+        + f"\n\n{STARTER_INSTRUCTION}\n"
     }
     with skill_transaction(transaction) as conn:
         entity, document = _create_document(conn, body.title, body.summary, files, manifest, body.legacy_entity_id)
