@@ -85,18 +85,29 @@ class Step(StrictModel):
     confirmed: bool = False
 
 
-class Panorama(ScenarioVersion):
-    steps: list[Step] = Field(min_length=1, max_length=60)
+class GuidedEntry(ScenarioVersion):
+    from_guide: bool = False
     source_id: Id | None = None
+
+
+class Panorama(GuidedEntry):
+    mode: Literal["replace", "append", "fill_actor"] = "replace"
+    steps: list[Step] = Field(min_length=1, max_length=60)
 
     @model_validator(mode="after")
     def distinct_steps(self) -> "Panorama":
+        if self.mode != "replace" and len(self.steps) != 1:
+            raise ValueError("请一次登记一个办理步骤。")
+        if self.mode == "fill_actor" and not self.steps[0].actor.strip():
+            raise ValueError("请填写这一步的经办方。")
+        if self.from_guide and (self.mode == "replace" or self.steps[0].confirmed):
+            raise ValueError("请从向导登记当前办理步骤。")
         if len({s.key for s in self.steps}) != len(self.steps):
             raise ValueError("办理步骤编号重复")
         return self
 
 
-class Problem(ScenarioVersion):
+class Problem(GuidedEntry):
     problem_id: int | None = Field(default=None, ge=1)
     title: Note
     step_keys: list[str] = Field(min_length=1, max_length=60)
@@ -104,7 +115,7 @@ class Problem(ScenarioVersion):
     current_practice: str = Field(default="", max_length=500)
 
 
-class Usage(ScenarioVersion):
+class Usage(GuidedEntry):
     cq_id: Id | None = None
     usage_id: int | None = Field(default=None, ge=1)
     problem_ids: list[int] = Field(min_length=1, max_length=10)

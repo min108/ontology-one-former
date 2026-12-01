@@ -8,6 +8,29 @@ import layout from '../Build.module.css';
 import { c, labels, type Dossier, type Act } from './model';
 
 type Props = { scene: Dossier; act: Act; enabled: boolean };
+export function AdvanceStep({ scene, act, enabled, reason = '' }: Props & { reason?: string }) {
+  const ownerConfirmation = scene.current_step === 3;
+  return (
+    <Button
+      type="primary"
+      disabled={!enabled || (ownerConfirmation && !scene.permissions.includes('scenario.manage'))}
+      onClick={() =>
+        act(
+          'advance',
+          {
+            version: scene.state_version,
+            next_step: scene.current_step + 1,
+            confirm: ownerConfirmation,
+            pending_reason: reason,
+          },
+          { title: c.r6_step_confirm, impact: c.r6_step_effect },
+        )
+      }
+    >
+      {ownerConfirmation ? c.r6_next_build : c.r6_next}
+    </Button>
+  );
+}
 const fields = ['goal', 'scope_in', 'scope_out', 'start_event', 'end_result', 'proposition'] as const;
 const titles = {
   goal: c.r6_goal,
