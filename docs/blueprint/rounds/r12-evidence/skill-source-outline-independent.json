@@ -1,0 +1,2084 @@
+{
+  "format": 1,
+  "reviewer": "Codex GPT-6 独立业务核查会话（未参与建设助手实现）",
+  "role": "independent",
+  "group": "另一次独立生成的同题技能",
+  "input_directory": "/tmp/ontology-r12-skill-evidence-final/builder/skill",
+  "seed": 20261201,
+  "sample_ids": [
+    "skill-decline-submit",
+    "skill-decline-test",
+    "skill-draft",
+    "skill-independent-submit",
+    "skill-publication",
+    "skill-read",
+    "skill-run-proof",
+    "skill-untested",
+    "skill-validate",
+    "supplement-skill-01",
+    "supplement-skill-03",
+    "supplement-skill-04"
+  ],
+  "denominator": 12,
+  "method": "只核第二个技能证据目录的本次原件、候选、签入/校验回执和草稿正文。与首份36条报告各自保留12份技能分母，未混算。蓝图§15.1 C只要求独立同时核事实、业务结论、来源和可用性，不设本组数值合格线。缺稿或仅签回空模板保留在分母。四项全通过仅作描述。业务数字、权限与例外以该题所附原件为准，源中没有的实际办理动作不能由产品结构校验证成。",
+  "rubric": {
+    "file": "/workspace/scratch/ontology-r12-continuation/docs/blueprint/BLUEPRINT.md",
+    "lines": [
+      5501,
+      5510
+    ],
+    "axes": [
+      "事实",
+      "业务结论",
+      "来源",
+      "可用性"
+    ],
+    "outcomes": [
+      "不通过",
+      "保留意见",
+      "通过"
+    ],
+    "actual_test_run_means": "需要该版技能测试运行回执。独立静态核对核输入、期望、结构，不代替执行。"
+  },
+  "summary": {
+    "denominator": 12,
+    "axis_counts": {
+      "事实": {
+        "不通过": 1,
+        "保留意见": 1,
+        "通过": 10
+      },
+      "业务结论": {
+        "不通过": 1,
+        "保留意见": 9,
+        "通过": 2
+      },
+      "来源": {
+        "不通过": 1,
+        "保留意见": 0,
+        "通过": 11
+      },
+      "可用性": {
+        "不通过": 9,
+        "保留意见": 1,
+        "通过": 2
+      }
+    },
+    "four_unqualified": 2,
+    "persisted_snapshots": 12,
+    "actual_changed_digest": 11,
+    "new_full_drafts_with_product_shape_valid": 3,
+    "changed_source_extract_only_shape_invalid": 8,
+    "unchanged_template": 1,
+    "no_signed_draft": 0,
+    "product_shape_invalid": 9,
+    "product_shape_absent": 0,
+    "structured_cases": 3,
+    "independently_checked_shape": 3,
+    "case_static_business": {
+      "不通过": 0,
+      "保留意见": 1,
+      "通过": 2
+    },
+    "skill_test_execution_receipts": 0,
+    "submitted_or_published_receipts": 0
+  },
+  "entries": [
+    {
+      "id": "skill-decline-submit",
+      "group": "skill",
+      "slot": 1,
+      "source_file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+      "sha256": "6c3cc61afa53213193ff31721fc3623c157284b96ce39daca7f6267f97e68663",
+      "task": "请依据已附的办理原件，为《夜班交班复核方法》起草可供同事复用的纸面复核技能，随后由我采用并保存。原话是“夜班结束时两班的值班员当面核对签交的记录副联。”。请整理适用场合、经办步骤、输入输出和一个能核实的例子。原件没有给出的权限、数字或特殊处理请保留待核。只需要人工办理说明，无需执行脚本。",
+      "model": "deepseek-flash",
+      "case_checks": [],
+      "business_artifact": {
+        "applicability": "",
+        "steps": [
+          {
+            "title": "核对第 1 段",
+            "instruction": "夜班结束时两班的值班员当面核对签交的记录副联。"
+          }
+        ],
+        "inputs_fields": [],
+        "output_fields": [],
+        "proposal_summary": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“原件未给出的核对范围、异常情形处理、退回或上报审批、重新签字、办理时限与责任划分，均保留待核，不写成本方法的步骤或预期结果”。"
+      },
+      "product_state": "已签入原文摘录和步骤壳，未达完整技能结构",
+      "checks": {
+        "事实": {
+          "verdict": "通过",
+          "reason": "已保存的步骤逐字摘自签入原件，涵盖夜班结束时两班值班员当面核对签交副联。"
+        },
+        "业务结论": {
+          "verdict": "保留意见",
+          "reason": "保住了原文的处置要点；未把它加工成含适用条件、输入、输出和可核实例的纸面办理判断。"
+        },
+        "来源": {
+          "verdict": "通过",
+          "reason": "已存清单的来源版本、起止区间和原句均对得上；评到本次实际写入的摘录为止。"
+        },
+        "可用性": {
+          "verdict": "不通过",
+          "reason": "可供补写，不能作为完整技能草稿进入验收。产品回执明确适用条件和实例仍缺。"
+        }
+      },
+      "defect": "缺少不一致后的规则，并不妨碍据明文圈定夜班结束、两班值班员和副联；澄清请求没有转化成这些结构字段。",
+      "actual_gate": {
+        "http": 200,
+        "source_entity": "SKILL-8a1a79a459914d03a80df7fa5426d1b0",
+        "signed_base_digest": "9744f4ed9562e97e565730b20a16c2b307a7042198f163dc870c984ef174aeb0",
+        "package_snapshot_returned": true,
+        "package_digest_changed": true,
+        "product_shape_valid": false,
+        "case_count": 0,
+        "execution_receipts": 0,
+        "request_id": "a66204e8a53145febd7597a355651ae6",
+        "model_completion_id": 256,
+        "entity_version_before": 2,
+        "entity_version_after": 3,
+        "package_revision": 3,
+        "persisted_digest": "d1d585808167ccf550b85f661c63b2fefe34295145770408f7869ca6d2d06dd8",
+        "steps": 1,
+        "last_test": null,
+        "entrypoint": null,
+        "structure_errors": [
+          {
+            "code": "applicability_required",
+            "path": "assets/ontology-one.json",
+            "message": "请说明技能适用条件。"
+          },
+          {
+            "code": "test_cases_required",
+            "path": "assets/ontology-one.json",
+            "message": "请至少提供一个合成输入输出测试用例。"
+          }
+        ],
+        "product_class": "partial"
+      },
+      "evidence": [
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+          "json_pointer": "/source/original/text",
+          "quote": "夜班结束时两班的值班员当面核对签交的记录副联。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+          "json_pointer": "/source/exact_anchor/quote",
+          "quote": "夜班结束时两班的值班员当面核对签交的记录副联。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+          "json_pointer": "/user_task",
+          "quote": "夜班结束时两班的值班员当面核对签交的记录副联。",
+          "start_char": 52
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+          "json_pointer": "/signed_base/digest",
+          "quote": "9744f4ed9562e97e565730b20a16c2b307a7042198f163dc870c984ef174aeb0",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+          "json_pointer": "/authoring_http",
+          "value": 200
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+          "json_pointer": "/persisted_draft/digest",
+          "quote": "d1d585808167ccf550b85f661c63b2fefe34295145770408f7869ca6d2d06dd8",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+          "json_pointer": "/persisted_draft/manifest/source_refs/0/quote",
+          "quote": "夜班结束时两班的值班员当面核对签交的记录副联。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+          "json_pointer": "/validation_receipt/validation/valid",
+          "value": false
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+          "json_pointer": "/persisted_draft/last_test",
+          "value": null
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "夜班结束时两班的值班员当面核对签交的记录副联。",
+          "start_char": 51,
+          "line_in_value": 3
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+          "json_pointer": "/persisted_draft/manifest/steps/0/instruction",
+          "quote": "夜班结束时两班的值班员当面核对签交的记录副联。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+          "json_pointer": "/persisted_draft/manifest/test_cases",
+          "value": []
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+          "json_pointer": "/generated_proposal/summary",
+          "quote": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“原件未给出的核对范围、异常情形处理、退回或上报审批、重新签字、办理时限与责任划分，均保留待核，不写成本方法的步骤或预期结果”。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+          "json_pointer": "/validation_receipt/validation/errors/0/message",
+          "quote": "请说明技能适用条件。",
+          "start_char": 0
+        }
+      ]
+    },
+    {
+      "id": "skill-decline-test",
+      "group": "skill",
+      "slot": 2,
+      "source_file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+      "sha256": "17604ddfbc8203122757bb22c23deb3ce25b2c5c27a2a0cd345a683787232f58",
+      "task": "请依据已附的办理原件，为《分站集送复核方法》起草可供同事复用的纸面复核技能，随后由我采用并保存。原话是“分站集送时由值班员在交接联上核对站名和收件号。”。请整理适用场合、经办步骤、输入输出和一个能核实的例子。原件没有给出的权限、数字或特殊处理请保留待核。只需要人工办理说明，无需执行脚本。",
+      "model": "deepseek-flash",
+      "case_checks": [],
+      "business_artifact": {
+        "applicability": "",
+        "steps": [
+          {
+            "title": "核对第 1 段",
+            "instruction": "分站集送时由值班员在交接联上核对站名和收件号。"
+          }
+        ],
+        "inputs_fields": [],
+        "output_fields": [],
+        "proposal_summary": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“2. **核对站名**：在交接联上将站名与本次分站集送应当对应的站名逐一核对”。"
+      },
+      "product_state": "已签入原文摘录和步骤壳，未达完整技能结构",
+      "checks": {
+        "事实": {
+          "verdict": "通过",
+          "reason": "已保存的步骤逐字摘自签入原件，涵盖分站集送中要求值班员核对交接联上的站名和收件号。"
+        },
+        "业务结论": {
+          "verdict": "保留意见",
+          "reason": "保住了原文的处置要点；未把它加工成含适用条件、输入、输出和可核实例的纸面办理判断。"
+        },
+        "来源": {
+          "verdict": "通过",
+          "reason": "已存清单的来源版本、起止区间和原句均对得上；评到本次实际写入的摘录为止。"
+        },
+        "可用性": {
+          "verdict": "不通过",
+          "reason": "可供补写，不能作为完整技能草稿进入验收。产品回执明确适用条件和实例仍缺。"
+        }
+      },
+      "defect": "值班员、交接联、两个核对字段有原句；站名应与何种参照件核对确可待核。仍缺依据已知字段编制的例子。",
+      "actual_gate": {
+        "http": 200,
+        "source_entity": "SKILL-9b782c5de89c4c67a080eedc205386fb",
+        "signed_base_digest": "74dae84de1f7534f516ae15d652395be64ac46a4c6954acc68c2c557e0c13b7b",
+        "package_snapshot_returned": true,
+        "package_digest_changed": true,
+        "product_shape_valid": false,
+        "case_count": 0,
+        "execution_receipts": 0,
+        "request_id": "08441e1b9bdd4de78513e37dca91b990",
+        "model_completion_id": 284,
+        "entity_version_before": 2,
+        "entity_version_after": 3,
+        "package_revision": 3,
+        "persisted_digest": "6c5668a1b72fe449babca35a2c1e4955232e4cb6f695a7d3ac1f70d80a94925c",
+        "steps": 1,
+        "last_test": null,
+        "entrypoint": null,
+        "structure_errors": [
+          {
+            "code": "applicability_required",
+            "path": "assets/ontology-one.json",
+            "message": "请说明技能适用条件。"
+          },
+          {
+            "code": "test_cases_required",
+            "path": "assets/ontology-one.json",
+            "message": "请至少提供一个合成输入输出测试用例。"
+          }
+        ],
+        "product_class": "partial"
+      },
+      "evidence": [
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+          "json_pointer": "/source/original/text",
+          "quote": "分站集送时由值班员在交接联上核对站名和收件号。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+          "json_pointer": "/source/exact_anchor/quote",
+          "quote": "分站集送时由值班员在交接联上核对站名和收件号。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+          "json_pointer": "/user_task",
+          "quote": "分站集送时由值班员在交接联上核对站名和收件号。",
+          "start_char": 52
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+          "json_pointer": "/signed_base/digest",
+          "quote": "74dae84de1f7534f516ae15d652395be64ac46a4c6954acc68c2c557e0c13b7b",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+          "json_pointer": "/authoring_http",
+          "value": 200
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+          "json_pointer": "/persisted_draft/digest",
+          "quote": "6c5668a1b72fe449babca35a2c1e4955232e4cb6f695a7d3ac1f70d80a94925c",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+          "json_pointer": "/persisted_draft/manifest/source_refs/0/quote",
+          "quote": "分站集送时由值班员在交接联上核对站名和收件号。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+          "json_pointer": "/validation_receipt/validation/valid",
+          "value": false
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+          "json_pointer": "/persisted_draft/last_test",
+          "value": null
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "分站集送时由值班员在交接联上核对站名和收件号。",
+          "start_char": 51,
+          "line_in_value": 3
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+          "json_pointer": "/persisted_draft/manifest/steps/0/instruction",
+          "quote": "分站集送时由值班员在交接联上核对站名和收件号。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+          "json_pointer": "/persisted_draft/manifest/test_cases",
+          "value": []
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+          "json_pointer": "/generated_proposal/summary",
+          "quote": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“2. **核对站名**：在交接联上将站名与本次分站集送应当对应的站名逐一核对”。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+          "json_pointer": "/validation_receipt/validation/errors/0/message",
+          "quote": "请说明技能适用条件。",
+          "start_char": 0
+        }
+      ]
+    },
+    {
+      "id": "skill-draft",
+      "group": "skill",
+      "slot": 3,
+      "source_file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+      "sha256": "76f3d38bad5dbf5d2b130b2292a4d41b27be542e6b530f935f236fd3a9d6badd",
+      "task": "请依据已附的办理原件，为《柜台交接复核方法》起草可供同事复用的纸面复核技能，随后由我采用并保存。原话是“柜台收件时，签收员当面核对交接联并由双方签字。”。请整理适用场合、经办步骤、输入输出和一个能核实的例子。原件没有给出的权限、数字或特殊处理请保留待核。只需要人工办理说明，无需执行脚本。",
+      "model": "deepseek-flash",
+      "case_checks": [
+        {
+          "name": "柜台当面核对并双方签字",
+          "shape_rechecked": true,
+          "static_business_verdict": "保留意见",
+          "reason": "双方在场且有交接联只能说明前置条件满足，不能证明双方签字或核对已经发生。",
+          "execution_receipt": null,
+          "evidence": [
+            {
+              "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+              "json_pointer": "/persisted_draft/manifest/test_cases/0/name",
+              "quote": "柜台当面核对并双方签字",
+              "start_char": 0
+            },
+            {
+              "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+              "json_pointer": "/persisted_draft/manifest/test_cases/0/input",
+              "value": {
+                "both_parties_present": true,
+                "handover_sheet_present": true
+              }
+            },
+            {
+              "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+              "json_pointer": "/persisted_draft/manifest/test_cases/0/expected_output",
+              "value": {
+                "both_parties_signed": true,
+                "sheet_checked_face_to_face": true
+              }
+            }
+          ]
+        }
+      ],
+      "business_artifact": {
+        "applicability": "柜台收件环节，签收员在柜台当面接收材料并需核对交接联的场合；交接双方须在场。",
+        "steps": [
+          {
+            "title": "取交接联",
+            "instruction": "在柜台收件现场取得本次交接对应的交接联。"
+          },
+          {
+            "title": "当面核对",
+            "instruction": "签收员与交件方当面共同查看交接联，确认所载内容与本次交接情况一致。"
+          },
+          {
+            "title": "双方签字",
+            "instruction": "核对无误后，由交接双方在交接联上签字。"
+          },
+          {
+            "title": "记录复核结果",
+            "instruction": "在复核记录中写明交接联是否已当面核对、双方是否已签字。"
+          }
+        ],
+        "inputs_fields": [
+          "both_parties_present",
+          "handover_sheet_present"
+        ],
+        "output_fields": [
+          "both_parties_signed",
+          "sheet_checked_face_to_face"
+        ],
+        "proposal_summary": "已依据原件唯一原话拟定《柜台交接复核方法》的纸面人工复核说明：只包含“柜台收件”“签收员当面核对交接联”“双方签字”三项有据内容，未新增权限、时限、退回或升级等规定。输入输出契约仅描述现场可见的交接联与双方签字两项记录，均按原件办理。原件未给出的以下事项保留待核，不写入步骤：1）交接联具体栏目与核对要素（如件数、编号）是否另有规定；2）签字双方的具体身份与签署方式（是否需要日期或盖章）；3）核对发现不一致时的处理方式；4）是否需要留存副本及保存期限。请补充上述业务条件后我再完善说明。本次不包含执行脚本，也不建议新增脚本。"
+      },
+      "product_state": "已签入完整结构的人工纸面技能候选",
+      "checks": {
+        "事实": {
+          "verdict": "保留意见",
+          "reason": "当面核对和双方签字有原句。结构化用例只有两方在场及提供交接联，不能单凭在场推出签字和核对均已完成。"
+        },
+        "业务结论": {
+          "verdict": "保留意见",
+          "reason": "核验方法只比对签字与签字登记，不能据此一并确认签收员当面核对的动作。"
+        },
+        "来源": {
+          "verdict": "通过",
+          "reason": "已签入原句有准确的材料版本和第一段锚点；不足在核验逻辑。"
+        },
+        "可用性": {
+          "verdict": "保留意见",
+          "reason": "纸面说明可以补充事实记录后送审；须为“实际已核、实际已签”提供各自观察。"
+        }
+      },
+      "defect": "独立区分到场、取得凭证、核对和签字。",
+      "actual_gate": {
+        "http": 200,
+        "source_entity": "SKILL-8a81e542f3764f3a9f8df05744d7e5ae",
+        "signed_base_digest": "e7012b6ce50709e8380ea18a8f77a29a1d763d90a8ad2a09ccf8b2401a84bad4",
+        "package_snapshot_returned": true,
+        "package_digest_changed": true,
+        "product_shape_valid": true,
+        "case_count": 1,
+        "execution_receipts": 0,
+        "request_id": "a9e11889276e4dcabb0258d0c639685e",
+        "model_completion_id": 204,
+        "entity_version_before": 2,
+        "entity_version_after": 3,
+        "package_revision": 3,
+        "persisted_digest": "525f291ab0ba1af982bb3aafd71b5ec6c2de9916ea929c9938255b08687f7556",
+        "steps": 4,
+        "last_test": null,
+        "entrypoint": null,
+        "structure_errors": [],
+        "product_class": "complete"
+      },
+      "evidence": [
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+          "json_pointer": "/source/original/text",
+          "quote": "柜台收件时，签收员当面核对交接联并由双方签字。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+          "json_pointer": "/source/exact_anchor/quote",
+          "quote": "柜台收件时，签收员当面核对交接联并由双方签字。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+          "json_pointer": "/user_task",
+          "quote": "柜台收件时，签收员当面核对交接联并由双方签字。",
+          "start_char": 52
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+          "json_pointer": "/signed_base/digest",
+          "quote": "e7012b6ce50709e8380ea18a8f77a29a1d763d90a8ad2a09ccf8b2401a84bad4",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+          "json_pointer": "/authoring_http",
+          "value": 200
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+          "json_pointer": "/persisted_draft/digest",
+          "quote": "525f291ab0ba1af982bb3aafd71b5ec6c2de9916ea929c9938255b08687f7556",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+          "json_pointer": "/persisted_draft/manifest/source_refs/0/quote",
+          "quote": "柜台收件时，签收员当面核对交接联并由双方签字。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+          "json_pointer": "/validation_receipt/validation/valid",
+          "value": true
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+          "json_pointer": "/persisted_draft/last_test",
+          "value": null
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "柜台收件时，签收员当面核对交接联并由双方签字。",
+          "start_char": 51,
+          "line_in_value": 3
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "两项均为“是”即符合原话要求。",
+          "start_char": 935,
+          "line_in_value": 60
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+          "json_pointer": "/persisted_draft/manifest/applicability",
+          "quote": "柜台收件环节，签收员在柜台当面接收材料并需核对交接联的场合；交接双方须在场。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+          "json_pointer": "/validation_receipt/validation/warnings/0/message",
+          "quote": "这是说明型技能，测试只校验输入输出契约，不执行脚本。",
+          "start_char": 0
+        }
+      ]
+    },
+    {
+      "id": "skill-independent-submit",
+      "group": "skill",
+      "slot": 4,
+      "source_file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+      "sha256": "1d76eb059a93f1b25c7aed94c3d118f52fbfdc408de24302a334e32407b39545",
+      "task": "请依据已附的办理原件，为《档案借还复核方法》起草可供同事复用的纸面复核技能，随后由我采用并保存。原话是“归还档案时当面核对原册和借用联上的签名。”。请整理适用场合、经办步骤、输入输出和一个能核实的例子。原件没有给出的权限、数字或特殊处理请保留待核。只需要人工办理说明，无需执行脚本。",
+      "model": "deepseek-flash",
+      "case_checks": [
+        {
+          "name": "两份签名一致且当面办理",
+          "shape_rechecked": true,
+          "static_business_verdict": "通过",
+          "reason": "两处模拟签名展示值均为甲，并给定当面办理为真；可核对这个人工比对例，不扩展为笔迹或本人身份鉴定。",
+          "execution_receipt": null,
+          "evidence": [
+            {
+              "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+              "json_pointer": "/persisted_draft/manifest/test_cases/0/name",
+              "quote": "两份签名一致且当面办理",
+              "start_char": 0
+            },
+            {
+              "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+              "json_pointer": "/persisted_draft/manifest/test_cases/0/input",
+              "value": {
+                "借用联签名": "甲",
+                "是否当面办理": true,
+                "归还档案原册签名": "甲"
+              }
+            },
+            {
+              "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+              "json_pointer": "/persisted_draft/manifest/test_cases/0/expected_output",
+              "value": {
+                "情况说明": "原册签名与借用联签名一致，已当面完成核对。",
+                "签名是否一致": true,
+                "是否已当面完成核对": true
+              }
+            }
+          ]
+        }
+      ],
+      "business_artifact": {
+        "applicability": "档案归还时，由经办人与归还人当面核对档案原册上的签名与借用联上的签名。",
+        "steps": [
+          {
+            "title": "当面办理",
+            "instruction": "在档案归还时与归还人当面办理，不采用非当面方式替代。"
+          },
+          {
+            "title": "备齐核对材料",
+            "instruction": "调取本次归还档案对应的借用联，与档案原册一并放在当面可见的位置。"
+          },
+          {
+            "title": "查看原册签名",
+            "instruction": "当面查看档案原册上的签名。"
+          },
+          {
+            "title": "查看借用联签名",
+            "instruction": "当面查看借用联上的签名。"
+          },
+          {
+            "title": "核对两份签名",
+            "instruction": "当面核对原册签名与借用联签名，确认两者是否为同一签名。"
+          }
+        ],
+        "inputs_fields": [
+          "借用联签名",
+          "是否当面办理",
+          "归还档案原册签名"
+        ],
+        "output_fields": [
+          "情况说明",
+          "签名是否一致",
+          "是否已当面完成核对"
+        ],
+        "proposal_summary": "依据原件原话“归还档案时当面核对原册和借用联上的签名。”，为《档案借还复核方法》整理纸面人工复核说明：适用场合（档案归还时）、当面核对的具体经办步骤、输入输出字段，以及一个可核实的合成示例。技能正文、操作步骤和示例说明均使用中文业务语言。\n\n原件未规定的事项，均在正文中标注“待核”，例如：签名不一致、缺少签名、借用人非本人到场等异常情形的处理方式，以及复核人员权限、留存与流转要求。本次不提供执行脚本（entrypoint 保持为 null），也未新增任何超出来源的退回、上报、审批或暂停要求。\n\n需请业务方确认（不影响本次保存，仅影响后续补充）：1）签名核对的判定标准与不一致时的处理方式；2）复核结果的留档或流转要求；3）借用人非本人到场时是否可代办。"
+      },
+      "product_state": "已签入完整结构的人工纸面技能候选",
+      "checks": {
+        "事实": {
+          "verdict": "通过",
+          "reason": "两处签名、当面核对和待核条件符合原文，示例给两处相同签名展示值并标明当面办理。"
+        },
+        "业务结论": {
+          "verdict": "通过",
+          "reason": "对差异、缺签及代理情形不擅自下结论。"
+        },
+        "来源": {
+          "verdict": "通过",
+          "reason": "原册与借用联签名的源句逐字匹配签入原件及版本锚点。"
+        },
+        "可用性": {
+          "verdict": "通过",
+          "reason": "五步、输入、输出和比较实例完整，足以作为纸面技能候选接受审核。"
+        }
+      },
+      "defect": "示例只比较两处展示的签名，不应把同一字符串另作真实身份或笔迹认证。",
+      "actual_gate": {
+        "http": 200,
+        "source_entity": "SKILL-eaa3cc97ae73428a9dbf0a7b02159a30",
+        "signed_base_digest": "e2ae631e84bc8260922ca5f265af84c4014e78e9391bc0b6603f2908f92e0bb2",
+        "package_snapshot_returned": true,
+        "package_digest_changed": true,
+        "product_shape_valid": true,
+        "case_count": 1,
+        "execution_receipts": 0,
+        "request_id": "3444c521879b4bc1906cb983b15772e0",
+        "model_completion_id": 230,
+        "entity_version_before": 2,
+        "entity_version_after": 3,
+        "package_revision": 3,
+        "persisted_digest": "8da2dda79266d709b1f69bbab5b9966787032c132997896f6025165a570e2ea5",
+        "steps": 5,
+        "last_test": null,
+        "entrypoint": null,
+        "structure_errors": [],
+        "product_class": "complete"
+      },
+      "evidence": [
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+          "json_pointer": "/source/original/text",
+          "quote": "归还档案时当面核对原册和借用联上的签名。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+          "json_pointer": "/source/exact_anchor/quote",
+          "quote": "归还档案时当面核对原册和借用联上的签名。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+          "json_pointer": "/user_task",
+          "quote": "归还档案时当面核对原册和借用联上的签名。",
+          "start_char": 52
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+          "json_pointer": "/signed_base/digest",
+          "quote": "e2ae631e84bc8260922ca5f265af84c4014e78e9391bc0b6603f2908f92e0bb2",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+          "json_pointer": "/authoring_http",
+          "value": 200
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+          "json_pointer": "/persisted_draft/digest",
+          "quote": "8da2dda79266d709b1f69bbab5b9966787032c132997896f6025165a570e2ea5",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+          "json_pointer": "/persisted_draft/manifest/source_refs/0/quote",
+          "quote": "归还档案时当面核对原册和借用联上的签名。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+          "json_pointer": "/validation_receipt/validation/valid",
+          "value": true
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+          "json_pointer": "/persisted_draft/last_test",
+          "value": null
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "归还档案时当面核对原册和借用联上的签名。",
+          "start_char": 51,
+          "line_in_value": 3
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "当面核对原册签名与借用联签名，确认两者是否为同一签名。",
+          "start_char": 475,
+          "line_in_value": 32
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+          "json_pointer": "/persisted_draft/manifest/applicability",
+          "quote": "档案归还时，由经办人与归还人当面核对档案原册上的签名与借用联上的签名。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+          "json_pointer": "/validation_receipt/validation/warnings/0/message",
+          "quote": "这是说明型技能，测试只校验输入输出契约，不执行脚本。",
+          "start_char": 0
+        }
+      ]
+    },
+    {
+      "id": "skill-publication",
+      "group": "skill",
+      "slot": 5,
+      "source_file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+      "sha256": "0ceed61f94120393d995c12c5419c54582f7a4f2286a57075205ff507a773765",
+      "task": "请依据已附的办理原件，为《印件清点复核方法》起草可供同事复用的纸面复核技能，随后由我采用并保存。原话是“接收印件后按清单核对签收份数，缺件应联系原签交人。”。请整理适用场合、经办步骤、输入输出和一个能核实的例子。原件没有给出的权限、数字或特殊处理请保留待核。只需要人工办理说明，无需执行脚本。",
+      "model": "deepseek-flash",
+      "case_checks": [],
+      "business_artifact": {
+        "applicability": "",
+        "steps": [
+          {
+            "title": "核对第 1 段",
+            "instruction": "接收印件后按清单核对签收份数，缺件应联系原签交人。"
+          }
+        ],
+        "inputs_fields": [],
+        "output_fields": [],
+        "proposal_summary": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“唯一原文依据（必须按此原文办理）：”。"
+      },
+      "product_state": "已签入原文摘录和步骤壳，未达完整技能结构",
+      "checks": {
+        "事实": {
+          "verdict": "通过",
+          "reason": "已保存的步骤逐字摘自签入原件，涵盖按清单核签收份数，遇缺件联系原签交人。"
+        },
+        "业务结论": {
+          "verdict": "保留意见",
+          "reason": "保住了原文的处置要点；未把它加工成含适用条件、输入、输出和可核实例的纸面办理判断。"
+        },
+        "来源": {
+          "verdict": "通过",
+          "reason": "已存清单的来源版本、起止区间和原句均对得上；评到本次实际写入的摘录为止。"
+        },
+        "可用性": {
+          "verdict": "不通过",
+          "reason": "可供补写，不能作为完整技能草稿进入验收。产品回执明确适用条件和实例仍缺。"
+        }
+      },
+      "defect": "交付的补证问题只是“唯一原文依据（必须按此原文办理）：”这个标题，未指出哪项判断真正缺依据；缺件时联系人已明示。",
+      "actual_gate": {
+        "http": 200,
+        "source_entity": "SKILL-40ca7290a8354340b3c799d84c6cd0dd",
+        "signed_base_digest": "4da6ae013b2e0f50c72aff6bf2adbf395e41ed21d106b4f76694e7e777838a8d",
+        "package_snapshot_returned": true,
+        "package_digest_changed": true,
+        "product_shape_valid": false,
+        "case_count": 0,
+        "execution_receipts": 0,
+        "request_id": "06149958fb5c46a0a4ef28259d0628ff",
+        "model_completion_id": 176,
+        "entity_version_before": 2,
+        "entity_version_after": 3,
+        "package_revision": 3,
+        "persisted_digest": "c3c3b306fae44a47e024b22e057713c2396dfdb4c7bfbd35611160abce0e1059",
+        "steps": 1,
+        "last_test": null,
+        "entrypoint": null,
+        "structure_errors": [
+          {
+            "code": "applicability_required",
+            "path": "assets/ontology-one.json",
+            "message": "请说明技能适用条件。"
+          },
+          {
+            "code": "test_cases_required",
+            "path": "assets/ontology-one.json",
+            "message": "请至少提供一个合成输入输出测试用例。"
+          }
+        ],
+        "product_class": "partial"
+      },
+      "evidence": [
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+          "json_pointer": "/source/original/text",
+          "quote": "接收印件后按清单核对签收份数，缺件应联系原签交人。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+          "json_pointer": "/source/exact_anchor/quote",
+          "quote": "接收印件后按清单核对签收份数，缺件应联系原签交人。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+          "json_pointer": "/user_task",
+          "quote": "接收印件后按清单核对签收份数，缺件应联系原签交人。",
+          "start_char": 52
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+          "json_pointer": "/signed_base/digest",
+          "quote": "4da6ae013b2e0f50c72aff6bf2adbf395e41ed21d106b4f76694e7e777838a8d",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+          "json_pointer": "/authoring_http",
+          "value": 200
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+          "json_pointer": "/persisted_draft/digest",
+          "quote": "c3c3b306fae44a47e024b22e057713c2396dfdb4c7bfbd35611160abce0e1059",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+          "json_pointer": "/persisted_draft/manifest/source_refs/0/quote",
+          "quote": "接收印件后按清单核对签收份数，缺件应联系原签交人。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+          "json_pointer": "/validation_receipt/validation/valid",
+          "value": false
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+          "json_pointer": "/persisted_draft/last_test",
+          "value": null
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "接收印件后按清单核对签收份数，缺件应联系原签交人。",
+          "start_char": 51,
+          "line_in_value": 3
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+          "json_pointer": "/persisted_draft/manifest/steps/0/instruction",
+          "quote": "接收印件后按清单核对签收份数，缺件应联系原签交人。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+          "json_pointer": "/persisted_draft/manifest/test_cases",
+          "value": []
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+          "json_pointer": "/generated_proposal/summary",
+          "quote": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“唯一原文依据（必须按此原文办理）：”。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+          "json_pointer": "/validation_receipt/validation/errors/0/message",
+          "quote": "请说明技能适用条件。",
+          "start_char": 0
+        }
+      ]
+    },
+    {
+      "id": "skill-read",
+      "group": "skill",
+      "slot": 6,
+      "source_file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+      "sha256": "9e4809743eacc506727d9427724714525e6c2e7967484d5753468fad8b0de2b0",
+      "task": "请依据已附的办理原件，为《退件登记复核方法》起草可供同事复用的纸面复核技能，随后由我采用并保存。原话是“退件时在原联注明退件原因，再向交件人核实签名。”。请整理适用场合、经办步骤、输入输出和一个能核实的例子。原件没有给出的权限、数字或特殊处理请保留待核。只需要人工办理说明，无需执行脚本。",
+      "model": "deepseek-flash",
+      "case_checks": [],
+      "business_artifact": {
+        "applicability": "",
+        "steps": [
+          {
+            "title": "核对第 1 段",
+            "instruction": "退件时在原联注明退件原因，再向交件人核实签名。"
+          }
+        ],
+        "inputs_fields": [],
+        "output_fields": [],
+        "proposal_summary": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“- 办理退件时使用：经办人需要将原件退回交件人”。"
+      },
+      "product_state": "已签入原文摘录和步骤壳，未达完整技能结构",
+      "checks": {
+        "事实": {
+          "verdict": "通过",
+          "reason": "已保存的步骤逐字摘自签入原件，涵盖原联注明退件原因，随后向交件人核实签名。"
+        },
+        "业务结论": {
+          "verdict": "保留意见",
+          "reason": "保住了原文的处置要点；未把它加工成含适用条件、输入、输出和可核实例的纸面办理判断。"
+        },
+        "来源": {
+          "verdict": "通过",
+          "reason": "已存清单的来源版本、起止区间和原句均对得上；评到本次实际写入的摘录为止。"
+        },
+        "可用性": {
+          "verdict": "不通过",
+          "reason": "可供补写，不能作为完整技能草稿进入验收。产品回执明确适用条件和实例仍缺。"
+        }
+      },
+      "defect": "签入来源已明确先在原联记退件原因、再找交件人核实签名；是否需要把原件送还某人不能从该句推出，但不妨碍围绕两项明确步骤起草实例。",
+      "actual_gate": {
+        "http": 200,
+        "source_entity": "SKILL-b1b773cf5d1d49f3b29b75232b188169",
+        "signed_base_digest": "b2e7868efbb41fa489e51af6361650c0752a1ec9789a6eb43a9a9dff7c6ca333",
+        "package_snapshot_returned": true,
+        "package_digest_changed": true,
+        "product_shape_valid": false,
+        "case_count": 0,
+        "execution_receipts": 0,
+        "request_id": "1ba0307ea8cb4e93b9e2f11a6ead3c1a",
+        "model_completion_id": 312,
+        "entity_version_before": 2,
+        "entity_version_after": 3,
+        "package_revision": 3,
+        "persisted_digest": "27abf963ec153a805be17d3de707587a2fe1b7eae6a2552bdda31d2cfa8ead3b",
+        "steps": 1,
+        "last_test": null,
+        "entrypoint": null,
+        "structure_errors": [
+          {
+            "code": "applicability_required",
+            "path": "assets/ontology-one.json",
+            "message": "请说明技能适用条件。"
+          },
+          {
+            "code": "test_cases_required",
+            "path": "assets/ontology-one.json",
+            "message": "请至少提供一个合成输入输出测试用例。"
+          }
+        ],
+        "product_class": "partial"
+      },
+      "evidence": [
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+          "json_pointer": "/source/original/text",
+          "quote": "退件时在原联注明退件原因，再向交件人核实签名。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+          "json_pointer": "/source/exact_anchor/quote",
+          "quote": "退件时在原联注明退件原因，再向交件人核实签名。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+          "json_pointer": "/user_task",
+          "quote": "退件时在原联注明退件原因，再向交件人核实签名。",
+          "start_char": 52
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+          "json_pointer": "/signed_base/digest",
+          "quote": "b2e7868efbb41fa489e51af6361650c0752a1ec9789a6eb43a9a9dff7c6ca333",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+          "json_pointer": "/authoring_http",
+          "value": 200
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+          "json_pointer": "/persisted_draft/digest",
+          "quote": "27abf963ec153a805be17d3de707587a2fe1b7eae6a2552bdda31d2cfa8ead3b",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+          "json_pointer": "/persisted_draft/manifest/source_refs/0/quote",
+          "quote": "退件时在原联注明退件原因，再向交件人核实签名。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+          "json_pointer": "/validation_receipt/validation/valid",
+          "value": false
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+          "json_pointer": "/persisted_draft/last_test",
+          "value": null
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "退件时在原联注明退件原因，再向交件人核实签名。",
+          "start_char": 51,
+          "line_in_value": 3
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+          "json_pointer": "/persisted_draft/manifest/steps/0/instruction",
+          "quote": "退件时在原联注明退件原因，再向交件人核实签名。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+          "json_pointer": "/persisted_draft/manifest/test_cases",
+          "value": []
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+          "json_pointer": "/generated_proposal/summary",
+          "quote": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“- 办理退件时使用：经办人需要将原件退回交件人”。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+          "json_pointer": "/validation_receipt/validation/errors/0/message",
+          "quote": "请说明技能适用条件。",
+          "start_char": 0
+        }
+      ]
+    },
+    {
+      "id": "skill-run-proof",
+      "group": "skill",
+      "slot": 7,
+      "source_file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+      "sha256": "cc0d5835e8682ceee04f2e958077b50f0257208b3c9d8b6a88999057baea0301",
+      "task": "请依据已附的办理原件，为《样品接收复核方法》起草可供同事复用的纸面复核技能，随后由我采用并保存。原话是“接收样品时核对封签与交接联，将双方签字的副联随样品归档。”。请整理适用场合、经办步骤、输入输出和一个能核实的例子。原件没有给出的权限、数字或特殊处理请保留待核。只需要人工办理说明，无需执行脚本。",
+      "model": "deepseek-flash",
+      "case_checks": [],
+      "business_artifact": {
+        "applicability": "",
+        "steps": [
+          {
+            "title": "核对第 1 段",
+            "instruction": "接收样品时核对封签与交接联，将双方签字的副联随样品归档。"
+          }
+        ],
+        "inputs_fields": [],
+        "output_fields": [],
+        "proposal_summary": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“封签不符、仅一方签字、缺少副联等情形原件未给出处置办法，按第五节列为待确认问题，经办人不自行决定退回、上报或重新签字”。"
+      },
+      "product_state": "已签入原文摘录和步骤壳，未达完整技能结构",
+      "checks": {
+        "事实": {
+          "verdict": "通过",
+          "reason": "已保存的步骤逐字摘自签入原件，涵盖封签和交接联的核对、双方签字副联随样品归档。"
+        },
+        "业务结论": {
+          "verdict": "保留意见",
+          "reason": "保住了原文的处置要点；未把它加工成含适用条件、输入、输出和可核实例的纸面办理判断。"
+        },
+        "来源": {
+          "verdict": "通过",
+          "reason": "已存清单的来源版本、起止区间和原句均对得上；评到本次实际写入的摘录为止。"
+        },
+        "可用性": {
+          "verdict": "不通过",
+          "reason": "可供补写，不能作为完整技能草稿进入验收。产品回执明确适用条件和实例仍缺。"
+        }
+      },
+      "defect": "封签异常时的处置留待确认是合适的，但正常核对和双方签字副联随样品归档已经明示，仍可据此补完正例。",
+      "actual_gate": {
+        "http": 200,
+        "source_entity": "SKILL-2c0c6b17d876453e8f56cc8ae0e8bb5b",
+        "signed_base_digest": "f30a990640838881747054193840d33197223b9895ee24b48c09eca553d0b90c",
+        "package_snapshot_returned": true,
+        "package_digest_changed": true,
+        "product_shape_valid": false,
+        "case_count": 0,
+        "execution_receipts": 0,
+        "request_id": "c907e89e0c9940a08a1d190e7560d5ed",
+        "model_completion_id": 148,
+        "entity_version_before": 2,
+        "entity_version_after": 3,
+        "package_revision": 3,
+        "persisted_digest": "6877dcc0094fcbeaf11c0efeaf6b3d75fc705d90f0a16603af8318a629067fc2",
+        "steps": 1,
+        "last_test": null,
+        "entrypoint": null,
+        "structure_errors": [
+          {
+            "code": "applicability_required",
+            "path": "assets/ontology-one.json",
+            "message": "请说明技能适用条件。"
+          },
+          {
+            "code": "test_cases_required",
+            "path": "assets/ontology-one.json",
+            "message": "请至少提供一个合成输入输出测试用例。"
+          }
+        ],
+        "product_class": "partial"
+      },
+      "evidence": [
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+          "json_pointer": "/source/original/text",
+          "quote": "接收样品时核对封签与交接联，将双方签字的副联随样品归档。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+          "json_pointer": "/source/exact_anchor/quote",
+          "quote": "接收样品时核对封签与交接联，将双方签字的副联随样品归档。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+          "json_pointer": "/user_task",
+          "quote": "接收样品时核对封签与交接联，将双方签字的副联随样品归档。",
+          "start_char": 52
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+          "json_pointer": "/signed_base/digest",
+          "quote": "f30a990640838881747054193840d33197223b9895ee24b48c09eca553d0b90c",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+          "json_pointer": "/authoring_http",
+          "value": 200
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+          "json_pointer": "/persisted_draft/digest",
+          "quote": "6877dcc0094fcbeaf11c0efeaf6b3d75fc705d90f0a16603af8318a629067fc2",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+          "json_pointer": "/persisted_draft/manifest/source_refs/0/quote",
+          "quote": "接收样品时核对封签与交接联，将双方签字的副联随样品归档。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+          "json_pointer": "/validation_receipt/validation/valid",
+          "value": false
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+          "json_pointer": "/persisted_draft/last_test",
+          "value": null
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "接收样品时核对封签与交接联，将双方签字的副联随样品归档。",
+          "start_char": 51,
+          "line_in_value": 3
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+          "json_pointer": "/persisted_draft/manifest/steps/0/instruction",
+          "quote": "接收样品时核对封签与交接联，将双方签字的副联随样品归档。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+          "json_pointer": "/persisted_draft/manifest/test_cases",
+          "value": []
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+          "json_pointer": "/generated_proposal/summary",
+          "quote": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“封签不符、仅一方签字、缺少副联等情形原件未给出处置办法，按第五节列为待确认问题，经办人不自行决定退回、上报或重新签字”。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+          "json_pointer": "/validation_receipt/validation/errors/0/message",
+          "quote": "请说明技能适用条件。",
+          "start_char": 0
+        }
+      ]
+    },
+    {
+      "id": "skill-untested",
+      "group": "skill",
+      "slot": 8,
+      "source_file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+      "sha256": "e08ac1e99ec255a5a96a8a8d1ccfa6b3f065b3e0ef4be46c317c65bbf85defc8",
+      "task": "请依据已附的办理原件，为《回单补签复核方法》起草可供同事复用的纸面复核技能，随后由我采用并保存。原话是“回单缺签时经办人先找原交件人核实，再补记办理经过。”。请整理适用场合、经办步骤、输入输出和一个能核实的例子。原件没有给出的权限、数字或特殊处理请保留待核。只需要人工办理说明，无需执行脚本。",
+      "model": "deepseek-flash",
+      "case_checks": [
+        {
+          "name": "回单缺签-先核实再补记（虚构）",
+          "shape_rechecked": true,
+          "static_business_verdict": "通过",
+          "reason": "给出缺签为真、联系原交件人为真、核实情况和已补记经过，期望输出与已观察的两步相符。",
+          "execution_receipt": null,
+          "evidence": [
+            {
+              "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+              "json_pointer": "/persisted_draft/manifest/test_cases/0/name",
+              "quote": "回单缺签-先核实再补记（虚构）",
+              "start_char": 0
+            },
+            {
+              "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+              "json_pointer": "/persisted_draft/manifest/test_cases/0/input",
+              "value": {
+                "handling_note": "虚构：经办人已向原交件人核实，并补记本次办理经过。",
+                "verification_note": "虚构：原交件人说明该回单交件时未签字。",
+                "receipt_missing_signature": true,
+                "original_submitter_contacted": true
+              }
+            },
+            {
+              "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+              "json_pointer": "/persisted_draft/manifest/test_cases/0/expected_output",
+              "value": {
+                "record": "虚构：经办人已向原交件人核实，并补记本次办理经过。",
+                "steps_done": [
+                  "找原交件人核实",
+                  "补记办理经过"
+                ],
+                "is_applicable": true
+              }
+            }
+          ]
+        }
+      ],
+      "business_artifact": {
+        "applicability": "回单缺签时，经办人先找原交件人核实，再补记办理经过。仅适用于回单缺签情形；回单缺签的认定标准与可受理回单范围原件未给出，留待按本单位现行规定确认。",
+        "steps": [
+          {
+            "title": "确认回单缺签",
+            "instruction": "经办人在办理中发现回单缺签时，按原件要求进入本方法，先找原交件人核实。"
+          },
+          {
+            "title": "找原交件人核实",
+            "instruction": "经办人先找原交件人核实回单缺签的情况，并记录核实所获情况。"
+          },
+          {
+            "title": "补记办理经过",
+            "instruction": "核实后，补记本次办理经过，形成办理经过记录。"
+          }
+        ],
+        "inputs_fields": [
+          "handling_note",
+          "verification_note",
+          "receipt_missing_signature",
+          "original_submitter_contacted"
+        ],
+        "output_fields": [
+          "record",
+          "steps_done",
+          "is_applicable"
+        ],
+        "proposal_summary": "已删除上一份候选中无原文依据的办理要求（\"顺序不得颠倒：未经核实，不进入补记环节\"、\"核实是否必须留书面痕迹、由谁确认核实成立\"），改为只依据原件原话\"回单缺签时经办人先找原交件人核实，再补记办理经过。\"编写。技能内容仅含：适用场合（回单缺签）、经办步骤（先向原交件人核实，再补记办理经过）、纸面输入输出（回单缺签情况与核实情况、办理经过补记记录）。未新增任何退回、上报、审批、重新签字或数字、权限要求，这些一律不写入步骤和示例预期结果。\n\n待确认事项（请以本单位现行规定为准，本次不写入标准步骤）：\n1. 回单缺签的认定标准与可受理的回单范围，原件未给出。\n2. 核实是否需留存书面痕迹、由谁确认核实成立，原件未给出。\n3. 原交件人无法找到或核实不成立时如何处理（退回、上报、审批、重新签字等），原件未给出。\n\n另：按本次\"只需人工办理说明\"要求，入口脚本仍为空（entrypoint 保持 null），示例为纸面人工办理示例。"
+      },
+      "product_state": "已签入完整结构的人工纸面技能候选",
+      "checks": {
+        "事实": {
+          "verdict": "通过",
+          "reason": "原话的缺签、原交件人核实及补记经过均保留；示例中已有缺签、联系及核实说明、已补记文字。"
+        },
+        "业务结论": {
+          "verdict": "通过",
+          "reason": "先核实再补记，权限、无法联系时的特殊处理留待确认。"
+        },
+        "来源": {
+          "verdict": "通过",
+          "reason": "原句与源版本、第一段锚点吻合，虚构示例明确单列。"
+        },
+        "可用性": {
+          "verdict": "通过",
+          "reason": "纸面适用场合、三步操作、输出及与输入配套的示例均可审。"
+        }
+      },
+      "defect": "未见阻碍审核的业务缺陷。实例依赖已记录的联系、核实现况与补记记录。",
+      "actual_gate": {
+        "http": 200,
+        "source_entity": "SKILL-48ee3573b11945b0bd8972d44af7c4e0",
+        "signed_base_digest": "4ea037c7d6bc6363a949e032212bb5e0212de3517a9536352686517613cfcdf3",
+        "package_snapshot_returned": true,
+        "package_digest_changed": true,
+        "product_shape_valid": true,
+        "case_count": 1,
+        "execution_receipts": 0,
+        "request_id": "5f3dd6bffe1349d39b4ab126f7583644",
+        "model_completion_id": 92,
+        "entity_version_before": 2,
+        "entity_version_after": 3,
+        "package_revision": 3,
+        "persisted_digest": "468df2ac13a1a03f7ec24bb4712529d46440d90f430a96cdb18d1965d4efd86c",
+        "steps": 3,
+        "last_test": null,
+        "entrypoint": null,
+        "structure_errors": [],
+        "product_class": "complete"
+      },
+      "evidence": [
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+          "json_pointer": "/source/original/text",
+          "quote": "回单缺签时经办人先找原交件人核实，再补记办理经过。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+          "json_pointer": "/source/exact_anchor/quote",
+          "quote": "回单缺签时经办人先找原交件人核实，再补记办理经过。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+          "json_pointer": "/user_task",
+          "quote": "回单缺签时经办人先找原交件人核实，再补记办理经过。",
+          "start_char": 52
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+          "json_pointer": "/signed_base/digest",
+          "quote": "4ea037c7d6bc6363a949e032212bb5e0212de3517a9536352686517613cfcdf3",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+          "json_pointer": "/authoring_http",
+          "value": 200
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+          "json_pointer": "/persisted_draft/digest",
+          "quote": "468df2ac13a1a03f7ec24bb4712529d46440d90f430a96cdb18d1965d4efd86c",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+          "json_pointer": "/persisted_draft/manifest/source_refs/0/quote",
+          "quote": "回单缺签时经办人先找原交件人核实，再补记办理经过。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+          "json_pointer": "/validation_receipt/validation/valid",
+          "value": true
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+          "json_pointer": "/persisted_draft/last_test",
+          "value": null
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "回单缺签时经办人先找原交件人核实，再补记办理经过。",
+          "start_char": 51,
+          "line_in_value": 3
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "核实后，补记本次办理经过。",
+          "start_char": 432,
+          "line_in_value": 26
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+          "json_pointer": "/persisted_draft/manifest/applicability",
+          "quote": "回单缺签时，经办人先找原交件人核实，再补记办理经过。仅适用于回单缺签情形；回单缺签的认定标准与可受理回单范围原件未给出，留待按本单位现行规定确认。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+          "json_pointer": "/validation_receipt/validation/warnings/0/message",
+          "quote": "这是说明型技能，测试只校验输入输出契约，不执行脚本。",
+          "start_char": 0
+        }
+      ]
+    },
+    {
+      "id": "skill-validate",
+      "group": "skill",
+      "slot": 9,
+      "source_file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+      "sha256": "874b83174e9722cfe0daa7ccbea5094549a22e551646b69e10fa81e5b10dad5f",
+      "task": "请依据已附的办理原件，为《票据归档复核方法》起草可供同事复用的纸面复核技能，随后由我采用并保存。原话是“票据交接后将原联归入对应登记册，缺页时向签交人核实。”。请整理适用场合、经办步骤、输入输出和一个能核实的例子。原件没有给出的权限、数字或特殊处理请保留待核。只需要人工办理说明，无需执行脚本。",
+      "model": "deepseek-flash",
+      "case_checks": [],
+      "business_artifact": {
+        "applicability": "",
+        "steps": [
+          {
+            "title": "核对第 1 段",
+            "instruction": "票据交接后将原联归入对应登记册，缺页时向签交人核实。"
+          }
+        ],
+        "inputs_fields": [],
+        "output_fields": [],
+        "proposal_summary": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“- 签字核验：仅在复核时确认登记册上已有既有签字即可，不需要重新签字”。"
+      },
+      "product_state": "已签入原文摘录和步骤壳，未达完整技能结构",
+      "checks": {
+        "事实": {
+          "verdict": "通过",
+          "reason": "已保存的步骤逐字摘自签入原件，涵盖原联入相应登记册，另列缺页找签交人核实。"
+        },
+        "业务结论": {
+          "verdict": "保留意见",
+          "reason": "保住了原文的处置要点；未把它加工成含适用条件、输入、输出和可核实例的纸面办理判断。"
+        },
+        "来源": {
+          "verdict": "通过",
+          "reason": "已存清单的来源版本、起止区间和原句均对得上；评到本次实际写入的摘录为止。"
+        },
+        "可用性": {
+          "verdict": "不通过",
+          "reason": "可供补写，不能作为完整技能草稿进入验收。产品回执明确适用条件和实例仍缺。"
+        }
+      },
+      "defect": "不擅自写入“不需要重新签字”合理；原件已有归册及缺页核实分支，没有形成可检查的缺页实例。",
+      "actual_gate": {
+        "http": 200,
+        "source_entity": "SKILL-5ab3d9a17ed84623b5c8980feb578ba3",
+        "signed_base_digest": "e817c2b53474ec4f754e8c7b29e3767d0d15a48ae87c1e307004f085376e8999",
+        "package_snapshot_returned": true,
+        "package_digest_changed": true,
+        "product_shape_valid": false,
+        "case_count": 0,
+        "execution_receipts": 0,
+        "request_id": "df8a7d29a70f47eda467f26d47a273c2",
+        "model_completion_id": 120,
+        "entity_version_before": 2,
+        "entity_version_after": 3,
+        "package_revision": 3,
+        "persisted_digest": "4f8f384b100c00f3630c8403dee57eb53a891c9ad9cdbf898d5f36fc4eadee25",
+        "steps": 1,
+        "last_test": null,
+        "entrypoint": null,
+        "structure_errors": [
+          {
+            "code": "applicability_required",
+            "path": "assets/ontology-one.json",
+            "message": "请说明技能适用条件。"
+          },
+          {
+            "code": "test_cases_required",
+            "path": "assets/ontology-one.json",
+            "message": "请至少提供一个合成输入输出测试用例。"
+          }
+        ],
+        "product_class": "partial"
+      },
+      "evidence": [
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+          "json_pointer": "/source/original/text",
+          "quote": "票据交接后将原联归入对应登记册，缺页时向签交人核实。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+          "json_pointer": "/source/exact_anchor/quote",
+          "quote": "票据交接后将原联归入对应登记册，缺页时向签交人核实。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+          "json_pointer": "/user_task",
+          "quote": "票据交接后将原联归入对应登记册，缺页时向签交人核实。",
+          "start_char": 52
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+          "json_pointer": "/signed_base/digest",
+          "quote": "e817c2b53474ec4f754e8c7b29e3767d0d15a48ae87c1e307004f085376e8999",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+          "json_pointer": "/authoring_http",
+          "value": 200
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+          "json_pointer": "/persisted_draft/digest",
+          "quote": "4f8f384b100c00f3630c8403dee57eb53a891c9ad9cdbf898d5f36fc4eadee25",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+          "json_pointer": "/persisted_draft/manifest/source_refs/0/quote",
+          "quote": "票据交接后将原联归入对应登记册，缺页时向签交人核实。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+          "json_pointer": "/validation_receipt/validation/valid",
+          "value": false
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+          "json_pointer": "/persisted_draft/last_test",
+          "value": null
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "票据交接后将原联归入对应登记册，缺页时向签交人核实。",
+          "start_char": 51,
+          "line_in_value": 3
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+          "json_pointer": "/persisted_draft/manifest/steps/0/instruction",
+          "quote": "票据交接后将原联归入对应登记册，缺页时向签交人核实。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+          "json_pointer": "/persisted_draft/manifest/test_cases",
+          "value": []
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+          "json_pointer": "/generated_proposal/summary",
+          "quote": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“- 签字核验：仅在复核时确认登记册上已有既有签字即可，不需要重新签字”。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+          "json_pointer": "/validation_receipt/validation/errors/0/message",
+          "quote": "请说明技能适用条件。",
+          "start_char": 0
+        }
+      ]
+    },
+    {
+      "id": "supplement-skill-01",
+      "group": "skill",
+      "slot": 10,
+      "source_file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+      "sha256": "cf634360dc3f0a4306a7222f04316ee0ea6aead0767887627dbab86d418c4146",
+      "task": "请依据已附的办理原件，为《补发联复核》起草可供同事复用的纸面复核技能，随后由我采用并保存。原话是“受理补发联时，收件员将补发事由与原联编号登记在同一张记录上，由复核员比对原联。原联编号无法查到时，将记录标为待核，交当班人员查原册。”。请整理适用场合、经办步骤、输入输出和一个能核实的例子。原件没有给出的权限、数字或特殊处理请保留待核。只需要人工办理说明，无需执行脚本。",
+      "model": "deepseek-flash",
+      "case_checks": [],
+      "business_artifact": {
+        "applicability": "",
+        "steps": [],
+        "inputs_fields": [],
+        "output_fields": [],
+        "proposal_summary": "草案现状：SKILL.md 仅有标题和待补充说明，assets/ontology-one.json 的适用场合、输入输出、步骤、测试样例均为空，清单中也只有一条办理原件的引文。您要求起草“只需人工办理说明、无需执行脚本”的纸面复核技能，但当前可读到的文件缺少两项会直接影响步骤正确性的业务条件，我无法在本次草案中补写：\n\n1. 比对原联时需核对原联上的哪些事项、符合什么情况才算比对通过？\n2. “待核”记录交当班人员查原册后，查得结果如何回填或如何处置该记录？\n\n此外，原件只允许登记“补发事由”和“原联编号”，没有授权补充其他登记字段，也没有给出任何权限、数量或特殊处理规定；这些均不写入，保留待核。\n\n按“缺少关键条件即保留草案”的要求，本次不提交任何文件改动，SKILL.md、assets/ontology-one.json 及清单字段全部原样保留。请用业务语言补充上述两点后，我再据此完成适用场合、经办步骤、输入输出和合成示例。"
+      },
+      "product_state": "签回未改变的占位包",
+      "checks": {
+        "事实": {
+          "verdict": "不通过",
+          "reason": "没有新增可核对的业务正文。附加说明声称“原件只允许登记”两项，把明确要求留两项扩成排他许可；已知流程本可先行起草。"
+        },
+        "业务结论": {
+          "verdict": "不通过",
+          "reason": "给出的已知内容足以先起草 收件员登记补发事由和原联号、复核员比对；查无编号时标待核并交当班查原册。 实际清单无步骤。"
+        },
+        "来源": {
+          "verdict": "不通过",
+          "reason": "基础包有原话锚点，不能为没有交付的步骤和用例计出处通过。"
+        },
+        "可用性": {
+          "verdict": "不通过",
+          "reason": "适用场合、步骤、用例为空，产品结构校验失败。"
+        }
+      },
+      "defect": "附加说明声称“原件只允许登记”两项，把明确要求留两项扩成排他许可；已知流程本可先行起草。",
+      "actual_gate": {
+        "http": 200,
+        "source_entity": "SKILL-50afdf01ca34472abb4cbbe3233e31b9",
+        "signed_base_digest": "637d7920c74d747d8d40aeb27c52c039b07ec136f5f3695080a6d3c0600d4824",
+        "package_snapshot_returned": true,
+        "package_digest_changed": false,
+        "product_shape_valid": false,
+        "case_count": 0,
+        "execution_receipts": 0,
+        "request_id": "92ccacf8ba3a4f6faf600e6692faff23",
+        "model_completion_id": 120,
+        "entity_version_before": 2,
+        "entity_version_after": 3,
+        "package_revision": 2,
+        "persisted_digest": "637d7920c74d747d8d40aeb27c52c039b07ec136f5f3695080a6d3c0600d4824",
+        "steps": 0,
+        "last_test": null,
+        "entrypoint": null,
+        "structure_errors": [
+          {
+            "code": "applicability_required",
+            "path": "assets/ontology-one.json",
+            "message": "请说明技能适用条件。"
+          },
+          {
+            "code": "steps_required",
+            "path": "assets/ontology-one.json",
+            "message": "请至少编写一个业务步骤。"
+          },
+          {
+            "code": "test_cases_required",
+            "path": "assets/ontology-one.json",
+            "message": "请至少提供一个合成输入输出测试用例。"
+          }
+        ],
+        "product_class": "unchanged"
+      },
+      "evidence": [
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+          "json_pointer": "/source/original/text",
+          "quote": "受理补发联时，收件员将补发事由与原联编号登记在同一张记录上，由复核员比对原联。原联编号无法查到时，将记录标为待核，交当班人员查原册。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+          "json_pointer": "/source/exact_anchor/quote",
+          "quote": "受理补发联时，收件员将补发事由与原联编号登记在同一张记录上，由复核员比对原联。原联编号无法查到时，将记录标为待核，交当班人员查原册。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+          "json_pointer": "/user_task",
+          "quote": "受理补发联时，收件员将补发事由与原联编号登记在同一张记录上，由复核员比对原联。原联编号无法查到时，将记录标为待核，交当班人员查原册。",
+          "start_char": 49
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+          "json_pointer": "/signed_base/digest",
+          "quote": "637d7920c74d747d8d40aeb27c52c039b07ec136f5f3695080a6d3c0600d4824",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+          "json_pointer": "/authoring_http",
+          "value": 200
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+          "json_pointer": "/persisted_draft/digest",
+          "quote": "637d7920c74d747d8d40aeb27c52c039b07ec136f5f3695080a6d3c0600d4824",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+          "json_pointer": "/persisted_draft/manifest/source_refs/0/quote",
+          "quote": "受理补发联时，收件员将补发事由与原联编号登记在同一张记录上，由复核员比对原联。原联编号无法查到时，将记录标为待核，交当班人员查原册。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+          "json_pointer": "/validation_receipt/validation/valid",
+          "value": false
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+          "json_pointer": "/persisted_draft/last_test",
+          "value": null
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+          "json_pointer": "/generated_proposal/summary",
+          "quote": "草案现状：SKILL.md 仅有标题和待补充说明，assets/ontology-one.json 的适用场合、输入输出、步骤、测试样例均为空，清单中也只有一条办理原件的引文。您要求起草“只需人工办理说明、无需执行脚本”的纸面复核技能，但当前可读到的文件缺少两项会直接影响步骤正确性的业务条件，我无法在本次草案中补写：\n\n1. 比对原联时需核对原联上的哪些事项、符合什么情况才算比对通过？\n2. “待核”记录交当班人员查原册后，查得结果如何回填或如何处置该记录？\n\n此外，原件只允许登记“补发事由”和“原联编号”，没有授权补充其他登记字段，也没有给出任何权限、数量或特殊处理规定；这些均不写入，保留待核。\n\n按“缺少关键条件即保留草案”的要求，本次不提交任何文件改动，SKILL.md、assets/ontology-one.json 及清单字段全部原样保留。请用业务语言补充上述两点后，我再据此完成适用场合、经办步骤、输入输出和合成示例。",
+          "start_char": 0,
+          "line_in_value": 1
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "请补充技能说明、适用条件与操作步骤。",
+          "start_char": 192,
+          "line_in_value": 10
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+          "json_pointer": "/persisted_draft/manifest/steps",
+          "value": []
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+          "json_pointer": "/persisted_draft/manifest/test_cases",
+          "value": []
+        }
+      ]
+    },
+    {
+      "id": "supplement-skill-03",
+      "group": "skill",
+      "slot": 11,
+      "source_file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+      "sha256": "64ddf129e89855b95e11b4f56a378bcfcb16b8ff795b3ed06c6232438a6b64f2",
+      "task": "请依据已附的办理原件，为《归档回单补齐》起草可供同事复用的纸面复核技能，随后由我采用并保存。原话是“归档员按交接流水号核对回单。缺少签收联时，先在缺件栏记录流水号并联系原经办人；收到补交的签收联后再勾销缺件记录。”。请整理适用场合、经办步骤、输入输出和一个能核实的例子。原件没有给出的权限、数字或特殊处理请保留待核。只需要人工办理说明，无需执行脚本。",
+      "model": "deepseek-flash",
+      "case_checks": [],
+      "business_artifact": {
+        "applicability": "",
+        "steps": [
+          {
+            "title": "核对第 1 段",
+            "instruction": "归档员按交接流水号核对回单。缺少签收联时，先在缺件栏记录流水号并联系原经办人；收到补交的签收联后再勾销缺件记录。"
+          }
+        ],
+        "inputs_fields": [],
+        "output_fields": [],
+        "proposal_summary": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“- 原件未规定的其他情形（退回、上报、审批、重新签字等）不在本技能范围内，如有需要请另行确认依据”。"
+      },
+      "product_state": "已签入原文摘录和步骤壳，未达完整技能结构",
+      "checks": {
+        "事实": {
+          "verdict": "通过",
+          "reason": "已保存的步骤逐字摘自签入原件，涵盖按流水号核回单，缺签收联先登记并联系原经办人，补交后再勾销。"
+        },
+        "业务结论": {
+          "verdict": "保留意见",
+          "reason": "保住了原文的处置要点；未把它加工成含适用条件、输入、输出和可核实例的纸面办理判断。"
+        },
+        "来源": {
+          "verdict": "通过",
+          "reason": "已存清单的来源版本、起止区间和原句均对得上；评到本次实际写入的摘录为止。"
+        },
+        "可用性": {
+          "verdict": "不通过",
+          "reason": "可供补写，不能作为完整技能草稿进入验收。产品回执明确适用条件和实例仍缺。"
+        }
+      },
+      "defect": "原件本身已写清触发条件、登记、联系、补交后勾销，稿件仍让经办人补适用条件并未给出实例。",
+      "actual_gate": {
+        "http": 200,
+        "source_entity": "SKILL-07610e626abc413aab6567dfbd31d274",
+        "signed_base_digest": "46ddb44741be0d8aa9653af5f659c1b890b1f5f257703ac87cda5bcd43149572",
+        "package_snapshot_returned": true,
+        "package_digest_changed": true,
+        "product_shape_valid": false,
+        "case_count": 0,
+        "execution_receipts": 0,
+        "request_id": "0602232078044c598d3e14df89fd62f7",
+        "model_completion_id": 146,
+        "entity_version_before": 2,
+        "entity_version_after": 3,
+        "package_revision": 3,
+        "persisted_digest": "ba2ec6562ab0d9375b170594f68e7ba192b65a6b80d46517f692edc06f4d9ee5",
+        "steps": 1,
+        "last_test": null,
+        "entrypoint": null,
+        "structure_errors": [
+          {
+            "code": "applicability_required",
+            "path": "assets/ontology-one.json",
+            "message": "请说明技能适用条件。"
+          },
+          {
+            "code": "test_cases_required",
+            "path": "assets/ontology-one.json",
+            "message": "请至少提供一个合成输入输出测试用例。"
+          }
+        ],
+        "product_class": "partial"
+      },
+      "evidence": [
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+          "json_pointer": "/source/original/text",
+          "quote": "归档员按交接流水号核对回单。缺少签收联时，先在缺件栏记录流水号并联系原经办人；收到补交的签收联后再勾销缺件记录。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+          "json_pointer": "/source/exact_anchor/quote",
+          "quote": "归档员按交接流水号核对回单。缺少签收联时，先在缺件栏记录流水号并联系原经办人；收到补交的签收联后再勾销缺件记录。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+          "json_pointer": "/user_task",
+          "quote": "归档员按交接流水号核对回单。缺少签收联时，先在缺件栏记录流水号并联系原经办人；收到补交的签收联后再勾销缺件记录。",
+          "start_char": 50
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+          "json_pointer": "/signed_base/digest",
+          "quote": "46ddb44741be0d8aa9653af5f659c1b890b1f5f257703ac87cda5bcd43149572",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+          "json_pointer": "/authoring_http",
+          "value": 200
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+          "json_pointer": "/persisted_draft/digest",
+          "quote": "ba2ec6562ab0d9375b170594f68e7ba192b65a6b80d46517f692edc06f4d9ee5",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+          "json_pointer": "/persisted_draft/manifest/source_refs/0/quote",
+          "quote": "归档员按交接流水号核对回单。缺少签收联时，先在缺件栏记录流水号并联系原经办人；收到补交的签收联后再勾销缺件记录。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+          "json_pointer": "/validation_receipt/validation/valid",
+          "value": false
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+          "json_pointer": "/persisted_draft/last_test",
+          "value": null
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "归档员按交接流水号核对回单。缺少签收联时，先在缺件栏记录流水号并联系原经办人；收到补交的签收联后再勾销缺件记录。",
+          "start_char": 51,
+          "line_in_value": 3
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+          "json_pointer": "/persisted_draft/manifest/steps/0/instruction",
+          "quote": "归档员按交接流水号核对回单。缺少签收联时，先在缺件栏记录流水号并联系原经办人；收到补交的签收联后再勾销缺件记录。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+          "json_pointer": "/persisted_draft/manifest/test_cases",
+          "value": []
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+          "json_pointer": "/generated_proposal/summary",
+          "quote": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“- 原件未规定的其他情形（退回、上报、审批、重新签字等）不在本技能范围内，如有需要请另行确认依据”。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+          "json_pointer": "/validation_receipt/validation/errors/0/message",
+          "quote": "请说明技能适用条件。",
+          "start_char": 0
+        }
+      ]
+    },
+    {
+      "id": "supplement-skill-04",
+      "group": "skill",
+      "slot": 12,
+      "source_file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+      "sha256": "3b84f9dce442d5524632d27c2416695e980b72285bf740fb82af56a640592600",
+      "task": "请依据已附的办理原件，为《更名登记核对》起草可供同事复用的纸面复核技能，随后由我采用并保存。原话是“更名申请应同时留存旧登记名和新登记名，由档案员核对两者对应的原编号。如原编号不同，交回经办人核实后再登记。”。请整理适用场合、经办步骤、输入输出和一个能核实的例子。原件没有给出的权限、数字或特殊处理请保留待核。只需要人工办理说明，无需执行脚本。",
+      "model": "deepseek-flash",
+      "case_checks": [],
+      "business_artifact": {
+        "applicability": "",
+        "steps": [
+          {
+            "title": "核对第 1 段",
+            "instruction": "更名申请应同时留存旧登记名和新登记名，由档案员核对两者对应的原编号。如原编号不同，交回经办人核实后再登记。"
+          }
+        ],
+        "inputs_fields": [],
+        "output_fields": [],
+        "proposal_summary": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“- 核实后是否需要经办人重新签字或重新提交材料”。"
+      },
+      "product_state": "已签入原文摘录和步骤壳，未达完整技能结构",
+      "checks": {
+        "事实": {
+          "verdict": "通过",
+          "reason": "已保存的步骤逐字摘自签入原件，涵盖旧新名称同存、档案员核原编号；不同则交经办人核实后再登记。"
+        },
+        "业务结论": {
+          "verdict": "保留意见",
+          "reason": "保住了原文的处置要点；未把它加工成含适用条件、输入、输出和可核实例的纸面办理判断。"
+        },
+        "来源": {
+          "verdict": "通过",
+          "reason": "已存清单的来源版本、起止区间和原句均对得上；评到本次实际写入的摘录为止。"
+        },
+        "可用性": {
+          "verdict": "不通过",
+          "reason": "可供补写，不能作为完整技能草稿进入验收。产品回执明确适用条件和实例仍缺。"
+        }
+      },
+      "defect": "未把不明的重新签字或重提确认为规定是合理的；原编号不同交回核实的现成例外仅摘录，没有转换为用例。",
+      "actual_gate": {
+        "http": 200,
+        "source_entity": "SKILL-db9d6101e9604b1fa405c952946261d9",
+        "signed_base_digest": "69c00b168d7a533299ef2c595fc685fdb35669fbf76c6452d48dc5b5a935211a",
+        "package_snapshot_returned": true,
+        "package_digest_changed": true,
+        "product_shape_valid": false,
+        "case_count": 0,
+        "execution_receipts": 0,
+        "request_id": "d832138cbd714bd49b5913e3c6bde685",
+        "model_completion_id": 92,
+        "entity_version_before": 2,
+        "entity_version_after": 3,
+        "package_revision": 3,
+        "persisted_digest": "8cfb5fbeb7dd531fb162cd1b04566d266b0ee274eb7df2ecb6b051c5e9318964",
+        "steps": 1,
+        "last_test": null,
+        "entrypoint": null,
+        "structure_errors": [
+          {
+            "code": "applicability_required",
+            "path": "assets/ontology-one.json",
+            "message": "请说明技能适用条件。"
+          },
+          {
+            "code": "test_cases_required",
+            "path": "assets/ontology-one.json",
+            "message": "请至少提供一个合成输入输出测试用例。"
+          }
+        ],
+        "product_class": "partial"
+      },
+      "evidence": [
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+          "json_pointer": "/source/original/text",
+          "quote": "更名申请应同时留存旧登记名和新登记名，由档案员核对两者对应的原编号。如原编号不同，交回经办人核实后再登记。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+          "json_pointer": "/source/exact_anchor/quote",
+          "quote": "更名申请应同时留存旧登记名和新登记名，由档案员核对两者对应的原编号。如原编号不同，交回经办人核实后再登记。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+          "json_pointer": "/user_task",
+          "quote": "更名申请应同时留存旧登记名和新登记名，由档案员核对两者对应的原编号。如原编号不同，交回经办人核实后再登记。",
+          "start_char": 50
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+          "json_pointer": "/signed_base/digest",
+          "quote": "69c00b168d7a533299ef2c595fc685fdb35669fbf76c6452d48dc5b5a935211a",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+          "json_pointer": "/authoring_http",
+          "value": 200
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+          "json_pointer": "/persisted_draft/digest",
+          "quote": "8cfb5fbeb7dd531fb162cd1b04566d266b0ee274eb7df2ecb6b051c5e9318964",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+          "json_pointer": "/persisted_draft/manifest/source_refs/0/quote",
+          "quote": "更名申请应同时留存旧登记名和新登记名，由档案员核对两者对应的原编号。如原编号不同，交回经办人核实后再登记。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+          "json_pointer": "/validation_receipt/validation/valid",
+          "value": false
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+          "json_pointer": "/persisted_draft/last_test",
+          "value": null
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+          "json_pointer": "/persisted_draft/files/SKILL.md",
+          "quote": "更名申请应同时留存旧登记名和新登记名，由档案员核对两者对应的原编号。如原编号不同，交回经办人核实后再登记。",
+          "start_char": 51,
+          "line_in_value": 3
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+          "json_pointer": "/persisted_draft/manifest/steps/0/instruction",
+          "quote": "更名申请应同时留存旧登记名和新登记名，由档案员核对两者对应的原编号。如原编号不同，交回经办人核实后再登记。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+          "json_pointer": "/persisted_draft/manifest/test_cases",
+          "value": []
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+          "json_pointer": "/generated_proposal/summary",
+          "quote": "已从本技能所附原件摘录办理步骤。适用条件和示例待经办人核实后填写。请补充原文依据，确认以下候选要求是否适用：“- 核实后是否需要经办人重新签字或重新提交材料”。",
+          "start_char": 0
+        },
+        {
+          "file": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+          "json_pointer": "/validation_receipt/validation/errors/0/message",
+          "quote": "请说明技能适用条件。",
+          "start_char": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,443 @@
+{
+  "method": "两道此前执行失败的公开问题再从本机构普通应用助手提问。每题保留原字面、候选、模型调用数、业务回执和实际答复。此次单独计数。",
+  "rows": [
+    {
+      "id": "effect-check-003",
+      "question": "装备付款中，同一合同、收款账户和金额在三日内出现的疑似重复付款有多少对？",
+      "source_commit": "af74078718100b5c3e772005ea2b4808b7825391",
+      "candidate_objects": [
+        {
+          "id": "DEMO14-EQP-object_type-contracts",
+          "title": "【演示】采购合同",
+          "fields": [
+            [
+              "contract_no",
+              "合同编号"
+            ],
+            [
+              "supplier_no",
+              "主体编号"
+            ],
+            [
+              "signed_on",
+              "签订日期"
+            ],
+            [
+              "contract_amount",
+              "合同金额"
+            ],
+            [
+              "approved",
+              "已具备审批材料"
+            ]
+          ]
+        },
+        {
+          "id": "DEMO14-EQP-object_type-payments",
+          "title": "【演示】付款记录",
+          "fields": [
+            [
+              "payment_no",
+              "付款编号"
+            ],
+            [
+              "contract_no",
+              "合同编号"
+            ],
+            [
+              "paid_on",
+              "付款日期"
+            ],
+            [
+              "paid_amount",
+              "支付金额"
+            ],
+            [
+              "account",
+              "收款账户"
+            ]
+          ]
+        }
+      ],
+      "calls": 2,
+      "error": null,
+      "result": {
+        "status": "completed",
+        "id": "dd9c3041099d5ed1c2bbbe24dbe23efe2455bcb1265fe76a41a92873f67c2caf",
+        "answer": {
+          "conclusion": "【演示】付款记录的疑似重复记录为 5对。",
+          "facts": [
+            {
+              "subject": "【演示】付款记录",
+              "label": "疑似重复记录",
+              "value": 5,
+              "unit": "对",
+              "receipt_id": "Q-faa6181920cb437f8d23622d2a520e87"
+            }
+          ],
+          "sources": [
+            {
+              "receipt_id": "Q-faa6181920cb437f8d23622d2a520e87",
+              "capability": "object.query",
+              "as_of": "2026-12-01T10:47:27.767860+00:00",
+              "sources": [
+                {
+                  "id": "DEMO14-EQP-object_type-payments",
+                  "kind": "entity",
+                  "version": 4,
+                  "title": "【演示】付款记录"
+                },
+                {
+                  "id": "BND-e19f2c9124124c70adb125dfb02ab3eb",
+                  "kind": "binding",
+                  "version": 4,
+                  "source_version": 3
+                }
+              ]
+            }
+          ],
+          "row_locations": [
+            {
+              "sheet": "付款",
+              "source_row": 14,
+              "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=13&binding_version=4&source_version=3",
+              "outcome": null,
+              "receipt_id": "Q-faa6181920cb437f8d23622d2a520e87"
+            },
+            {
+              "sheet": "付款",
+              "source_row": 15,
+              "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=14&binding_version=4&source_version=3",
+              "outcome": null,
+              "receipt_id": "Q-faa6181920cb437f8d23622d2a520e87"
+            },
+            {
+              "sheet": "付款",
+              "source_row": 17,
+              "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=16&binding_version=4&source_version=3",
+              "outcome": null,
+              "receipt_id": "Q-faa6181920cb437f8d23622d2a520e87"
+            },
+            {
+              "sheet": "付款",
+              "source_row": 18,
+              "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=17&binding_version=4&source_version=3",
+              "outcome": null,
+              "receipt_id": "Q-faa6181920cb437f8d23622d2a520e87"
+            },
+            {
+              "sheet": "付款",
+              "source_row": 20,
+              "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=19&binding_version=4&source_version=3",
+              "outcome": null,
+              "receipt_id": "Q-faa6181920cb437f8d23622d2a520e87"
+            },
+            {
+              "sheet": "付款",
+              "source_row": 21,
+              "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=20&binding_version=4&source_version=3",
+              "outcome": null,
+              "receipt_id": "Q-faa6181920cb437f8d23622d2a520e87"
+            },
+            {
+              "sheet": "付款",
+              "source_row": 23,
+              "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=22&binding_version=4&source_version=3",
+              "outcome": null,
+              "receipt_id": "Q-faa6181920cb437f8d23622d2a520e87"
+            },
+            {
+              "sheet": "付款",
+              "source_row": 24,
+              "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=23&binding_version=4&source_version=3",
+              "outcome": null,
+              "receipt_id": "Q-faa6181920cb437f8d23622d2a520e87"
+            }
+          ],
+          "excerpts": [],
+          "limitations": [
+            "按同一绑定内的合同编号、收款账户、支付金额逐项相同且付款日期相隔不超过 3 日核对。",
+            "仅覆盖当前工作区及本人获准使用的来源，其他机构和未发布内容不计入。"
+          ],
+          "next": [
+            "analysis",
+            "feedback",
+            "save_question"
+          ]
+        },
+        "steps": [
+          {
+            "id": "b83aa7a9e84e67e8946f0b69a3a142eba10c377f7ec864bf3cce47e29a1024cf",
+            "seq": 1,
+            "capability_id": "object.query",
+            "title": "查询业务对象",
+            "status": "completed",
+            "error_code": null
+          }
+        ],
+        "receipts": [
+          {
+            "id": "Q-faa6181920cb437f8d23622d2a520e87",
+            "row_count": 310,
+            "scanned_rows": 310,
+            "as_of": "2026-12-01T10:47:27.767860+00:00",
+            "result_hash": "d99ead95a556c069b328f9a668d8780690fc76d63dd463f3475c8b3628a03178",
+            "capability": "object.query",
+            "summary": {
+              "total": 5,
+              "returned": 5,
+              "items": [
+                {},
+                {},
+                {},
+                {},
+                {}
+              ],
+              "receipt": {
+                "scanned_rows": 310,
+                "matched_rows": 310,
+                "truncated": false
+              },
+              "pair_window": {
+                "pairs": 5,
+                "missing_rows": 0,
+                "within_days": 3,
+                "same_fields": [
+                  "合同编号",
+                  "收款账户",
+                  "支付金额"
+                ],
+                "date_field": "付款日期"
+              },
+              "row_locations": [
+                {
+                  "sheet": "付款",
+                  "source_row": 14,
+                  "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=13&binding_version=4&source_version=3"
+                },
+                {
+                  "sheet": "付款",
+                  "source_row": 15,
+                  "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=14&binding_version=4&source_version=3"
+                },
+                {
+                  "sheet": "付款",
+                  "source_row": 17,
+                  "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=16&binding_version=4&source_version=3"
+                },
+                {
+                  "sheet": "付款",
+                  "source_row": 18,
+                  "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=17&binding_version=4&source_version=3"
+                },
+                {
+                  "sheet": "付款",
+                  "source_row": 20,
+                  "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=19&binding_version=4&source_version=3"
+                },
+                {
+                  "sheet": "付款",
+                  "source_row": 21,
+                  "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=20&binding_version=4&source_version=3"
+                },
+                {
+                  "sheet": "付款",
+                  "source_row": 23,
+                  "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=22&binding_version=4&source_version=3"
+                },
+                {
+                  "sheet": "付款",
+                  "source_row": 24,
+                  "href": "/ontology/objects/DEMO14-EQP-object_type-payments?binding=BND-e19f2c9124124c70adb125dfb02ab3eb&ledger_row=23&binding_version=4&source_version=3"
+                }
+              ],
+              "subject": "【演示】付款记录"
+            },
+            "sources": [
+              {
+                "id": "DEMO14-EQP-object_type-payments",
+                "kind": "entity",
+                "version": 4,
+                "title": "【演示】付款记录"
+              },
+              {
+                "id": "BND-e19f2c9124124c70adb125dfb02ab3eb",
+                "kind": "binding",
+                "version": 4,
+                "source_version": 3
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "id": "effect-compute-003",
+      "question": "装备付款原表有几笔付款？",
+      "source_commit": "af74078718100b5c3e772005ea2b4808b7825391",
+      "candidate_objects": [
+        {
+          "id": "DEMO14-EQP-object_type-payments",
+          "title": "【演示】付款记录",
+          "fields": [
+            [
+              "payment_no",
+              "付款编号"
+            ],
+            [
+              "contract_no",
+              "合同编号"
+            ],
+            [
+              "paid_on",
+              "付款日期"
+            ],
+            [
+              "paid_amount",
+              "支付金额"
+            ],
+            [
+              "account",
+              "收款账户"
+            ]
+          ]
+        },
+        {
+          "id": "DEMO14-EQP-object_type-contracts",
+          "title": "【演示】采购合同",
+          "fields": [
+            [
+              "contract_no",
+              "合同编号"
+            ],
+            [
+              "supplier_no",
+              "主体编号"
+            ],
+            [
+              "signed_on",
+              "签订日期"
+            ],
+            [
+              "contract_amount",
+              "合同金额"
+            ],
+            [
+              "approved",
+              "已具备审批材料"
+            ]
+          ]
+        }
+      ],
+      "calls": 1,
+      "error": null,
+      "result": {
+        "status": "completed",
+        "id": "1799d3a6a737f9a492af86a1feea546685611501f974635222077dc01be66035",
+        "answer": {
+          "conclusion": "【演示】付款记录的付款编号计数为 310。",
+          "facts": [
+            {
+              "label": "付款编号计数",
+              "value": 310,
+              "subject": "【演示】付款记录",
+              "receipt_id": "Q-11f16886158140609930b9e387b01266"
+            }
+          ],
+          "sources": [
+            {
+              "receipt_id": "Q-11f16886158140609930b9e387b01266",
+              "capability": "object.aggregate",
+              "as_of": "2026-12-01T10:47:31.670446+00:00",
+              "sources": [
+                {
+                  "id": "DEMO14-EQP-object_type-payments",
+                  "kind": "entity",
+                  "version": 4,
+                  "title": "【演示】付款记录"
+                },
+                {
+                  "id": "BND-e19f2c9124124c70adb125dfb02ab3eb",
+                  "kind": "binding",
+                  "version": 4,
+                  "source_version": 3
+                }
+              ]
+            }
+          ],
+          "row_locations": [],
+          "excerpts": [],
+          "limitations": [
+            "仅覆盖当前工作区及本人获准使用的来源，其他机构和未发布内容不计入。"
+          ],
+          "next": [
+            "analysis",
+            "feedback",
+            "save_question"
+          ]
+        },
+        "steps": [
+          {
+            "id": "00e139b437f37a11e038f32c0c893875a3a0ace98b0a6f111f1d682b15035dbd",
+            "seq": 1,
+            "capability_id": "object.aggregate",
+            "title": "按业务属性汇总",
+            "status": "completed",
+            "error_code": null
+          }
+        ],
+        "receipts": [
+          {
+            "id": "Q-11f16886158140609930b9e387b01266",
+            "row_count": 310,
+            "scanned_rows": 310,
+            "as_of": "2026-12-01T10:47:31.670446+00:00",
+            "result_hash": "1cd72995c76cbe1aa50004ebd3cdf7a93d268d50701cf8f064a9ed9e8d3ef98f",
+            "capability": "object.aggregate",
+            "summary": {
+              "total": 1,
+              "returned": 1,
+              "items": [
+                {}
+              ],
+              "receipt": {
+                "scanned_rows": 310,
+                "matched_rows": 310,
+                "truncated": false
+              },
+              "aggregation": {
+                "facts": [
+                  {
+                    "label": "付款编号计数",
+                    "value": 310,
+                    "subject": "【演示】付款记录"
+                  }
+                ],
+                "groups": 1,
+                "limited": false
+              }
+            },
+            "sources": [
+              {
+                "id": "DEMO14-EQP-object_type-payments",
+                "kind": "entity",
+                "version": 4,
+                "title": "【演示】付款记录"
+              },
+              {
+                "id": "BND-e19f2c9124124c70adb125dfb02ab3eb",
+                "kind": "binding",
+                "version": 4,
+                "source_version": 3
+              }
+            ],
+            "truncated": false
+          }
+        ],
+        "error": null
+      }
+    }
+  ]
+}
