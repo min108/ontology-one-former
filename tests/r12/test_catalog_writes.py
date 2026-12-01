@@ -3,6 +3,7 @@ import unittest
 from contextlib import closing
 from unittest.mock import patch
 
+import pymysql
 from fastapi.testclient import TestClient
 
 from backend import db
@@ -25,6 +26,38 @@ class CatalogWrites(unittest.TestCase):
 
     def principal(self, client: TestClient) -> Principal:
         return store.authenticate_session(client.cookies.get("ontology_session"), "catalog-write-test")[0]
+
+    def test_reused_physical_connection_enforces_each_read_scope_and_rolls_back_dirty_work(self) -> None:
+        actor = self.login("fixture.admin")
+        item = self.create(actor, "跨次读取同一原表")
+        person = self.principal(actor)
+        with use_context(person):
+            with closing(db.connect()) as writer, writer.raw.cursor() as cursor:
+                connection_id = writer.raw.thread_id()
+                cursor.execute("UPDATE entities SET summary=%s WHERE id=%s", ("未确认内容", item["id"]))
+            # Closing that lease rolls back the unfinished change. Exercise the server mode
+            # directly so a Python write guard cannot conceal a wrongly configured socket.
+            with db.business_readonly(), closing(db.connect()) as local:
+                self.assert_server_readonly(local, connection_id, item)
+            with db.tenant_connection(person.tenant_id) as federated:
+                self.assert_server_readonly(federated, connection_id, item)
+            with closing(db.connect()) as writer, writer.raw.cursor() as cursor:
+                self.assertEqual(writer.raw.thread_id(), connection_id)
+                cursor.execute("SELECT @@SESSION.transaction_read_only AS mode")
+                self.assertEqual(cursor.fetchone()["mode"], 0)
+                cursor.execute("UPDATE entities SET summary=%s WHERE id=%s", ("经办草稿", item["id"]))
+                self.assertEqual(cursor.rowcount, 1)
+
+    def assert_server_readonly(self, connection: db.Connection, connection_id: int, item: dict) -> None:
+        self.assertEqual(connection.raw.thread_id(), connection_id)
+        with connection.raw.cursor() as cursor:
+            cursor.execute(
+                "SELECT summary,@@SESSION.transaction_read_only AS mode FROM entities WHERE id=%s", (item["id"],)
+            )
+            self.assertEqual(cursor.fetchone(), {"summary": item["summary"], "mode": 1})
+            with self.assertRaises(pymysql.OperationalError) as denied:
+                cursor.execute("UPDATE entities SET summary=%s WHERE id=%s", ("不允许", item["id"]))
+            self.assertEqual(denied.exception.args[0], 1792)
 
     def test_committed_projection_contains_eligible_parent_and_version(self) -> None:
         admin = self.login("fixture.admin")

@@ -58,7 +58,11 @@ def _pool(config):
         token_hash(config.get("password", "")),
     )
     with _POOL_LOCK:
-        return _POOLS.setdefault(key, (queue.LifoQueue(maxsize=16), threading.BoundedSemaphore(16)))
+        pool = _POOLS.get(key)
+        if pool is None:
+            pool = (queue.LifoQueue(maxsize=16), threading.BoundedSemaphore(16))
+            _POOLS[key] = pool
+        return pool
 
 
 @contextmanager

@@ -134,7 +134,9 @@ for (const role of roles) {
         });
         await page.goto("/materials");
         await expect(primary(page)).toBeVisible();
-        await expect(page.locator("[data-legacy-page]")).toBeVisible();
+        const materials = page.locator('[data-page-template="list"]');
+        await expect(materials.locator("[data-page-title]")).toHaveText("素材整理");
+        await expect(materials.getByRole("searchbox", { name: "搜索材料名称或摘要" })).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
         expect(
           await page.evaluate(

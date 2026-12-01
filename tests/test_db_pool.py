@@ -25,17 +25,17 @@ class FakeConnection:
         pass
 
     def execute(self, sql):
-        self.readonly = False
+        if self.closed:
+            raise db.pymysql.OperationalError("closed")
+        if sql not in ("SET SESSION TRANSACTION READ ONLY", "SET SESSION TRANSACTION READ WRITE"):
+            raise AssertionError(sql)
+        self.readonly = sql.endswith("READ ONLY")
 
     def rollback(self):
         pass
 
     def close(self):
         self.closed = True
-
-    def ping(self, **kwargs):
-        if self.closed:
-            raise db.pymysql.OperationalError("closed")
 
 
 class BusinessPoolBudget(unittest.TestCase):
@@ -71,6 +71,25 @@ class BusinessPoolBudget(unittest.TestCase):
         self.assertLessEqual(peak, 4)
         self.assertEqual(db._POOL_TOTAL, len(db._POOL_IDLE))
         self.assertEqual(db._POOL_TOTAL, 4)
+
+    def test_each_borrow_sets_its_mode_before_returning_and_replaces_a_dead_socket(self):
+        with (
+            patch.dict(os.environ, {"ONTOLOGY_DB_POOL_SIZE": "1"}),
+            patch.object(db, "_raw_connection", side_effect=FakeConnection),
+        ):
+            first, release = db._borrow("tenant_a", readonly=True)
+            self.assertTrue(first.readonly)
+            release(first)
+            second, release = db._borrow("tenant_a")
+            self.assertIs(first, second)
+            self.assertFalse(second.readonly)
+            release(second)
+            second.close()
+            fresh, release = db._borrow("tenant_a", readonly=True)
+            self.assertIsNot(second, fresh)
+            self.assertTrue(fresh.readonly)
+            release(fresh)
+            self.assertEqual(db._POOL_TOTAL, 1)
 
     def test_connection_failure_returns_budget_and_reuse_keeps_database(self):
         with patch.dict(os.environ, {"ONTOLOGY_DB_POOL_SIZE": "1"}):

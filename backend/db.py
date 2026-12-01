@@ -13,7 +13,7 @@ import time
 import hashlib
 from collections import OrderedDict
 import threading
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, suppress
 from contextvars import ContextVar
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -283,7 +283,7 @@ class Connection:
             return
         self._closed = True
         if self._release:
-            # The pool atomically rolls back and resets read-only mode before reuse.
+            # Release finishes the transaction. Each borrower sets its own server-enforced mode.
             self._release(self.raw)
         else:
             try:
@@ -467,7 +467,14 @@ def _raw_connection(database, *, create=False, timeout=15):
     return raw
 
 
-def _borrow(database):
+def _set_transaction_mode(connection, readonly):
+    # This server round trip both validates the socket and establishes the next
+    # session default before any caller can start a transaction, even on reuse.
+    with connection.cursor() as cursor:
+        cursor.execute("SET SESSION TRANSACTION READ ONLY" if readonly else "SET SESSION TRANSACTION READ WRITE")
+
+
+def _borrow(database, *, readonly=False):
     global _POOL_TOTAL
     from fastapi import HTTPException
 
@@ -506,13 +513,18 @@ def _borrow(database):
                 pass  # The server may already have disconnected an idle socket.
         if raw is not None:
             try:
-                raw.ping(reconnect=False)
+                _set_transaction_mode(raw, readonly)
             except pymysql.MySQLError:
-                raw.close()
+                with suppress(pymysql.MySQLError):
+                    raw.close()
                 raw = None
         if raw is None:
             raw = _raw_connection(database)
-    except Exception:
+            _set_transaction_mode(raw, readonly)
+    except BaseException:
+        if raw is not None:
+            with suppress(pymysql.MySQLError):
+                raw.close()
         with _POOL_CONDITION:
             _POOL_TOTAL -= 1
             _POOL_CONDITION.notify()
@@ -523,11 +535,10 @@ def _borrow(database):
         healthy = False
         try:
             connection.rollback()
-            with connection.cursor() as cursor:
-                cursor.execute("SET SESSION TRANSACTION READ WRITE")
             healthy = True
         except Exception:
-            connection.close()
+            with suppress(pymysql.MySQLError):
+                connection.close()
         with _POOL_CONDITION:
             if healthy:
                 _POOL_IDLE[id(connection)] = (key, connection)
@@ -544,16 +555,9 @@ def connect():
 
     principal = require_context()
     assert_execution_principal_current(principal)
-    raw, release = _borrow(principal.database_name)
     readonly = principal.readonly or _REQUEST_READONLY.get()
-    try:
-        if readonly:
-            with raw.cursor() as cursor:
-                cursor.execute("SET SESSION TRANSACTION READ ONLY")
-        return Connection(raw, principal, readonly, release, project_search=True)
-    except Exception:
-        release(raw)
-        raise
+    raw, release = _borrow(principal.database_name, readonly=readonly)
+    return Connection(raw, principal, readonly, release, project_search=True)
 
 
 @contextmanager
@@ -575,18 +579,9 @@ def tenant_connection(tenant_id, readonly=True):
     if not database:
         tenant = access.get("tenant") or {}
         database = tenant.get("db_name") or tenant.get("database_name")
-    raw, release = _borrow(database)
-    connection = None
-    try:
-        with raw.cursor() as cursor:
-            cursor.execute("SET SESSION TRANSACTION READ ONLY")
-        connection = Connection(raw, principal, True, release)
+    raw, release = _borrow(database, readonly=True)
+    with closing(Connection(raw, principal, True, release)) as connection:
         yield connection
-    finally:
-        if connection is not None:
-            connection.close()
-        else:
-            release(raw)
 
 
 def current_org_id():

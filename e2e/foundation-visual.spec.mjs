@@ -251,8 +251,6 @@ for (const layout of visualLayouts) {
             await expect(
               page.getByRole("button", { name: item.readyButton, exact: true }),
             ).toBeEnabled();
-          if (item.legacy)
-            await expect(page.locator("[data-legacy-page]")).toBeVisible();
           if (item.name === "audit") await selectHistoricalAudit(page, mode);
           await recordPage(
             page,

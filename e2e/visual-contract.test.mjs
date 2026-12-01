@@ -49,7 +49,7 @@ test("visual matrix covers all replacement areas, both views, and actual native 
   assert.equal(visualLayouts[2].width, 1366); // Browser window, not a simulated 1093 CSS viewport.
   assert.equal(
     visualPages.filter((page) => page.ready || page.readyButton).length,
-    9,
+    10,
   );
 });
 test("axe serious and critical findings always fail; lower findings remain in the report", () => {

@@ -22,7 +22,13 @@ export const visualPages = [
     heading: "工作台",
     ready: '[data-home-workbench][aria-busy="false"]',
   },
-  { name: "shell-legacy", path: "/materials", legacy: true },
+  // Keep the original route and screenshot identity across the directory replacement.
+  {
+    name: "shell-legacy",
+    path: "/materials",
+    heading: "素材整理",
+    ready: '[data-page-template="list"] input[aria-label="搜索材料名称或摘要"]',
+  },
   {
     name: "security",
     path: "/account/security",
