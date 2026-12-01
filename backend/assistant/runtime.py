@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from backend import agent_tasks, db, skill_harness
 from backend.agent.catalog import planning_catalog
-from backend.assistant import discovery, planning, retrieval
+from backend.assistant import build_summaries, discovery, planning, retrieval
 from backend.assistant.models import Plan, ToolRequest
 from backend.assistant.store import dump
 from backend.capabilities.registry import Capability
@@ -131,6 +131,18 @@ class HarnessRuntime:
                 "此时直接给出入口和下一步，steps 留空，避免把当前场景的情况当作另一场景的资料。"
             )
         context = {"recent_turns": history, "context_ids": capsule, "question": content["text"]}
+        summary_words = None
+        if assistant == "builder" and not capsule.get("scenario_id"):
+            summary_words = await asyncio.to_thread(
+                build_summaries.sources, content["text"], capsule.get("entity_id"), history
+            )
+        if summary_words is not None:
+            context["object_summary_sources"] = summary_words
+            system += (
+                "对象摘要只根据 object_summary_sources 中经办人提供或已核对的原句起草，保留条件与例外。"
+                "用简明业务语言归纳，不把核对动作升格为必须、不得、方可、退回或上报等新规定。"
+                "不要增加原话没有的事实。只需正文时 reply 提供拟用正文，无需额外办理。"
+            )
         if assistant == "builder" and not capsule.get("scenario_id"):
             context["available_operations"] = {row["name"]: row["title"] for row in directory}
         scene = None
@@ -189,6 +201,13 @@ class HarnessRuntime:
                 )
                 attempts.append(response["usage"])
                 plan = Plan.model_validate_json(response["text"])
+                if summary_words is not None:
+                    evidence_id = capsule.get("entity_id") if any(t.id == "evidence.trace" for t in tools) else None
+                    plan, verification = await build_summaries.grounded(
+                        person, plan, content["text"], summary_words, profile, evidence_id
+                    )
+                    if verification is not None:
+                        attempts.append(verification)
                 if scene:
                     plan = planning.scope_scene(plan, tools, scene)
                 if "matching_records" in context:
