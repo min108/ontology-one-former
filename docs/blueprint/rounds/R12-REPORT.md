@@ -156,3 +156,5 @@ Linux 候选 `9b7139b` 已通过新装。另一个候选 `beebb90` 的基础验�
 候选 `9b7139b` 的 Windows 标准用户检查全绿。原生单元共 292 项，其中 10 项按平台条件跳过。空目录安装 13 项、从原版 0.7.0 升级 11 项均通过。跨版本故障恢复、原账号、资产编号、历史版本和重启检查均在实机执行。Windows 便携包的 SHA-256 是 `8d1b4222dff0eb8c48996f8ef2d8904bdaae7405ba3e73663f0f04da7b8362f6`。[标准用户流水线](https://github.com/min108/ontology-one-former/actions/runs/46539020637) · [安装包](https://github.com/min108/ontology-one-former/actions/runs/46539020637/artifacts/15436608838) · [逐项回执](r12-evidence/windows-workflow.json)
 
 提交 `5a27093` 在 50 会话下完成 7,436 次请求，零错误。普通读取、写入、原件下载、总部汇总 P95 分别为 1,269、1,426、651、3,593 毫秒。原件下载进一步下降，总部查询波动仍较大，各项继续按原门槛验收。[数据库连接模式实测](r12-evidence/capacity-connection-mode.json)
+
+提交 `5a27093` 的本机基础浏览器整组通过 109/109，含管理员、经办人、审核人的 25 个原书签、身份与工作区切换、首页文件交接及最后一个真实 SDK 后台任务。使用发行版 Chromium 和本地受控模型服务。数据实例第二页上的第 11 条签收记录另有逐格展开截图。旧页标题区延迟加载及重绘时，未保存的共享选择和离开提示均继续有效。[基础验收回执](r12-evidence/foundation-session.json) · [原字段与完整原行截图](r12-evidence/asset-original-row.png)

@@ -19,17 +19,27 @@ vi.mock('@legacy/navigation', () => ({
     </div>
   ),
 }));
-vi.mock('@legacy/auth', () => ({
-  useAuth: () => ({ session: { workspace: { tenant_id: 'hq' }, permissions: { can_edit: true } } }),
+vi.mock('../state/session', () => ({
+  useSessionStore: (select: (state: object) => unknown) =>
+    select({
+      session: {
+        user: { id: 'fixture-editor', role: 'modeler' },
+        workspace: { tenant_id: 'hq', readonly: false },
+        permissions: { can_edit: true },
+      },
+    }),
 }));
-vi.mock('@legacy/api', () => {
-  const data = {
-    entity: { visibility: 'institution', tenant_name: 'Headquarters', status: 'published' },
-    can_set_visibility: true,
-    visibility_options: ['institution', 'headquarters'],
-  };
-  return { api, statusLabel: () => 'Published', useApi: () => ({ data, reload }) };
-});
+vi.mock('../api/client', () => ({ api }));
+vi.mock('../features/admin/shared', () => ({
+  useResource: () => ({
+    data: {
+      entity: { visibility: 'institution', tenant_name: 'Headquarters', status: 'published' },
+      can_set_visibility: true,
+      visibility_options: ['institution', 'headquarters'],
+    },
+    reload,
+  }),
+}));
 beforeEach(() => {
   api.mockReset().mockResolvedValue({ ok: true });
   reload.mockReset();
@@ -78,6 +88,7 @@ it('keeps original source and business-parent links plus editable visibility ins
     expect(api).toHaveBeenCalledWith(expect.stringContaining('/visibility'), {
       method: 'POST',
       body: JSON.stringify({ visibility: 'headquarters' }),
+      signal: expect.any(AbortSignal),
     }),
   );
   await waitFor(() => expect(readWorkspaceGuards().dirtyCount).toBe(0));
