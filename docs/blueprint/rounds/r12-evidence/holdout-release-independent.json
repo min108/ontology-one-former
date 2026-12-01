@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "reviewer": "Codex GPT-6 独立核查会话，未参与分析助手实现",
+  "role": "independent",
+  "frozen_source_commit": "4fe618de3c663ad9462bdd30f46ca1059dc5d5ab",
+  "original_seal_report_sha256": "5a19758de44d128b8f89b4dcfe2bc157efb5bcab17f12fa0c39a79226285745d",
+  "method": "逐题按原有YAML原字节签名，再以原封存办法逐文件名聚合，再核全集顺序和分母。使用独立干净工作树、相同模型与live签入入口，各执行一次完整题集。原始runner文件逐字节计算SHA-256；未重跑失败题。仅公布聚合数据。",
+  "suites": {
+    "analyst_core": {
+      "case_set_sha256": "fc2c76eea2be0144de4734552fc3767bc5c307ad68b2a9e8858d6be762d2565a",
+      "unmodified_raw_result_sha256": "dacdd525575a597dff641c2ab3b01ec282c913c570c7d7dfb57472c3f422b9bd",
+      "complete_case_order_matches_original": true,
+      "case_count_in_originals": 16,
+      "executed_case_count": 16,
+      "score": {
+        "passed": 14,
+        "failed": 2,
+        "total": 16,
+        "percent": 87.5
+      },
+      "source_commit": "4fe618de3c663ad9462bdd30f46ca1059dc5d5ab",
+      "clean_tree": true,
+      "model": "deepseek-flash",
+      "runtime": "live",
+      "full_suite_launches": 1,
+      "started_at": "2026-12-01T11:04:41.000280+00:00",
+      "finished_at": "2026-12-01T11:06:46.825696+00:00",
+      "wall_started_utc": "2026-12-01T11:04:40.224348+00:00",
+      "wall_finished_utc": "2026-12-01T11:06:47.433882+00:00",
+      "coverage": {
+        "model_eligible_cases": 16,
+        "model_eligible_passed": 14,
+        "cases_with_audited_completed_model_call": 16,
+        "audited_completed_tasks": 18,
+        "audited_model_responses": 43,
+        "signed_without_model_cases": 0,
+        "signed_without_model_passed": 0,
+        "cases_with_recorded_model_failure": 0
+      },
+      "generic_aggregate_failure_reasons": {
+        "answer includes further unsupported findings": 1,
+        "analytical run did not complete": 1
+      },
+      "numeric": {
+        "passed": 13,
+        "total": 15
+      }
+    },
+    "scenario_guide": {
+      "case_set_sha256": "c5b5f9af357cdc462ff4741bd2249c6a759e0f1e7df10a8b9cdb052199c65d31",
+      "unmodified_raw_result_sha256": "ed89294c78efac57f05a68dbf8d04dba71a401bfb5be71f87a4c9220f946d6ef",
+      "complete_case_order_matches_original": true,
+      "case_count_in_originals": 9,
+      "executed_case_count": 9,
+      "score": {
+        "passed": 8,
+        "failed": 1,
+        "total": 9,
+        "percent": 88.9
+      },
+      "source_commit": "4fe618de3c663ad9462bdd30f46ca1059dc5d5ab",
+      "clean_tree": true,
+      "model": "deepseek-flash",
+      "runtime": "live",
+      "full_suite_launches": 1,
+      "started_at": "2026-12-01T11:06:48.291228+00:00",
+      "finished_at": "2026-12-01T11:07:43.597039+00:00",
+      "wall_started_utc": "2026-12-01T11:06:47.472281+00:00",
+      "wall_finished_utc": "2026-12-01T11:07:44.089552+00:00",
+      "coverage": {
+        "model_eligible_cases": 8,
+        "model_eligible_passed": 7,
+        "cases_with_audited_completed_model_call": 8,
+        "audited_completed_tasks": 8,
+        "audited_model_responses": 19,
+        "signed_without_model_cases": 1,
+        "signed_without_model_passed": 1,
+        "cases_with_recorded_model_failure": 0
+      },
+      "generic_aggregate_failure_reasons": {
+        "no unique executed next-question receipt": 1
+      }
+    }
+  }
+}
