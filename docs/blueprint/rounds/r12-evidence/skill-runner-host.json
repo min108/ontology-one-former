@@ -1,0 +1,230 @@
+{
+  "checked_at_utc": "2026-12-01T10:36:48.368120+00:00",
+  "cause": "当前 rootless Docker 未委派 cgroup。容器读取与宿主相同的 memory.events，守护进程把未增加的历史 OOM 计数重复归到新容器。本地脚本正常执行，固定运行器按 Docker 的 OOMKilled=true 报 RESOURCE_LIMIT。",
+  "local_daemon": {
+    "ServerVersion": "29.9.2",
+    "CgroupDriver": "none",
+    "CgroupVersion": "2",
+    "MemoryLimit": false,
+    "CPUCfsQuota": false,
+    "PidsLimit": false,
+    "SecurityOptions": [
+      "name=seccomp,profile=builtin",
+      "name=rootless",
+      "name=cgroupns"
+    ]
+  },
+  "additional_components": {
+    "containerd": "v2.4.2",
+    "runc": "1.5.2",
+    "rootlesskit": "3.3.0"
+  },
+  "stock_image": {
+    "id": "sha256:0c42def19c052f65605395ab9c86264e45794c1e37e6b0eca64b93ce446bc7a9",
+    "bootstrap_sha256": "72142c017f8e1a776b3797d06336277366aa86553dea226b41060acaf60c5bcd",
+    "container_python": "3.12.16",
+    "fixed_entrypoint": [
+      "python",
+      "-I",
+      "-B",
+      "-u",
+      "/opt/skill_runner_bootstrap.py"
+    ],
+    "container_user": "65534:65534"
+  },
+  "requested_container_controls": {
+    "NanoCpus": 1000000000,
+    "Memory": 268435456,
+    "MemorySwap": 268435456,
+    "PidsLimit": 64,
+    "ReadonlyRootfs": true,
+    "NetworkMode": "none",
+    "IpcMode": "none",
+    "SecurityOpt": [
+      "no-new-privileges=true"
+    ],
+    "CapDrop": [
+      "ALL"
+    ],
+    "CgroupnsMode": "private",
+    "Ulimits": [
+      {
+        "Name": "core",
+        "Hard": 0,
+        "Soft": 0
+      },
+      {
+        "Name": "nofile",
+        "Hard": 64,
+        "Soft": 64
+      }
+    ],
+    "Tmpfs": {
+      "/tmp": "rw,noexec,nosuid,nodev,size=64m,mode=1777"
+    }
+  },
+  "trusted_diagnostic": {
+    "container_view": {
+      "inode": 183,
+      "events": "low 0\nhigh 0\nmax 1803047\noom 872\noom_kill 4\noom_group_kill 0\n",
+      "memory_max": "17179869184",
+      "pids_max": "max",
+      "cpu_max": "400000 100000"
+    },
+    "bootstrap_process_limits": {
+      "address_space_bytes": 50331648,
+      "processes": 4,
+      "cpu_seconds": 5,
+      "open_files": 64,
+      "file_bytes": 16777216
+    },
+    "no_new_privileges": true,
+    "effective_caps": 0,
+    "seccomp_mode": 2
+  },
+  "actual_stock_entrypoint_samples": [
+    {
+      "case": "wrong_expected_output",
+      "input": {
+        "value": 2
+      },
+      "expected": {
+        "result": 3
+      },
+      "actual": {
+        "result": 4
+      },
+      "created_state": {
+        "Status": "created",
+        "ExitCode": 0,
+        "OOMKilled": false,
+        "Error": ""
+      },
+      "completed_state": {
+        "Status": "exited",
+        "ExitCode": 0,
+        "OOMKilled": true,
+        "Error": ""
+      },
+      "host_memory_events_before": {
+        "inode": 183,
+        "low": 0,
+        "high": 0,
+        "max": 1803047,
+        "oom": 872,
+        "oom_kill": 4,
+        "oom_group_kill": 0
+      },
+      "host_memory_events_after": {
+        "inode": 183,
+        "low": 0,
+        "high": 0,
+        "max": 1803047,
+        "oom": 872,
+        "oom_kill": 4,
+        "oom_group_kill": 0
+      },
+      "events": [
+        "create",
+        "attach",
+        "start",
+        "oom",
+        "die"
+      ]
+    },
+    {
+      "case": "repaired_output",
+      "input": {
+        "value": 2
+      },
+      "expected": {
+        "result": 3
+      },
+      "actual": {
+        "result": 3
+      },
+      "created_state": {
+        "Status": "created",
+        "ExitCode": 0,
+        "OOMKilled": false,
+        "Error": ""
+      },
+      "completed_state": {
+        "Status": "exited",
+        "ExitCode": 0,
+        "OOMKilled": true,
+        "Error": ""
+      },
+      "host_memory_events_before": {
+        "inode": 183,
+        "low": 0,
+        "high": 0,
+        "max": 1803047,
+        "oom": 872,
+        "oom_kill": 4,
+        "oom_group_kill": 0
+      },
+      "host_memory_events_after": {
+        "inode": 183,
+        "low": 0,
+        "high": 0,
+        "max": 1803047,
+        "oom": 872,
+        "oom_kill": 4,
+        "oom_group_kill": 0
+      },
+      "events": [
+        "create",
+        "attach",
+        "start",
+        "oom",
+        "die"
+      ]
+    }
+  ],
+  "unchanged_test_and_runtime": {
+    "revisions_compared": [
+      "1fb5ffc8d58718058586b49af78009e1fa8d0af5",
+      "7708a0ba45d4b535ec036049a414bae822ae3d90",
+      "2145caa2ab5a9429475abdd3fb024eb47194a456"
+    ],
+    "sha256": {
+      "ops/skill_runner.py": "16cc2751eaa5523dfdf1b92f219979cfd86f8c1946095f42d55c4277a9bfa1d8",
+      "ops/skill_runner_bootstrap.py": "72142c017f8e1a776b3797d06336277366aa86553dea226b41060acaf60c5bcd",
+      "ops/skill-runner.Dockerfile": "512f3d1a2a35ceaebeff1f7287b9aff711dc17c70cb89e5f07f93b44c04b3f42",
+      "backend/skills.py": "1db8b3574e0287d72d61b5ff5ab4813667f53d0a7c5659fdec410e7c1849ae57",
+      "backend/skill_execution.py": "0ae0974ef5e79614d890cee4e96ed62998146199702537871a36c9d8fcdff49c",
+      "backend/capabilities/workbenches.py": "6b1bb681689cfdaa730f52eb93952022a609c52e7850a76d0817cfc30b149099",
+      "tests/r8/test_guided_flow.py::GuidedConstruction.test_isolated_explanation_and_repair": "13dbb6e3c7c47c4eae775d423e606c4dcc699ba0b0ba56a1f00eaadde382c524"
+    }
+  },
+  "github_actions_positive_control": {
+    "commit": "1fb5ffc8d58718058586b49af78009e1fa8d0af5",
+    "job": "foundation",
+    "job_id": 142435835063,
+    "run_id": 46587194236,
+    "job_conclusion": "success",
+    "runner_image": "ubuntu-24.04",
+    "url": "https://github.com/min108/ontology-one-former/actions/runs/46587194236/job/142435835063",
+    "artifact": {
+      "id": 15459872240,
+      "url": "https://github.com/min108/ontology-one-former/actions/runs/46587194236/artifacts/15459872240",
+      "sha256": "0158c5dddd6e0faa9e3bd732b81b4c80fe4d518b20479e56d129db398dc5ff2b"
+    },
+    "selected_job_log_lines": [
+      "2026-12-01T06:00:58.1179118Z Image: ubuntu-24.04",
+      "2026-12-01T06:02:01.3806167Z docker build -f ops/skill-runner.Dockerfile -t ontology-skill-test:0.5.0 .",
+      "2026-12-01T06:02:04.4305957Z #6 [1/2] FROM docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df",
+      "2026-12-01T06:16:36.3697846Z test_isolated_explanation_and_repair (r8.test_guided_flow.GuidedConstruction.test_isolated_explanation_and_repair) ... ok"
+    ],
+    "assertions_checked": "GITHUB_ACTIONS 下必须运行已就绪的实际隔离器。错误样例断言 ASSERTION_FAILED 并给出解释，修订样例断言 passed 且摘要变化。",
+    "scope": "已有正式运行，不声称此作业检出了 2145caa。"
+  },
+  "ci_verification": [
+    "按 .github/workflows/ci.yml 的 foundation 作业准备隔离 MySQL，设置 RUN_JOBS_MYSQL_TESTS=1。",
+    "docker info --format '{{.CgroupDriver}} {{.MemoryLimit}} {{.CPUCfsQuota}} {{.PidsLimit}}'",
+    "在使用每容器 cgroup 的 Linux Docker 配置上核实三个限制均为 true。",
+    "docker build -f ops/skill-runner.Dockerfile -t ontology-skill-test:0.5.0 .",
+    "python -m unittest -v tests.r8.test_guided_flow.GuidedConstruction.test_isolated_explanation_and_repair"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "source_commit": "a11be51",
+  "source": "独立 AI 隔离会话在实际浏览器首次办理，商业模型与合成业务岗位。完整原始录像和逐次操作明细按任务归档。",
+  "tasks": {
+    "U04": {
+      "archive": "usability-repeat-u04.zip",
+      "sha256": "71e1ba5b9b26dcf58586d47c4f32b02b6a1abae8b030a456e0ca13a7fecb1562",
+      "video_sha256": "e135b1f2dc6c603304d9b4903785d036ba917089848e1ae25d835e14e7c697c8"
+    },
+    "U09": {
+      "archive": "usability-repeat-u09.zip",
+      "sha256": "fb99159185187510e662877fb9ea1de5076dc626e4a665035622cec4f86bf847",
+      "video_sha256": "cef8679aadd5282adc04dbe4f48417f7f8bc029dd4bce94123c9698a3e4e60bb"
+    },
+    "U01": {
+      "archive": "usability-repeat-u01.zip",
+      "sha256": "01e5f40c2ae16c7293e8ac4a16d45868c0952abf6a57f4b53584f5ac0c5d654b",
+      "video_sha256": "514abcdfeb78bfe4c9072c1691631ae83d609868a53d1f589778403afc3b8e53"
+    }
+  }
+}
