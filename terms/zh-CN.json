@@ -4053,6 +4053,12 @@
       "row": "原行样例"
     }
   },
+  "valueLedger": {
+    "title": "价值账本",
+    "period": "本人近三十日办理",
+    "events": "查看业务事件簿",
+    "count": "办理次数"
+  },
   "effectReview": {
     "actions": "用户操作次数中位数",
     "implementation": "编造率由实施方逐题复查",

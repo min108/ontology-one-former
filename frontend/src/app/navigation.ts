@@ -56,6 +56,7 @@ const entries: Record<Workspace, RouteEntry[]> = {
     { key: 'feedback', label: terms.labels.r9_feedback_list, href: '/govern/feedback' },
     { key: 'maintenance', label: terms.labels.shell_maintenance, href: '/maintenance' },
     { key: 'impact', label: terms.labels.shell_impact, href: '/impact' },
+    { key: 'value', label: terms.valueLedger.title, href: '/govern/value' },
   ],
   admin: [
     { key: 'orgs', label: terms.labels.shell_orgs, href: '/admin/orgs' },

@@ -1,0 +1,574 @@
+{
+  "model": "deepseek-flash",
+  "source_commit": "b83a06365f389ce0042b66fb7c5ac72b240bdbbe",
+  "fixture": "本次公开合成的交接登记细则，含一次修订和分期施行两种版本。",
+  "cycles": [
+    {
+      "number": 1,
+      "documents": [
+        {
+          "variant": "revision",
+          "input_sha256": "165375a9ed7e07c434e7cf2e375f994b7d993e77ebdfd4c6507984a57024d7aa",
+          "source_id": "material_86f25ad20fe14911",
+          "source_download_matches": true,
+          "run_id": "RCP-dd3981f7e4754913aef633cd",
+          "status": "completed",
+          "used_model": true,
+          "rules": [
+            {
+              "title": "交接登记细则适用范围",
+              "content": "第二条 本细则适用于本机构交接岗。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "2027-07-01",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_29fe98d9da814344acfc",
+                  "source": "source_1d309af4b67d473ab92c",
+                  "quote": "第二条 本细则适用于本机构交接岗。\n"
+                }
+              ]
+            },
+            {
+              "title": "经办人登记签收编号义务",
+              "content": "第三条 经办人应当登记签收编号。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "2027-07-01",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_287d01bca4834bb69603",
+                  "source": "source_1d309af4b67d473ab92c",
+                  "quote": "第三条 经办人应当登记签收编号。"
+                }
+              ]
+            },
+            {
+              "title": "复核人留存双签回联义务",
+              "content": "复核人应当留存双签回联。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "2027-07-01",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_e193376fa2234169ad9c",
+                  "source": "source_1d309af4b67d473ab92c",
+                  "quote": "复核人应当留存双签回联。"
+                }
+              ]
+            },
+            {
+              "title": "跨站交接接件人核对交接单义务",
+              "content": "第四条 对于跨站交接，接件人应核对交接单；已通过联网核验的除外。",
+              "origin": "source",
+              "conditions": [
+                "对于跨站交接"
+              ],
+              "exceptions": "已通过联网核验的除外。",
+              "date": "2027-07-01",
+              "declared_fields": [
+                "conditions",
+                "exceptions"
+              ],
+              "anchors": [
+                {
+                  "id": "anchor_68ec20d7efb0476ab8de",
+                  "source": "source_1d309af4b67d473ab92c",
+                  "quote": "第四条 对于跨站交接，接件人应核对交接单；已通过联网核验的除外。\n"
+                }
+              ]
+            }
+          ],
+          "changeset_id": "CS-9e79d58da84a4733af362828",
+          "file_date": "2027-07-01",
+          "individual_dates": [
+            "2027-07-01"
+          ],
+          "checks": {
+            "commercial_extraction": true,
+            "same_article_duties": true,
+            "no_duplicate_obligation": true,
+            "all_originals": true,
+            "operative_only": true,
+            "condition_and_exception": true,
+            "file_date": true,
+            "no_blanket_date": true
+          },
+          "passed": true
+        },
+        {
+          "variant": "phased",
+          "input_sha256": "4bc1663a9677541b781df731a8d7d4d1568ab3bb5bbe7220f7c2c0349703fd32",
+          "source_id": "material_3cb5c01968944881",
+          "source_download_matches": true,
+          "run_id": "RCP-a4b22577da9f4807aecd390d",
+          "status": "completed",
+          "used_model": true,
+          "rules": [
+            {
+              "title": "交接登记细则适用范围",
+              "content": "第二条 本细则适用于本机构交接岗。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_a6aeb99481ec41ac87c2",
+                  "source": "source_fda0366027084b49b9b9",
+                  "quote": "第二条 本细则适用于本机构交接岗。"
+                }
+              ]
+            },
+            {
+              "title": "跨站交接接件人核对交接单",
+              "content": "第四条 对于跨站交接，接件人应核对交接单；已通过联网核验的除外。",
+              "origin": "source",
+              "conditions": [
+                "对于跨站交接"
+              ],
+              "exceptions": "已通过联网核验的除外。",
+              "date": "",
+              "declared_fields": [
+                "conditions",
+                "exceptions"
+              ],
+              "anchors": [
+                {
+                  "id": "anchor_7458b4628d234dae9445",
+                  "source": "source_fda0366027084b49b9b9",
+                  "quote": "第四条 对于跨站交接，接件人应核对交接单；已通过联网核验的除外。"
+                }
+              ]
+            },
+            {
+              "title": "经办人应当登记签收编号",
+              "content": "第三条 经办人应当登记签收编号。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_a16591a570da4078b195",
+                  "source": "source_fda0366027084b49b9b9",
+                  "quote": "第三条 经办人应当登记签收编号。"
+                }
+              ]
+            },
+            {
+              "title": "复核人应当留存双签回联",
+              "content": "复核人应当留存双签回联。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_9b2da68e774043c6bca4",
+                  "source": "source_fda0366027084b49b9b9",
+                  "quote": "复核人应当留存双签回联。"
+                }
+              ]
+            }
+          ],
+          "changeset_id": "CS-2ef561c814c2460bb1623a18",
+          "file_date": "",
+          "individual_dates": [
+            "2027-04-01",
+            "2027-07-01"
+          ],
+          "checks": {
+            "commercial_extraction": true,
+            "same_article_duties": true,
+            "no_duplicate_obligation": true,
+            "all_originals": true,
+            "operative_only": true,
+            "condition_and_exception": true,
+            "file_date": true,
+            "no_blanket_date": true
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "number": 2,
+      "documents": [
+        {
+          "variant": "revision",
+          "input_sha256": "165375a9ed7e07c434e7cf2e375f994b7d993e77ebdfd4c6507984a57024d7aa",
+          "source_id": "material_723b264c13c84013",
+          "source_download_matches": true,
+          "run_id": "RCP-55dcbd80ef76460c8b835433",
+          "status": "completed",
+          "used_model": true,
+          "rules": [
+            {
+              "title": "适用范围",
+              "content": "第二条 本细则适用于本机构交接岗。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "2027-07-01",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_57c6604f4e8142979165",
+                  "source": "source_70dee2ab7b454135b2fa",
+                  "quote": "第二条 本细则适用于本机构交接岗。"
+                }
+              ]
+            },
+            {
+              "title": "经办人登记签收编号",
+              "content": "第三条 经办人应当登记签收编号。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "2027-07-01",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_f9724eb403d2499e8380",
+                  "source": "source_70dee2ab7b454135b2fa",
+                  "quote": "第三条 经办人应当登记签收编号。"
+                }
+              ]
+            },
+            {
+              "title": "复核人留存双签回联",
+              "content": "第三条 复核人应当留存双签回联。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "2027-07-01",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_838c46385b1d41648123",
+                  "source": "source_70dee2ab7b454135b2fa",
+                  "quote": "复核人应当留存双签回联。"
+                }
+              ]
+            },
+            {
+              "title": "跨站交接核对交接单（含联网核验例外）",
+              "content": "第四条 对于跨站交接，接件人应核对交接单；已通过联网核验的除外。",
+              "origin": "source",
+              "conditions": [
+                "对于跨站交接"
+              ],
+              "exceptions": "已通过联网核验的除外。",
+              "date": "2027-07-01",
+              "declared_fields": [
+                "conditions",
+                "exceptions"
+              ],
+              "anchors": [
+                {
+                  "id": "anchor_df0b38abcba44e92a09a",
+                  "source": "source_70dee2ab7b454135b2fa",
+                  "quote": "第四条 对于跨站交接，接件人应核对交接单；已通过联网核验的除外。"
+                }
+              ]
+            }
+          ],
+          "changeset_id": "CS-bb678408a54b40dcb44bc81d",
+          "file_date": "2027-07-01",
+          "individual_dates": [
+            "2027-07-01"
+          ],
+          "checks": {
+            "commercial_extraction": true,
+            "same_article_duties": true,
+            "no_duplicate_obligation": true,
+            "all_originals": true,
+            "operative_only": true,
+            "condition_and_exception": true,
+            "file_date": true,
+            "no_blanket_date": true
+          },
+          "passed": true
+        },
+        {
+          "variant": "phased",
+          "input_sha256": "4bc1663a9677541b781df731a8d7d4d1568ab3bb5bbe7220f7c2c0349703fd32",
+          "source_id": "material_ff115133f12344a5",
+          "source_download_matches": true,
+          "run_id": "RCP-e29418354b27476ba70bac87",
+          "status": "completed",
+          "used_model": true,
+          "rules": [
+            {
+              "title": "交接登记经办人登记签收编号",
+              "content": "经办人应当登记签收编号。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_a43ae2d066f943d8a0c7",
+                  "source": "source_8baa3d2d1bc34eb689ec",
+                  "quote": "第三条 经办人应当登记签收编号。"
+                }
+              ]
+            },
+            {
+              "title": "交接登记复核人留存双签回联",
+              "content": "复核人应当留存双签回联。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_266f8c73acb94a059d50",
+                  "source": "source_8baa3d2d1bc34eb689ec",
+                  "quote": "复核人应当留存双签回联。"
+                }
+              ]
+            },
+            {
+              "title": "跨站交接接件人核对交接单",
+              "content": "对于跨站交接，接件人应核对交接单；已通过联网核验的除外。",
+              "origin": "source",
+              "conditions": [
+                "对于跨站交接"
+              ],
+              "exceptions": "已通过联网核验的除外。",
+              "date": "",
+              "declared_fields": [
+                "conditions",
+                "exceptions"
+              ],
+              "anchors": [
+                {
+                  "id": "anchor_87e2b33586db421db695",
+                  "source": "source_8baa3d2d1bc34eb689ec",
+                  "quote": "第四条 对于跨站交接，接件人应核对交接单；已通过联网核验的除外。"
+                }
+              ]
+            }
+          ],
+          "changeset_id": "CS-7233d94b69b243efbb23ebaf",
+          "file_date": "",
+          "individual_dates": [
+            "2027-04-01",
+            "2027-07-01"
+          ],
+          "checks": {
+            "commercial_extraction": true,
+            "same_article_duties": true,
+            "no_duplicate_obligation": true,
+            "all_originals": true,
+            "operative_only": true,
+            "condition_and_exception": true,
+            "file_date": true,
+            "no_blanket_date": true
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "number": 3,
+      "documents": [
+        {
+          "variant": "revision",
+          "input_sha256": "165375a9ed7e07c434e7cf2e375f994b7d993e77ebdfd4c6507984a57024d7aa",
+          "source_id": "material_33b675246ba64ef7",
+          "source_download_matches": true,
+          "run_id": "RCP-3252053ab8874692b26f18c1",
+          "status": "completed",
+          "used_model": true,
+          "rules": [
+            {
+              "title": "交接登记签收编号登记要求",
+              "content": "第三条要求经办人应当登记签收编号。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "2027-07-01",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_7ceae2d682504ae38dbc",
+                  "source": "source_143ef77beae74668b985",
+                  "quote": "第三条 经办人应当登记签收编号。"
+                }
+              ]
+            },
+            {
+              "title": "复核人留存双签回联要求",
+              "content": "第三条要求复核人应当留存双签回联。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "2027-07-01",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_12f3c5b4bcc04f79aa51",
+                  "source": "source_143ef77beae74668b985",
+                  "quote": "复核人应当留存双签回联。"
+                }
+              ]
+            },
+            {
+              "title": "跨站交接核对交接单要求",
+              "content": "第四条要求对于跨站交接，接件人应核对交接单；已通过联网核验的除外。",
+              "origin": "source",
+              "conditions": [
+                "跨站交接"
+              ],
+              "exceptions": "已通过联网核验的除外。",
+              "date": "2027-07-01",
+              "declared_fields": [
+                "conditions",
+                "exceptions"
+              ],
+              "anchors": [
+                {
+                  "id": "anchor_ee596595b0e043148e5f",
+                  "source": "source_143ef77beae74668b985",
+                  "quote": "第四条 对于跨站交接，接件人应核对交接单；已通过联网核验的除外。"
+                }
+              ]
+            }
+          ],
+          "changeset_id": "CS-5b77a69e9ecd4bd1b19e8879",
+          "file_date": "2027-07-01",
+          "individual_dates": [
+            "2027-07-01"
+          ],
+          "checks": {
+            "commercial_extraction": true,
+            "same_article_duties": true,
+            "no_duplicate_obligation": true,
+            "all_originals": true,
+            "operative_only": true,
+            "condition_and_exception": true,
+            "file_date": true,
+            "no_blanket_date": true
+          },
+          "passed": true
+        },
+        {
+          "variant": "phased",
+          "input_sha256": "4bc1663a9677541b781df731a8d7d4d1568ab3bb5bbe7220f7c2c0349703fd32",
+          "source_id": "material_dc32c1ef93944f4b",
+          "source_download_matches": true,
+          "run_id": "RCP-c0f7b1b427b94a189a148a12",
+          "status": "completed",
+          "used_model": true,
+          "rules": [
+            {
+              "title": "交接岗适用范围",
+              "content": "第二条 本细则适用于本机构交接岗。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_7d2801f181bd43e38e66",
+                  "source": "source_4689af4d9bce48f981af",
+                  "quote": "第二条 本细则适用于本机构交接岗。"
+                }
+              ]
+            },
+            {
+              "title": "跨站交接核对交接单义务",
+              "content": "第四条 对于跨站交接，接件人应核对交接单；已通过联网核验的除外。",
+              "origin": "source",
+              "conditions": [
+                "对于跨站交接",
+                "已通过联网核验的除外"
+              ],
+              "exceptions": "已通过联网核验的除外。",
+              "date": "",
+              "declared_fields": [
+                "conditions",
+                "exceptions"
+              ],
+              "anchors": [
+                {
+                  "id": "anchor_ad357628b60b48628601",
+                  "source": "source_4689af4d9bce48f981af",
+                  "quote": "第四条 对于跨站交接，接件人应核对交接单；已通过联网核验的除外。"
+                }
+              ]
+            },
+            {
+              "title": "经办人应当登记签收编号",
+              "content": "第三条 经办人应当登记签收编号。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_f8733e148bfa4bf7a14f",
+                  "source": "source_4689af4d9bce48f981af",
+                  "quote": "第三条 经办人应当登记签收编号。"
+                }
+              ]
+            },
+            {
+              "title": "复核人应当留存双签回联",
+              "content": "复核人应当留存双签回联。",
+              "origin": "source",
+              "conditions": [],
+              "exceptions": "",
+              "date": "",
+              "declared_fields": [],
+              "anchors": [
+                {
+                  "id": "anchor_e5a67bb19352424eac8e",
+                  "source": "source_4689af4d9bce48f981af",
+                  "quote": "复核人应当留存双签回联。"
+                }
+              ]
+            }
+          ],
+          "changeset_id": "CS-eda20ccb9d814cbcb8dd6817",
+          "file_date": "",
+          "individual_dates": [
+            "2027-04-01",
+            "2027-07-01"
+          ],
+          "checks": {
+            "commercial_extraction": true,
+            "same_article_duties": true,
+            "no_duplicate_obligation": true,
+            "all_originals": true,
+            "operative_only": true,
+            "condition_and_exception": true,
+            "file_date": true,
+            "no_blanket_date": true
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "passed": true
+}

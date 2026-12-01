@@ -9141,6 +9141,17 @@
             "title": "Order By",
             "type": "array"
           },
+          "pair_window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PairWindow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "核对同键且日期相近的记录对数和两侧原行。"
+          },
           "position": {
             "anyOf": [
               {
@@ -9897,6 +9908,44 @@
           "version"
         ],
         "title": "PackageVersion",
+        "type": "object"
+      },
+      "PairWindow": {
+        "additionalProperties": false,
+        "description": "在同一绑定内，按所选字段全等、日期相隔不超过指定自然日核对两条不同记录。",
+        "properties": {
+          "date_property": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Date Property",
+            "type": "string"
+          },
+          "same_properties": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Same Properties",
+            "type": "array"
+          },
+          "within_days": {
+            "maximum": 3660.0,
+            "minimum": 0.0,
+            "title": "Within Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "same_properties",
+          "date_property",
+          "within_days"
+        ],
+        "title": "PairWindow",
         "type": "object"
       },
       "Panorama": {

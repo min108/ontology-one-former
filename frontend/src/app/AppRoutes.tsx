@@ -70,6 +70,7 @@ const DemoPage = lazy(() => import('../features/admin/demo/DemoPage'));
 const IntegrationApplicationsPage = lazy(
   () => import('../features/admin/integrations/IntegrationApplicationsPage'),
 );
+const ValueLedger = lazy(() => import('../features/govern/ValueLedger'));
 const ImpactPage = lazy(() => import('../features/govern/impact/ImpactPage'));
 const GroupPage = lazy(() => import('../features/federation/GroupPage'));
 const GovernFederation = lazy(() => import('../features/federation/GovernPage'));
@@ -219,6 +220,7 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
         <Route path="/apply/analysis" element={<AnalysisPage />} />
         <Route path="/apply/events" element={<EventsPage />} />
         <Route path="/govern/feedback" element={<FeedbackPage />} />
+        <Route path="/govern/value" element={<ValueLedger />} />
         <Route path="/apply/artifacts" element={<ReportsPage />} />
         <Route path="/apply/artifacts/:id" element={<ReportsPage />} />
         {primaryNavigation(principal.role)

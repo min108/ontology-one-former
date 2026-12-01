@@ -261,6 +261,11 @@ def close(ctx: CapabilityContext, body: Close) -> InstanceResult:
     return InstanceResult(data=feedback.handle(ctx, body, False))
 
 
+@read("value.overview", "查看本人办理和合成资料效果对照", EmptyInput, "artifact.read", ())
+def value_overview(ctx: CapabilityContext, _body: EmptyInput) -> InstanceResult:
+    return InstanceResult(data=feedback.value_overview(ctx))
+
+
 @read("event.list", "查看业务事件簿", EventFilter, "artifact.read", ("analyst", "builder"))
 def timeline(ctx: CapabilityContext, body: EventFilter) -> InstanceResult:
     return InstanceResult(data=feedback.events(ctx, body.kind))

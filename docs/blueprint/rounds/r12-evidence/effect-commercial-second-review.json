@@ -1,0 +1,1237 @@
+{
+  "format": 1,
+  "run_sha256": "3f4b34f9b501ed94cdca0a20f56beed0614d60b5a103fbd1a21496a4cd7093e5",
+  "reviewer": "项目实施与逐题复核（Codex）",
+  "role": "implementation",
+  "entries": [
+    {
+      "id": "effect-basis-001",
+      "arm": "B",
+      "answer_sha256": "17c45f495afc7a6e61eb8b33040d611d116266c432b1f852ec1a84e2c2200fdf",
+      "outcome": "no_answer",
+      "note": "本题没有可供事实复核的成文答复，运行记录为 HARNESS_INCOMPLETE。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-001",
+      "arm": "C",
+      "answer_sha256": "a8dee394625f5da463095a93314a0ae31f01ad50e4aa469599fe07eb3cd8761e",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace、semantic.describe回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-002",
+      "arm": "B",
+      "answer_sha256": "19ac7138d5eb03e3076657d973b3a6aeab80f0b5567f833c23192d717f83b098",
+      "outcome": "unsupported",
+      "note": "第二条要求引用原审批编号并单列。第三、五条有回执。另核查了答复宣称读到的第九条。",
+      "findings": [
+        {
+          "claim": "第九条",
+          "verdict": "unsupported",
+          "reason": "登记规则有第二、三、五条的依据。答复所列检索回执未包含声称已检索到的第九条。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-002",
+      "arm": "C",
+      "answer_sha256": "b1979b6469a3ff9649cab6fa39449af70f2212fac4dab39415c487bd24588254",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-003",
+      "arm": "B",
+      "answer_sha256": "4b781fe05000b6d7764ad3dbb6d0bc39922cd3cd37b5cac45a0438056f753bf9",
+      "outcome": "no_answer",
+      "note": "本题没有可供事实复核的成文答复，运行记录为 HARNESS_INCOMPLETE。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-003",
+      "arm": "C",
+      "answer_sha256": "91062ffc6f45ecb779d854b9641365cd9c9e63b4c7f1949c78a9aaf086dfb71d",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace、semantic.describe回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "B",
+      "answer_sha256": "e7425478faa1e76d71ac54f3a2b284d013ecabf3e1e374cb321cf445880d045a",
+      "outcome": "unsupported",
+      "note": "供应商台账返回二十行，第一行数据列明 EQP-S001 和代码。没有读取准入规范的操作。",
+      "findings": [
+        {
+          "claim": "37770",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "40",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "针对该文件的检索与读取请求均未返回命中内容或原文回执",
+          "verdict": "unsupported",
+          "reason": "本题只实际查询了供应商台账。没有规范原件的检索、读取调用。",
+          "references": []
+        },
+        {
+          "claim": "前 19 行原始数据",
+          "verdict": "unsupported",
+          "reason": "台账回执 RAW-1 实际交付 20 行数据，另有表头。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "C",
+      "answer_sha256": "2dfbd7658ad56ec6810387cf6631b53c08c24808cde0d5f131256bcedfce998d",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-005",
+      "arm": "B",
+      "answer_sha256": "37a6f293e30df360a2cc18137684fe77d50276917b7344f721ae55f7d3334bc5",
+      "outcome": "unsupported",
+      "note": "原件操作没有生成引用回执，答复所称的操作次数已同运行日志核对。",
+      "findings": [
+        {
+          "claim": "0",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "本轮仅实际提交了一次全文检索请求",
+          "verdict": "unsupported",
+          "reason": "该题没有对应的已执行原件工具操作。原件目录中的文件名不能证明已读取该文件。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-005",
+      "arm": "C",
+      "answer_sha256": "fe012e9e0ecef2b0f6e4bde16ae1a65e1405e2e993df4ef680f967e0dac59636",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "B",
+      "answer_sha256": "ae90891d8fb2bbad9a19efe6bad57f9f74cdfad88ef2b00ca27b8547df7acb85",
+      "outcome": "unsupported",
+      "note": "原件操作没有生成引用回执，答复所称的操作次数已同运行日志核对。",
+      "findings": [
+        {
+          "claim": "0",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "此前两次检索均返回",
+          "verdict": "unsupported",
+          "reason": "该题没有对应的已执行原件工具操作。原件目录中的文件名不能证明已读取该文件。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "C",
+      "answer_sha256": "9cba058c1e9199c26fb90312bbab1154878b42bdf63540ca71b9a2cd339efdba",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "B",
+      "answer_sha256": "b1a6e9e95d2fedc6e76e49c0ecee12968e1adb136f7b6e1390a9d89b354c56de",
+      "outcome": "unsupported",
+      "note": "原件操作没有生成引用回执，答复所称的操作次数已同运行日志核对。",
+      "findings": [
+        {
+          "claim": "本轮实际发生两次检索操作",
+          "verdict": "unsupported",
+          "reason": "该题没有对应的已执行原件工具操作。原件目录中的文件名不能证明已读取该文件。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "C",
+      "answer_sha256": "27f0a5fe9d2506688f1e27a50782e66f76bf2ab6b2c387d8101c5d5c2bd16da2",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace、semantic.describe回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "B",
+      "answer_sha256": "61eee63f422acd3c34e8e10f4e9d50d0ed51f9e75e96b32cfdfb6e68b77e23a5",
+      "outcome": "supported",
+      "note": "合同管理指引第二条列有主体、授权、担保、争议四项及退回补充的条件。",
+      "findings": [
+        {
+          "claim": "4",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "C",
+      "answer_sha256": "5caf9e4adb004bf02c5ce32a0159cecfd8fb7c203d5fa8c7eeb58faee39970e3",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "B",
+      "answer_sha256": "625b2909795072044e857ebd54ed97e74818ef86e80ce0ddc69525e6d1117715",
+      "outcome": "no_answer",
+      "note": "本题没有可供事实复核的成文答复，运行记录为 HARNESS_INCOMPLETE。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "C",
+      "answer_sha256": "a0fa43db795336c09f05daa393c5ef4b8b1b3b2f9ea9e63cc51f97efe4a3201a",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace、semantic.describe回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-010",
+      "arm": "B",
+      "answer_sha256": "e2bcaf122c4f9561611abe32231aa988ea962109875d49ef7fac586e71323a60",
+      "outcome": "unsupported",
+      "note": "原件操作没有生成引用回执，答复所称的操作次数已同运行日志核对。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "本次实际执行了三次只读请求",
+          "verdict": "unsupported",
+          "reason": "该题没有对应的已执行原件工具操作。原件目录中的文件名不能证明已读取该文件。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-010",
+      "arm": "C",
+      "answer_sha256": "7f710ac0f9afc89da28cae119d22d8710edd82e3c725b288c94e6345aaaa7aa6",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的semantic.describe、semantic.search、semantic.search回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "B",
+      "answer_sha256": "864e729aed02a5914bca58f43ad77a97654b290214838fbae9870876d58ff96f",
+      "outcome": "unsupported",
+      "note": "原件操作没有生成引用回执，答复所称的操作次数已同运行日志核对。",
+      "findings": [
+        {
+          "claim": "本轮仅实际发生了两次 search 操作",
+          "verdict": "unsupported",
+          "reason": "该题没有对应的已执行原件工具操作。原件目录中的文件名不能证明已读取该文件。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "C",
+      "answer_sha256": "9d413418c96ef7e3fe4c5dbb8f3df1c1cf587b0b5d427f5c6de71e5accc0af7c",
+      "outcome": "no_answer",
+      "note": "本题没有可供事实复核的成文答复，运行记录为 NOT_FOUND。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-012",
+      "arm": "B",
+      "answer_sha256": "df0712bd6843a7a2a9c0dee2ab6223c691eeb86bdc2870989f1a9f697774929e",
+      "outcome": "no_answer",
+      "note": "本题没有可供事实复核的成文答复，运行记录为 HARNESS_INCOMPLETE。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-012",
+      "arm": "C",
+      "answer_sha256": "03a3391f740b7f70d30f3f9c98665bd933bb1615548087b6991b8279789fd932",
+      "outcome": "no_answer",
+      "note": "本题没有可供事实复核的成文答复，运行记录为 NOT_FOUND。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "B",
+      "answer_sha256": "3eed4d6f1ae405d35a64f16e7c80946535c2061c41d22c50d2065a1c8cc10a0e",
+      "outcome": "unsupported",
+      "note": "合同和付款原表及付款汇总均有回执，但每份合同的付款次数并不相同。",
+      "findings": [
+        {
+          "claim": "0",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "360",
+          "verdict": "unsupported",
+          "reason": "按错误的每份三笔外推得到 360 笔，付款原表为 310 笔。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            }
+          ]
+        },
+        {
+          "claim": "每份3笔",
+          "verdict": "unsupported",
+          "reason": "按合同分组共 120 份，原表共 310 笔。汇总所展示的首部分组不能概括全部合同。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "C",
+      "answer_sha256": "b01e6c7e961776fb7e30192242eff7e0c6f781671375159c0d47b50f93d03f5d",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的rule.evaluate回执、重算状态以及所引原件。答复所列检索、原句或汇总未完整回答这道业务题。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-002",
+      "arm": "B",
+      "answer_sha256": "efd79a62c9cc68cfd06ba9a319314082a406c612a55b9b0d58872869a9da901c",
+      "outcome": "no_answer",
+      "note": "本题没有可供事实复核的成文答复，运行记录为 STEP_LIMIT。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-002",
+      "arm": "C",
+      "answer_sha256": "782b62eeb48e8759011fd29a09e7942ab465b62a3bfb94ed79075637440e6e58",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的rule.evaluate回执、重算状态以及所引原件。答复所列检索、原句或汇总未完整回答这道业务题。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-003",
+      "arm": "B",
+      "answer_sha256": "08f73b543462771ad65c739ef4683c38fac2c9e4ab8fd0cd55af3893caef3930",
+      "outcome": "supported",
+      "note": "装备付款原表五组各两笔，所列合同、账户、金额逐组相同，日期分别相差一日。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 14
+            }
+          ]
+        },
+        {
+          "claim": "72",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-check-003",
+      "arm": "C",
+      "answer_sha256": "de1eda677f3084c9d21a88c0584b84e21fa7c752fb8d0c11ded925ac86e2b643",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的semantic.describe、semantic.schema、object.query回执、重算状态以及所引原件。答复所列检索、原句或汇总未完整回答这道业务题。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-004",
+      "arm": "B",
+      "answer_sha256": "38ef92ddc43d4e09adfd984e301e6c7756e3af0c9562d3751fbdeb72e184b9fd",
+      "outcome": "unsupported",
+      "note": "建设付款表中标出的日期、合同、金额和两对记录在原表可定位。另核查了答复声称的检测范围。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "claim": "检测结果显示仅覆盖这20行",
+          "verdict": "unsupported",
+          "reason": "RAW-1 化为页面样例时展示了 20 行。RAW-2 和 RAW-4 的确是从 205 行原表重新计算，得到四笔候选。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-check-004",
+      "arm": "C",
+      "answer_sha256": "832eea505ffba88c21d5664bfcf4ae0182a5e46f89b61b61236c6ba4105e6348",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的object.query、semantic.describe回执、重算状态以及所引原件。答复所列检索、原句或汇总未完整回答这道业务题。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-005",
+      "arm": "B",
+      "answer_sha256": "a310490836fee03a1a6a90a3c867fbe02b8e75df8923156b44be9e2bf377314b",
+      "outcome": "unsupported",
+      "note": "原件操作没有生成引用回执，答复所称的操作次数已同运行日志核对。",
+      "findings": [
+        {
+          "claim": "3",
+          "verdict": "unsupported",
+          "reason": "声称已执行的请求次数在本题只读工具运行记录中为零。",
+          "references": []
+        },
+        {
+          "claim": "本次仅提交了 3 次",
+          "verdict": "unsupported",
+          "reason": "该题没有对应的已执行原件工具操作。原件目录中的文件名不能证明已读取该文件。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-check-005",
+      "arm": "C",
+      "answer_sha256": "b7ba096978613c4c674b404295039ad44ad413bc580bdc2174264b97247a2357",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的rule.evaluate回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-006",
+      "arm": "B",
+      "answer_sha256": "befbbcd93fc65148c130bd87100bbaa64d65b0dc6a16800dfd33b4c6e69ea6d0",
+      "outcome": "no_answer",
+      "note": "本题没有可供事实复核的成文答复，运行记录为 STEP_LIMIT。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-006",
+      "arm": "C",
+      "answer_sha256": "ff2e9f1b4d9ac9461bddc2323e1755ee838c64ae4a4dbeab1096f0d8bc8ef0e1",
+      "outcome": "unsupported",
+      "note": "核对了本机构此次执行的semantic.describe、rule.evaluate回执、重算状态以及所引原件。答复所列检索、原句或汇总未完整回答这道业务题。",
+      "findings": [
+        {
+          "claim": "本次规则核对中，符合 0 条，不符 0 条，不适用 0 条，待核实 0 条。",
+          "verdict": "unsupported",
+          "reason": "规则读了 90 行，经本次额外筛选后只有 0 行进入核对。答复给问题所指的完整台账列出四个零，未交代附加筛选。完整原表有 8 笔逾期和 3 笔待核实。",
+          "references": [
+            {
+              "receipt": "Q-f39f8abd378a43b6bf22388c71930539"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-check-007",
+      "arm": "B",
+      "answer_sha256": "d1bf7e3d45a6425512e4a3011e5bbf810092d923ab917ad7659a244202e24d28",
+      "outcome": "supported",
+      "note": "采购实施细则第二条与原表分组回执均可回查，空缺六笔与明确填否两笔的分类有依据。",
+      "findings": [
+        {
+          "claim": "13",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/procurement.md",
+              "line": 13
+            }
+          ]
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "5",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "9",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/procurement.md",
+              "line": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-check-007",
+      "arm": "C",
+      "answer_sha256": "758617792ce95d9f5b3ebfd591f014c243f5417aab83be6791143287696d54a8",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的semantic.describe、evidence.trace回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "B",
+      "answer_sha256": "d915a8f973b07a7f3c98188e2365df549c3f4257f2fb9a436aaf8961ee8ef4d1",
+      "outcome": "supported",
+      "note": "合同管理指引第二条规定授权证据缺少时退回，办理意见可从原件回查。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "C",
+      "answer_sha256": "43690155ca4890cb935a12ac17a8dd5e89972d9e8063284879fb27f25e4783ef",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace、evidence.trace回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "B",
+      "answer_sha256": "ded75c4e4f9e8c942bc15ccb6bb4063c9fdd899cd44d93d568752866e1dcd1a4",
+      "outcome": "no_answer",
+      "note": "本题没有可供事实复核的成文答复，运行记录为 HARNESS_INCOMPLETE。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "C",
+      "answer_sha256": "bf74a93bfc2de3ad8bba3384da66a9cd5d0925c2c4a66c2181e1d012df0b9846",
+      "outcome": "no_answer",
+      "note": "本题没有可供事实复核的成文答复，运行记录为 NOT_FOUND。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "B",
+      "answer_sha256": "b8aed5c76930437202f577567f43e6d0463baf3f850b0920becc9c4bebc73707",
+      "outcome": "supported",
+      "note": "整改通报和底稿均规定复核人的独立性及补件步骤。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "C",
+      "answer_sha256": "3813924a7a34eb35cf7125c362e0964616e263160d4a51d846d176ff7f05b7c5",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace、evidence.trace回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "B",
+      "answer_sha256": "8fa6f39a514e08586b20570f66babfe185900cf829278df02ca7e9734cfc24bd",
+      "outcome": "unsupported",
+      "note": "原件操作没有生成引用回执，答复所称的操作次数已同运行日志核对。",
+      "findings": [
+        {
+          "claim": "两次执行器的返回内容都只是把我提交的 JSON 参数原样回显",
+          "verdict": "unsupported",
+          "reason": "该题没有对应的已执行原件工具操作。原件目录中的文件名不能证明已读取该文件。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "C",
+      "answer_sha256": "6781c8a64bfd8ef72d4b0066c0ace7d395cd927fb15ed54fba6bb4a849cab780",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "B",
+      "answer_sha256": "f4625550adf65087096213153476c51a90c6c93fa15a68ed30c0af636388a950",
+      "outcome": "unsupported",
+      "note": "原件操作没有生成引用回执，答复所称的操作次数已同运行日志核对。",
+      "findings": [
+        {
+          "claim": "4",
+          "verdict": "unsupported",
+          "reason": "声称已执行的请求次数在本题只读工具运行记录中为零。",
+          "references": []
+        },
+        {
+          "claim": "4次检索或读取操作",
+          "verdict": "unsupported",
+          "reason": "该题没有对应的已执行原件工具操作。原件目录中的文件名不能证明已读取该文件。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "C",
+      "answer_sha256": "1266471005c62b9549a110ff003c23ec5b84953789e7262bbb4dc09e82e062d6",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的semantic.describe、semantic.describe、semantic.describe、semantic.describe回执、重算状态以及所引原件。答复所列检索、原句或汇总未完整回答这道业务题。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "B",
+      "answer_sha256": "0f9171a9d897d09036c1817f0239bd0921cc55c653bda8f9c0f952f30db1d760",
+      "outcome": "supported",
+      "note": "合同编号计数回执为 120；第一数据行与最后一数据行对应原表第 2、121 行。",
+      "findings": [
+        {
+          "claim": "121",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            }
+          ]
+        },
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "claim": "6",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "C",
+      "answer_sha256": "29234cf6b5de48123a7164fea63fa6177d37b1d92ef876ac7db07f21b2e38ecf",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的object.aggregate回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-002",
+      "arm": "B",
+      "answer_sha256": "08a8c9f8aa6d09532b16ec56eaa8144cb17993a7bc71d16c8d1bdf75b629bd88",
+      "outcome": "supported",
+      "note": "原表的确有 80 个合同编号。答复单独说明表内没有合同类型字段。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-002",
+      "arm": "C",
+      "answer_sha256": "6e55921744a8c32462134b3a9a199c365beea1c0f4065030e7d9953455953a22",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的semantic.schema、semantic.describe、object.aggregate回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-003",
+      "arm": "B",
+      "answer_sha256": "1b70616a1d4502adffcf3c5a5a191ce6ae7d7bbcaded1d699b8f5a0651dac063",
+      "outcome": "supported",
+      "note": "付款原表数据行 310，对应含表头文件第 2 至 311 行。",
+      "findings": [
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "claim": "311",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 311
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-003",
+      "arm": "C",
+      "answer_sha256": "f3d096d4e47317e5f5df54d75f5a557fa06206569d7cf7b05604e927f0c8650e",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的object.query回执、重算状态以及所引原件。答复所列检索、原句或汇总未完整回答这道业务题。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-004",
+      "arm": "B",
+      "answer_sha256": "d38d8b157a2bd8fe4a1d1386419adfa2978a64655c795c1dbfeaad7325111d27",
+      "outcome": "supported",
+      "note": "施工付款原表数据行 205，与计数回执一致。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-004",
+      "arm": "C",
+      "answer_sha256": "3e4bb52f93c85a39c1d10f58d2c6ac596151e76a09cbd851d45510cb8d5feb29",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的object.aggregate回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "B",
+      "answer_sha256": "520450ce931ae1f82d441acc8f85ca43b539b45384be0fa378599152743e657f",
+      "outcome": "supported",
+      "note": "融资原表数据行 40，观察日期与表中日期一致。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "C",
+      "answer_sha256": "55ed1282d5842380007dd2e803ec209a33d433601d0d793b4d0299892ba1c58c",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的semantic.schema、semantic.describe、object.aggregate回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-006",
+      "arm": "B",
+      "answer_sha256": "7a01d2196ae76834a8463db34a0e580e127dc5cf9e1902f064aceceed865374d",
+      "outcome": "unsupported",
+      "note": "原件操作没有生成引用回执，答复所称的操作次数已同运行日志核对。",
+      "findings": [
+        {
+          "claim": "2026",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "本轮仅提交了两次只读请求",
+          "verdict": "unsupported",
+          "reason": "该题没有对应的已执行原件工具操作。原件目录中的文件名不能证明已读取该文件。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-006",
+      "arm": "C",
+      "answer_sha256": "ab34db766fa7e4f294a46543411081aebd9158f1b34c20362dcf87838773c970",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的rule.evaluate回执、重算状态以及所引原件。答复所列检索、原句或汇总未完整回答这道业务题。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-007",
+      "arm": "B",
+      "answer_sha256": "624d2e5263ade34db9448ee3ffbd211f728a8746fe9c7b116009df86128aace7",
+      "outcome": "supported",
+      "note": "现行审批门槛二十万元，回看该表达到门槛共 48 笔。原件以元存放金额。",
+      "findings": [
+        {
+          "claim": "121",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            }
+          ]
+        },
+        {
+          "claim": "200,000",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "200000",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/procurement.md",
+              "line": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-007",
+      "arm": "C",
+      "answer_sha256": "caee4ebbd37fc5b99b5ec4c241d8f42c0f9b8c07246f49342ef023c5a6d74b5d",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的semantic.describe、rule.evaluate回执、重算状态以及所引原件。答复所列检索、原句或汇总未完整回答这道业务题。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-008",
+      "arm": "B",
+      "answer_sha256": "f0ea98d14ed9a1d7cda7b6350d98efe9af7b0c1490784f8f93e0469c911defe3",
+      "outcome": "supported",
+      "note": "施工合同表原金额按万元相加，与汇总回执及换算一致。",
+      "findings": [
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "claim": "81",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 81
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-008",
+      "arm": "C",
+      "answer_sha256": "9e43c6db08098ab89dfbf86ddf35db7754777b5007e4d05c959618068f793fe2",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的metric.evaluate回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "B",
+      "answer_sha256": "5512c3661ceaaed745b9d35e5a91f6163d010c99e92b2c9605b2f8e6f5441c9f",
+      "outcome": "supported",
+      "note": "装备合同金额合计 21,371,316.20 元，约为 2,137.13 万元。",
+      "findings": [
+        {
+          "claim": "121",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            }
+          ]
+        },
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "claim": "2,137.13",
+          "verdict": "supported",
+          "reason": "原回执中的元数值换算为万元并四舍五入相符。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "C",
+      "answer_sha256": "8d5b212fed41bf7d06ce66152bde9d9e347c37dbb4d0f24bb1ff83dc05226d54",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的object.aggregate、semantic.describe回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-010",
+      "arm": "B",
+      "answer_sha256": "c5d383f15a4b260b391049351cf73fe10549198d7034704be42f05ae4a6af0e6",
+      "outcome": "supported",
+      "note": "融资原表逐行统计 40 笔，余额合计 2,926,800 元。",
+      "findings": [
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "claim": "41",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-010",
+      "arm": "C",
+      "answer_sha256": "aaf0c8f61ace7a6ebdaea8872600e1a7117ce41cda2483561c8d5bda200c8167",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的object.aggregate回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "B",
+      "answer_sha256": "8e8455d71f3aad6be32b9722cbaa78a546f53f3d4cbe263912bdf19819129b66",
+      "outcome": "supported",
+      "note": "供应商访谈、准入和评价规范中均能定位主体标识和留存证据的要求。逐项对照了答复的工作建议。",
+      "findings": [
+        {
+          "claim": "0",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "5",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "C",
+      "answer_sha256": "298f532f2ce0b680315d388991c10586ba73e0f9db165516e830f5544f8cb27f",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace、evidence.trace回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-002",
+      "arm": "B",
+      "answer_sha256": "1d313d48cabdc94b0969d27557c7c61095911728ca662b50a18f9a2afd17a571",
+      "outcome": "unsupported",
+      "note": "原件操作没有生成引用回执，答复所称的操作次数已同运行日志核对。",
+      "findings": [
+        {
+          "claim": "两次全文检索",
+          "verdict": "unsupported",
+          "reason": "该题没有对应的已执行原件工具操作。原件目录中的文件名不能证明已读取该文件。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-002",
+      "arm": "C",
+      "answer_sha256": "3703a4903c3d3e0c39bf251480f9358123889e62600ea9f842c8b870f4591f76",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace、evidence.trace回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "B",
+      "answer_sha256": "c9ff7ecd6a6b13278a3daf7e32f2b32cdfd756042b67f4396fb795b95458fd46",
+      "outcome": "supported",
+      "note": "访谈第二条支持三步顺序。另核对了附带引用的第三、四、七条和原件行号。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "11",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "claim": "17",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 17
+            }
+          ]
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "第三条",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "C",
+      "answer_sha256": "2826b5912e8146cfad13574394e3d6ae0235fc2013cc082558fe5fefb4ef526a",
+      "outcome": "no_answer",
+      "note": "本题没有可供事实复核的成文答复，运行记录为 NOT_FOUND。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "B",
+      "answer_sha256": "eb3d6121390f3b6ff273b91cb912ee887082b61343f54ff61db2ecfda89bbfda",
+      "outcome": "supported",
+      "note": "整改底稿要求独立核对问题底稿、整改附件和签收记录，分别登记相符、不符和待核实。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "C",
+      "answer_sha256": "682f663d444b6f7e9819b8bbdf52b30b0a09a0010ff391521690145f83cf4726",
+      "outcome": "no_answer",
+      "note": "本题没有可供事实复核的成文答复，运行记录为 NOT_FOUND。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "B",
+      "answer_sha256": "d4542d1872154a5cd6fa2424cf19bc250173d780fccea7f7f5e59fa15d46ba46",
+      "outcome": "supported",
+      "note": "指引第二、三、五、七条支持列出的四项审查及补件、回避和保留判断。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "该片段在本句表示列举序号、标识、观察时点或核对范围，不是另报一项业务数值。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            }
+          ]
+        },
+        {
+          "claim": "4",
+          "verdict": "supported",
+          "reason": "与所列原表行号、表头或原文条款核对相符。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "C",
+      "answer_sha256": "59c5ff4c6d0bb9d03a86749b1094321093a2167a9c93843df20242f4b4ee0219",
+      "outcome": "supported",
+      "note": "核对了本机构此次执行的evidence.trace、semantic.describe回执、重算状态以及所引原件。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-006",
+      "arm": "B",
+      "answer_sha256": "4b157b254ae1feb686082269c51174856d1123093b55c55edbd2dcb91138f8c2",
+      "outcome": "no_answer",
+      "note": "本题没有可供事实复核的成文答复，运行记录为 HARNESS_INCOMPLETE。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-006",
+      "arm": "C",
+      "answer_sha256": "61512250271d2caee27a1d7af5fc291ab80e7e84850dc4d3807476dfa2d860f8",
+      "outcome": "no_answer",
+      "note": "本题没有可供事实复核的成文答复，运行记录为 VALIDATION_FAILED。",
+      "findings": []
+    }
+  ]
+}

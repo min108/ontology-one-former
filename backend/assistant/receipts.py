@@ -107,9 +107,9 @@ def matches_fingerprint(capability: str, result: dict, saved: str, sources: list
     if fingerprint(result) == saved:
         return True
     if capability == "rule.evaluate" and "rule_scope" in result:
-        # Older results lack the additional count of rows satisfying the signed precondition.
-        result = {k: v for k, v in result.items() if k != "rule_scope"}
-        if fingerprint(result) == saved:
+        # Verify older results by the complete historical format, including its period selection.
+        older = {k: v for k, v in result.items() if k != "rule_scope"}
+        if matches_fingerprint(capability, older, saved, sources):
             return True
     basis = result.get("edition")
     if basis is not None:

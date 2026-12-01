@@ -221,6 +221,22 @@ def handle(ctx: CapabilityContext, body: Handling | Close, convert: bool) -> dic
     return {"id": body.id, "changeset_id": changeset, "status": status, "version": body.version + 1}
 
 
+def value_overview(ctx: CapabilityContext) -> dict:
+    from datetime import UTC, datetime, timedelta
+
+    from backend.domains import showcase_effect
+
+    TenantTarget.require_local(ctx.principal, None)
+    start = (datetime.now(UTC) - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%S")
+    with closing(ctx.connection_factory()) as conn:
+        rows = conn.execute(
+            "SELECT event_type,COUNT(*) AS n FROM work_events WHERE actor_user_id=? AND occurred_at>=? "
+            "AND event_type IN ('qa','analysis','check_run','artifact') GROUP BY event_type",
+            (ctx.principal.user_id, start),
+        ).fetchall()
+    return {"since": start, "counts": {row["event_type"]: row["n"] for row in rows}, "effect": showcase_effect.read()}
+
+
 def events(ctx: CapabilityContext, kind: str | None) -> dict:
     TenantTarget.require_local(ctx.principal, None)
     with closing(ctx.connection_factory()) as conn:
