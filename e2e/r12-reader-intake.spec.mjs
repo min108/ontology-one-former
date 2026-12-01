@@ -143,7 +143,7 @@ test("R12 reader intake from file to personal receipt and the institution constr
     await expect(
       viewer.page
         .getByRole("banner")
-        .getByText(c.r3_ui_readonly, { exact: true }),
+        .getByText(c.r4bl_browse, { exact: true }),
     ).toBeVisible();
     await expect(button(viewer.page, c.r6_scene_start)).toHaveCount(0);
     await expect(viewer.page.locator("#my-materials")).toHaveCount(0);

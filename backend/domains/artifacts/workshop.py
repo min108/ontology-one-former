@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
-from urllib.parse import quote, urlencode
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
 from uuid import uuid4
 
 from backend import db
@@ -190,6 +190,7 @@ def build(
     # A transformed or column-restricted report describes only what its author selected.
     labels = {k: next(iter(names))[0] for k, names in fields.items() if k in selected and len(names) == 1}
     numeric_measures = []
+    scope = {}
     positions = []
     direct = recipe["type"] == "query" and set(selected) == set(table["columns"])
     if direct and recipe["capability"] in figures.CAPABILITIES | {"rule.evaluate"}:
@@ -210,7 +211,12 @@ def build(
                 label = fact["label"].rsplit(" / ", 1)[-1]
                 unit = fact.get("unit") or ("条" if measure.get("agg") == "count" else "")
                 labels[alias] = label + ("（" + unit + "）" if unit else "")
-        if aggregate or summary.get("rule_scope"):
+        scope = summary.get("rule_scope") or {}
+        if scope.get("condition") and scope["condition"] != "是":
+            when = (summary.get("edition") or {}).get("as_of")
+            label = f"适用日期 {when}，" if when else ""
+            limitations += " " + label + "回执所列适用条件为“" + scope["condition"] + "”。"
+        if aggregate or scope:
             answer = answers.for_run(
                 [checked],
                 include_rule_scope=answers.asks_for_scope({"text": title}),
@@ -221,11 +227,18 @@ def build(
                 conclusion += " 各分组数值见查询明细。"
     for ref in refs.values():
         ref["quote"] = f"本次可复算结果共 {len(table['rows'])} 条。 " + conclusion
+    if direct and recipe["capability"] == "rule.evaluate" and scope.get("condition"):
+        refs[keys[0]]["quote"] += " 适用条件：" + scope["condition"]
     for pos in positions:
         key = "c" + str(len(refs) + 1)
+        binding_ids = parse_qs(urlsplit(pos["href"]).query).get("binding", [])
+        source = next((r for r in recipe["sources"] if r["kind"] == "binding" and r["id"] in binding_ids), None)
+        if source is None:
+            continue
         locator = f"{pos['sheet']} · 原表第 {pos['source_row']} 行"
         refs[key] = {
             **refs[keys[0]],
+            "version": source["source_version"],
             "title": "核对原行",
             "source_title": "核对原行",
             "locator": locator,
