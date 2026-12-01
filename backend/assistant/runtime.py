@@ -106,6 +106,8 @@ class HarnessRuntime:
                 "当前档案是指标时，按已有口径和用户筛选执行 metric.evaluate。"
                 "规则档案的核对执行 rule.evaluate。用户直接在对象上自定义统计时使用 object.aggregate。"
                 "用户要看原行、明细、逐笔或行号时用 object.query，它同时返回总笔数和原行出处。"
+                "按多个同值字段和日期间隔找疑似重复记录对，用 object.query 的 pair_window，"
+                "same_properties 填同值属性 key 清单，date_property 填日期属性，within_days 填用户要求的自然日数。"
                 "在规则档案中请求核对记录时执行该规则，用 where 限定经办人点名的对象、站点或期间。"
                 "分组只列经办人指定的维度，measures 每项对应所问的一个量，无须附加总笔数或校验列。"
                 "count 指定 property 时只数该字段有值的记录；sum、avg、min、max 本身忽略空值。"
@@ -155,7 +157,10 @@ class HarnessRuntime:
                 "所问对象明确时，直接使用匹配档案的编号和字段执行核对或汇总；字段用 key。"
                 "问制度、访谈、工作底稿的具体做法，用相应知识档案的 evidence.trace 取得已审核的原文段落。"
                 "问笔数和金额时，以对象执行 object.aggregate 或以适用指标执行 metric.evaluate。"
-                "问违反规则或缺少材料时用适用的 rule.evaluate，as_of 取问题要求核对的日期。"
+                "问违反规则、达到适用条件或缺少材料时用适用的 rule.evaluate，as_of 取问题要求核对的日期。"
+                "已发布规则自身负责判断条件、例外和缺失值。核对全表时 where 留空，日期放在 as_of；"
+                "仅用户点名另取某批、某单位或某记录时，才另填 where，否则会漏掉待核实业务。"
+                "引用的编号须逐字来自 matching_records、已打开页面或实际查到的回执，缺少编号先查名称。"
                 "仅在用户明确只要搜索，或没有适合的档案时，检索具体的业务名称。"
             )
 
@@ -181,12 +186,20 @@ class HarnessRuntime:
                 plan = Plan.model_validate_json(response["text"])
                 if scene:
                     plan = planning.scope_scene(plan, tools, scene)
+                if "matching_records" in context:
+                    plan = await asyncio.to_thread(discovery.bind_reads, plan, context["matching_records"], tools)
                 return planning.validate_reads(plan, tools, defaults, record), "harness", planning.usage(attempts)
             except HTTPException as error:
                 if attempt or not isinstance(error.detail, dict) or error.detail.get("code") != "HARNESS_INCOMPLETE":
                     raise
                 issue = "回复未形成完整的计划对象。"
             except planning.PlanIssue as error:
+                if (
+                    attempt
+                    and isinstance(error, planning.UnknownWorkspaceRecord)
+                    and all(s.capability in {t.id for t in tools if t.confirm == "L0"} for s in plan.steps)
+                ):
+                    return retrieval.plan(content["text"]), "retrieval", planning.usage(attempts)
                 if attempt:
                     raise ApiError("VALIDATION_FAILED", str(error)) from error
                 issue = str(error)

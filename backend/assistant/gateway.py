@@ -286,6 +286,10 @@ def describe_result(name: str, result: dict) -> dict:
         summary["receipt"] = {
             k: receipt[k] for k in ("scanned_rows", "matched_rows", "evaluated_rows", "truncated") if k in receipt
         }
+    if name == "object.query" and result.get("pair_window"):
+        summary["pair_window"] = result["pair_window"]
+    if name == "rule.evaluate" and isinstance(result.get("rule_scope"), dict):
+        summary["rule_scope"] = result["rule_scope"]
     for k in ("totals", "counts", "metrics", "result", "value"):
         v = result.get(k)
         if isinstance(v, (int, float, bool)) or (isinstance(v, str) and len(v) <= 100):

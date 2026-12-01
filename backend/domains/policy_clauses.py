@@ -78,6 +78,7 @@ def own_sentence(entry: dict, cid: str, sentence: str) -> bool:
         and isinstance(quotes[0], dict)
         and quotes[0].get("chunk_id") == cid
         and isinstance(quotes[0].get("quote"), str)
+        and quotes[0]["quote"].strip() in sentence
         and ARTICLE.sub("", quotes[0]["quote"]).strip().rstrip("。") == text
     )
 

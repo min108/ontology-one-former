@@ -1,11 +1,12 @@
 """Typed, deterministic operations over authorized object properties."""
 
+from collections import defaultdict
 from collections.abc import Iterable
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from math import isfinite
 
-from backend.capabilities.object_models import Condition, Measure
+from backend.capabilities.object_models import Condition, Measure, PairWindow
 from backend.core.errors import ApiError
 
 
@@ -149,3 +150,29 @@ def aggregate(rows: Iterable[dict], group_by: list[str], measures: list[Measure]
             total[item.alias] = value
         output.append(total)
     return output
+
+
+def nearby_pairs(rows: list[dict], spec: PairWindow, limit: int) -> tuple[int, int, list[dict]]:
+    """Count each unordered pair once. Keep only the requested sample, even for a large equal-key group."""
+    groups = defaultdict(list)
+    incomplete = 0
+    for row in rows:
+        fields, ref = row["input"], row["object_ref"]
+        keys = tuple(fields.get(k) for k in spec.same_properties)
+        when = fields.get(spec.date_property)
+        if when is None or any(v is None for v in keys):
+            incomplete += 1
+            continue
+        groups[(ref["binding_id"], *keys)].append((date.fromisoformat(when).toordinal(), ref))
+    count, examples = 0, []
+    for members in groups.values():
+        members.sort(key=lambda member: member[0])
+        left = 0
+        for right, (day, ref) in enumerate(members):
+            while day - members[left][0] > spec.within_days:
+                left += 1
+            count += right - left
+            for index in range(left, min(right, left + limit - len(examples))):
+                earlier, other = members[index]
+                examples.append({"left_ref": other, "right_ref": ref, "days_apart": day - earlier})
+    return count, incomplete, examples

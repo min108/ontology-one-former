@@ -40,15 +40,32 @@ class LedgerPosition(StrictModel):
     source_version: StrictInt = Field(ge=1)
 
 
+class PairWindow(StrictModel):
+    """在同一绑定内，按所选字段全等、日期相隔不超过指定自然日核对两条不同记录。"""
+
+    same_properties: list[Property] = Field(min_length=1, max_length=8)
+    date_property: Property
+    within_days: StrictInt = Field(ge=0, le=3660)
+
+    @model_validator(mode="after")
+    def separate_keys(self) -> Self:
+        if len(set(self.same_properties)) != len(self.same_properties) or self.date_property in self.same_properties:
+            raise ValueError("请选择互不重复的相同字段及另一个日期字段。")
+        return self
+
+
 class ObjectQuery(ObjectScope):
     select: list[Property] | None = Field(default=None, min_length=1, max_length=100)
     order_by: list[Order] = Field(default_factory=list, max_length=8)
     limit: StrictInt = Field(default=50, ge=1, le=200)
     offset: StrictInt = Field(default=0, ge=0, le=50000)
     position: LedgerPosition | None = None
+    pair_window: PairWindow | None = Field(default=None, description="核对同键且日期相近的记录对数和两侧原行。")
 
     @model_validator(mode="after")
     def position_needs_binding(self) -> Self:
+        if self.pair_window and (self.select or self.order_by or self.position or self.offset):
+            raise ValueError("记录配对按发生日期核对，可用 where 限定范围、limit 限定样例。")
         if self.position and not self.binding_id:
             raise ValueError("查看原行需要指定已发布的数据绑定。")
         return self

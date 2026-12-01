@@ -64,6 +64,11 @@ class PlanIssue(ValueError):
     """A retryable schema issue, with platform-authored feedback only."""
 
 
+class UnknownWorkspaceRecord(PlanIssue):
+    def __init__(self) -> None:
+        super().__init__("请使用 matching_records 中实际的档案编号及相应类型。没有所需编号时按原问题检索业务名称。")
+
+
 def resolve_properties(args: dict, properties: list[dict]) -> dict:
     keys = {item["key"] for item in properties}
     labels: dict[str, set[str]] = {}
@@ -82,6 +87,11 @@ def resolve_properties(args: dict, properties: list[dict]) -> dict:
         return value
 
     args = deepcopy(args)
+    if isinstance(pair := args.get("pair_window"), dict):
+        if isinstance(pair.get("same_properties"), list):
+            pair["same_properties"] = [resolve(k) for k in pair["same_properties"]]
+        if "date_property" in pair:
+            pair["date_property"] = resolve(pair["date_property"])
     for field in ("select", "group_by"):
         if isinstance(args.get(field), list):
             args[field] = [resolve(item) for item in args[field]]

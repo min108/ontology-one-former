@@ -66,6 +66,14 @@ def receipt_source(conn: db.Connection, person: Principal, cid: str, ident: str)
 
 
 def flatten(value: dict, name: str) -> dict:
+    if "left_ref" in value and "right_ref" in value:
+        result = {"相隔天数": value["days_apart"]}
+        for side, label in (("left_ref", "第一条"), ("right_ref", "第二条")):
+            ref = value[side]
+            result.update({label + " · " + k: tables.scalar(v) for k, v in ref["key"].items()})
+            if source := (ref.get("row_ref") or {}).get("source_row"):
+                result[label + " · 原行"] = source
+        return result
     if isinstance(value.get("values"), dict):
         return {k: tables.scalar(v) for k, v in value["values"].items() if not isinstance(v, (list, dict))}
     if name == "rule.evaluate":

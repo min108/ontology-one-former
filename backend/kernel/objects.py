@@ -313,6 +313,27 @@ def sort_rows(rows: list[dict], order: Sequence, field: Callable) -> None:
 
 def query(ctx: CapabilityContext, body: ObjectQuery) -> dict:
     result = scan(ctx, body, position=body.position)
+    if pair := body.pair_window:
+        if (
+            set(pair.same_properties) - result.properties.keys()
+            or result.properties.get(pair.date_property, {}).get("datatype") != "date"
+        ):
+            raise ApiError("VALIDATION_FAILED", "请从已绑定的对象属性中选择同值字段和日期类型的字段。")
+        from backend.assistant.analysis import result_limit
+
+        total, unknown, samples = values.nearby_pairs(result.rows, pair, result_limit(body.limit, ctx.binding))
+        return {
+            "items": samples,
+            "total": total,
+            "pair_window": {
+                "pairs": total,
+                "missing_rows": unknown,
+                "within_days": pair.within_days,
+                "same_fields": [result.properties[k].get("name") or k for k in pair.same_properties],
+                "date_field": result.properties[pair.date_property].get("name") or pair.date_property,
+            },
+            "receipt": receipt(ctx, result, "pair_window"),
+        }
     select = body.select or list(result.properties)
     if set(select + [v.property for v in body.order_by]) - result.properties.keys():
         raise ApiError("VALIDATION_FAILED", "查询字段须为已绑定的对象属性。")

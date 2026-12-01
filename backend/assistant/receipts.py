@@ -18,6 +18,8 @@ def row_locations(name: str, result: dict) -> list[dict]:
         return []
     inputs = {b["id"]: b for b in result.get("receipt", {}).get("bindings", [])}
     rows = result["items"]
+    if name == "object.query" and result.get("pair_window"):
+        rows = [{"object_ref": row[key]} for row in rows[:4] for key in ("left_ref", "right_ref")]
     if name == "rule.evaluate":
         rows = sorted(rows, key=lambda r: r.get("outcome") not in {"violate", "needs_review"})
     links = []
@@ -104,6 +106,11 @@ def fingerprint(result: dict) -> str:
 def matches_fingerprint(capability: str, result: dict, saved: str, sources: list[dict] | None = None) -> bool:
     if fingerprint(result) == saved:
         return True
+    if capability == "rule.evaluate" and "rule_scope" in result:
+        # Older results lack the additional count of rows satisfying the signed precondition.
+        result = {k: v for k, v in result.items() if k != "rule_scope"}
+        if fingerprint(result) == saved:
+            return True
     basis = result.get("edition")
     if basis is not None:
         # Old dated runs used the then-current definition. Only that identical
@@ -169,6 +176,10 @@ def save(conn: db.Connection, person: Principal, assistant: str, rid: str, step:
     locations = row_locations(name, result)
     if locations:
         facts["row_locations"] = locations
+    if name == "object.query":
+        with visibility.assistant_publication(assistant == "analyst"):
+            scope = visibility.scope_for(conn)
+            facts["subject"] = visibility.visible_entity(conn, args["object_type"], scope=scope)["title"]
     if name in figures.CAPABILITIES:
         inputs = [bindings.binding_row(conn, ref["id"]) for ref in refs if ref["kind"] == "binding"]
         if inputs and all(binding["source_kind"] == "dataset" for binding in inputs):

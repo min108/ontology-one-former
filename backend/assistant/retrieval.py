@@ -101,7 +101,10 @@ def cited_passages(conn: db.Connection, scope: Scope, subjects: list[str], recor
         if ident not in versions:
             continue
         trace = semantic_evidence.trace(conn, scope, entity_id=ident)
-        for source in trace["sources"][:2]:
+        # Prefer an operative passage to a document title or a brief file notice.
+        # The stable ordering within each group preserves the approved citation order.
+        sources = sorted(trace["sources"], key=lambda row: len(str(row.get("quote") or "").strip()) < 18)
+        for source in sources[:2]:
             key = (source["material_id"], source["source_version"], source["anchor_id"])
             if key not in seen:
                 seen.add(key)

@@ -139,7 +139,15 @@ def evaluate(ctx: CapabilityContext, body: RunEvaluation, kind: str) -> dict:
             )
             result.truncated |= len(findings) < len(result.rows)
             count = Counter(item["outcome"] for item in findings)
+            conditions = Counter(item["condition"] for item in findings)
             response = {
+                "rule_scope": {
+                    "title": entity["title"],
+                    "condition": (judgement.get("condition") or {}).get("sentence") or "",
+                    "met": conditions[True],
+                    "not_met": conditions[False],
+                    "unknown": conditions[None],
+                },
                 "evaluated_rows": len(findings),
                 "counts": {k: count[k] for k in ("pass", "violate", "not_applicable", "needs_review")},
                 "items": [{k: row[k] for k in ("outcome", "reason", "object_ref")} for row in findings[:limit]],

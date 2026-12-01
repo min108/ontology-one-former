@@ -12,6 +12,7 @@ def for_run(receipts: list[dict]) -> dict:
     basis = []
     locations = []
     excerpts = []
+    rule_results = []
     for r in available:
         summary = r.get("summary", {})
         first_fact = len(facts)
@@ -35,22 +36,50 @@ def for_run(receipts: list[dict]) -> dict:
             limited.append(summary["edition"]["notice"])
         counts = summary.get("counts")
         aggregate = summary.get("aggregation")
-        if isinstance(aggregate, dict):
+        if pair := summary.get("pair_window"):
+            facts.append(
+                {"subject": summary.get("subject"), "label": "疑似重复记录", "value": pair["pairs"], "unit": "对"}
+            )
+            limited.append(
+                "按同一绑定内的"
+                + "、".join(pair["same_fields"])
+                + f"逐项相同且{pair['date_field']}相隔不超过 {pair['within_days']} 日核对。"
+            )
+            if pair["missing_rows"]:
+                limited.append(f"{pair['missing_rows']} 条记录缺少配对字段或日期，须回到台账核实。")
+        elif isinstance(aggregate, dict):
             facts.extend(dict(fact) for fact in aggregate["facts"])
             if not aggregate["groups"]:
                 facts.append({"label": "匹配分组", "value": 0})
             if aggregate["limited"]:
                 limited.append("分组或取值超过答复的展示范围，可打开结果表查看。")
         elif isinstance(counts, dict):
-            facts.extend(
-                {"label": analysis.OUTCOMES.get(k, k), "value": v} for k, v in counts.items() if k in analysis.OUTCOMES
+            scope = summary.get("rule_scope") or {}
+            title = scope.get("title")
+            description = "，".join(
+                f"{analysis.OUTCOMES[k]} {v} 条" for k, v in counts.items() if k in analysis.OUTCOMES
             )
+            rule_results.append((f"按《{title}》核对" if title else "本次规则核对中") + "，" + description + "。")
+            facts.extend(
+                {"label": analysis.OUTCOMES[k], "value": v} for k, v in counts.items() if k in analysis.OUTCOMES
+            )
+            if type(scope.get("met")) is int:
+                label = "满足适用条件" + (f"（{scope['condition']}）" if scope.get("condition") else "")
+                facts.append({"label": label, "subject": title, "value": scope["met"], "unit": "条"})
+                if scope.get("unknown"):
+                    limited.append(f"另有 {scope['unknown']} 条记录的适用条件待核实。")
             if counts.get("needs_review"):
                 limited.append("待核实记录需返回台账确认，单列于不符记录之外。")
         elif summary.get("row_count") is not None:
             facts.append({"label": "本次结果", "value": summary["row_count"]})
         elif r.get("row_count") is not None:
-            facts.append({"label": "匹配记录", "value": r["row_count"]})
+            facts.append(
+                {
+                    "label": "匹配记录",
+                    "value": r["row_count"],
+                    **({"subject": summary["subject"]} if summary.get("subject") else {}),
+                }
+            )
         elif summary.get("total") is not None:
             facts.append({"label": "匹配内容", "value": summary["total"]})
         for item in (summary.get("items", []) if aggregate is None else [])[:5]:
@@ -70,19 +99,15 @@ def for_run(receipts: list[dict]) -> dict:
         conclusion = "本次没有可核验的查询依据，暂不能给出业务结论。"
     elif all(r["capability"] == "semantic.search" and r["summary"].get("total") == 0 for r in available):
         conclusion = "已检索本人可见的已发布内容，暂未找到足够依据。可以用制度名或原话重新查找。"
-    elif any(x["label"] == "不符" for x in facts):
-        conclusion = (
-            "本次规则核对中，"
-            + "，".join(f"{x['label']} {x['value']} 条" for x in facts if x["label"] in analysis.OUTCOMES.values())
-            + "。"
-        )
+    elif rule_results:
+        conclusion = "".join(rule_results)
     elif excerpts and all(
         r["capability"] in {"semantic.search", "semantic.describe", "evidence.trace"} for r in available
     ):
         passage = excerpts[0]
         conclusion = f"《{passage['title']}》的原文记载“{passage['text']}”。"
     elif facts:
-        first = facts[0]
+        first = next((f for f in facts if f.get("unit") or f.get("subject")), facts[0])
         subject = first.get("subject")
         label = f"{subject}的{first['label']}" if subject else first["label"]
         conclusion = f"{label}为 {first['value']}{first.get('unit', '')}。"

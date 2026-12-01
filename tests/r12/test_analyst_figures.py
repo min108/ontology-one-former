@@ -16,6 +16,33 @@ from backend.security.context import use_context
 
 
 class BoundedFigures(unittest.TestCase):
+    def test_date_window_counts_pairs_once_and_bounds_examples(self) -> None:
+        from backend.capabilities.object_models import PairWindow
+        from backend.kernel.object_values import nearby_pairs
+
+        template = PairWindow(same_properties=["code", "amount"], date_property="day", within_days=3)
+        entries = [
+            ("one", "2026-04-04", 0),
+            ("one", "2026-04-01", 0),
+            ("two", "2026-04-01", 0),
+            ("one", "2026-04-04", 0),
+            ("one", "2026-04-08", 0),
+            ("one", None, 0),
+            ("one", "2026-04-01", None),
+        ]
+        rows = [
+            {
+                "input": {"code": "A", "day": day, "amount": amount},
+                "object_ref": {"binding_id": binding, "key": {"id": i}},
+            }
+            for i, (binding, day, amount) in enumerate(entries)
+        ]
+        count, missing, examples = nearby_pairs(rows, template, 2)
+        self.assertEqual((count, missing, len(examples)), (3, 2, 2))
+        self.assertEqual({r["days_apart"] for r in examples}, {3})
+        self.assertTrue(all(r["left_ref"] != r["right_ref"] for r in examples))
+        self.assertEqual(nearby_pairs(rows, template.model_copy(update={"within_days": 0}), 1)[:2], (1, 2))
+
     def test_hidden_row_fields_long_values_null_and_zero_are_distinct(self) -> None:
         spec = {"measures": [{"as": "n", "agg": "sum", "property": "amount"}], "group_by": ["office"]}
         output = {
@@ -192,6 +219,12 @@ class LedgerAnswer(unittest.TestCase):
         from urllib.parse import parse_qs, urlsplit
 
         _, run = self.run_read("rule.evaluate", {"entity_id": self.ids["rule"]})
+        summary = run["receipts"][0]["summary"]["rule_scope"]
+        self.assertEqual(summary["met"] + summary["not_met"] + summary["unknown"], 8)
+        self.assertIn(summary["title"], run["answer"]["conclusion"])
+        self.assertTrue(
+            any(f["label"].startswith("满足适用条件") and f["value"] == summary["met"] for f in run["answer"]["facts"])
+        )
         rows = run["answer"]["row_locations"]
         issues = {(r["outcome"], r["source_row"]) for r in rows[:3]}
         self.assertEqual(issues, {("不符", 3), ("待核实", 6), ("不符", 7)})

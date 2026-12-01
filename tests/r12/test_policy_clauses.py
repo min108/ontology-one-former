@@ -51,6 +51,12 @@ class OperativeClauses(unittest.IsolatedAsyncioTestCase):
         chunk = {"id": "c", "content": first + second}
         duties = policy_clauses.parallel_duties([chunk])
         self.assertEqual(duties, {"c": [first, second]})
+        fabricated_prefix = {
+            "kind": "rule",
+            "source_chunk_ids": ["c"],
+            "source_quotes": [{"chunk_id": "c", "quote": "第五条 " + second}],
+        }
+        self.assertFalse(policy_clauses.own_sentence(fabricated_prefix, "c", second))
         base = {
             "kind": "rule",
             "title": "归档",
