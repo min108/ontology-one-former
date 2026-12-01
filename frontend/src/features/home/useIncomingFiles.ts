@@ -13,7 +13,7 @@ export function useIncomingFiles(
 ): void {
   const session = useSessionStore((state) => state.session),
     scopeKey = useScopeStore((state) => state.scopeKey);
-  const canSubmit = useSessionStore((state) => state.permission_keys.includes('source.submit'));
+  const canSubmit = useSessionStore((state) => state.permission_keys?.includes('source.submit') === true);
   const receivingContribution =
     route === '/' &&
     target === 'materials' &&
