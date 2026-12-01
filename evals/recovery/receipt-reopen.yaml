@@ -1,0 +1,31 @@
+{
+  "id": "receipt-reopen",
+  "category": "复算",
+  "assistant": "analyst",
+  "setup": {
+    "persona": "analyst",
+    "request": "read"
+  },
+  "turns": [
+    {
+      "user": "我换了工位，重新核对刚才保管资料查询的依据。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "work",
+    "reopen",
+    "requery"
+  ],
+  "expect": {
+    "status": "completed",
+    "steps": 1,
+    "receipts": 1,
+    "actions": [],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1
+  }
+}

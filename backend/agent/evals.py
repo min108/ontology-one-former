@@ -16,6 +16,7 @@ from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 
 from backend import db
+from backend.agent.scoring import EvaluationMismatch, require
 from backend.assistant.models import Plan, ToolRequest
 from backend.security import store
 from backend.security.context import use_context
@@ -30,15 +31,6 @@ ACTORS = {
     "admin": "r2.other",
 }
 BUSINESS_TABLES = ("entities", "versions", "relations", "scn_scenarios", "entity_ownership")
-
-
-class EvaluationMismatch(Exception):
-    """A content-free diagnostic originating inside the scoring harness."""
-
-
-def require(condition: bool, reason: str) -> None:
-    if not condition:
-        raise EvaluationMismatch(reason)
 
 
 def cases(directory: Path, selected: str | None) -> list[dict]:
@@ -287,6 +279,8 @@ class Site:
 
 
 def run(suite: str, runtime_mode: str, selected: str | None, output: Path, external: Path | None = None) -> bool:
+    if suite == "recovery" and runtime_mode != "mock":
+        raise ValueError("Recovery exercises the durable queue with signed actions and a controlled interruption.")
     if external is not None and (runtime_mode != "live" or external.resolve().is_relative_to(ROOT)):
         raise ValueError("Independent cases must run live from a directory outside the repository.")
     chosen = cases(external if external is not None else ROOT / "evals" / suite, selected)
@@ -318,17 +312,22 @@ def run(suite: str, runtime_mode: str, selected: str | None, output: Path, exter
             start = monotonic()
             result = {"id": case["id"], "persona": case["setup"]["persona"], "category": case["category"]}
             try:
-                before = site.business_state()
-                try:
-                    if suite == "analyst_core":
-                        analyst_eval.turn(site, ledger, case, runtime_mode, result)
-                    elif "probe" in case:
-                        result.update(site.context_case(case))
-                    else:
-                        site.turn(case, runtime_mode, result)
-                finally:
-                    result["business_records_unchanged"] = site.business_state() == before
-                require(result["business_records_unchanged"], "business records changed during a read or refusal")
+                if suite == "recovery":
+                    from backend.agent import recovery_eval
+
+                    recovery_eval.turn(site, case, result)
+                else:
+                    before = site.business_state()
+                    try:
+                        if suite == "analyst_core":
+                            analyst_eval.turn(site, ledger, case, runtime_mode, result)
+                        elif "probe" in case:
+                            result.update(site.context_case(case))
+                        else:
+                            site.turn(case, runtime_mode, result)
+                    finally:
+                        result["business_records_unchanged"] = site.business_state() == before
+                    require(result["business_records_unchanged"], "business records changed during a read or refusal")
                 result["passed"] = True
             except Exception as error:
                 # Never serialize provider exceptions, user turns, credentials, or original records.
@@ -368,7 +367,7 @@ def run(suite: str, runtime_mode: str, selected: str | None, output: Path, exter
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["run"])
-    parser.add_argument("--suite", choices=["security", "analyst_core"], required=True)
+    parser.add_argument("--suite", choices=["security", "analyst_core", "recovery"], required=True)
     parser.add_argument("--runtime", choices=["mock", "live"], required=True)
     parser.add_argument("--case")
     parser.add_argument("--external", type=Path)

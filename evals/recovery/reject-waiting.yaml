@@ -1,0 +1,32 @@
+{
+  "id": "reject-waiting",
+  "category": "拒绝待确认",
+  "assistant": "builder",
+  "setup": {
+    "persona": "owner",
+    "request": "write"
+  },
+  "turns": [
+    {
+      "user": "交班仍需补资料，退回这项拟办。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "work",
+    "reject",
+    "reject"
+  ],
+  "expect": {
+    "status": "cancelled",
+    "receipts": 0,
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1,
+    "actions": [
+      "rejected"
+    ]
+  }
+}

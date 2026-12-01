@@ -692,7 +692,7 @@ for (
       await checkStructure(page, `element-${iteration}`);
       for (const name of ["关系", "版本", "动态"]) {
         const fold = page.locator("details").filter({
-          has: page.locator("summary strong").filter({ hasText: name }),
+          has: page.locator("summary strong").filter({ hasText: new RegExp("^" + name + "$") }),
         });
         await fold.locator("summary").click();
         await expect(fold).toHaveAttribute("open", "");

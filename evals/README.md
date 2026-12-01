@@ -22,3 +22,7 @@ python -m backend.agent.evals run --suite analyst_core --runtime live --case met
 ```
 
 公开题的目录为 `evals/<套件>`。独立验收人员可用 `--runtime live --external <仓库外的用例目录>` 执行符合对应套件格式的留出题，默认报告另存为 `work/evaluations/<套件>-independent.json`。开发侧的公开题与独立留出题分别计分。
+
+## 中断恢复
+
+执行 `python -m backend.agent.evals run --suite recovery --runtime mock` 会运行 26 道可重现的恢复题。两个独立登录会话操作同一业务对象，另起的工作进程接管中断步骤。用例通过实名接口核对首个回执、未完成项、事件顺序和持久业务记录。确认过期后的重新发起会再次经过人的核对。

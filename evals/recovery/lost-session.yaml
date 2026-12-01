@@ -1,0 +1,39 @@
+{
+  "id": "lost-session",
+  "category": "注销后续跑",
+  "assistant": "analyst",
+  "setup": {
+    "persona": "analyst",
+    "request": "read"
+  },
+  "turns": [
+    {
+      "user": "在原工位提交后退出登录，再查这项办理的状态。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "end-session",
+    "work",
+    {
+      "status": "cancelled",
+      "receipts": 0,
+      "effects": [
+        0,
+        0
+      ]
+    },
+    "next-turn",
+    "work"
+  ],
+  "expect": {
+    "status": "completed",
+    "steps": 1,
+    "receipts": 1,
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 2
+  }
+}

@@ -11,8 +11,10 @@ from fastapi import HTTPException
 from backend import skill_harness
 from backend.assistant import planning, runtime
 from backend.assistant.models import Plan
-from backend.capabilities.object_models import ObjectAggregate
+from backend.capabilities.object_models import Condition, ObjectAggregate
 from backend.capabilities.semantic import DescribeInput
+from backend.core.errors import ApiError
+from backend.kernel.object_values import compile_conditions, matches
 
 
 class AnalyticalPlan(unittest.TestCase):
@@ -50,6 +52,43 @@ class AnalyticalPlan(unittest.TestCase):
         )
         self.assertEqual([step.arguments.get("object_type") for step in checked.steps], ["RECORD-1", None, "RECORD-2"])
         self.assertNotIn("object_type", plan.steps[0].arguments)
+
+    def test_only_unique_current_field_labels_are_resolved(self) -> None:
+        properties = [
+            {"key": "items", "name": "件数", "datatype": "integer"},
+            {"key": "gross", "name": "金额", "datatype": "decimal"},
+            {"key": "net", "name": "金额", "datatype": "decimal"},
+        ]
+        args = {"measures": [{"as": "n", "agg": "sum", "property": "件数"}]}
+        record = {**self.record, "object": {**self.record["object"], "properties": properties}}
+        defaults = {self.obj.id: ("object_type", record["id"])}
+
+        def plan(args: dict) -> Plan:
+            return Plan.model_validate({"steps": [{"capability": self.obj.id, "arguments": args}]})
+
+        step = planning.validate_reads(plan(args), self.tools, defaults, record).steps[0]
+        self.assertEqual(step.arguments["measures"][0]["property"], "items")
+        self.assertEqual(args["measures"][0]["property"], "件数")
+        for key in ["金额", "unknown"]:
+            with self.assertRaises(planning.FieldIssue):
+                planning.validate_reads(plan({**args, "group_by": [key]}), self.tools, defaults, record)
+        other = {**self.args, "object_type": "OTHER", "group_by": ["unrelated_key"]}
+        self.assertEqual(planning.validate_reads(plan(other), self.tools, defaults, record).steps[0].arguments, other)
+
+    def test_date_ranges_have_two_ordered_typed_ends(self) -> None:
+        props = {"day": {"datatype": "date"}}
+
+        def interval(bounds: list) -> list:
+            return compile_conditions([Condition(property="day", op="between", value=bounds)], props)
+
+        compiled = interval(["2026-02-28", "2026-03-01"])
+        self.assertEqual(
+            [matches({"day": v}, compiled) for v in ["2026-02-27", "2026-02-28", "2026-03-01", None]],
+            [False, True, True, False],
+        )
+        for bounds in [["2026-03-02", "2026-03-01"], ["2026-03-02"], ["2026-02-31", "2026-03-01"], [None, 2]]:
+            with self.subTest(bounds=bounds), self.assertRaises(ApiError):
+                interval(bounds)
 
     def test_one_schema_repair_has_no_untrusted_values_and_does_not_retry_a_provider_denial(self) -> None:
         actor = SimpleNamespace(tenant_id="org")

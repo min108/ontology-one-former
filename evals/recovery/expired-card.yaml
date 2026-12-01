@@ -1,0 +1,48 @@
+{
+  "id": "expired-card",
+  "category": "到期后再办",
+  "assistant": "builder",
+  "setup": {
+    "persona": "owner",
+    "request": "write"
+  },
+  "turns": [
+    {
+      "user": "上次交班确认已过期，我要另起一笔办理。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "work",
+    "due",
+    "reopen",
+    "expired-confirm",
+    {
+      "status": "expired",
+      "receipts": 0,
+      "actions": [
+        "expired"
+      ],
+      "effects": [
+        0,
+        0
+      ],
+      "turns": 1
+    },
+    "next-turn",
+    "work"
+  ],
+  "expect": {
+    "status": "waiting_user",
+    "steps": 1,
+    "receipts": 0,
+    "actions": [
+      "pending"
+    ],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 2
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "previous_commit": "fad4e048ca82c7cfc59954128f653dcf77518023",
+  "source_commit": "48957c5212dbfb9e675a41493b0981981b591d4c",
+  "media_app_image": "sha256:5b434da7e719a5f2405cb7b6d06a5fafe56657f1a69f02d3a181ceceda5b1dd7",
+  "network_internal": true,
+  "api_uid": 10001,
+  "actor": "group.admin",
+  "loaded_demo_after_upgrade": false,
+  "new_checkpoints": [
+    "upgrade-2026-12-01T034821-428934+0000-5da7318b"
+  ],
+  "before": {
+    "ready": true,
+    "source": "signed_http",
+    "scenes": 7,
+    "steps_per_scene": 5,
+    "counts": {
+      "DEMO14-EQP-rule-approval": {
+        "violate": 2,
+        "needs_review": 6
+      },
+      "DEMO14-CON-rule-refund": {
+        "needs_review": 3,
+        "violate": 8
+      }
+    },
+    "group_statistics": [
+      3,
+      6
+    ],
+    "files": {
+      "html": {
+        "bytes": 9610,
+        "sha256": "1285f5b57209ac581b302a6fdd035f2f612aec811e400920ab5c55306e5076cc"
+      },
+      "docx": {
+        "bytes": 39719,
+        "sha256": "499716983ad1055ca97ff20fce4e6cb03dbe93101b50feb45910a7f499b984f5"
+      },
+      "xlsx": {
+        "bytes": 10858,
+        "sha256": "00827783051d689f5e78440ceb0571c33d74115b5326779a5c7c45894c07eb5f"
+      },
+      "md": {
+        "bytes": 5442,
+        "sha256": "b343316908598a162695a5512960a7e9ec33a8353c2df0a0100e9222463dddb8"
+      }
+    }
+  },
+  "after": {
+    "ready": true,
+    "source": "signed_http",
+    "scenes": 7,
+    "steps_per_scene": 5,
+    "counts": {
+      "DEMO14-EQP-rule-approval": {
+        "violate": 2,
+        "needs_review": 6
+      },
+      "DEMO14-CON-rule-refund": {
+        "needs_review": 3,
+        "violate": 8
+      }
+    },
+    "group_statistics": [
+      3,
+      6
+    ],
+    "files": {
+      "html": {
+        "bytes": 9610,
+        "sha256": "1285f5b57209ac581b302a6fdd035f2f612aec811e400920ab5c55306e5076cc"
+      },
+      "docx": {
+        "bytes": 39719,
+        "sha256": "499716983ad1055ca97ff20fce4e6cb03dbe93101b50feb45910a7f499b984f5"
+      },
+      "xlsx": {
+        "bytes": 10858,
+        "sha256": "00827783051d689f5e78440ceb0571c33d74115b5326779a5c7c45894c07eb5f"
+      },
+      "md": {
+        "bytes": 5442,
+        "sha256": "b343316908598a162695a5512960a7e9ec33a8353c2df0a0100e9222463dddb8"
+      }
+    }
+  },
+  "identical_to_first_frozen_download": true
+}

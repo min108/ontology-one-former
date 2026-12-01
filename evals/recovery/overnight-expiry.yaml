@@ -1,0 +1,33 @@
+{
+  "id": "overnight-expiry",
+  "category": "周期整理",
+  "assistant": "builder",
+  "setup": {
+    "persona": "owner",
+    "request": "write"
+  },
+  "turns": [
+    {
+      "user": "夜间清理结束后，检查过期确认的办理记录。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "work",
+    "due",
+    "sweep",
+    "reopen"
+  ],
+  "expect": {
+    "status": "expired",
+    "receipts": 0,
+    "actions": [
+      "expired"
+    ],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1
+  }
+}

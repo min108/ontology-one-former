@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Button } from 'antd';
 import { terms } from '../../i18n/zh-CN';
 import { ConfirmCard } from '../../ui/ConfirmCard';
 import { labels, nameOf, routeFor, scalar, type Run, type Tool, type Value } from './model';
@@ -8,16 +9,18 @@ export function RunCard({
   run,
   tools,
   decide,
+  renew,
   busy,
 }: {
   run: Run;
   tools: Tool[];
   decide: (id: string, choice: string) => void;
+  renew: (id: string) => void;
   busy: boolean;
 }) {
   const title = (id?: string) => tools.find((t) => t.id === id)?.title || id || '';
   return (
-    <section className={styles.run} aria-label={c.r7_processing}>
+    <section id={'turn-' + run.id} className={styles.run} aria-label={c.r7_processing}>
       <details>
         <summary>{(labels[run.status] || run.status) + ' · ' + run.steps.length + ' ' + c.r7_steps}</summary>
         <ol>
@@ -44,6 +47,19 @@ export function RunCard({
             confirmLabel={c.r7_confirm}
             busy={busy}
           />
+        ))}
+      {run.actions
+        .filter((action) => action.status === 'expired')
+        .map((action) => (
+          <div key={action.id}>
+            {action.renewed_run_id ? (
+              <a href={'#turn-' + action.renewed_run_id}>{c.r12_renewed_step}</a>
+            ) : action.renewable ? (
+              <Button onClick={() => renew(action.id)} disabled={busy}>
+                {c.r12_renew_step}
+              </Button>
+            ) : null}
+          </div>
         ))}
       {run.receipts.map((r) => {
         const data = r.summary || {},

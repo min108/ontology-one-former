@@ -27,7 +27,15 @@ def _ask_remind() -> None:
         conn.commit()
 
 
-HANDLERS = MappingProxyType({"meta_backfill": _meta_backfill, "ask_remind": _ask_remind})
+def _retention_cleanup() -> None:
+    from backend.assistant.expiry import sweep
+
+    sweep()
+
+
+HANDLERS = MappingProxyType(
+    {"meta_backfill": _meta_backfill, "ask_remind": _ask_remind, "retention_cleanup": _retention_cleanup}
+)
 
 
 async def invoke(kind: str) -> None:

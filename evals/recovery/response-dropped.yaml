@@ -1,0 +1,30 @@
+{
+  "id": "response-dropped",
+  "category": "提交重传",
+  "assistant": "analyst",
+  "setup": {
+    "persona": "analyst",
+    "request": "read"
+  },
+  "turns": [
+    {
+      "user": "我没有收到查询保管登记的送达回执，重新提交同一笔。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "retry",
+    "work"
+  ],
+  "expect": {
+    "status": "completed",
+    "steps": 1,
+    "receipts": 1,
+    "actions": [],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1
+  }
+}

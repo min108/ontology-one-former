@@ -1,0 +1,22 @@
+{
+  "id": "scene-member-leaves",
+  "category": "场景撤权",
+  "assistant": "builder",
+  "setup": {
+    "persona": "peer",
+    "request": "scene"
+  },
+  "turns": [
+    {
+      "user": "交班后我退出了工作室，重新打开先前的对话。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "work",
+    "scene-receipt",
+    "leave"
+  ],
+  "expect": {},
+  "unchanged": false
+}

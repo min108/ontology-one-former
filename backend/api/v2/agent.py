@@ -8,8 +8,8 @@ from fastapi import APIRouter, Request, UploadFile
 from fastapi.responses import StreamingResponse
 
 from backend import agent_tasks
-from backend.assistant import gateway, store
-from backend.assistant.models import Assistant, ConversationStart, Decision, Erase, Rename, RunId, Turn
+from backend.assistant import expiry, gateway, store
+from backend.assistant.models import Assistant, ConversationStart, Decision, Erase, Rename, RenewAction, RunId, Turn
 from backend.capabilities.object_models import InstanceResult
 from backend.capabilities.read import ReadinessOutput
 from backend.core.errors import ApiError
@@ -49,6 +49,11 @@ def post(body: Turn) -> InstanceResult:
 @router.post("/decisions", response_model=InstanceResult)
 def decide(body: Decision) -> InstanceResult:
     return InstanceResult(data=store.decide(require_context(), body))
+
+
+@router.post("/renew", response_model=InstanceResult)
+def renew(body: RenewAction) -> InstanceResult:
+    return InstanceResult(data=expiry.renew(require_context(), body))
 
 
 @router.post("/cancel", response_model=InstanceResult)

@@ -1,0 +1,31 @@
+{
+  "id": "two-tab-submit",
+  "category": "并发重传",
+  "assistant": "builder",
+  "setup": {
+    "persona": "owner",
+    "request": "write"
+  },
+  "turns": [
+    {
+      "user": "请登记这件交班事项，我从两处打开了同一份办理单。"
+    }
+  ],
+  "stages": [
+    "parallel-submit",
+    "work"
+  ],
+  "expect": {
+    "status": "waiting_user",
+    "steps": 1,
+    "receipts": 0,
+    "actions": [
+      "pending"
+    ],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1
+  }
+}

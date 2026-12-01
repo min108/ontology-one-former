@@ -176,6 +176,18 @@ class LedgerAnswer(unittest.TestCase):
                 )
                 self.assertEqual([row["object_ref"]["row_ref"]["source_row"] for row in result["items"]], expected)
 
+    def test_inclusive_amount_range_returns_the_exact_signed_lines(self) -> None:
+        params = {"object_type": self.ids["object"], "select": ["amount"]}
+        for bounds, expected in [([-9, 0], [5, 9]), ([0, "16.40"], [4, 5]), (["16.4", "16.40"], [4])]:
+            with self.subTest(bounds=bounds):
+                rows = self.site.invoke(
+                    "analyst",
+                    "object.query",
+                    {**params, "where": [{"property": "amount", "op": "between", "value": bounds}]},
+                )
+                self.assertEqual([r["object_ref"]["row_ref"]["source_row"] for r in rows["items"]], expected)
+                self.assertEqual(rows["total"], len(expected))
+
     def test_rule_exceptions_and_incomplete_rows_link_to_their_own_uploaded_lines(self) -> None:
         from urllib.parse import parse_qs, urlsplit
 

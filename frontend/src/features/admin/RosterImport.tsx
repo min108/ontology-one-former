@@ -83,9 +83,10 @@ export function RosterImport({ onApplied }: { onApplied: () => void }) {
       <Modal
         open={open}
         destroyOnHidden
+        mask={{ closable: !source && !busy }}
         title={c.r12_roster}
         confirmLoading={busy}
-        okButtonProps={{ disabled: !source || !report || busy }}
+        okButtonProps={{ disabled: !source || !report || busy, 'aria-label': c.r12_apply }}
         okText={c.r12_apply}
         onOk={() => void apply()}
         onCancel={() => {

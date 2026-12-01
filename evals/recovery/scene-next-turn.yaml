@@ -1,0 +1,32 @@
+{
+  "id": "scene-next-turn",
+  "category": "场景回合",
+  "assistant": "builder",
+  "setup": {
+    "persona": "owner",
+    "request": "scene"
+  },
+  "turns": [
+    {
+      "user": "我在同一个交班场景再问一次下一步。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "work",
+    "next-turn",
+    "work",
+    "scene-receipt"
+  ],
+  "expect": {
+    "status": "completed",
+    "steps": 1,
+    "receipts": 1,
+    "actions": [],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 2
+  }
+}

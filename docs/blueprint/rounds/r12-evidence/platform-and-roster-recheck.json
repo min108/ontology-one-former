@@ -1,0 +1,32 @@
+{
+  "commit": "d526678517860ac8d3ce2fdb3251676c7037a4b0",
+  "windows": {
+    "run": 46567391031,
+    "passed": true,
+    "fresh_checks": 13,
+    "upgrade_checks": 11,
+    "from_version": "0.7.0",
+    "package": {
+      "filename": "ontology-one-2.0.0-windows-x64.zip",
+      "sha256": "74daa0f5c07d04ec42f5bf54fe72c04a084bf6f00b5011467a4bd16861270274",
+      "bytes": 211535552
+    }
+  },
+  "linux": {
+    "run": 46567391047,
+    "artifact": 15448683370,
+    "bytes": 775136655,
+    "artifact_zip_sha256": "90ddc1af7829615300565927c69f21591c7eb14794a10b69fe39e95dff07615b"
+  },
+  "full_ci": {
+    "run": 46567391029,
+    "browser_total": 97,
+    "browser_passed": 96,
+    "unresolved_at_commit": "roster.apply after a successful preview"
+  },
+  "next_full_ci": {
+    "commit": "48957c5212dbfb9e675a41493b0981981b591d4c",
+    "run": 46569544548,
+    "observed": "the versions fold matched two sections after date selection was added"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "retain-first-write",
+  "category": "部分办理恢复",
+  "assistant": "builder",
+  "setup": {
+    "persona": "owner",
+    "request": "two-writes"
+  },
+  "turns": [
+    {
+      "user": "请分别发起双方交班事项，第二项的确认将在交接中到期。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "plan-two",
+    "confirm",
+    "work",
+    {
+      "effects": [
+        1,
+        0
+      ],
+      "receipts": 1,
+      "actions": [
+        "executed",
+        "pending"
+      ]
+    },
+    "due",
+    "parallel-renew",
+    "work",
+    "confirm",
+    "work"
+  ],
+  "expect": {
+    "status": "completed",
+    "receipts": 1,
+    "actions": [
+      "executed"
+    ],
+    "effects": [
+      1,
+      1
+    ],
+    "turns": 2
+  },
+  "unchanged": false
+}

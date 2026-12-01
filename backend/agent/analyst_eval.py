@@ -5,7 +5,7 @@ from __future__ import annotations
 from decimal import Decimal, InvalidOperation
 from typing import TYPE_CHECKING
 
-from backend.agent.evals import require
+from backend.agent.scoring import require
 from backend.assistant.models import Plan, ToolRequest
 
 if TYPE_CHECKING:

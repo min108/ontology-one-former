@@ -1,0 +1,30 @@
+{
+  "id": "second-turn-queued",
+  "category": "排队互斥",
+  "assistant": "analyst",
+  "setup": {
+    "persona": "analyst",
+    "request": "read"
+  },
+  "turns": [
+    {
+      "user": "先查保管资料，第一项还在排队时再发另一笔。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "busy-turn",
+    "work"
+  ],
+  "expect": {
+    "status": "completed",
+    "steps": 1,
+    "receipts": 1,
+    "actions": [],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1
+  }
+}

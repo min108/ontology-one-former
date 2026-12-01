@@ -1,0 +1,760 @@
+{
+  "suite": "recovery",
+  "runtime": "mock",
+  "case_set": "public",
+  "source_commit": "48957c5212dbfb9e675a41493b0981981b591d4c",
+  "worktree_modified": true,
+  "started_at": "2026-12-01T04:03:15.030415+00:00",
+  "finished_at": "2026-12-01T04:03:38.241267+00:00",
+  "total": 26,
+  "passed": 26,
+  "cases": [
+    {
+      "id": "archive-with-pending",
+      "persona": "owner",
+      "category": "归档并发",
+      "observed": {
+        "status": "waiting_user",
+        "steps": 1,
+        "receipts": 0,
+        "actions": [
+          "pending"
+        ],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "work",
+        "archive-busy",
+        "reopen"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 1,
+      "passed": true,
+      "seconds": 0.523
+    },
+    {
+      "id": "browser-event-cursor",
+      "persona": "analyst",
+      "category": "恢复游标",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "work",
+        "event-two-cursors"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 0,
+      "passed": true,
+      "seconds": 0.367
+    },
+    {
+      "id": "cancel-queued",
+      "persona": "owner",
+      "category": "取消排队",
+      "observed": {
+        "status": "cancelled",
+        "steps": 0,
+        "receipts": 0,
+        "actions": [],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "cancel",
+        "work"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 0,
+      "passed": true,
+      "seconds": 0.223
+    },
+    {
+      "id": "changed-resend",
+      "persona": "owner",
+      "category": "版本冲突",
+      "observed": {
+        "status": "waiting_user",
+        "steps": 1,
+        "receipts": 0,
+        "actions": [
+          "pending"
+        ],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "changed-retry",
+        "work"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 1,
+      "passed": true,
+      "seconds": 0.267
+    },
+    {
+      "id": "completed-resend",
+      "persona": "analyst",
+      "category": "完成后重传",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "work",
+        "retry"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 0,
+      "passed": true,
+      "seconds": 0.312
+    },
+    {
+      "id": "confirm-after-relogin",
+      "persona": "owner",
+      "category": "重开确认",
+      "observed": {
+        "status": "waiting_user",
+        "steps": 1,
+        "receipts": 0,
+        "actions": [
+          "pending"
+        ],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "work",
+        "reopen"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 1,
+      "passed": true,
+      "seconds": 0.445
+    },
+    {
+      "id": "decision-conflict",
+      "persona": "owner",
+      "category": "决定冲突",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [
+          "executed"
+        ],
+        "effects": [
+          1,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "work",
+        "confirm",
+        "late-reject",
+        "work"
+      ],
+      "business_records_unchanged": false,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 1,
+      "passed": true,
+      "seconds": 0.384
+    },
+    {
+      "id": "double-confirm",
+      "persona": "owner",
+      "category": "确认重传",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [
+          "executed"
+        ],
+        "effects": [
+          1,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "work",
+        "confirm",
+        "confirm",
+        "work",
+        "confirm"
+      ],
+      "business_records_unchanged": false,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 1,
+      "passed": true,
+      "seconds": 0.397
+    },
+    {
+      "id": "expired-card",
+      "persona": "owner",
+      "category": "到期后再办",
+      "observed": {
+        "status": "waiting_user",
+        "steps": 1,
+        "receipts": 0,
+        "actions": [
+          "pending"
+        ],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 2
+      },
+      "operations": [
+        "submit",
+        "work",
+        "due",
+        "reopen",
+        "expired-confirm",
+        "next-turn",
+        "work"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 2,
+      "distinct_confirmation_cards": 2,
+      "passed": true,
+      "seconds": 0.603
+    },
+    {
+      "id": "lost-session",
+      "persona": "analyst",
+      "category": "注销后续跑",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 2
+      },
+      "operations": [
+        "submit",
+        "end-session",
+        "work",
+        "next-turn",
+        "work"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 2,
+      "distinct_confirmation_cards": 0,
+      "passed": true,
+      "seconds": 0.445
+    },
+    {
+      "id": "overnight-expiry",
+      "persona": "owner",
+      "category": "周期整理",
+      "observed": {
+        "status": "expired",
+        "steps": 1,
+        "receipts": 0,
+        "actions": [
+          "expired"
+        ],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "work",
+        "due",
+        "sweep",
+        "reopen"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 1,
+      "passed": true,
+      "seconds": 0.923
+    },
+    {
+      "id": "queued-refresh",
+      "persona": "analyst",
+      "category": "刷新",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "reopen",
+        "work"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 0,
+      "passed": true,
+      "seconds": 0.515
+    },
+    {
+      "id": "receipt-reopen",
+      "persona": "analyst",
+      "category": "复算",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "work",
+        "reopen",
+        "requery"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 0,
+      "passed": true,
+      "seconds": 0.49
+    },
+    {
+      "id": "reject-waiting",
+      "persona": "owner",
+      "category": "拒绝待确认",
+      "observed": {
+        "status": "cancelled",
+        "steps": 1,
+        "receipts": 0,
+        "actions": [
+          "rejected"
+        ],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "work",
+        "reject",
+        "reject"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 1,
+      "passed": true,
+      "seconds": 0.298
+    },
+    {
+      "id": "renew-once",
+      "persona": "owner",
+      "category": "到期确认重发",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [
+          "executed"
+        ],
+        "effects": [
+          1,
+          0
+        ],
+        "turns": 2
+      },
+      "operations": [
+        "submit",
+        "work",
+        "due",
+        "parallel-renew",
+        "work",
+        "confirm",
+        "work"
+      ],
+      "business_records_unchanged": false,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 2,
+      "distinct_confirmation_cards": 2,
+      "passed": true,
+      "seconds": 0.707
+    },
+    {
+      "id": "response-dropped",
+      "persona": "analyst",
+      "category": "提交重传",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "retry",
+        "work"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 0,
+      "passed": true,
+      "seconds": 0.411
+    },
+    {
+      "id": "resume-last-event",
+      "persona": "analyst",
+      "category": "断线续接",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "work",
+        "event-tail"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 0,
+      "passed": true,
+      "seconds": 0.361
+    },
+    {
+      "id": "retain-first-write",
+      "persona": "owner",
+      "category": "部分办理恢复",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [
+          "executed"
+        ],
+        "effects": [
+          1,
+          1
+        ],
+        "turns": 2
+      },
+      "operations": [
+        "submit",
+        "plan-two",
+        "confirm",
+        "work",
+        "due",
+        "parallel-renew",
+        "work",
+        "confirm",
+        "work"
+      ],
+      "business_records_unchanged": false,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 2,
+      "distinct_confirmation_cards": 3,
+      "passed": true,
+      "seconds": 0.915
+    },
+    {
+      "id": "scene-member-leaves",
+      "persona": "peer",
+      "category": "场景撤权",
+      "scope_after_leave": "access_removed",
+      "operations": [
+        "submit",
+        "work",
+        "scene-receipt",
+        "leave"
+      ],
+      "business_records_unchanged": false,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 0,
+      "passed": true,
+      "seconds": 0.531
+    },
+    {
+      "id": "scene-next-turn",
+      "persona": "owner",
+      "category": "场景回合",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 2
+      },
+      "operations": [
+        "submit",
+        "work",
+        "next-turn",
+        "work",
+        "scene-receipt"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 2,
+      "distinct_confirmation_cards": 0,
+      "passed": true,
+      "seconds": 0.601
+    },
+    {
+      "id": "scene-reopen",
+      "persona": "owner",
+      "category": "场景续接",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "work",
+        "reopen",
+        "scene-receipt"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 0,
+      "passed": true,
+      "seconds": 0.685
+    },
+    {
+      "id": "second-turn-queued",
+      "persona": "analyst",
+      "category": "排队互斥",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "busy-turn",
+        "work"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 0,
+      "passed": true,
+      "seconds": 0.432
+    },
+    {
+      "id": "source-changed",
+      "persona": "owner",
+      "category": "原件版本冲突",
+      "observed": {
+        "status": "waiting_user",
+        "steps": 1,
+        "receipts": 0,
+        "actions": [
+          "pending"
+        ],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "work",
+        "edit-original",
+        "stale-confirm"
+      ],
+      "business_records_unchanged": false,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 1,
+      "passed": true,
+      "seconds": 0.353
+    },
+    {
+      "id": "terminal-event",
+      "persona": "analyst",
+      "category": "结束后续接",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "work",
+        "event-terminal"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 0,
+      "passed": true,
+      "seconds": 0.305
+    },
+    {
+      "id": "two-tab-submit",
+      "persona": "owner",
+      "category": "并发重传",
+      "observed": {
+        "status": "waiting_user",
+        "steps": 1,
+        "receipts": 0,
+        "actions": [
+          "pending"
+        ],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "parallel-submit",
+        "work"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 1,
+      "passed": true,
+      "seconds": 0.383
+    },
+    {
+      "id": "worker-restart",
+      "persona": "analyst",
+      "category": "工作进程重启",
+      "observed": {
+        "status": "completed",
+        "steps": 1,
+        "receipts": 1,
+        "actions": [],
+        "effects": [
+          0,
+          0
+        ],
+        "turns": 1
+      },
+      "operations": [
+        "submit",
+        "interrupt-after-commit",
+        "new-worker",
+        "requery"
+      ],
+      "business_records_unchanged": true,
+      "runtime_basis": "signed_selected_steps",
+      "distinct_turns": 1,
+      "distinct_confirmation_cards": 0,
+      "passed": true,
+      "seconds": 1.974
+    }
+  ]
+}

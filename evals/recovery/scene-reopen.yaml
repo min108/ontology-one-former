@@ -1,0 +1,31 @@
+{
+  "id": "scene-reopen",
+  "category": "场景续接",
+  "assistant": "builder",
+  "setup": {
+    "persona": "owner",
+    "request": "scene"
+  },
+  "turns": [
+    {
+      "user": "重新打开归档交班工作室，查看已经办到哪一步。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "work",
+    "reopen",
+    "scene-receipt"
+  ],
+  "expect": {
+    "status": "completed",
+    "steps": 1,
+    "receipts": 1,
+    "actions": [],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1
+  }
+}

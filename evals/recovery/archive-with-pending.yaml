@@ -1,0 +1,33 @@
+{
+  "id": "archive-with-pending",
+  "category": "归档并发",
+  "assistant": "builder",
+  "setup": {
+    "persona": "owner",
+    "request": "write"
+  },
+  "turns": [
+    {
+      "user": "拟办尚在等我确认，先核对归档时是否保留了它。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "work",
+    "archive-busy",
+    "reopen"
+  ],
+  "expect": {
+    "status": "waiting_user",
+    "steps": 1,
+    "receipts": 0,
+    "actions": [
+      "pending"
+    ],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1
+  }
+}

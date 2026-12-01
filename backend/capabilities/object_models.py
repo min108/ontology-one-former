@@ -17,8 +17,9 @@ class ObjectType(StrictModel):
 
 class Condition(StrictModel):
     property: Property
-    op: Literal["eq", "ne", "gt", "gte", "lt", "lte", "in", "is_null", "is_not_null", "contains"] = Field(
-        default="eq", description="is_null 只取空值，is_not_null 只取有值的记录，两者均可省略 value。"
+    op: Literal["eq", "ne", "gt", "gte", "lt", "lte", "between", "in", "is_null", "is_not_null", "contains"] = Field(
+        default="eq",
+        description="between 的值为包含两端的数值或日期区间 [下限, 上限]。is_null、is_not_null 均可省略 value。",
     )
     value: Scalar | Annotated[list[Scalar], Field(min_length=1, max_length=50)] = None
 

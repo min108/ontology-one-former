@@ -1,0 +1,34 @@
+{
+  "id": "decision-conflict",
+  "category": "决定冲突",
+  "assistant": "builder",
+  "setup": {
+    "persona": "owner",
+    "request": "write"
+  },
+  "turns": [
+    {
+      "user": "一处已确认交班办理，另一处仍停留在旧的退回卡。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "work",
+    "confirm",
+    "late-reject",
+    "work"
+  ],
+  "expect": {
+    "status": "completed",
+    "receipts": 1,
+    "actions": [
+      "executed"
+    ],
+    "effects": [
+      1,
+      0
+    ],
+    "turns": 1
+  },
+  "unchanged": false
+}

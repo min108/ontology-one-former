@@ -15,17 +15,22 @@ from backend.security.store import control_connection, get_tenant, list_tenants
 
 BEIJING = timezone(timedelta(hours=8))
 SYSTEM_USER = "system:scheduler"
-SCHEDULED_KINDS = frozenset({"meta_backfill", "ask_remind"})
+SCHEDULES = {
+    "meta_backfill": ("entity_meta", 10),
+    "ask_remind": ("scn_asks", 10),
+    "retention_cleanup": ("ag_pending_actions", 40),
+}
+SCHEDULED_KINDS = frozenset(SCHEDULES)
 
 
 def timestamp(value: datetime) -> str:
     return value.astimezone(UTC).isoformat(timespec="seconds")
 
 
-def next_due(now: datetime) -> datetime:
-    """Next 02:10 Beijing, strictly later than now (no catch-up backlog)."""
+def next_due(now: datetime, minute: int = 10) -> datetime:
+    """Next scheduled Beijing morning, strictly later than now."""
     local = now.astimezone(BEIJING)
-    due = local.replace(hour=2, minute=10, second=0, microsecond=0)
+    due = local.replace(hour=2, minute=minute, second=0, microsecond=0)
     if due <= local:
         due += timedelta(days=1)
     return due.astimezone(UTC)
@@ -85,7 +90,7 @@ def tick(now: datetime | None = None) -> int:
     now = now or datetime.now(UTC)
     if now.tzinfo is None:
         raise ValueError("Scheduler time must include a timezone")
-    current, following = timestamp(now), timestamp(next_due(now))
+    current = timestamp(now)
     count = 0
     for tenant in list_tenants():
         if tenant["status"] != "active":
@@ -94,9 +99,10 @@ def tick(now: datetime | None = None) -> int:
         from backend.infra.migrations import table_names
 
         tables = table_names(tenant["db_name"])
-        for kind, required in (("meta_backfill", "entity_meta"), ("ask_remind", "scn_asks")):
+        for kind, (required, minute) in SCHEDULES.items():
             if required not in tables:
                 continue
+            following = timestamp(next_due(now, minute))
             with control_connection() as conn, conn.cursor() as cur:
                 cur.execute(
                     "UPDATE job_schedule_state s JOIN ontology_task_queue q ON q.job_id=s.last_job_id "

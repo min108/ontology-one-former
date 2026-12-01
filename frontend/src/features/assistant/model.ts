@@ -32,6 +32,9 @@ export interface Pending {
   level: 'L1' | 'L2';
   status: string;
   arguments?: Record<string, Value>;
+  expires_at?: string;
+  renewable?: boolean;
+  renewed_run_id?: string;
 }
 export interface Receipt {
   id: string;
@@ -88,6 +91,18 @@ export interface Directory {
   tools: Tool[];
 }
 export const busyRun = (status: string) => ['queued', 'running', 'waiting_user'].includes(status);
+export function nextRunCheck(runs: Run[], now = Date.now()): number | false {
+  if (runs.some((run) => run.status === 'queued' || run.status === 'running')) return 1500;
+  const deadlines = runs
+    .filter((run) => run.status === 'waiting_user')
+    .flatMap((run) =>
+      run.actions
+        .filter((action) => action.status === 'pending' && action.expires_at)
+        .map((action) => Date.parse(action.expires_at!))
+        .filter(Number.isFinite),
+    );
+  return deadlines.length ? Math.min(2147483647, Math.max(1000, Math.min(...deadlines) - now + 100)) : false;
+}
 export async function read<T>(path: string, signal?: AbortSignal): Promise<T> {
   return (await api<{ data: T }>('/v2/agent/' + path, { signal })).data;
 }
@@ -136,6 +151,7 @@ export const labels: Record<string, string> = {
   ready: c.r7_ready,
   completed: c.r7_complete,
   waiting_user: c.r7_pending,
+  expired: c.r9_outdated,
   running: c.r7_running,
   queued: c.r7_queued,
   failed: c.r7_failed,

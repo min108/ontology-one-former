@@ -141,7 +141,7 @@ def harness_queue_summaries(principal, limit=20):
     ensure_queue()
     with control_connection() as connection, connection.cursor() as cursor:
         cursor.execute(
-            """SELECT job_id,kind,entity_id,status,created_at,updated_at
+            """SELECT job_id,kind,entity_id,status,last_error,created_at,updated_at
             FROM ontology_task_queue WHERE tenant_id=%s
             AND kind IN ('material_extract','experience_analysis','special_refinement','recipe_run','agent_run')
             AND JSON_UNQUOTE(JSON_EXTRACT(principal_json,'$.user_id'))=%s
@@ -216,6 +216,7 @@ def harness_queue_summaries(principal, limit=20):
         if row["kind"] == "agent_run":
             from .db import connect
             from .assistant.store import owned
+            from .assistant.expiry import EXPLANATION, observed_status
             from .core.errors import ApiError
 
             with closing(connect()) as conn:
@@ -246,7 +247,12 @@ def harness_queue_summaries(principal, limit=20):
                     + entity_id
                 )
                 recipe = dict(run)
-                status = run["status"] if status not in ("failed", "cancelled") else status
+                if status in ("failed", "cancelled") and run["status"] in ("queued", "running"):
+                    recipe.update(stage=status, stage_message=row["last_error"] or "办理已停止，可以重新发起。")
+                else:
+                    status = observed_status(conn, row["job_id"], run["status"])
+                    if status == "expired":
+                        recipe.update(stage="expired", stage_message=EXPLANATION)
         result.append(
             {
                 "id": row["job_id"],
@@ -265,6 +271,7 @@ def harness_queue_summaries(principal, limit=20):
                     "completed": "处理已完成，请到业务页面核对。",
                     "failed": "处理未完成，请到业务页面查看。",
                     "cancelled": "任务已取消。",
+                    "expired": "确认期限已过，可以回到会话重新发起。",
                 }.get(status, "查看任务进度。"),
                 "created_at": stamp(row["created_at"]),
                 "updated_at": stamp(row["updated_at"]),
@@ -425,7 +432,9 @@ def _finish(row, status, message=""):
             "UPDATE ontology_task_queue SET status=%s,last_error=%s,lease_until=NULL,lease_token=NULL,active_key=IF(%s,active_key,NULL),available_at=DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 10 SECOND),updated_at=UTC_TIMESTAMP(6) WHERE job_id=%s AND lease_token=%s",
             (status, message[:500], retrying, row["job_id"], row["lease_token"]),
         )
-        if cur.rowcount == 1 and row["kind"] in {"meta_backfill", "ask_remind"}:
+        from .infra.scheduler import SCHEDULED_KINDS
+
+        if cur.rowcount == 1 and row["kind"] in SCHEDULED_KINDS:
             cur.execute(
                 "UPDATE job_schedule_state SET last_status=%s WHERE job_kind=%s AND tenant_id=%s AND last_job_id=%s",
                 (

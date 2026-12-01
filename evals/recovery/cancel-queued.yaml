@@ -1,0 +1,30 @@
+{
+  "id": "cancel-queued",
+  "category": "取消排队",
+  "assistant": "builder",
+  "setup": {
+    "persona": "owner",
+    "request": "write"
+  },
+  "turns": [
+    {
+      "user": "交班场景尚未办理，现在撤回申请。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "cancel",
+    "work"
+  ],
+  "expect": {
+    "status": "cancelled",
+    "receipts": 0,
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1,
+    "steps": 0,
+    "actions": []
+  }
+}

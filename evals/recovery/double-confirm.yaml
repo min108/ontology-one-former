@@ -1,0 +1,35 @@
+{
+  "id": "double-confirm",
+  "category": "确认重传",
+  "assistant": "builder",
+  "setup": {
+    "persona": "owner",
+    "request": "write"
+  },
+  "turns": [
+    {
+      "user": "我已同意登记交班场景，断线后核实是否只办了一次。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "work",
+    "confirm",
+    "confirm",
+    "work",
+    "confirm"
+  ],
+  "expect": {
+    "status": "completed",
+    "receipts": 1,
+    "actions": [
+      "executed"
+    ],
+    "effects": [
+      1,
+      0
+    ],
+    "turns": 1
+  },
+  "unchanged": false
+}

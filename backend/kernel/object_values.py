@@ -73,6 +73,14 @@ def compile_conditions(conditions: list[Condition], properties: dict) -> list[tu
             expected_null = op == "is_null"
             result.append((key, "is_null", not expected_null if value is False else expected_null))
             continue
+        if op == "between":
+            if kind not in {"integer", "decimal", "date"} or not isinstance(value, list) or len(value) != 2:
+                raise ApiError("VALIDATION_FAILED", "区间需包含同一数值或日期属性的下限和上限。")
+            low, high = (property_value(endpoint, kind) for endpoint in value)
+            if low is None or high is None or low > high:
+                raise ApiError("VALIDATION_FAILED", "请核对区间两端的类型及先后次序。")
+            result.extend([(key, "gte", low), (key, "lte", high)])
+            continue
         values = value if op == "in" else [value]
         if not isinstance(values, list) or not 1 <= len(values) <= 50:
             raise ApiError("VALIDATION_FAILED", "筛选条件的值不符合此操作。")

@@ -1,8 +1,12 @@
 """Resolve optional current-record read parameters before the durable gateway validates the plan."""
 
+from copy import deepcopy
+
 from backend.assistant.models import Plan, ToolRequest
 from backend.assistant.store import dump
 from backend.capabilities.registry import Capability
+from backend.core.errors import ApiError
+from backend.kernel.object_values import compile_conditions
 
 OBJECT_READS = {"object.query", "object.aggregate", "semantic.schema"}
 DEFINITION_READS = {"metric.evaluate": "metric", "rule.evaluate": "rule"}
@@ -29,7 +33,42 @@ def bind_directory(rows: list[dict], record: dict) -> dict[str, tuple[str, str]]
     return defaults
 
 
-def validate_reads(plan: Plan, tools: list[Capability], defaults: dict[str, tuple[str, str]]) -> Plan:
+class FieldIssue(ValueError):
+    """A retryable schema issue, with platform-authored feedback only."""
+
+
+def resolve_properties(args: dict, properties: list[dict]) -> dict:
+    keys = {item["key"] for item in properties}
+    labels: dict[str, set[str]] = {}
+    for item in properties:
+        if item.get("name"):
+            labels.setdefault(item["name"], set()).add(item["key"])
+
+    def resolve(value: object) -> object:
+        if not isinstance(value, str) or value in keys:
+            return value
+        matches = labels.get(value, set())
+        if len(matches) == 1:
+            return next(iter(matches))
+        if len(properties) < 100:
+            raise FieldIssue("请从当前档案的 properties 选取唯一的字段 key。分组、筛选或明细列都须有相应属性。")
+        return value
+
+    args = deepcopy(args)
+    for field in ("select", "group_by"):
+        if isinstance(args.get(field), list):
+            args[field] = [resolve(item) for item in args[field]]
+    for field in ("where", "measures", "order_by"):
+        if isinstance(args.get(field), list):
+            for item in args[field]:
+                if isinstance(item, dict) and "property" in item:
+                    item["property"] = resolve(item["property"])
+    return args
+
+
+def validate_reads(
+    plan: Plan, tools: list[Capability], defaults: dict[str, tuple[str, str]], record: dict | None = None
+) -> Plan:
     directory = {tool.id: tool for tool in tools}
     previous = None
     steps = []
@@ -42,9 +81,25 @@ def validate_reads(plan: Plan, tools: list[Capability], defaults: dict[str, tupl
             steps.append(step)
             continue
         args = dict(step.arguments)
-        if default := defaults.get(tool.id):
-            args.setdefault(*default)
+        default = defaults.get(tool.id)
+        props = []
+        if default:
+            field, ident = default
+            args.setdefault(field, ident)
+            if (
+                args[field] == ident
+                and not args.get("as_of")
+                and tool.id in {"object.query", "object.aggregate", *DEFINITION_READS}
+            ):
+                props = ((record or {}).get("object") or {}).get("properties", [])
+                if props:
+                    args = resolve_properties(args, props)
         parsed = tool.input.model_validate(args)
+        if props and len(props) < 100:
+            try:
+                compile_conditions(parsed.where, {item["key"]: item for item in props})
+            except ApiError as error:
+                raise FieldIssue("请核对 where 中的字段类型、操作与区间上下限。") from error
         signature = (tool.id, dump(parsed.model_dump(by_alias=True, mode="json")))
         repeatable = tool.id in OBJECT_READS or tool.id in DEFINITION_READS or tool.id == "semantic.describe"
         if not repeatable or signature != previous:

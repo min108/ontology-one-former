@@ -1,0 +1,36 @@
+{
+  "id": "renew-once",
+  "category": "到期确认重发",
+  "assistant": "builder",
+  "setup": {
+    "persona": "owner",
+    "request": "write"
+  },
+  "turns": [
+    {
+      "user": "交班手续已到确认期限，请重新核对一次。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "work",
+    "due",
+    "parallel-renew",
+    "work",
+    "confirm",
+    "work"
+  ],
+  "expect": {
+    "status": "completed",
+    "receipts": 1,
+    "actions": [
+      "executed"
+    ],
+    "effects": [
+      1,
+      0
+    ],
+    "turns": 2
+  },
+  "unchanged": false
+}

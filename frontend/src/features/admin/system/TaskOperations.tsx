@@ -34,6 +34,7 @@ const jobs = {
   release_snapshot: copy.r12_release_snapshot,
   meta_backfill: copy.r12_meta_backfill,
   ask_remind: copy.r12_ask_remind,
+  retention_cleanup: copy.r12_due_approval,
 };
 type Row = {
   job_id: string;

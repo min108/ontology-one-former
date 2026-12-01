@@ -1,0 +1,30 @@
+{
+  "id": "browser-event-cursor",
+  "category": "恢复游标",
+  "assistant": "analyst",
+  "setup": {
+    "persona": "analyst",
+    "request": "read"
+  },
+  "turns": [
+    {
+      "user": "浏览器从已保存位置重新打开，地址栏也有更新的进度位置。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "work",
+    "event-two-cursors"
+  ],
+  "expect": {
+    "status": "completed",
+    "steps": 1,
+    "receipts": 1,
+    "actions": [],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1
+  }
+}

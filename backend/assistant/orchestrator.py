@@ -170,7 +170,7 @@ def advance(person: Principal, cid: str, rid: str) -> bool:
                 return False
             if action["status"] != "confirmed" or action["answered_by"] != person.user_id:
                 raise ApiError("CONFIRMATION_REQUIRED")
-            if action["expires_at"] < db.now():
+            if action["expires_at"] <= db.now():
                 raise ApiError("ACTION_EXPIRED")
             args = crypto.unseal(person.tenant_id, action["id"], "args", action["args_enc"])
             if frozen != action["args_digest"] or frozen != argument_digest(args):
@@ -251,6 +251,10 @@ async def run(rid: str) -> None:
                 raise
             _, record = store.run_locked(conn, person, row[0], rid)
             if record["status"] in store.ACTIVE:
+                from backend.assistant.expiry import close_run
+
+                if code == "ACTION_EXPIRED" and close_run(conn, person, record, db.now()):
+                    return
                 completed = conn.execute(
                     "SELECT 1 FROM ag_steps WHERE run_id=? AND status='completed' LIMIT 1", (rid,)
                 ).fetchone()

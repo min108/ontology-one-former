@@ -1,0 +1,30 @@
+{
+  "id": "queued-refresh",
+  "category": "刷新",
+  "assistant": "analyst",
+  "setup": {
+    "persona": "analyst",
+    "request": "read"
+  },
+  "turns": [
+    {
+      "user": "正在等待查询保管资料，换一个浏览器后还能找到吗？"
+    }
+  ],
+  "stages": [
+    "submit",
+    "reopen",
+    "work"
+  ],
+  "expect": {
+    "status": "completed",
+    "steps": 1,
+    "receipts": 1,
+    "actions": [],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1
+  }
+}

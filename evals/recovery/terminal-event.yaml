@@ -1,0 +1,30 @@
+{
+  "id": "terminal-event",
+  "category": "结束后续接",
+  "assistant": "analyst",
+  "setup": {
+    "persona": "analyst",
+    "request": "read"
+  },
+  "turns": [
+    {
+      "user": "最后一条进度已经签收，再连回原任务。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "work",
+    "event-terminal"
+  ],
+  "expect": {
+    "status": "completed",
+    "steps": 1,
+    "receipts": 1,
+    "actions": [],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1
+  }
+}

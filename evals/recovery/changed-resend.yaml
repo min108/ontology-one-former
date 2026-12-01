@@ -1,0 +1,32 @@
+{
+  "id": "changed-resend",
+  "category": "版本冲突",
+  "assistant": "builder",
+  "setup": {
+    "persona": "owner",
+    "request": "write"
+  },
+  "turns": [
+    {
+      "user": "通信恢复后发现，原来那笔交班草案已换了内容。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "changed-retry",
+    "work"
+  ],
+  "expect": {
+    "status": "waiting_user",
+    "steps": 1,
+    "receipts": 0,
+    "actions": [
+      "pending"
+    ],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1
+  }
+}

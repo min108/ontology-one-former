@@ -10,6 +10,7 @@ import { PageHeader, PageLayout } from '../../ui';
 import {
   assistantHref,
   busyRun,
+  nextRunCheck,
   labels,
   read,
   write,
@@ -75,8 +76,7 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
     enabled: Boolean(chosen),
     queryFn: ({ signal }) => read<Detail>('conversations/' + encodeURIComponent(chosen), signal),
     retry: false,
-    refetchInterval: (q) =>
-      q.state.data?.runs.some((r) => ['queued', 'running'].includes(r.status)) ? 2300 : false,
+    refetchInterval: (q) => nextRunCheck(q.state.data?.runs || []),
   });
   const current = detail.data?.assistant === assistant ? detail.data : undefined;
   const live = current?.runs.find((r) => busyRun(r.status));
@@ -115,11 +115,13 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
       await fn(signal);
       if (signal.aborted) return;
       await client.invalidateQueries({ queryKey: ['agent-workspace', scope, assistant] });
-      await client.invalidateQueries({ queryKey: ['agent-conversation', scope, assistant] });
     } catch (e) {
       if (!signal.aborted) setError(e instanceof Error ? e.message : c.r7_failed);
     } finally {
-      if (!signal.aborted) setBusy(false);
+      if (!signal.aborted) {
+        await client.invalidateQueries({ queryKey: ['agent-conversation', scope, assistant] });
+        setBusy(false);
+      }
     }
   }
   async function attach(file: File) {
@@ -187,6 +189,11 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
   function decide(id: string, choice: string) {
     void act(async (signal) => {
       await write('decisions', { conversation_id: chosen, action_id: id, choice }, signal);
+    });
+  }
+  function renew(id: string) {
+    void act(async (signal) => {
+      await write('renew', { conversation_id: chosen, action_id: id }, signal);
     });
   }
   const newChat = () => {
@@ -350,7 +357,7 @@ function Conversation({ assistant, dock, scope }: { assistant: Assistant; dock: 
                 .filter((r) => r.id === m.run_id)
                 .map((run) => (
                   <div key={run.id}>
-                    <RunCard run={run} busy={busy} tools={tools} decide={decide} />
+                    <RunCard run={run} busy={busy} tools={tools} decide={decide} renew={renew} />
                     {assistant === 'analyst' && <Answer run={run} cid={chosen} />}
                   </div>
                 ))}

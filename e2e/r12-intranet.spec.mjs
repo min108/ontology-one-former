@@ -54,7 +54,7 @@ test('R12 实名人员预览、停用交接、运营检查及查阅边界', asyn
     async function roster(employment) {
       await page.goto('/admin/users');
       await button(page, c.r12_roster).click();
-      const dialog = page.getByRole('dialog');
+      const dialog = page.getByRole('dialog', { name: c.r12_roster, exact: true });
       const csv = lines + 'QA1201,' + employee + ',' + actor.workspace.tenant_id + ',采购部,专员,' + employment + '\n' +
         'QA1202,' + peer + ',' + actor.workspace.tenant_id + ',采购部,专员,在职\n';
       await dialog.getByLabel(c.r12_preview).setInputFiles({ name: '人员.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
@@ -63,7 +63,10 @@ test('R12 实名人员预览、停用交接、运营检查及查阅边界', asyn
       if (employment === '在职') {
         const before = await read(page, '/api/v2/users');
         expect(before.items.some(u => u.display_name === employee)).toBe(false);
-        await page.screenshot({ path: resolve(evidence, 'r12-roster-preview.png') });
+        await page.mouse.click(3, 3);
+        await expect(row).toContainText(c.r12_create);
+        await expect(button(dialog, c.r12_apply)).toBeEnabled();
+        await page.screenshot({ path: resolve(evidence, 'r12-roster-preview.png'), animations: 'disabled' });
       }
       await button(dialog, c.r12_apply).click();
       await expect(dialog.getByText(c.r12_imported)).toBeVisible();

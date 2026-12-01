@@ -81,12 +81,15 @@ export function HandoffDialog({
   return (
     <Modal
       open
+      mask={{ closable: false }}
       title={source.display_name + ' · ' + l.r12_handoff}
-      onCancel={onClose}
+      onCancel={() => {
+        if (!busy) onClose();
+      }}
       onOk={() => void transfer()}
       okText={l.r12_confirm_handoff}
       confirmLoading={busy}
-      okButtonProps={{ disabled: !selected || !successor || busy }}
+      okButtonProps={{ disabled: !selected || !successor || busy, 'aria-label': l.r12_confirm_handoff }}
     >
       <Space orientation="vertical" size="middle" className="ant-space-block">
         {busy && <Spin />}

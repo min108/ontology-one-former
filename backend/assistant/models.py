@@ -41,8 +41,11 @@ class Turn(ConversationId):
     client_token: str = Field(min_length=12, max_length=72, pattern=r"^[a-zA-Z0-9_-]+$")
 
 
-class Decision(ConversationId):
+class RenewAction(ConversationId):
     action_id: str = Field(min_length=1, max_length=64)
+
+
+class Decision(RenewAction):
     choice: Literal["confirm", "reject"]
 
 

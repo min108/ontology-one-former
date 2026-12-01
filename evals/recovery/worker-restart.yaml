@@ -1,0 +1,31 @@
+{
+  "id": "worker-restart",
+  "category": "工作进程重启",
+  "assistant": "analyst",
+  "setup": {
+    "persona": "analyst",
+    "request": "read"
+  },
+  "turns": [
+    {
+      "user": "查询回执已经保存，原工作进程中断，请从检查点接续。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "interrupt-after-commit",
+    "new-worker",
+    "requery"
+  ],
+  "expect": {
+    "status": "completed",
+    "steps": 1,
+    "receipts": 1,
+    "actions": [],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1
+  }
+}

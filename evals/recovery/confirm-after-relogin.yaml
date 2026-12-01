@@ -1,0 +1,32 @@
+{
+  "id": "confirm-after-relogin",
+  "category": "重开确认",
+  "assistant": "builder",
+  "setup": {
+    "persona": "owner",
+    "request": "write"
+  },
+  "turns": [
+    {
+      "user": "请把交班草案保留在原处，我重新登录后核对。"
+    }
+  ],
+  "stages": [
+    "submit",
+    "work",
+    "reopen"
+  ],
+  "expect": {
+    "status": "waiting_user",
+    "steps": 1,
+    "receipts": 0,
+    "actions": [
+      "pending"
+    ],
+    "effects": [
+      0,
+      0
+    ],
+    "turns": 1
+  }
+}

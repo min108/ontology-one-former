@@ -248,6 +248,7 @@ V2_RULES = (
     ("POST", "/api/v2/agent/turns", ()),
     ("POST", "/api/v2/agent/decisions", ()),
     ("POST", "/api/v2/agent/cancel", ()),
+    ("POST", "/api/v2/agent/renew", ()),
     ("POST", "/api/v2/agent/conversations/{cid}/archive", ()),
     ("PATCH", "/api/v2/agent/conversations/{cid}", ()),
     ("POST", "/api/v2/agent/conversations/{cid}/erase", ()),

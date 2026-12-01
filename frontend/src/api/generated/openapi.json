@@ -3057,7 +3057,7 @@
         "properties": {
           "op": {
             "default": "eq",
-            "description": "is_null 只取空值，is_not_null 只取有值的记录，两者均可省略 value。",
+            "description": "between 的值为包含两端的数值或日期区间 [下限, 上限]。is_null、is_not_null 均可省略 value。",
             "enum": [
               "eq",
               "ne",
@@ -3065,6 +3065,7 @@
               "gte",
               "lt",
               "lte",
+              "between",
               "in",
               "is_null",
               "is_not_null",
@@ -12065,6 +12066,29 @@
         "title": "Rename",
         "type": "object"
       },
+      "RenewAction": {
+        "additionalProperties": false,
+        "properties": {
+          "action_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Action Id",
+            "type": "string"
+          },
+          "conversation_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Conversation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversation_id",
+          "action_id"
+        ],
+        "title": "RenewAction",
+        "type": "object"
+      },
       "Reopening": {
         "additionalProperties": false,
         "properties": {
@@ -17754,6 +17778,44 @@
           }
         },
         "summary": "Readiness"
+      }
+    },
+    "/api/v2/agent/renew": {
+      "post": {
+        "operationId": "renew_api_v2_agent_renew_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenewAction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstanceResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Renew"
       }
     },
     "/api/v2/agent/runs/{rid}/events": {

@@ -2782,6 +2782,9 @@
     "r12_sample_missing": "附件空值表示待核实。",
     "r12_sample_search": "演示",
     "r12_historical_actor": "智能助手",
+    "r12_renew_step": "重新发起这一步",
+    "r12_renewed_step": "查看重新发起的办理",
+    "r12_due_approval": "整理到期确认",
     "r12_effective_edition": "按日期查看有效版本",
     "r12_applied_edition": "本次采用的版本"
   },

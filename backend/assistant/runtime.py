@@ -76,7 +76,7 @@ class HarnessRuntime:
             "SDK 的 tool_search 和 tool_describe 可检索当前目录及准确的参数；tool_call 可准备相应的业务步骤。"
             "有足够信息时安排实际查询；平台接到你的计划才会核对授权并执行。"
             "只可选择目录中的能力。写操作由平台逐项询问本人确认。需要发布或审核请指引打开对应页面。"
-            "用户明确要检索资料、原文或业务清单时，在有 semantic.search 的目录中用它按关键词检索。"
+            "用户明确要检索资料、原文或业务清单时，用目录中的 semantic.search。点名的关键词或引号内的短语按原样检索。"
             "source.list 可按类型列举本机构的原件或台账。"
             "业务对象编号必须来自当前问题、上下文或已有回执。按名称寻找对象时先检索，读到真实编号后再安排后续步骤。"
             "缺少必填条件就用 reply 询问。请求的动作不在目录中，直接用 reply 说明办理入口，steps 留空。"
@@ -94,12 +94,14 @@ class HarnessRuntime:
                 "分析回答可以作为分析成果保存。登记制度原件需要建设人员从材料入口提交有出处的原始文件。"
                 "遇到超出授权的办理要求，请说明正确入口；用户没有同意改变办理目标时，不能改办其他业务。"
                 "从档案进入时，selected_record 给出当前获准查看的对象、规则或指标，以及对象字段。"
-                "要计算指标就运行该指标，要逐行核对就运行规则，要把对象按字段计数、求和、求极值或分组就用对象汇总。"
+                "当前档案是指标时，按已有口径和用户筛选执行 metric.evaluate。"
+                "规则档案的核对执行 rule.evaluate。用户直接在对象上自定义统计时使用 object.aggregate。"
                 "用户要看原行、明细、逐笔或行号时用 object.query，它同时返回总笔数和原行出处。"
                 "在规则档案中请求核对记录时执行该规则，用 where 限定经办人点名的对象、站点或期间。"
                 "分组只列经办人指定的维度，measures 每项对应所问的一个量，无须附加总笔数或校验列。"
                 "count 指定 property 时只数该字段有值的记录；sum、avg、min、max 本身忽略空值。"
                 "若需另外筛选，is_null 表示为空，is_not_null 表示有值，两者都省略 value。"
+                "数值或日期含两端的范围可用 between，单边开区间按要求用 gt、lt 等。"
                 "照录用户给的期间、名称和原编号。按字段定义中的 key 填参数，使用查询回执中的结果和单位。"
             )
         if capsule.get("scenario_id"):
@@ -109,6 +111,7 @@ class HarnessRuntime:
             )
         context = {"recent_turns": history, "context_ids": capsule, "question": content["text"]}
         defaults = {}
+        record = None
         if assistant == "analyst" and capsule.get("entity_id"):
             record = await asyncio.to_thread(selected_record, capsule["entity_id"])
             context["selected_record"] = record
@@ -135,11 +138,15 @@ class HarnessRuntime:
                 )
                 attempts.append(response["usage"])
                 plan = Plan.model_validate_json(response["text"])
-                return planning.validate_reads(plan, tools, defaults), "harness", planning.usage(attempts)
+                return planning.validate_reads(plan, tools, defaults, record), "harness", planning.usage(attempts)
             except HTTPException as error:
                 if attempt or not isinstance(error.detail, dict) or error.detail.get("code") != "HARNESS_INCOMPLETE":
                     raise
                 issue = "回复未形成完整的计划对象。"
+            except planning.FieldIssue as error:
+                if attempt:
+                    raise ApiError("VALIDATION_FAILED", str(error)) from error
+                issue = str(error)
             except ValidationError as error:
                 if attempt:
                     raise

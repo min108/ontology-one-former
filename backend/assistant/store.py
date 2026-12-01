@@ -8,7 +8,7 @@ from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 
 from backend import db, jobs
-from backend.assistant import crypto, gateway
+from backend.assistant import crypto, expiry, gateway
 from backend.assistant.models import ConversationStart, Decision, Turn
 from backend.capabilities.context import TenantTarget
 from backend.capabilities.registry import argument_digest
@@ -20,7 +20,7 @@ from backend.security import visibility
 from backend.security.context import Principal
 
 ACTIVE = ("queued", "running", "waiting_user")
-FINAL = ("completed", "partial", "failed", "cancelled")
+FINAL = ("completed", "partial", "failed", "cancelled", "expired")
 CONVERSATION_FIELDS = (
     "id",
     "assistant",
@@ -203,6 +203,27 @@ def enqueue(conn: db.Connection, person: Principal, cid: str, rid: str, *, resum
         )
 
 
+def terminal_delivery(rid: str, status: str) -> tuple[str, str] | None:
+    if status not in {"queued", "running"}:
+        return None
+    delivery = jobs.queue_status(rid)
+    if delivery and delivery["status"] in {"failed", "cancelled"}:
+        return delivery["status"], delivery["last_error"] or "办理已停止，可以重新发起。"
+    return None
+
+
+def reconcile_owned(conn: db.Connection, person: Principal, cid: str) -> None:
+    """The currently authorized owner settles a dead delivery under the conversation lock."""
+    expiry.close_waiting(conn, person, cid)
+    for run in conn.execute(
+        "SELECT id,conversation_id,status FROM ag_runs WHERE conversation_id=? AND status IN ('queued','running')",
+        (cid,),
+    ).fetchall():
+        if delivery := terminal_delivery(run["id"], run["status"]):
+            status, message = delivery
+            complete(conn, person, run, status, message)
+
+
 def post(person: Principal, body: Turn) -> dict:
     if not body.text.strip():
         raise ApiError("VALIDATION_FAILED")
@@ -216,6 +237,7 @@ def post(person: Principal, body: Turn) -> dict:
     with closing(db.connect()) as conn, conn:
         row = owned(conn, person, body.conversation_id, lock=True)
         cid = row["id"]
+        reconcile_owned(conn, person, cid)
         check_capsule(conn, person, row["assistant"], unpack(row["context"]) or {})
         existing = conn.execute("SELECT * FROM ag_runs WHERE id=?", (rid,)).fetchone()
         if existing:
@@ -292,6 +314,7 @@ def complete(
 def decide(person: Principal, body: Decision) -> dict:
     with closing(db.connect()) as conn, conn:
         conv = owned(conn, person, body.conversation_id, lock=True)
+        expiry.close_waiting(conn, person, conv["id"])
         action = conn.execute(
             "SELECT a.* FROM ag_pending_actions a JOIN ag_runs r ON r.id=a.run_id "
             "WHERE a.id=? AND r.conversation_id=? FOR UPDATE",
@@ -299,49 +322,58 @@ def decide(person: Principal, body: Decision) -> dict:
         ).fetchone()
         if not action:
             raise ApiError("NOT_FOUND")
-        _, run = run_locked(conn, person, conv["id"], action["run_id"])
-        desired = "confirmed" if body.choice == "confirm" else "rejected"
-        if action["status"] in {desired, "executed" if desired == "confirmed" else "rejected"}:
-            return {"id": action["id"], "status": action["status"], "run_id": run["id"]}
-        if action["status"] != "pending" or run["status"] != "waiting_user":
-            raise ApiError("VERSION_CONFLICT")
-        if action["expires_at"] < db.now():
-            raise ApiError("ACTION_EXPIRED")
-        if body.choice == "confirm":
-            check_capsule(conn, person, conv["assistant"], unpack(conv["context"]) or {})
-            args = crypto.unseal(person.tenant_id, action["id"], "args", action["args_enc"])
-            item, frozen = gateway.contract(
-                person, conv["assistant"], action["capability_id"], args, conv["scenario_id"]
-            )
-            from backend.assistant import baseline
+        if action["status"] != "expired":
+            result = _record_decision(conn, person, conv, action, body)
+            if result is not None:
+                return result
+    raise ApiError("ACTION_EXPIRED")
 
-            baseline.verify(conn, action, item, frozen)
-            if argument_digest(frozen) != action["args_digest"]:
-                raise ApiError("ITEM_CHANGED")
+
+def _record_decision(conn: db.Connection, person: Principal, conv: dict, action: dict, body: Decision) -> dict | None:
+    _, run = run_locked(conn, person, conv["id"], action["run_id"])
+    desired = "confirmed" if body.choice == "confirm" else "rejected"
+    if action["status"] in {desired, "executed" if desired == "confirmed" else "rejected"}:
+        return {"id": action["id"], "status": action["status"], "run_id": run["id"]}
+    if action["status"] != "pending" or run["status"] != "waiting_user":
+        raise ApiError("VERSION_CONFLICT")
+    if body.choice == "confirm":
+        check_capsule(conn, person, conv["assistant"], unpack(conv["context"]) or {})
+        args = crypto.unseal(person.tenant_id, action["id"], "args", action["args_enc"])
+        item, frozen = gateway.contract(person, conv["assistant"], action["capability_id"], args, conv["scenario_id"])
+        from backend.assistant import baseline
+
+        baseline.verify(conn, action, item, frozen)
+        if argument_digest(frozen) != action["args_digest"]:
+            raise ApiError("ITEM_CHANGED")
+    stamp = db.now()
+    if expiry.elapsed(action, stamp) and expiry.close_run(conn, person, run, stamp):
+        return None
+    conn.execute(
+        "UPDATE ag_pending_actions SET status=?,answer_enc=?,answered_by=?,answered_at=? WHERE id=?",
+        (
+            desired,
+            crypto.seal(person.tenant_id, action["id"], "decision", {"choice": body.choice}),
+            person.user_id,
+            db.now(),
+            action["id"],
+        ),
+    )
+    if body.choice == "reject":
+        complete(conn, person, run, "cancelled", "已按你的选择结束，本步操作未执行。")
+    else:
         conn.execute(
-            "UPDATE ag_pending_actions SET status=?,answer_enc=?,answered_by=?,answered_at=? WHERE id=?",
-            (
-                desired,
-                crypto.seal(person.tenant_id, action["id"], "decision", {"choice": body.choice}),
-                person.user_id,
-                db.now(),
-                action["id"],
-            ),
+            "UPDATE ag_runs SET status='queued',waiting_on='none',stage='resume',segment=segment+1 WHERE id=?",
+            (run["id"],),
         )
-        if body.choice == "reject":
-            complete(conn, person, run, "cancelled", "已按你的选择结束，本步操作未执行。")
-        else:
-            conn.execute(
-                "UPDATE ag_runs SET status='queued',waiting_on='none',stage='resume',segment=segment+1 WHERE id=?",
-                (run["id"],),
-            )
-            enqueue(conn, person, conv["id"], run["id"], resume=True)
-            event(conn, run["id"], "state", {"status": "queued", "stage": "resume"})
-        return {"id": action["id"], "status": desired, "run_id": run["id"]}
+        enqueue(conn, person, conv["id"], run["id"], resume=True)
+        event(conn, run["id"], "state", {"status": "queued", "stage": "resume"})
+    return {"id": action["id"], "status": desired, "run_id": run["id"]}
 
 
 def cancel(person: Principal, cid: str, rid: str) -> dict:
     with closing(db.connect()) as conn, conn:
+        conv = owned(conn, person, cid, lock=True)
+        reconcile_owned(conn, person, conv["id"])
         _, run = run_locked(conn, person, cid, rid)
         if run["status"] in ACTIVE:
             conn.execute("UPDATE ag_runs SET cancel_requested=1 WHERE id=?", (rid,))
@@ -352,6 +384,7 @@ def cancel(person: Principal, cid: str, rid: str) -> dict:
 def archive(person: Principal, cid: str) -> dict:
     with closing(db.connect()) as conn, conn:
         owned(conn, person, cid, lock=True)
+        reconcile_owned(conn, person, cid)
         if conn.execute(
             "SELECT 1 FROM ag_runs WHERE conversation_id=? AND status IN ('running','queued','waiting_user')", (cid,)
         ).fetchone():
@@ -371,7 +404,11 @@ def replay(person: Principal, rid: str, after: int, cid: str | None = None) -> d
             "SELECT seq,type,payload,created_at FROM ag_events WHERE run_id=? AND seq>? ORDER BY seq LIMIT 200",
             (rid, after),
         ).fetchall()
-        return {"status": run["status"], "items": [dict(r) | {"payload": unpack(r["payload"])} for r in rows]}
+        delivery = terminal_delivery(rid, run["status"])
+        return {
+            "status": delivery[0] if delivery else expiry.observed_status(conn, rid, run["status"]),
+            "items": [dict(r) | {"payload": unpack(r["payload"])} for r in rows],
+        }
 
 
 def detail(person: Principal, cid: str) -> dict:
@@ -395,10 +432,9 @@ def detail(person: Principal, cid: str) -> dict:
             "SELECT * FROM ag_runs WHERE conversation_id=? ORDER BY created_at DESC LIMIT 25", (cid,)
         ):
             view = selected(run, RUN_FIELDS)
-            if run["status"] in ACTIVE and run["status"] != "waiting_user":
-                delivery = jobs.queue_status(run["id"])
-                if delivery and delivery["status"] in {"failed", "cancelled"}:
-                    view.update(status=delivery["status"], stage_message=delivery["last_error"])
+            if delivery := terminal_delivery(run["id"], run["status"]):
+                status, message = delivery
+                view.update(status=status, stage=status, stage_message=message, waiting_on="none")
 
             view["steps"] = [
                 selected(s, ("id", "seq", "capability_id", "title", "status", "error_code"))
@@ -407,13 +443,37 @@ def detail(person: Principal, cid: str) -> dict:
             view["actions"] = []
             for a in conn.execute("SELECT * FROM ag_pending_actions WHERE run_id=? ORDER BY expires_at", (run["id"],)):
                 action = selected(a, ("id", "capability_id", "level", "status", "expires_at"))
-                if a["status"] == "pending":
+                if run["status"] == "waiting_user" and expiry.elapsed(a, db.now()):
+                    action["status"] = "expired"
+                    view.update(
+                        status="expired",
+                        stage="expired",
+                        waiting_on="none",
+                        stage_message=expiry.EXPLANATION,
+                        finished_at=a["expires_at"],
+                    )
+                    for step in view["steps"]:
+                        if step["id"] == a["step_id"]:
+                            step.update(status="expired", error_code="ACTION_EXPIRED")
+                if action["status"] == "pending":
                     args = crypto.unseal(person.tenant_id, a["id"], "args", a["args_enc"])
                     try:
                         gateway.contract(person, conv["assistant"], a["capability_id"], args, conv["scenario_id"])
                     except ApiError:
                         continue
                     action["arguments"] = args
+                if action["status"] == "expired":
+                    new_id = derived(person.tenant_id, person.user_id, cid, derived("renew", a["id"]))
+                    if conn.execute("SELECT 1 FROM ag_runs WHERE id=? AND conversation_id=?", (new_id, cid)).fetchone():
+                        action["renewed_run_id"] = new_id
+                    elif conv["status"] == "active" and capsule == (unpack(conv["context"]) or {}):
+                        args = crypto.unseal(person.tenant_id, a["id"], "args", a["args_enc"])
+                        try:
+                            gateway.contract(person, conv["assistant"], a["capability_id"], args, conv["scenario_id"])
+                        except ApiError:
+                            pass
+                        else:
+                            action["renewable"] = True
                 view["actions"].append(action)
             from backend.assistant.receipts import manifest
 

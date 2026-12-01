@@ -323,7 +323,8 @@
     "impact": "会话、附件、工具确认和报告均重新绑定请求者及机构，确认不得重复执行。",
     "regressions": [
       "tests/r7/test_agent_runs.py::AssistantRuns::test_confirmation_is_frozen_encrypted_and_replayed_exactly_once",
-      "tests/r7/test_agent_runs.py::AssistantRuns::test_private_routes_denials_and_frozen_decline"
+      "tests/r7/test_agent_runs.py::AssistantRuns::test_private_routes_denials_and_frozen_decline",
+      "tests/r12/test_recovery_evaluations.py::RecoveryAcceptance::test_recovery_trajectories"
     ],
     "entries": [
       "agent DELETE /api/agent/sessions/{ident} backend.agent_service.delete",
@@ -340,6 +341,7 @@
       "api POST /api/v2/agent/conversations/{cid}/attachments backend.api.v2.agent.attach",
       "api POST /api/v2/agent/conversations/{cid}/erase backend.api.v2.agent.erase",
       "api POST /api/v2/agent/decisions backend.api.v2.agent.decide",
+      "api POST /api/v2/agent/renew backend.api.v2.agent.renew",
       "api POST /api/v2/agent/turns backend.api.v2.agent.post",
       "capability attachment.promote write_draft backend.capabilities.assistant.promote"
     ]
