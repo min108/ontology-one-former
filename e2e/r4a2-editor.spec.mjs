@@ -74,14 +74,15 @@ async function blockedFromReview(page, id) {
   await oldAction(page, id, "审核通过", "review", 403);
   await page.goto("/govern/reviews");
   await page.locator(`[data-review-item-id="${id}"]`).click();
+  const blocked = (await read(page, "/api/v2/reviews")).data.items.find(
+    (entry) => entry.entity.id === id,
+  );
+  expect(blocked.can_decide).toBe(false);
+  expect(blocked.blocked_reason).toContain("编辑人或提交人");
+  expect(blocked.blocked_reason).toContain("本机构未参与此次修订的其他审核人员");
   await expect(button(page, a.catalog_2_5)).toBeDisabled();
-  await expect(
-    page
-      .getByText("你参与过本次修订的编辑或提交。请交由本机构未参与此次修订的其他审核人员办理。", {
-        exact: true,
-      })
-      .first(),
-  ).toBeVisible();
+  await expect(button(page, a.catalog_2_6)).toBeDisabled();
+  await expect(page.getByText(blocked.blocked_reason, { exact: true })).toBeVisible();
   expect((await entity(page, id)).version).toBe(before.version);
 }
 

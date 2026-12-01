@@ -1,0 +1,167 @@
+{
+  "commit": "18eb8da190e02077e057c63238aa3a3143649629",
+  "windows": {
+    "run": 46560974956,
+    "distribution_artifact": 15447638787,
+    "reports_artifact": 15447054579,
+    "zip": {
+      "filename": "ontology-one-2.0.0-windows-x64.zip",
+      "sha256": "dfaf4513663bfe34104d23cd4be762dc26df166c40621c3e704c168676adbf6e",
+      "bytes": 211515639
+    },
+    "standard_user": true,
+    "system_python_required": false,
+    "fresh": [
+      {
+        "name": "offline_runtime_check",
+        "status": "passed",
+        "duration_ms": 344
+      },
+      {
+        "name": "explicit_utf8_redirected_chinese_json",
+        "status": "passed",
+        "duration_ms": 31
+      },
+      {
+        "name": "port_conflict_preserves_other_listener",
+        "status": "passed",
+        "duration_ms": 375
+      },
+      {
+        "name": "first_migration_failure_reaps_only_owned_jobs",
+        "status": "passed",
+        "duration_ms": 24688
+      },
+      {
+        "name": "interrupted_bootstrap_preserves_original_credentials",
+        "status": "passed",
+        "duration_ms": 840781
+      },
+      {
+        "name": "recover_first_start_and_health",
+        "status": "passed",
+        "duration_ms": 21172
+      },
+      {
+        "name": "crt_modules_resolve_app_local",
+        "status": "passed",
+        "duration_ms": 125
+      },
+      {
+        "name": "headquarters_login_password_change_asset_lifecycle",
+        "status": "passed",
+        "duration_ms": 1969
+      },
+      {
+        "name": "restart_preserves_account_and_asset",
+        "status": "passed",
+        "duration_ms": 22546
+      },
+      {
+        "name": "duplicate_start_reuses_instance",
+        "status": "passed",
+        "duration_ms": 485
+      },
+      {
+        "name": "stop_reaps_jobs_preserves_unrelated_process",
+        "status": "passed",
+        "duration_ms": 781
+      },
+      {
+        "name": "powershell51_chinese_batch_start_and_stop",
+        "status": "passed",
+        "duration_ms": 45172
+      },
+      {
+        "name": "duplicate_stop_is_idempotent",
+        "status": "passed",
+        "duration_ms": 141
+      }
+    ],
+    "from": "0.7.0",
+    "upgrade": [
+      {
+        "name": "real_0_7_first_start",
+        "status": "passed",
+        "duration_ms": 430859
+      },
+      {
+        "name": "original_account_password_and_asset",
+        "status": "passed",
+        "duration_ms": 1172
+      },
+      {
+        "name": "running_source_copy_refused",
+        "status": "passed",
+        "duration_ms": 516
+      },
+      {
+        "name": "old_services_stopped",
+        "status": "passed",
+        "duration_ms": 2078
+      },
+      {
+        "name": "cold_copy_keeps_source_and_credentials",
+        "status": "passed",
+        "duration_ms": 26328
+      },
+      {
+        "name": "new_version_migration_and_shared_broker",
+        "status": "passed",
+        "duration_ms": 412984
+      },
+      {
+        "name": "original_login_role_home_tenant_asset_and_version",
+        "status": "passed",
+        "duration_ms": 703
+      },
+      {
+        "name": "new_version_stop",
+        "status": "passed",
+        "duration_ms": 3235
+      },
+      {
+        "name": "existing_target_not_overwritten",
+        "status": "passed",
+        "duration_ms": 375
+      },
+      {
+        "name": "restart_preserves_copied_account_and_asset",
+        "status": "passed",
+        "duration_ms": 23937
+      },
+      {
+        "name": "upgrade_owned_process_cleanup",
+        "status": "passed",
+        "duration_ms": 1656
+      }
+    ],
+    "units": [
+      "Ran 294 tests in 51.936s",
+      "",
+      "OK (skipped=11)"
+    ]
+  },
+  "linux_media": {
+    "run": 46560975071,
+    "distribution_artifact": 15445483651,
+    "github_archive_bytes": 775083149,
+    "github_archive_sha256": "9c7aadbac8ef232503189c86ca921e582b9c902e28cc9429e6253ff50d8e62e6"
+  },
+  "full_linux": {
+    "run": 46560974907,
+    "reports_artifact": 15448780452,
+    "outcome": "failure",
+    "canonical_visual_matrix": "passed",
+    "browser_actions": {
+      "passed": 94,
+      "failed": 3,
+      "affected": [
+        "Independent review of restored proposal",
+        "Independent review after Excel and interview editing",
+        "Selection of the handoff item in the personnel dialog"
+      ]
+    },
+    "unit_frontend_passed": 580
+  }
+}

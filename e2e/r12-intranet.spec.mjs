@@ -81,10 +81,14 @@ test('R12 实名人员预览、停用交接、运营检查及查阅边界', asyn
     await button(row, a.r3_admin_more).click();
     await page.getByRole('menuitem', {name:c.r12_handoff}).click();
     const dialog = page.getByRole('dialog');
-    await dialog.getByRole('combobox', {name:c.r12_pick_item}).click();
-    await page.getByText(c.r12_element + ' · ' + title, {exact:true}).last().click();
-    await dialog.getByRole('combobox', {name:c.r12_successor}).fill(peer);
-    await page.getByText(peer + ' · ' + terms.roles.analyst, {exact:true}).last().click();
+    const itemPicker = dialog.getByRole('combobox', {name:c.r12_pick_item});
+    await itemPicker.fill(title);
+    await expect(dialog.locator('.ant-select-item-option:visible').filter({hasText:title})).toHaveText(c.r12_element + ' · ' + title);
+    await itemPicker.press('Enter');
+    const successorPicker = dialog.getByRole('combobox', {name:c.r12_successor});
+    await successorPicker.fill(peer);
+    await expect(dialog.locator('.ant-select-item-option:visible').filter({hasText:peer})).toHaveText(peer + ' · ' + terms.roles.analyst);
+    await successorPicker.press('Enter');
     await button(dialog,c.r12_confirm_handoff).click();
     await expect(dialog.getByText(c.r12_transferred)).toBeVisible();
     await expect(dialog.getByText(c.r12_empty_handoff)).toBeVisible();

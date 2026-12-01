@@ -50,6 +50,7 @@ export function HandoffDialog({
       current = false;
     };
   }, [source.id]);
+  const popupParent = (trigger: HTMLElement) => trigger.parentElement || trigger;
   const value = (i: Item) => JSON.stringify([i.kind, i.id]);
   async function transfer() {
     const item = items.find((i) => value(i) === selected);
@@ -95,6 +96,8 @@ export function HandoffDialog({
         {items.length > 0 && (
           <>
             <Select
+              getPopupContainer={popupParent}
+              showSearch={{ optionFilterProp: 'label' }}
               aria-label={l.r12_pick_item}
               placeholder={l.r12_pick_item}
               value={selected}
@@ -102,6 +105,7 @@ export function HandoffDialog({
               options={items.map((i) => ({ value: value(i), label: kinds[i.kind] + ' · ' + i.title }))}
             />
             <Select
+              getPopupContainer={popupParent}
               aria-label={l.r12_successor}
               placeholder={l.r12_successor}
               value={successor}
