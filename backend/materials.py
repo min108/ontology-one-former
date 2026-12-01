@@ -1503,6 +1503,9 @@ async def online_candidates(
     system += "发布前还需核对以下字段：definition（一句话定义）、scope（适用范围）、conditions（适用条件数组）、exceptions（例外，原文明确无例外时写无例外）、valid_from（YYYY-MM-DD生效日期）、valid_to（失效日期，可空）。数据项另给unit和grain；知识另给boundary。按原文尽量提取，原文没有的留空并写入questions，不得编造。本文件施行日期由文件级原文校核，valid_from留空；不得将被废止制度或历史叙述中的日期附到规则。每个条目的范围、条件、例外只可取自它自己逐字引用的原句；尽量逐字提取，原文未写的留空。规范条款应作为规则，只有可复用且具备输入、步骤、输出的分析方法才作为技能。"
     system += "字段类型必须与示例一致：definition、scope、exceptions、valid_from、valid_to、unit、grain、boundary均为字符串，缺失时用空字符串，不能用数组或对象；特别是exceptions须用一句文字合并例外，不能写成列表。conditions和questions始终为字符串数组，没有内容时用空数组。"
     system += "逐字引用操作：source_quotes每项的chunk_id必须等于实际复制的输入片段id；quote必须从该片段content中连续复制，保留原有标点、空格和换行，不得清理引文、改写、拼接不相邻片段或跨片段合并。单位、字段值或句子不足8字时，不要只引用短值，要连同前后支持它的完整原文句子连续复制，直到引用至少8字。片段简短时可引用完整content；片段很长时只复制支持候选的连续完整句子，不必整段引用。"
+    duties = policy_clauses.parallel_duties(group)
+    if duties:
+        system += "同一编号条文含独立岗位职责时，每项职责的正文和引文只含对应的完整原句。请逐句核对并各自命名。"
     parsed = await task_json.complete_json(
         [
             {"role": "system", "content": system},
@@ -1526,7 +1529,7 @@ async def online_candidates(
     candidates = []
     propositions = set()
     last_evidence_error = None
-    for entry in parsed["candidates"]:
+    for entry in await policy_clauses.review_duties(parsed, duties):
         if not isinstance(entry, dict) or not isinstance(entry.get("kind"), str) or entry["kind"] not in KINDS:
             raise ValueError("AI返回未识别的候选类型，请重试核对")
         try:
