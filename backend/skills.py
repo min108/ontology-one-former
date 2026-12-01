@@ -521,6 +521,19 @@ def _validation(files, manifest):
     }
 
 
+def check_author_sources(conn, manifest):
+    """Check the editor's current visibility and the saved passage before model authoring."""
+    from .authority import normalize_refs
+    from .security import visibility
+
+    refs = manifest.get("source_refs") or []
+    if refs:
+        allowed = visibility.scope_for(conn)
+        for ref in refs:
+            visibility.visible_entity(conn, ref.get("material_id") or ref.get("source_id"), scope=allowed)
+        normalize_refs(conn, refs)
+
+
 def _dependency_state(conn, manifest, *, strict=True):
     """Pinned local ontology and source metadata; never queries source rows."""
     from . import sources
@@ -1633,16 +1646,35 @@ async def assist_skill(ident: str, request: Request):
         with closing(_connect()) as conn:
             entity, document = _document(conn, ident)
             _expected(entity, body.expected_version)
+            check_author_sources(conn, document["manifest"])
             _, metadata = _dependency_state(conn, document["manifest"])
             return entity, document, metadata
 
     entity, document, metadata = await asyncio.to_thread(prepare)
     from .skill_harness import propose_skill
 
+    def recheck():
+        assert_principal_current(principal)
+        with closing(_connect()) as conn:
+            fresh_entity, fresh_document = _document(conn, ident)
+            _expected(fresh_entity, body.expected_version)
+            if fresh_document["digest"] != document["digest"]:
+                _fail("skill_proposal_stale", "生成期间技能已变化，请重新加载并生成。", 409)
+            check_author_sources(conn, fresh_document["manifest"])
+            _dependency_state(conn, fresh_document["manifest"])
+
     request_id = principal.request_id or uuid.uuid4().hex
     proposal = await _await_connected(
         request,
-        propose_skill(principal, body.instruction, document["files"], document["manifest"], metadata, request_id),
+        propose_skill(
+            principal,
+            body.instruction,
+            document["files"],
+            document["manifest"],
+            metadata,
+            request_id,
+            before_repair=lambda: asyncio.to_thread(recheck),
+        ),
     )
     try:
         proposed_manifest = Manifest.model_validate(proposal["manifest"], strict=True).model_dump(mode="python")
@@ -1653,17 +1685,8 @@ async def assist_skill(ident: str, request: Request):
     except (KeyError, ValueError, TypeError):
         _fail("skill_proposal_invalid", "Harness候选内容不符合技能格式，请调整要求后重试。", 502)
 
-    def recheck():
-        assert_principal_current(principal)
-        with closing(_connect()) as conn:
-            fresh_entity, fresh_document = _document(conn, ident)
-            _expected(fresh_entity, body.expected_version)
-            if fresh_document["digest"] != document["digest"]:
-                _fail("skill_proposal_stale", "生成期间技能已变化，请重新加载并生成。", 409)
-            _dependency_state(conn, fresh_document["manifest"])
-        _audit("assist", ident, revision=document["current_revision"], digest=document["digest"])
-
     await asyncio.to_thread(recheck)
+    await asyncio.to_thread(_audit, "assist", ident, revision=document["current_revision"], digest=document["digest"])
     return {
         "request_id": request_id,
         "base_version": entity["version"],

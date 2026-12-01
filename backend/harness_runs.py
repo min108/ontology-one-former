@@ -414,6 +414,7 @@ class AuthorBody(BaseModel):
 
 
 def _references(conn, body):
+    from .security import visibility
     from .mcp_tools import _visible
     from .provenance import get_active_chunks
 
@@ -431,6 +432,7 @@ def _references(conn, body):
         row = conn.execute("SELECT * FROM entities e WHERE id=? AND " + condition, (ident,)).fetchone()
         if not row:
             raise HTTPException(404, "参考素材已不可用，请重新选择。")
+        visibility.visible_entity(conn, ident)
         item = dict(row)
         if ident in body.reference_material_ids and item["kind"] != "material":
             raise HTTPException(422, "请选择已上传的参考材料。")
@@ -503,6 +505,7 @@ def _prepare_author(ident, body):
     with closing(skills._connect()) as conn:
         entity, document = skills._document(conn, ident)
         skills._expected(entity, body.expected_version)
+        skills.check_author_sources(conn, document["manifest"])
         _, metadata = skills._dependency_state(conn, document["manifest"])
         references, fingerprints = _references(conn, body)
         metadata = {"dependencies": metadata, "reference_materials": references}
@@ -519,6 +522,7 @@ def _author_guard(ident, body, digest, fingerprints):
         skills._expected(entity, body.expected_version)
         if document["digest"] != digest:
             skills._fail("skill_proposal_stale", "生成期间技能已变化，请重新加载并生成。", 409)
+        skills.check_author_sources(conn, document["manifest"])
         skills._dependency_state(conn, document["manifest"])
         if _references(conn, body)[1] != fingerprints:
             skills._fail("skill_proposal_stale", "参考素材已变化，请重新选择后生成。", 409)
@@ -564,7 +568,7 @@ async def submit_author(ident: str, request: Request):
 
     async def operation():
         proposal = await harness.propose_skill(
-            principal, body.instruction, input_files, input_manifest, metadata, uuid.uuid4().hex
+            principal, body.instruction, input_files, input_manifest, metadata, uuid.uuid4().hex, before_repair=guard
         )
         try:
             manifest = skills.Manifest.model_validate(proposal["manifest"], strict=True).model_dump(mode="python")

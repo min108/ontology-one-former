@@ -888,8 +888,33 @@ def _safe_usage(value):
     return dict(value)
 
 
-async def propose_skill(principal, instruction, files, manifest, metadata, request_id):
-    return await _invoke(principal, instruction, files, manifest, metadata, request_id)
+async def propose_skill(principal, instruction, files, manifest, metadata, request_id, *, before_repair=None):
+    from .domains.skill_proposals import current_sources, unsupported_changes
+
+    result = await _invoke(principal, instruction, files, manifest, metadata, request_id)
+    sources = current_sources(manifest, metadata)
+    if not sources:
+        return result
+    issues = unsupported_changes(files, manifest, result, sources)
+    if not issues:
+        return result
+    examples = "；".join(s[:140] for s in issues[:3])
+    clarification = (
+        "\n上一份候选中以下办理要求没有相同范围的原文依据：“" + examples + "”。"
+        "请依据所附原件重写这些部分，保留已有签字核验、适用条件和例外。"
+        "不确定的退回、上报、审批或重新签字事项只作为待确认问题，不写入标准步骤和预期结果。"
+    )
+    if before_repair and len(instruction + clarification) <= 8000:
+        await before_repair()
+        result = await _invoke(principal, instruction + clarification, files, manifest, metadata, uuid.uuid4().hex)
+        issues = unsupported_changes(files, manifest, result, sources)
+        if not issues:
+            return result
+    return {
+        "files": files,
+        "manifest": manifest,
+        "summary": "这份候选中有待核实的办理要求。请补充原文依据后再起草。“" + issues[0][:300] + "”",
+    }
 
 
 @router.get("/status")
