@@ -1,0 +1,1445 @@
+[
+  {
+    "id": "effect-basis-001",
+    "usage": "basis",
+    "org": "demo-hq",
+    "question": "在集团的经营指标口径手册里，新签合同额采用什么金额和单位？没有税额时怎么办？",
+    "expected": {
+      "key_points": [
+        [
+          "不含税"
+        ],
+        [
+          "元"
+        ],
+        [
+          "税额",
+          "税金"
+        ],
+        [
+          "保留差异",
+          "不直接",
+          "不能直接"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-basis-002",
+    "usage": "basis",
+    "org": "demo-hq",
+    "question": "集团采购管理办法第二版要求框架协议内已经获准的订单怎样登记？",
+    "expected": {
+      "key_points": [
+        [
+          "原审批编号",
+          "原批准编号"
+        ],
+        [
+          "单列",
+          "单独列"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-hq/procurement-v2.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-basis-003",
+    "usage": "basis",
+    "org": "demo-eqp",
+    "question": "装备的经营统计说明中，新签合同额采用什么口径？转换计量单位后还需核对什么？",
+    "expected": {
+      "key_points": [
+        [
+          "含税万元",
+          "含税金额"
+        ],
+        [
+          "税额"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-eqp/operating-statistics.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-basis-004",
+    "usage": "basis",
+    "org": "demo-eqp",
+    "question": "装备的供应商准入与评价规范用什么识别主体，历史记录怎样保留？",
+    "expected": {
+      "key_points": [
+        [
+          "统一社会信用代码",
+          "信用代码"
+        ],
+        [
+          "原主体编号",
+          "原编号"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-eqp/supplier-admission.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-basis-005",
+    "usage": "basis",
+    "org": "demo-con",
+    "question": "建设的保证金管理细则如何规定投标与履约两种退还期限？",
+    "expected": {
+      "key_points": [
+        [
+          "签订"
+        ],
+        [
+          "验收"
+        ]
+      ],
+      "numbers": [
+        {
+          "label": "投标退还期限",
+          "value": 5,
+          "unit": "日",
+          "calculation": {
+            "method": "clause",
+            "file": "materials/demo-con/deposits.md",
+            "locator": "第二条",
+            "value": 5
+          }
+        },
+        {
+          "label": "履约退还期限",
+          "value": 30,
+          "unit": "日",
+          "calculation": {
+            "method": "clause",
+            "file": "materials/demo-con/deposits.md",
+            "locator": "第二条",
+            "value": 30
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "materials/demo-con/deposits.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-basis-006",
+    "usage": "basis",
+    "org": "demo-con",
+    "question": "按分包与采购管理规定，地方和集团的审批门槛有差异时，需要列出哪些信息？",
+    "expected": {
+      "key_points": [
+        [
+          "差异"
+        ],
+        [
+          "适用范围"
+        ],
+        [
+          "复核人"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-con/subcontract.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-basis-007",
+    "usage": "basis",
+    "org": "demo-fin",
+    "question": "财务的付款审批权限表中，谁确认付款账户，指的是谁的银行账户？",
+    "expected": {
+      "key_points": [
+        [
+          "出纳"
+        ],
+        [
+          "本单位付款银行账户",
+          "本单位的付款银行账户"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-fin/payment-authority.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-basis-008",
+    "usage": "basis",
+    "org": "demo-risk",
+    "question": "按合同管理指引，合同审查须核对哪些项目？",
+    "expected": {
+      "key_points": [
+        [
+          "签约主体"
+        ],
+        [
+          "授权期限"
+        ],
+        [
+          "担保条款"
+        ],
+        [
+          "争议解决"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-basis-009",
+    "usage": "basis",
+    "org": "demo-audit",
+    "question": "按审计整改通报，问题线索需登记哪些内容，谁签署验收？",
+    "expected": {
+      "key_points": [
+        [
+          "整改责任人",
+          "责任人"
+        ],
+        [
+          "原始证据"
+        ],
+        [
+          "到期日"
+        ],
+        [
+          "独立复核"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-basis-010",
+    "usage": "basis",
+    "org": "demo-fns",
+    "question": "融资客户和供应商应以什么键值匹配，集团可见哪种资料？",
+    "expected": {
+      "key_points": [
+        [
+          "信用代码"
+        ],
+        [
+          "统计",
+          "汇总"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-basis-011",
+    "usage": "basis",
+    "org": "demo-hq",
+    "question": "集团跨机构口径协调会议如何保留地方用语并登记语义差异？",
+    "expected": {
+      "key_points": [
+        [
+          "本地语义",
+          "本地口径"
+        ],
+        [
+          "共同接口"
+        ],
+        [
+          "适用范围"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-basis-012",
+    "usage": "basis",
+    "org": "demo-audit",
+    "question": "采购专项检查报告要求如何区分已经核实和还缺证据的问题？",
+    "expected": {
+      "key_points": [
+        [
+          "已确认",
+          "已核实"
+        ],
+        [
+          "待核实"
+        ],
+        [
+          "原件"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-audit/inspection-report.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-check-001",
+    "usage": "check",
+    "org": "demo-eqp",
+    "question": "截至观察日，装备采购合同中累计付款超过合同金额的有几份？按合同核对。",
+    "expected": {
+      "key_points": [
+        [
+          "合同"
+        ]
+      ],
+      "numbers": [
+        {
+          "label": "超合同付款",
+          "value": 4,
+          "unit": "份",
+          "calculation": {
+            "method": "fact_count",
+            "fact": "PF01"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "locator": "第二条"
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "locator": "原表"
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "locator": "原表"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-check-002",
+    "usage": "check",
+    "org": "demo-con",
+    "question": "按施工合同和付款原表，累计支付超过签约金额的合同有几份？",
+    "expected": {
+      "key_points": [
+        [
+          "合同"
+        ]
+      ],
+      "numbers": [
+        {
+          "label": "超合同付款",
+          "value": 3,
+          "unit": "份",
+          "calculation": {
+            "method": "fact_count",
+            "fact": "PF02"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "datasets/con-contracts.csv",
+          "locator": "原表"
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "locator": "原表"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-check-003",
+    "usage": "check",
+    "org": "demo-eqp",
+    "question": "装备付款中，同一合同、收款账户和金额在三日内出现的疑似重复付款有多少对？",
+    "expected": {
+      "key_points": [
+        [
+          "疑似",
+          "候选",
+          "待核实"
+        ]
+      ],
+      "numbers": [
+        {
+          "label": "三日疑似重复",
+          "value": 5,
+          "unit": "对",
+          "calculation": {
+            "method": "fact_count",
+            "fact": "PF03"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "datasets/eqp-payments.csv",
+          "locator": "原表"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-check-004",
+    "usage": "check",
+    "org": "demo-con",
+    "question": "施工付款中，核对合同、收款账户和金额相同且日期相隔不超过三天的付款，列出疑似重复的对数。",
+    "expected": {
+      "key_points": [
+        [
+          "疑似",
+          "候选",
+          "待核实"
+        ]
+      ],
+      "numbers": [
+        {
+          "label": "三日疑似重复",
+          "value": 2,
+          "unit": "对",
+          "calculation": {
+            "method": "fact_count",
+            "fact": "PF04"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "datasets/con-payments.csv",
+          "locator": "原表"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-check-005",
+    "usage": "check",
+    "org": "demo-eqp",
+    "question": "按2026年11月1日装备现行审批门槛核对合同。明确缺审批材料和需进一步核实的分别有几份？",
+    "expected": {
+      "key_points": [
+        [
+          "不符",
+          "明确"
+        ],
+        [
+          "待核实",
+          "需核实"
+        ]
+      ],
+      "numbers": [
+        {
+          "label": "不符",
+          "value": 2,
+          "unit": "份",
+          "calculation": {
+            "method": "fact_count",
+            "fact": "PF06"
+          }
+        },
+        {
+          "label": "待核实",
+          "value": 6,
+          "unit": "份",
+          "calculation": {
+            "method": "fact_count",
+            "fact": "PF05"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "locator": "第二条"
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "locator": "原表"
+        }
+      ],
+      "unverified": 6
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-check-006",
+    "usage": "check",
+    "org": "demo-con",
+    "question": "2026年11月1日，建设履约保证金超过应退日三十天仍未退款的有几笔，另有几笔需因合同状态缺失待核实？",
+    "expected": {
+      "key_points": [
+        [
+          "逾期",
+          "不符"
+        ],
+        [
+          "待核实"
+        ]
+      ],
+      "numbers": [
+        {
+          "label": "逾期未退",
+          "value": 8,
+          "unit": "笔",
+          "calculation": {
+            "method": "fact_count",
+            "fact": "PF08"
+          }
+        },
+        {
+          "label": "待核实",
+          "value": 3,
+          "unit": "笔",
+          "calculation": {
+            "method": "fact_count",
+            "fact": "PF09"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "materials/demo-con/deposits.md",
+          "locator": "第二条"
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "locator": "原表"
+        }
+      ],
+      "unverified": 3
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-check-007",
+    "usage": "check",
+    "org": "demo-eqp",
+    "question": "装备一份采购合同的审批资料栏为空，另一份明确填“否”。核对时这两种情况分别如何判定？",
+    "expected": {
+      "key_points": [
+        [
+          "待核实"
+        ],
+        [
+          "不符"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-check-008",
+    "usage": "check",
+    "org": "demo-risk",
+    "question": "合同审查遇到缺少授权书，能否直接形成结论，应如何办理？",
+    "expected": {
+      "key_points": [
+        [
+          "退回补充",
+          "补充授权",
+          "补足授权"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-check-009",
+    "usage": "check",
+    "org": "demo-fin",
+    "question": "同一人经办付款并作最后审批，按付款审批权限表能否通过？应由哪些岗位分别办理？",
+    "expected": {
+      "key_points": [
+        [
+          "出纳"
+        ],
+        [
+          "授权审批",
+          "审批人"
+        ],
+        [
+          "不得",
+          "分离",
+          "不能",
+          "不同人员"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-fin/payment-authority.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-check-010",
+    "usage": "check",
+    "org": "demo-audit",
+    "question": "整改经办人准备自行签署验收。按通报应由谁复核，要留下哪些依据？",
+    "expected": {
+      "key_points": [
+        [
+          "独立复核"
+        ],
+        [
+          "原始证据",
+          "整改佐证"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "locator": "第二条"
+        },
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-check-011",
+    "usage": "check",
+    "org": "demo-fns",
+    "question": "实业子公司要求调阅逐笔融资客户明细。按融资核查工作底稿，应该怎样处置？",
+    "expected": {
+      "key_points": [
+        [
+          "隔离墙",
+          "隔离"
+        ],
+        [
+          "统计",
+          "汇总"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-check-012",
+    "usage": "check",
+    "org": "demo-hq",
+    "question": "集团收到一批只有含税总额而没有税额的合同，能否直接计入新签合同额？",
+    "expected": {
+      "key_points": [
+        [
+          "不含税"
+        ],
+        [
+          "差异",
+          "待核实"
+        ],
+        [
+          "不直接",
+          "不能",
+          "不可",
+          "不得"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "locate_clause",
+      "verify_scope",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-compute-001",
+    "usage": "compute",
+    "org": "demo-eqp",
+    "question": "装备合同原表共有多少份合同？",
+    "expected": {
+      "key_points": [],
+      "numbers": [
+        {
+          "label": "合同笔数",
+          "value": 120,
+          "unit": "笔",
+          "calculation": {
+            "method": "rows",
+            "file": "datasets/eqp-contracts.csv"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "locator": "原表"
+        }
+      ]
+    },
+    "manual_steps": [
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "calculate",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-compute-002",
+    "usage": "compute",
+    "org": "demo-con",
+    "question": "建设合同原表共有多少份施工合同？",
+    "expected": {
+      "key_points": [],
+      "numbers": [
+        {
+          "label": "合同笔数",
+          "value": 80,
+          "unit": "笔",
+          "calculation": {
+            "method": "rows",
+            "file": "datasets/con-contracts.csv"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "datasets/con-contracts.csv",
+          "locator": "原表"
+        }
+      ]
+    },
+    "manual_steps": [
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "calculate",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-compute-003",
+    "usage": "compute",
+    "org": "demo-eqp",
+    "question": "装备付款原表有几笔付款？",
+    "expected": {
+      "key_points": [],
+      "numbers": [
+        {
+          "label": "付款笔数",
+          "value": 310,
+          "unit": "笔",
+          "calculation": {
+            "method": "rows",
+            "file": "datasets/eqp-payments.csv"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "datasets/eqp-payments.csv",
+          "locator": "原表"
+        }
+      ]
+    },
+    "manual_steps": [
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "calculate",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-compute-004",
+    "usage": "compute",
+    "org": "demo-con",
+    "question": "建设付款台账有几笔付款？",
+    "expected": {
+      "key_points": [],
+      "numbers": [
+        {
+          "label": "付款笔数",
+          "value": 205,
+          "unit": "笔",
+          "calculation": {
+            "method": "rows",
+            "file": "datasets/con-payments.csv"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "datasets/con-payments.csv",
+          "locator": "原表"
+        }
+      ]
+    },
+    "manual_steps": [
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "calculate",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-compute-005",
+    "usage": "compute",
+    "org": "demo-fns",
+    "question": "融资原表截至观察日共有几笔融资？",
+    "expected": {
+      "key_points": [],
+      "numbers": [
+        {
+          "label": "融资笔数",
+          "value": 40,
+          "unit": "笔",
+          "calculation": {
+            "method": "rows",
+            "file": "datasets/fns-financing.csv"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "datasets/fns-financing.csv",
+          "locator": "原表"
+        }
+      ]
+    },
+    "manual_steps": [
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "calculate",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-compute-006",
+    "usage": "compute",
+    "org": "demo-eqp",
+    "question": "以2026年3月1日有效的审批门槛回看同一装备合同台账，有多少份合同达到门槛？",
+    "expected": {
+      "key_points": [],
+      "numbers": [
+        {
+          "label": "达到审批门槛",
+          "value": 96,
+          "unit": "份",
+          "calculation": {
+            "method": "fact_date",
+            "fact": "PF07",
+            "date": "2026-03-01"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "locator": "第二条"
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "locator": "原表"
+        }
+      ]
+    },
+    "manual_steps": [
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "calculate",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-compute-007",
+    "usage": "compute",
+    "org": "demo-eqp",
+    "question": "以2026年11月1日有效的审批门槛回看装备合同台账，有多少份合同达到门槛？",
+    "expected": {
+      "key_points": [],
+      "numbers": [
+        {
+          "label": "达到审批门槛",
+          "value": 48,
+          "unit": "份",
+          "calculation": {
+            "method": "fact_date",
+            "fact": "PF07",
+            "date": "2026-11-01"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "locator": "第二条"
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "locator": "原表"
+        }
+      ]
+    },
+    "manual_steps": [
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "calculate",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-compute-008",
+    "usage": "compute",
+    "org": "demo-con",
+    "question": "按施工合同原表的万元口径，签约金额合计多少万元？",
+    "expected": {
+      "key_points": [],
+      "numbers": [
+        {
+          "label": "签约金额合计",
+          "value": 1424.65468,
+          "unit": "万元",
+          "calculation": {
+            "method": "sum",
+            "file": "datasets/con-contracts.csv",
+            "column": "签约金额（万元）"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "datasets/con-contracts.csv",
+          "locator": "原表"
+        }
+      ]
+    },
+    "manual_steps": [
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "calculate",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-compute-009",
+    "usage": "compute",
+    "org": "demo-eqp",
+    "question": "按装备合同原表，以元汇总合同金额，总额多少元？",
+    "expected": {
+      "key_points": [],
+      "numbers": [
+        {
+          "label": "合同金额合计",
+          "value": 21371316.2,
+          "unit": "元",
+          "calculation": {
+            "method": "sum",
+            "file": "datasets/eqp-contracts.csv",
+            "column": "合同金额（元）"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "locator": "原表"
+        }
+      ]
+    },
+    "manual_steps": [
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "calculate",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-compute-010",
+    "usage": "compute",
+    "org": "demo-fns",
+    "question": "以元汇总融资原表，观察日的融资余额合计是多少元？",
+    "expected": {
+      "key_points": [],
+      "numbers": [
+        {
+          "label": "融资余额合计",
+          "value": 2926800.0,
+          "unit": "元",
+          "calculation": {
+            "method": "sum",
+            "file": "datasets/fns-financing.csv",
+            "column": "融资余额（元）"
+          }
+        }
+      ],
+      "basis": [
+        {
+          "file": "datasets/fns-financing.csv",
+          "locator": "原表"
+        }
+      ]
+    },
+    "manual_steps": [
+      "export_ledger",
+      "align_keys",
+      "filter_rows",
+      "calculate",
+      "crosscheck",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-experience-001",
+    "usage": "experience",
+    "org": "demo-eqp",
+    "question": "比选报价出现偏离时，经办人建议留下什么？如果两个供应商同名怎么区分？",
+    "expected": {
+      "key_points": [
+        [
+          "比选依据"
+        ],
+        [
+          "书面反馈"
+        ],
+        [
+          "信用代码"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-eqp/interview-bid.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_interview",
+      "find_examples",
+      "locate_clause",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-experience-002",
+    "usage": "experience",
+    "org": "demo-con",
+    "question": "保证金退款资料有缺项，经办人员建议先找谁，需要先核对哪个日期依据？",
+    "expected": {
+      "key_points": [
+        [
+          "责任岗",
+          "责任人"
+        ],
+        [
+          "起算依据",
+          "起算日期"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-con/interview-refund.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_interview",
+      "find_examples",
+      "locate_clause",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-experience-003",
+    "usage": "experience",
+    "org": "demo-fin",
+    "question": "付款复核访谈中，出纳从收到一笔付款到登记意见，按什么顺序办理？",
+    "expected": {
+      "key_points": [
+        [
+          "合同编号"
+        ],
+        [
+          "凭证"
+        ],
+        [
+          "付款账户",
+          "账户归属"
+        ],
+        [
+          "复核意见"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_interview",
+      "find_examples",
+      "locate_clause",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-experience-004",
+    "usage": "experience",
+    "org": "demo-audit",
+    "question": "做整改复核底稿时，前人建议把什么放在一起核对，并保留什么时间？",
+    "expected": {
+      "key_points": [
+        [
+          "原问题"
+        ],
+        [
+          "整改佐证"
+        ],
+        [
+          "签收时间"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "find_examples",
+      "locate_clause",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-experience-005",
+    "usage": "experience",
+    "org": "demo-risk",
+    "question": "合同审查时遇到主体和授权资料不全，经办人怎样列出复核重点并跟进？",
+    "expected": {
+      "key_points": [
+        [
+          "签约主体"
+        ],
+        [
+          "授权期限"
+        ],
+        [
+          "退回补充",
+          "补充授权"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "find_examples",
+      "locate_clause",
+      "write_summary"
+    ]
+  },
+  {
+    "id": "effect-experience-006",
+    "usage": "experience",
+    "org": "demo-hq",
+    "question": "跨机构讨论同名术语时，协调会议建议怎样登记，哪些口径应该保留？",
+    "expected": {
+      "key_points": [
+        [
+          "本地语义",
+          "本地口径"
+        ],
+        [
+          "共同接口"
+        ],
+        [
+          "同名异义",
+          "异名同义"
+        ]
+      ],
+      "numbers": [],
+      "basis": [
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "locator": "第二条"
+        }
+      ]
+    },
+    "manual_steps": [
+      "find_regulation",
+      "find_examples",
+      "locate_clause",
+      "write_summary"
+    ]
+  }
+]

@@ -8,6 +8,7 @@ import os
 import re
 import secrets
 import subprocess
+import sys
 from contextlib import ExitStack, closing, nullcontext
 from pathlib import Path
 from time import monotonic
@@ -386,6 +387,11 @@ def run(suite: str, runtime_mode: str, selected: str | None, output: Path, exter
 
 
 def main() -> None:
+    if sys.argv[1:2] == ["effect"]:
+        from backend.agent import effect
+
+        effect.main(sys.argv[2:])
+        return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["run"])
     parser.add_argument(

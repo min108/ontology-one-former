@@ -15,6 +15,7 @@ SOURCE_ROOTS = (
     "migrations",
     "demo/packs/group-demo",
     "evals",
+    "mock/effect",
     "terms",
     "tests",
     "docs/INTRANET.md",

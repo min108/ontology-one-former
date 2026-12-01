@@ -1,0 +1,79 @@
+"""The original-data control cannot see expected answers, and scripted scores never enter the product."""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from backend.agent import effect, effect_scoring
+from backend.agent.effect_raw import RawSources
+from backend.domains import showcase_effect
+
+
+class EffectComparison(unittest.TestCase):
+    def test_two_file_tools_return_real_clause_and_ledger_lines(self) -> None:
+        raw = RawSources(effect.PACK, "demo-eqp")
+        result = raw.search("累计付款不得超过已签合同金额", "materials/demo-eqp/procurement.md")
+        entry = result["hits"][0]
+        file = effect.PACK / entry["file"]
+        self.assertEqual(entry["text"], file.read_text(encoding="utf-8").splitlines()[entry["line"] - 1])
+        book = "datasets/eqp-payments.csv"
+        first = raw.table(book, [])["rows"][0]
+        self.assertEqual((first["付款编号"], first["原文件行号"]), ("EQP-P001", 2))
+        summary = raw.table(book, [{"op": "group_aggregate", "measures": [{"name": "笔数", "function": "count"}]}])
+        self.assertEqual(summary["rows"], [{"笔数": 310}])
+        self.assertEqual(summary["input_lines"][book], {"first": 2, "last": 311, "count": 310})
+        self.assertEqual(raw.table(summary["receipt"], [])["rows"], summary["rows"])
+        for path in ("expected/ledger-facts.json", "datasets/con-payments.csv", "../manifest.json"):
+            self.assertNotIn(path, raw.sources)
+            with self.assertRaises(ValueError):
+                raw.table(path, [])
+
+    def test_arm_labels_tabular_units_and_unlocatable_citations(self) -> None:
+        cases, _, _ = effect_scoring.checked_cases(effect.PACK)
+        deposit = next(q for q in cases if q["id"] == "effect-check-006")
+        ids = ["R1"]
+        refs = {"R1": {"files": ["datasets/con-deposits.csv"], "support": "已核对原表。"}}
+        answer = {
+            "completed": True,
+            "paragraphs": ["逾期未退，待核实项单列。"],
+            "facts": [{"label": "逾期未退", "value": 8}, {"label": "待核实", "value": 3}],
+            "citations": ids,
+        }
+        result = effect_scoring.score(deposit, answer, refs)
+        self.assertTrue(result["correct"] and result["basis_correct"] and result["unverified"])
+        changed = answer | {
+            "facts": [{"label": "逾期未退", "value": 3}, {"label": "待核实", "value": 8}],
+            "citations": ["MISSING"],
+        }
+        result = effect_scoring.score(deposit, changed, refs)
+        self.assertEqual(result["numbers"], [False, False])
+        self.assertFalse(result["basis_correct"] or result["unverified"])
+        amount = {"unit": "万元", "value": 20}
+        self.assertTrue(effect_scoring.correct_number(200999, amount, "元"))
+        self.assertFalse(effect_scoring.correct_number(201001, amount, "元"))
+        self.assertFalse(effect_scoring.correct_number(20, amount, ""))
+
+    def test_mock_report_checks_all_arms_and_ignores_outdated_model_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            result = effect.run("mock", ["A", "B", "C"], out)
+            self.assertTrue((out / "report.html").is_file() and (out / "summary.json").is_file())
+            self.assertEqual(len(result["cases"]), 40)
+            self.assertEqual(result["metrics"]["A"]["all"]["estimated_median_minutes"], 11)
+            self.assertIsNone(result["metrics"]["B"]["all"]["median_seconds"])
+            self.assertFalse(
+                next(r for r in result["cases"] if r["id"] == "effect-compute-001")["B"]["score"]["correct"]
+            )
+            self.assertFalse(
+                next(r for r in result["cases"] if r["id"] == "effect-basis-001")["C"]["score"]["basis_correct"]
+            )
+            self.assertIsNone(showcase_effect.publication(result))
+            candidate = out / "latest.json"
+            candidate.write_text(json.dumps({"runtime": "mock"}))
+            self.assertIsNone(showcase_effect.read(out, candidate))
+            synthetic = result | {"runtime": "live", "model": "fixture", "finished_at": "2026-11-01T00:00:00+00:00"}
+            validated = showcase_effect.publication(synthetic)
+            self.assertEqual(validated["C"]["questions"], 40)
+            self.assertNotIn("cases", validated)
+            self.assertIsNone(showcase_effect.publication(synthetic | {"metrics": {"C": synthetic["metrics"]["C"]}}))

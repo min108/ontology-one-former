@@ -7,6 +7,7 @@ import { changeDemoPersona, useSessionStore } from '../../state/session';
 import { ResourceState } from '../admin/shared';
 import { useRead } from '../ontology/objects/model';
 import styles from './Showcase.module.css';
+import { EffectComparison, type Effect } from './EffectComparison';
 
 const c = terms.labels;
 const chapters = [
@@ -38,6 +39,7 @@ type Fact = {
   question: string;
 };
 type Tour = {
+  effect?: Effect | null;
   active: boolean;
   institution: string;
   as_of: string;
@@ -343,6 +345,7 @@ export default function Showcase() {
                   ]}
                 />
                 <p>{c.r11_ledger_scope}</p>
+                {data.effect && <EffectComparison result={data.effect} />}
                 <Link to="/apply/assistant">{c.r11_ask}</Link>
               </>
             )}

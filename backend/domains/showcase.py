@@ -159,6 +159,8 @@ def read(ctx: CapabilityContext) -> dict:
         if signature(live) != signature(parts) or catalog.core(conn, p) != group:
             raise ApiError("DATA_CHANGED")
     store.assert_principal_current(p)
+    from backend.domains import showcase_effect
+
     return {
         "active": True,
         "institution": demo_space.MIRRORS[p.tenant_id],
@@ -172,5 +174,6 @@ def read(ctx: CapabilityContext) -> dict:
         "conflicts": conflicts,
         "domains": len({v["domain"] for v in parts}),
         "reused": reused,
+        "effect": showcase_effect.read(),
         **stats,
     }

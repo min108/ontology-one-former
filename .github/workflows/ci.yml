@@ -280,6 +280,7 @@ jobs:
           python -m backend.agent.evals run --suite analyst_core --runtime mock --output work/evidence/r1/ci/assistant-analyst.json
           python -m backend.agent.evals run --suite builder_core --runtime mock --output work/evidence/r1/ci/assistant-builder.json
           python -m backend.agent.evals run --suite scenario_guide --runtime mock --output work/evidence/r1/ci/assistant-scenario-guide.json
+          python -m backend.agent.evals effect --runtime mock --output work/evidence/r1/ci/synthetic-effect
           python -m unittest discover -s tests -v 2>&1 | tee work/evidence/r1/ci/backend.log
           python scripts/checks/check_regression_results.py work/evidence/r1/ci/backend.log --output work/evidence/r1/ci/backend-results.json
           python -m unittest discover -s .github/scripts -p 'test_*.py' -v 2>&1 | tee work/evidence/r1/ci/pipeline.log

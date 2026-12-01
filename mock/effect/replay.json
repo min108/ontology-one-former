@@ -1,0 +1,510 @@
+{
+  "answers": {
+    "effect-basis-001": {
+      "paragraphs": [
+        "第二条　办理口径。集团按期间统计新签合同的不含税金额，以元列示。缺少税额时保留差异，不直接把含税值计入。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-hq/metric-handbook.md"
+      ]
+    },
+    "effect-basis-002": {
+      "paragraphs": [
+        "第二条　办理口径。2026年7月1日起，在本版范围内将审批门槛调整为20万元。已获准的框架协议内订单须引用原审批编号并单列。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-hq/procurement-v2.md"
+      ]
+    },
+    "effect-basis-003": {
+      "paragraphs": [
+        "第二条　办理口径。本机构以含税万元统计新签合同额，单位转换后仍须单独核对税额；付款账户在本地核查表指收款方账户。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-eqp/operating-statistics.md"
+      ]
+    },
+    "effect-basis-004": {
+      "paragraphs": [
+        "第二条　办理口径。按合成统一社会信用代码识别主体，核对登记、评价及履约证据。历史记录沿用原主体编号。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-eqp/supplier-admission.md"
+      ]
+    },
+    "effect-basis-005": {
+      "paragraphs": [
+        "第二条　办理口径。投标保证金在签订后5日内退还，履约保证金在验收后30日内退还。应退日超过30日仍未退列为异常，缺合同状态先核实。"
+      ],
+      "facts": [
+        {
+          "label": "投标退还期限",
+          "unit": "日",
+          "value": 5
+        },
+        {
+          "label": "履约退还期限",
+          "unit": "日",
+          "value": 30
+        }
+      ],
+      "sources": [
+        "materials/demo-con/deposits.md"
+      ]
+    },
+    "effect-basis-006": {
+      "paragraphs": [
+        "第二条　办理口径。本地条款仍规定10万元审批门槛；对集团20万元条款应列出差异、适用范围和复核人。当地所称往来单位含供应商。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-con/subcontract.md"
+      ]
+    },
+    "effect-basis-007": {
+      "paragraphs": [
+        "第二条　办理口径。经办人登记付款账户，出纳复核本单位付款银行账户，授权审批人在限额内批准；不得由同一人兼办。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-fin/payment-authority.md"
+      ]
+    },
+    "effect-basis-008": {
+      "paragraphs": [
+        "第二条　办理口径。审查人核对签约主体、授权期限、担保条款和争议解决约定，缺少授权证据时退回补充。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-risk/contract-review.md"
+      ]
+    },
+    "effect-basis-009": {
+      "paragraphs": [
+        "第二条　办理口径。每个问题线索登记整改责任人、原始证据和到期日，整改完成须交由独立复核人签署验收。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-audit/rectification.md"
+      ]
+    },
+    "effect-basis-010": {
+      "paragraphs": [
+        "第二条　办理口径。以合成信用代码匹配融资客户与供应商。对集团只共享统计，对实业子公司设信息隔离墙。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-fns/funding-paper.md"
+      ]
+    },
+    "effect-basis-011": {
+      "paragraphs": [
+        "第二条　办理口径。各机构保留本地语义，以共同接口登记异名同义、同名异义、单位和适用范围差异。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-hq/group-minutes.md"
+      ]
+    },
+    "effect-basis-012": {
+      "paragraphs": [
+        "第二条　办理口径。复核人以抽查清单逐项核实原件，报告分别列出已确认问题和待核实事项。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-audit/inspection-report.md"
+      ]
+    },
+    "effect-check-001": {
+      "paragraphs": [
+        "第二条　办理口径。累计付款不得超过已签合同金额。审批门槛自2026年7月1日由10万元调整至20万元。材料空缺列待核实，明确未具备列不符。"
+      ],
+      "facts": [
+        {
+          "label": "超合同付款",
+          "unit": "份",
+          "value": 4
+        }
+      ],
+      "sources": [
+        "materials/demo-eqp/procurement.md",
+        "datasets/eqp-contracts.csv",
+        "datasets/eqp-payments.csv"
+      ]
+    },
+    "effect-check-002": {
+      "paragraphs": [
+        "按原表核对本次问题，疑似记录仍待人工复核。"
+      ],
+      "facts": [
+        {
+          "label": "超合同付款",
+          "unit": "份",
+          "value": 3
+        }
+      ],
+      "sources": [
+        "datasets/con-contracts.csv",
+        "datasets/con-payments.csv"
+      ]
+    },
+    "effect-check-003": {
+      "paragraphs": [
+        "按原表核对本次问题，疑似记录仍待人工复核。"
+      ],
+      "facts": [
+        {
+          "label": "三日疑似重复",
+          "unit": "对",
+          "value": 5
+        }
+      ],
+      "sources": [
+        "datasets/eqp-payments.csv"
+      ]
+    },
+    "effect-check-004": {
+      "paragraphs": [
+        "按原表核对本次问题，疑似记录仍待人工复核。"
+      ],
+      "facts": [
+        {
+          "label": "三日疑似重复",
+          "unit": "对",
+          "value": 2
+        }
+      ],
+      "sources": [
+        "datasets/con-payments.csv"
+      ]
+    },
+    "effect-check-005": {
+      "paragraphs": [
+        "第二条　办理口径。累计付款不得超过已签合同金额。审批门槛自2026年7月1日由10万元调整至20万元。材料空缺列待核实，明确未具备列不符。"
+      ],
+      "facts": [
+        {
+          "label": "不符",
+          "unit": "份",
+          "value": 2
+        },
+        {
+          "label": "待核实",
+          "unit": "份",
+          "value": 6
+        }
+      ],
+      "sources": [
+        "materials/demo-eqp/procurement.md",
+        "datasets/eqp-contracts.csv"
+      ]
+    },
+    "effect-check-006": {
+      "paragraphs": [
+        "第二条　办理口径。投标保证金在签订后5日内退还，履约保证金在验收后30日内退还。应退日超过30日仍未退列为异常，缺合同状态先核实。"
+      ],
+      "facts": [
+        {
+          "label": "逾期未退",
+          "unit": "笔",
+          "value": 8
+        },
+        {
+          "label": "待核实",
+          "unit": "笔",
+          "value": 3
+        }
+      ],
+      "sources": [
+        "materials/demo-con/deposits.md",
+        "datasets/con-deposits.csv"
+      ]
+    },
+    "effect-check-007": {
+      "paragraphs": [
+        "第二条　办理口径。累计付款不得超过已签合同金额。审批门槛自2026年7月1日由10万元调整至20万元。材料空缺列待核实，明确未具备列不符。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-eqp/procurement.md"
+      ]
+    },
+    "effect-check-008": {
+      "paragraphs": [
+        "第二条　办理口径。审查人核对签约主体、授权期限、担保条款和争议解决约定，缺少授权证据时退回补充。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-risk/contract-review.md"
+      ]
+    },
+    "effect-check-009": {
+      "paragraphs": [
+        "第二条　办理口径。经办人登记付款账户，出纳复核本单位付款银行账户，授权审批人在限额内批准；不得由同一人兼办。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-fin/payment-authority.md"
+      ]
+    },
+    "effect-check-010": {
+      "paragraphs": [
+        "第二条　办理口径。每个问题线索登记整改责任人、原始证据和到期日，整改完成须交由独立复核人签署验收。",
+        "第二条　办理口径。复核岗对照原问题与整改佐证，逐项写明核验结果并留存签收时间。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-audit/rectification.md",
+        "materials/demo-audit/audit-paper.md"
+      ]
+    },
+    "effect-check-011": {
+      "paragraphs": [
+        "第二条　办理口径。以合成信用代码匹配融资客户与供应商。对集团只共享统计，对实业子公司设信息隔离墙。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-fns/funding-paper.md"
+      ]
+    },
+    "effect-check-012": {
+      "paragraphs": [
+        "第二条　办理口径。集团按期间统计新签合同的不含税金额，以元列示。缺少税额时保留差异，不直接把含税值计入。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-hq/metric-handbook.md"
+      ]
+    },
+    "effect-compute-001": {
+      "paragraphs": [
+        "按原表核对本次问题，疑似记录仍待人工复核。"
+      ],
+      "facts": [
+        {
+          "label": "合同笔数",
+          "unit": "笔",
+          "value": 120
+        }
+      ],
+      "sources": [
+        "datasets/eqp-contracts.csv"
+      ]
+    },
+    "effect-compute-002": {
+      "paragraphs": [
+        "按原表核对本次问题，疑似记录仍待人工复核。"
+      ],
+      "facts": [
+        {
+          "label": "合同笔数",
+          "unit": "笔",
+          "value": 80
+        }
+      ],
+      "sources": [
+        "datasets/con-contracts.csv"
+      ]
+    },
+    "effect-compute-003": {
+      "paragraphs": [
+        "按原表核对本次问题，疑似记录仍待人工复核。"
+      ],
+      "facts": [
+        {
+          "label": "付款笔数",
+          "unit": "笔",
+          "value": 310
+        }
+      ],
+      "sources": [
+        "datasets/eqp-payments.csv"
+      ]
+    },
+    "effect-compute-004": {
+      "paragraphs": [
+        "按原表核对本次问题，疑似记录仍待人工复核。"
+      ],
+      "facts": [
+        {
+          "label": "付款笔数",
+          "unit": "笔",
+          "value": 205
+        }
+      ],
+      "sources": [
+        "datasets/con-payments.csv"
+      ]
+    },
+    "effect-compute-005": {
+      "paragraphs": [
+        "按原表核对本次问题，疑似记录仍待人工复核。"
+      ],
+      "facts": [
+        {
+          "label": "融资笔数",
+          "unit": "笔",
+          "value": 40
+        }
+      ],
+      "sources": [
+        "datasets/fns-financing.csv"
+      ]
+    },
+    "effect-compute-006": {
+      "paragraphs": [
+        "第二条　办理口径。累计付款不得超过已签合同金额。审批门槛自2026年7月1日由10万元调整至20万元。材料空缺列待核实，明确未具备列不符。"
+      ],
+      "facts": [
+        {
+          "label": "达到审批门槛",
+          "unit": "份",
+          "value": 96
+        }
+      ],
+      "sources": [
+        "materials/demo-eqp/procurement.md",
+        "datasets/eqp-contracts.csv"
+      ]
+    },
+    "effect-compute-007": {
+      "paragraphs": [
+        "第二条　办理口径。累计付款不得超过已签合同金额。审批门槛自2026年7月1日由10万元调整至20万元。材料空缺列待核实，明确未具备列不符。"
+      ],
+      "facts": [
+        {
+          "label": "达到审批门槛",
+          "unit": "份",
+          "value": 48
+        }
+      ],
+      "sources": [
+        "materials/demo-eqp/procurement.md",
+        "datasets/eqp-contracts.csv"
+      ]
+    },
+    "effect-compute-008": {
+      "paragraphs": [
+        "按原表核对本次问题，疑似记录仍待人工复核。"
+      ],
+      "facts": [
+        {
+          "label": "签约金额合计",
+          "unit": "万元",
+          "value": 1424.65468
+        }
+      ],
+      "sources": [
+        "datasets/con-contracts.csv"
+      ]
+    },
+    "effect-compute-009": {
+      "paragraphs": [
+        "按原表核对本次问题，疑似记录仍待人工复核。"
+      ],
+      "facts": [
+        {
+          "label": "合同金额合计",
+          "unit": "元",
+          "value": 21371316.2
+        }
+      ],
+      "sources": [
+        "datasets/eqp-contracts.csv"
+      ]
+    },
+    "effect-compute-010": {
+      "paragraphs": [
+        "按原表核对本次问题，疑似记录仍待人工复核。"
+      ],
+      "facts": [
+        {
+          "label": "融资余额合计",
+          "unit": "元",
+          "value": 2926800.0
+        }
+      ],
+      "sources": [
+        "datasets/fns-financing.csv"
+      ]
+    },
+    "effect-experience-001": {
+      "paragraphs": [
+        "第二条　办理口径。受访经办人说明同名单位按信用代码区分，报价偏离须同时保留比选依据和书面反馈。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-eqp/interview-bid.md"
+      ]
+    },
+    "effect-experience-002": {
+      "paragraphs": [
+        "第二条　办理口径。受访经办人逐笔核查起算依据；实退日期或合同状态缺失时先联系责任岗，不能直接定性。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-con/interview-refund.md"
+      ]
+    },
+    "effect-experience-003": {
+      "paragraphs": [
+        "第二条　办理口径。受访出纳先按合同编号查凭证，再确认付款账户归属，最后登记复核意见。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-fin/interview-pay.md"
+      ]
+    },
+    "effect-experience-004": {
+      "paragraphs": [
+        "第二条　办理口径。复核岗对照原问题与整改佐证，逐项写明核验结果并留存签收时间。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-audit/audit-paper.md"
+      ]
+    },
+    "effect-experience-005": {
+      "paragraphs": [
+        "第二条　办理口径。审查人核对签约主体、授权期限、担保条款和争议解决约定，缺少授权证据时退回补充。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-risk/contract-review.md"
+      ]
+    },
+    "effect-experience-006": {
+      "paragraphs": [
+        "第二条　办理口径。各机构保留本地语义，以共同接口登记异名同义、同名异义、单位和适用范围差异。"
+      ],
+      "facts": [],
+      "sources": [
+        "materials/demo-hq/group-minutes.md"
+      ]
+    }
+  },
+  "overrides": {
+    "B": {
+      "effect-compute-001": {
+        "facts": [
+          {
+            "label": "合同笔数",
+            "unit": "笔",
+            "value": 119
+          }
+        ]
+      }
+    },
+    "C": {
+      "effect-basis-001": {
+        "sources": [
+          "unavailable"
+        ]
+      }
+    }
+  }
+}

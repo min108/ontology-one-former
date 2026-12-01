@@ -1,5 +1,7 @@
 # 建设进度
 
+真实商用建设题通过 55/60、场景向导 40/41，两组均在 `1fb5ffc` 的干净提交执行。此前的 `c300204` 已完成同提交的完整 Linux 验收、Linux 断网介质和 Windows 标准用户新装及原版升级。七机构同题效果对照已可运行。[模型回执](rounds/R12-REPORT.md#从原始台账计算两期差额和疑似重复付款) · [Linux 完整验收](https://github.com/min108/ontology-one-former/actions/runs/46579858052) · [Linux 介质](https://github.com/min108/ontology-one-former/actions/runs/46579858010) · [Windows 验收](https://github.com/min108/ontology-one-former/actions/runs/46579858006)
+
 建设助手商用模型通过 40/60，五条链分别保留成绩及失败原因。表格分析已支持 13 种计算，实名浏览器从原表复算两期差额并重开，装备和建设合计七份超额合同及七对疑似重复付款均逐号核对。[建设商用回执](rounds/r12-evidence/builder-commercial-authorized-directory.json) · [来源和两期结果](rounds/R12-REPORT.md#从原始台账计算两期差额和疑似重复付款)
 
 建设助手在 `0a40b68` 的首轮商用实测为 0/60，受控对照为 60/60。已定位并修复角色工具目录超过 SDK 直接加载上限的问题，实名建设、场景和应用三种目录均已通过同一加载校验。同期场景商用复跑为 32/41，包含七次调用未完成。[逐题回执与根因](rounds/R12-REPORT.md#五条建设链及其审核交接)

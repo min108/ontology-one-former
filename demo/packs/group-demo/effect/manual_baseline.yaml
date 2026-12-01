@@ -1,0 +1,50 @@
+{
+  "unit": "分钟",
+  "method": "由实施方按一名熟悉业务的经办人估算，人工时间未经实地计时。",
+  "steps": {
+    "find_regulation": {
+      "minutes": 2,
+      "basis": "在机构资料目录查找现行制度，核对日期和版本。"
+    },
+    "locate_clause": {
+      "minutes": 3,
+      "basis": "打开原件，定位条款并复制可回查的位置。"
+    },
+    "verify_scope": {
+      "minutes": 2,
+      "basis": "核对适用机构、事项、人员和有效期间。"
+    },
+    "export_ledger": {
+      "minutes": 3,
+      "basis": "打开业务台账，选择观察日并导出核对所需字段。"
+    },
+    "align_keys": {
+      "minutes": 4,
+      "basis": "逐表确认合同、付款或主体标识，统一字段和金额单位。"
+    },
+    "filter_rows": {
+      "minutes": 3,
+      "basis": "记录筛选条件，并单列缺字段的原行。"
+    },
+    "calculate": {
+      "minutes": 4,
+      "basis": "建立计算列或汇总表，再检查结果范围和精度。"
+    },
+    "crosscheck": {
+      "minutes": 3,
+      "basis": "从原表抽取原行，复算判断和统计结果。"
+    },
+    "find_interview": {
+      "minutes": 3,
+      "basis": "打开岗位访谈记录，核对署名与原话。"
+    },
+    "find_examples": {
+      "minutes": 2,
+      "basis": "对照经办经验与制度规定，记录适用边界。"
+    },
+    "write_summary": {
+      "minutes": 4,
+      "basis": "写出结论、数字、原件位置、局限和下一步。"
+    }
+  }
+}

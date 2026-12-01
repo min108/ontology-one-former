@@ -33,6 +33,14 @@ python -m backend.agent.evals run --suite analyst_core --runtime live --case met
 
 ## 五条建设链
 
+建设目录的优先工具随执行人角色和当前问题决定，其他获准工具可按名称或说明检索。真实评测逐项保留拟出的操作名和完成的模型调用数。
+
 执行 `python -m backend.agent.evals run --suite builder_core --runtime mock`，或将运行方式改为 `live`。60 道公开题分别检验制度整理、台账接入、访谈、技能开发与对象修订。各题拥有单独的业务原件或对象，从同一会话连续处理该题各个步骤。评测核对已实际执行的回执、独立签入人的权限、正等待的确认卡和原业务表内容。建设人员完成送审后，由审核岗位接续。
 
 技能修复题使用真实隔离执行服务。Linux 可使用当前部署配置的服务，或用仓库的 `ops/skill-runner.Dockerfile` 构建为 `ontology-skill-test:0.5.0` 后执行。用例从算错一份回联的现有入口出发，保留原测试，用修订后的入口再测并送审。没有可用服务时，该题计为未通过。
+
+## 同一模型的合成业务效果对照
+
+`python -m backend.agent.evals effect --runtime mock` 以固定脚本复测 40 道公开题及两项负例。`--runtime live` 使用同一已配置模型和 fast 档，B 在题目指定机构的原始资料内检索和计算，C 用演示应用账号在正常助手工作区办事。两个方案都可使用 13 种表格操作。原表回执列出文件行号和计算输入，C 的查询回执另经原账号复核。办理结束后 C 的评测专用会话逐份清除。
+
+可用 `--config A,B,C` 选择配置，`--case effect-check-006` 定向复验一题。默认在 `data/effect/<UTC时间>/` 生成可直接打开的 `report.html` 和逐题 `summary.json`。A 只记录估算的步骤与时间。完整真实对照取得双方的完成回执后，价值账本可读取与数据包和题集摘要相符的最新汇总。编造候选留存供原件复核，缺少裁决时显示待逐题复核。
