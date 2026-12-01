@@ -83,6 +83,8 @@ class AssemblyTests(unittest.TestCase):
             },
         )
         self.assertEqual(set(CONTRACT["r12_capacity_functions"]), {"_create_entity", "detail"})
+        # These original REST reads now project dictionary audit text and version reasons.
+        self.assertEqual(set(CONTRACT["r12_dictionary_functions"]), {"versions", "detail", "activity"})
         self.assertEqual(
             actual,
             {
@@ -96,6 +98,7 @@ class AssemblyTests(unittest.TestCase):
                 **CONTRACT["r12_functions"],
                 **CONTRACT["r12_work_functions"],
                 **CONTRACT["r12_capacity_functions"],
+                **CONTRACT["r12_dictionary_functions"],
             },
         )
 

@@ -929,5 +929,10 @@
   "r12_capacity_functions": {
     "_create_entity": "38e7110bf4ee6e867e2f1649e0059a872a772caf4810c3b75f2a2ef6226e5d05",
     "detail": "9146a89ba55607b94792e0ede308d50d035737d03ccc3b9cef313da9800e391b"
+  },
+  "r12_dictionary_functions": {
+    "versions": "fb18aa543a4be355e7cd73fd4fc754f009393bbea7994083f4bec79a608c6856",
+    "detail": "681328ebc4ae8033bf6007f8a96f0586089945ed14513584818b0567aebf9240",
+    "activity": "722089cbcc796aef78db5407e2b44a9aba1928c593701d8fca0463f512507d12"
   }
 }

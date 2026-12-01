@@ -362,6 +362,138 @@
         ],
         "passed": true
       }
+    },
+    {
+      "source_commit": "8542c0921268e2485d54df35aa89b98d18dfc02b",
+      "product_version": "2.0.0",
+      "workflow": "https://github.com/min108/ontology-one-former/actions/runs/46544543762",
+      "distribution": "https://github.com/min108/ontology-one-former/actions/runs/46544543762/artifacts/15440186512",
+      "reports": "https://github.com/min108/ontology-one-former/actions/runs/46544543762/artifacts/15440605979",
+      "reports_zip_sha256": "827cd57d81641342f665ef5a8dad1d955a6a298270b560bf38c0851d5d507a00",
+      "package": {
+        "filename": "ontology-one-2.0.0-windows-x64.zip",
+        "sha256": "0fb0bb8cf25c6cee45d89a0afef5d823597a4eccb356b97ca5e8b958ec19aa28",
+        "bytes": 211482696
+      },
+      "standard_user": true,
+      "passed": true,
+      "native_units": {
+        "ran": 292,
+        "skipped": 10
+      },
+      "fresh": {
+        "passed": 13,
+        "failed": 0,
+        "network_model_calls": 0,
+        "checks": [
+          {
+            "name": "offline_runtime_check",
+            "status": "passed"
+          },
+          {
+            "name": "explicit_utf8_redirected_chinese_json",
+            "status": "passed"
+          },
+          {
+            "name": "port_conflict_preserves_other_listener",
+            "status": "passed"
+          },
+          {
+            "name": "first_migration_failure_reaps_only_owned_jobs",
+            "status": "passed"
+          },
+          {
+            "name": "interrupted_bootstrap_preserves_original_credentials",
+            "status": "passed"
+          },
+          {
+            "name": "recover_first_start_and_health",
+            "status": "passed"
+          },
+          {
+            "name": "crt_modules_resolve_app_local",
+            "status": "passed"
+          },
+          {
+            "name": "headquarters_login_password_change_asset_lifecycle",
+            "status": "passed"
+          },
+          {
+            "name": "restart_preserves_account_and_asset",
+            "status": "passed"
+          },
+          {
+            "name": "duplicate_start_reuses_instance",
+            "status": "passed"
+          },
+          {
+            "name": "stop_reaps_jobs_preserves_unrelated_process",
+            "status": "passed"
+          },
+          {
+            "name": "powershell51_chinese_batch_start_and_stop",
+            "status": "passed"
+          },
+          {
+            "name": "duplicate_stop_is_idempotent",
+            "status": "passed"
+          }
+        ]
+      },
+      "upgrade": {
+        "source_version": "0.7.0",
+        "source_commit": "3831f9096110096912dec8f5c35fa766b0de8d39",
+        "target_version": "2.0.0",
+        "standard_user": true,
+        "network_model_calls": 0,
+        "passed": true,
+        "checks": [
+          {
+            "name": "real_0_7_first_start",
+            "status": "passed"
+          },
+          {
+            "name": "original_account_password_and_asset",
+            "status": "passed"
+          },
+          {
+            "name": "running_source_copy_refused",
+            "status": "passed"
+          },
+          {
+            "name": "old_services_stopped",
+            "status": "passed"
+          },
+          {
+            "name": "cold_copy_keeps_source_and_credentials",
+            "status": "passed"
+          },
+          {
+            "name": "new_version_migration_and_shared_broker",
+            "status": "passed"
+          },
+          {
+            "name": "original_login_role_home_tenant_asset_and_version",
+            "status": "passed"
+          },
+          {
+            "name": "new_version_stop",
+            "status": "passed"
+          },
+          {
+            "name": "existing_target_not_overwritten",
+            "status": "passed"
+          },
+          {
+            "name": "restart_preserves_copied_account_and_asset",
+            "status": "passed"
+          },
+          {
+            "name": "upgrade_owned_process_cleanup",
+            "status": "passed"
+          }
+        ]
+      }
     }
   ]
 }

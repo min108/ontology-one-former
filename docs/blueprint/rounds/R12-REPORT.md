@@ -177,3 +177,8 @@ Linux 候选 `9b7139b` 已通过新装。另一个候选 `beebb90` 的基础验�
 建模员上传五万行 CSV，核对原件下载摘要、业务行数和两项字段。审核员独立发布台账与对象绑定后，阅览账号连续三次办理同一规则核对。原文件按整数独立计算出 24,400 条符合、24,249 条不符、1,351 条金额缺失待核实，总计 50,000 条。三次正式回执与独立核算逐项一致，耗时分别为 3.182、2.377 和 2.647 秒，门槛为 20 秒。每次均能从返回的两条样例追到原表行。[原件摘要、独立核算与实名回执](r12-evidence/rule-50000.json) · [复跑脚本](../../../scripts/drills/benchmark_ledger_rule.py)
 
 上传台账按原行序号分批读取。服务端为每次 SQL 查询设置剩余时间，规则逐行判断时也遵守总时限。一个专门的回归用例在三行原表中的第一行核对后让时限到期，验证已扫描三行、实际核对一行，保留这行结果并明确标记部分完成。对象、助手与既有规则测试共 23 项、52 个子例通过。[实际回执断言](../../../tests/r5/test_object_flow.py)
+
+
+在 `8542c09`，Windows 标准用户通过新装 13 项、原版 0.7.0 升级 11 项。便携 ZIP 共 211,482,696 字节，SHA-256 为 `0fb0bb8cf25c6cee45d89a0afef5d823597a4eccb356b97ca5e8b958ec19aa28`。Linux 同提交也已构建离线介质并在新站点验收通过。[Windows 交付](https://github.com/min108/ontology-one-former/actions/runs/46544543762/artifacts/15440186512) · [Linux 交付](https://github.com/min108/ontology-one-former/actions/runs/46544543751/artifacts/15438331889) · [逐项回执](r12-evidence/windows-workflow.json)
+
+在 `b00cc5d` 完整 Linux 流水线的后端阶段，原路由结构检查发现版本、详情和操作动态三个处理函数与此前签入的函数摘要有差异。三个入口均已新增受限字典审校说明投影。保留原有各轮摘要，并为这三个入口单列结构检查和两人授权变化的行为用例。[失败记录](https://github.com/min108/ontology-one-former/actions/runs/46546862265) · [路由兼容性核验](../../../tests/api/test_main_assembly.py)
