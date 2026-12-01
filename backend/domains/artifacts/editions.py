@@ -3,6 +3,7 @@
 import html as html_text
 import io
 import json
+import math
 import re
 import struct
 import zipfile
@@ -39,6 +40,50 @@ STATUS_COLOR = {"符合": "DDEBDD", "不符": "F6D8DB", "待核实": "FFF0C8", "
 
 def text(value: object) -> str:
     return "" if value is None else render.xml_text(str(value))
+
+
+DATA_TABLES = {"table", "ledger", "appendix_table", "checklist"}
+
+
+def display_columns(spec: dict, block: dict) -> list[str]:
+    labels = spec.get("_column_labels", {}) if spec.get("_office_layout") == 2 and block["type"] in DATA_TABLES else {}
+    return [labels.get(column, column) for column in block["columns"]]
+
+
+def measure_columns(spec: dict) -> dict[str, str]:
+    recipe = spec.get("_recipe", {})
+    if spec.get("_office_layout") != 2 or recipe.get("type") != "query":
+        return {}
+    if recipe.get("capability") == "metric.evaluate":
+        return {"value": "metric"}
+    if recipe.get("capability") != "object.aggregate":
+        return {}
+    numeric = set(spec.get("_numeric_measures", ()))
+    return {
+        m["as"]: m["agg"]
+        for m in recipe["arguments"]["measures"]
+        if m["agg"] in {"count", "sum", "avg"} or (m["agg"] in {"min", "max"} and m["as"] in numeric)
+    }
+
+
+def excel_measure(value: object) -> object:
+    if type(value) not in {int, float, str}:
+        return value
+    raw = str(value)
+    if type(value) is float and not math.isfinite(value):
+        return raw
+    if not re.fullmatch(r"[+-]?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?", raw):
+        return value
+    decimal = Decimal(raw)
+    number = float(decimal)
+    # Excel retains 15 significant decimal digits and does not store subnormals.
+    if (
+        not math.isfinite(number)
+        or (number and abs(number) < float.fromhex("0x1.0p-1022"))
+        or Decimal(format(number, ".15g")) != decimal
+    ):
+        return raw
+    return int(number) if decimal == decimal.to_integral_value() and abs(number) < 1e15 else number
 
 
 @cache
@@ -176,6 +221,80 @@ def png_chart(rows: list, width: int = 720) -> bytes:
     )
 
 
+@cache
+def _chart_glyphs() -> tuple[int, int, dict]:
+    data = zlib.decompress((Path(__file__).parent / "layouts/chart-glyphs.zlib").read_bytes())
+    width, height = data[:2]
+    glyphs = {
+        chr(code): (advance, mask) for code, advance, mask in struct.iter_unpack(f">IB{width * height}s", data[2:])
+    }
+    return width, height, glyphs
+
+
+def labelled_chart(rows: list) -> tuple[bytes, str, list[str]]:
+    # 14 cm at 200 dpi. Keep exact categories and values as accessible text as well.
+    width, line = 1102, 60
+    pairs = [
+        (text(row[0]), row[1])
+        for row in rows
+        if len(row) > 1 and (type(row[1]) is int or (type(row[1]) is float and math.isfinite(row[1])))
+    ]
+    shown = pairs[:18]
+    pixels = [bytearray(width) for _ in range(max(line, len(shown) * line + 12))]
+    gw, gh, glyphs = _chart_glyphs()
+    legend = []
+
+    def label(value: str, x: int, y: int, limit: int) -> None:
+        marks = [glyphs.get(char, glyphs["?"]) for char in value]
+        if sum(advance for advance, _ in marks) > limit:
+            ellipsis = glyphs["…"]
+            used = 0
+            for stop, (advance, _) in enumerate(marks):
+                if used + advance + ellipsis[0] > limit:
+                    marks = [*marks[:stop], ellipsis]
+                    break
+                used += advance
+        for advance, mask in marks:
+            for offset in range(gh):
+                start = offset * gw
+                pixels[y + offset][x : x + advance] = mask[start : start + advance]
+            x += advance
+
+    values = [Decimal(str(v)) for _, v in shown]
+    low, high = min([Decimal(0), *values]), max([Decimal(0), *values])
+    scale = high - low or Decimal(1)
+    origin = 305 + int(555 * -low / scale)
+    for index, ((category, raw), number) in enumerate(zip(shown, values, strict=True)):
+        y = index * line + 6
+        if any(char not in glyphs for char in category):
+            marker = f"第{index + 1}类"
+            legend.append(f"{marker}　{category}")
+            category = marker
+        label(category, 8, y + 7, 273)
+        label(str(raw), 886, y + 7, 208)
+        edge = 305 + int(555 * (number - low) / scale)
+        left, right = sorted((origin, edge))
+        for scan in pixels[y + 10 : y + 36]:
+            scan[left:right] = bytes([16]) * (right - left)
+            scan[origin] = 10
+    if not shown:
+        label("无数值记录", 8, 10, width - 16)
+
+    def chunk(name: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
+
+    palette = b"".join(bytes([255 - i * 15]) * 3 for i in range(16)) + bytes((139, 27, 50))
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">2I5B", width, len(pixels), 8, 3, 0, 0, 0))
+        + chunk(b"PLTE", palette)
+        + chunk(b"pHYs", struct.pack(">IIB", 7874, 7874, 1))
+        + chunk(b"IDAT", zlib.compress(b"".join(b"\0" + row for row in pixels), 9))
+        + chunk(b"IEND", b"")
+    )
+    return png, "，".join(f"{category} {n}" for category, n in shown), legend
+
+
 def html(spec: dict) -> bytes:
     root = ET.Element("html", lang="zh-CN")
     head = ET.SubElement(root, "head")
@@ -216,7 +335,7 @@ def html(spec: dict) -> bytes:
                     ET.SubElement(line, "span").text = " " + text(r[1])
             table = ET.SubElement(area, "table")
             tr = ET.SubElement(ET.SubElement(table, "thead"), "tr")
-            for c in b["columns"]:
+            for c in display_columns(spec, b):
                 ET.SubElement(tr, "th", scope="col").text = text(c)
             tb = ET.SubElement(table, "tbody")
             for row in b["rows"][:2000]:
@@ -257,7 +376,7 @@ def markdown(spec: dict) -> bytes:
             def row(values: list) -> str:
                 return "| " + " | ".join(md_escape(v) for v in values) + " |"
 
-            lines.extend([row(b["columns"]), row(["---"] * len(b["columns"]))])
+            lines.extend([row(display_columns(spec, b)), row(["---"] * len(b["columns"]))])
             lines.extend(row(r) for r in b["rows"][:100])
             if len(b["rows"]) > 100:
                 lines.append(f"共 {len(b['rows'])} 行，完整清单见工作簿。")
@@ -275,6 +394,8 @@ def excel(spec: dict) -> bytes:
     info = book.active
     info.title = "说明"
     summary = book.create_sheet("汇总")
+    modern = spec.get("_office_layout") == 2
+    measures = measure_columns(spec)
 
     def add(sheet: Worksheet, row: list) -> None:
         # Retrieving sheet[max_row] rescans all previous cells for every ledger row.
@@ -284,6 +405,9 @@ def excel(spec: dict) -> bytes:
             cell = Cell(sheet, value=value)
             if isinstance(v, str):
                 cell.data_type = "s"
+                if modern and v.startswith(("=", "+", "-", "@", "\t", "\r")):
+                    cell.quotePrefix = True
+                    cell.number_format = "@"
             elif isinstance(v, (float, int)) and not isinstance(v, bool):
                 cell.number_format = "#,##0.00;[Red](#,##0.00);0" if isinstance(v, float) else "#,##0"
             cells.append(cell)
@@ -306,22 +430,43 @@ def excel(spec: dict) -> bytes:
             name = base[:27] + " " + str(n)
         reserved.add(name.casefold())
         sheet = book.create_sheet(name)
-        add(sheet, b["columns"])
-        for row in b["rows"]:
+        headers = display_columns(spec, b)
+        add(sheet, headers)
+        rows = b["rows"]
+        if modern and b["type"] in DATA_TABLES:
+            rows = [
+                [
+                    excel_measure(v) if col in measures or type(v) in {int, float} else v
+                    for col, v in zip(b["columns"], row, strict=True)
+                ]
+                for row in rows
+            ]
+        for row in rows:
             add(sheet, row)
         end = sheet.max_row
         sheet.freeze_panes = "A2"
         sheet.auto_filter.ref = sheet.dimensions
         for i, col in enumerate(b["columns"], 1):
-            values = [r[i - 1] for r in b["rows"] if r[i - 1] is not None]
+            values = [r[i - 1] for r in rows if r[i - 1] is not None]
             letter = get_column_letter(i)
-            if (
-                values
-                and any(k in col.lower() for k in ("金额", "数量", "合计", "amount", "total", "count"))
-                and all(type(v) in {float, int} for v in values)
-            ):
+            additive = any(k in col.lower() for k in ("金额", "数量", "合计", "amount", "total", "count"))
+            if col in measures and b["type"] in DATA_TABLES:
+                additive = measures[col] in {"sum", "count"}
+                currency = render.column_unit(headers[i - 1]).endswith(("元", "人民币"))
+                for j, row in enumerate(rows, 2):
+                    value = row[i - 1]
+                    if type(value) not in {float, int}:
+                        continue
+                    decimals = max(0, -Decimal(str(value)).normalize().as_tuple().exponent)
+                    places = max(0, decimals - (2 if currency else 0))
+                    suffix = ("00" if currency else "") + "#" * min(places, 15)
+                    sheet.cell(j, i).number_format = (
+                        "General" if decimals > 15 else "#,##0" + ("." + suffix if suffix else "")
+                    )
+            if values and additive and all(type(v) in {float, int} for v in values):
                 sheet.cell(end + 1, i, f"=SUBTOTAL(109,{letter}2:{letter}{end})")
-                add(info, [name + " · " + col + "合计", sum(values)])
+                total = excel_measure(str(sum(Decimal(str(v)) for v in values))) if modern else sum(values)
+                add(info, [name + " · " + headers[i - 1] + "合计", total])
             if col == "核对结论":
                 for j, v in enumerate(b["rows"], 2):
                     color = STATUS_COLOR.get(v[i - 1])
