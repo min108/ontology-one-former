@@ -1,0 +1,236 @@
+{
+  "result": "failed",
+  "started_at": "2026-12-01T11:12:10.244878+00:00",
+  "hardware": {
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "host_logical_cpus": 5,
+    "uvicorn_workers": 4,
+    "transport": "HTTP/1.1 loopback, one in-flight request per authenticated session",
+    "cgroup_cpu.max": "400000 100000",
+    "cgroup_memory.max": "17179869184",
+    "cgroup_cpuset.cpus.effective": "0-4",
+    "host_mem_total": "18440100 kB",
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "api_pid": 2423666
+  },
+  "database_version": "8.4.13",
+  "database_max_connections": 512,
+  "connection_pool_settings": {
+    "business_per_worker": 16,
+    "control_per_worker": 16,
+    "note": "Per-process pools; separate worker and maintenance processes require additional database capacity."
+  },
+  "backend_snapshot_sha256": "a5a537d3990bd77a9ebe9cd7b53c551b967adfc9f8cf3c236a78c35a7d614897",
+  "active_sessions": 50,
+  "distinct_session_cookies_verified": true,
+  "institution_tenants": 20,
+  "hq_sessions": 1,
+  "initial_entities_per_tenant": 1000,
+  "initial_business_entities": 20000,
+  "initial_relations": 10000,
+  "files": 20,
+  "file_bytes_total": 990420,
+  "identity": "Real password login for each session; forced initial password change; no identity mocks",
+  "mix": "49 institution sessions cycle 60% reads (list/search/graph), 20% file reads, 20% creates; one HQ session cycles aggregate overview/search/graph. Closed-loop no think time. Setup and warmup excluded.",
+  "setup": "Synthetic rows inserted directly only into test-owned tenant databases; measured writes use real API and CSRF.",
+  "steady_duration_seconds": 90,
+  "warmup_seconds": 10,
+  "measured_wall_seconds_including_drain": 90.866,
+  "requests": 6530,
+  "throughput_rps": 71.864,
+  "latency_ms": {
+    "p50": 551.661,
+    "p95": 1656.59,
+    "p99": 2453.491
+  },
+  "groups": {
+    "file_read": {
+      "requests": 1291,
+      "p50_ms": 333.611,
+      "p95_ms": 1002.836,
+      "p99_ms": 1427.987,
+      "max_ms": 1808.376,
+      "throughput_rps": 14.208
+    },
+    "ordinary_read": {
+      "requests": 3891,
+      "p50_ms": 531.236,
+      "p95_ms": 1615.418,
+      "p99_ms": 2344.095,
+      "max_ms": 3475.788,
+      "throughput_rps": 42.821
+    },
+    "write": {
+      "requests": 1309,
+      "p50_ms": 855.816,
+      "p95_ms": 1924.612,
+      "p99_ms": 2591.718,
+      "max_ms": 3349.112,
+      "throughput_rps": 14.406
+    },
+    "hq_aggregate": {
+      "requests": 39,
+      "p50_ms": 2232.046,
+      "p95_ms": 4392.002,
+      "p99_ms": 5730.825,
+      "max_ms": 5730.825,
+      "throughput_rps": 0.429
+    }
+  },
+  "errors": {},
+  "status_codes": {
+    "200": 6530
+  },
+  "endpoints": {
+    "GET /materials/material_b1e45094d23432261c80d1ff/download": {
+      "requests": 1291,
+      "p50_ms": 333.611,
+      "p95_ms": 1002.836,
+      "p99_ms": 1427.987
+    },
+    "GET /entities": {
+      "requests": 1958,
+      "p50_ms": 463.945,
+      "p95_ms": 1367.483,
+      "p99_ms": 1774.252
+    },
+    "GET /search": {
+      "requests": 1292,
+      "p50_ms": 689.919,
+      "p95_ms": 2003.375,
+      "p99_ms": 2907.737
+    },
+    "GET /graph": {
+      "requests": 641,
+      "p50_ms": 521.504,
+      "p95_ms": 1390.163,
+      "p99_ms": 1655.441
+    },
+    "POST /entities": {
+      "requests": 1309,
+      "p50_ms": 855.816,
+      "p95_ms": 1924.612,
+      "p99_ms": 2591.718
+    },
+    "GET /federation/search": {
+      "requests": 13,
+      "p50_ms": 2787.081,
+      "p95_ms": 5730.825,
+      "p99_ms": 5730.825
+    },
+    "GET /federation/graph": {
+      "requests": 13,
+      "p50_ms": 2410.26,
+      "p95_ms": 3087.548,
+      "p99_ms": 3087.548
+    },
+    "GET /federation/overview": {
+      "requests": 13,
+      "p50_ms": 1373.988,
+      "p95_ms": 3873.411,
+      "p99_ms": 3873.411
+    }
+  },
+  "hq_endpoints": {
+    "/federation/search": {
+      "samples": 13,
+      "p50_ms": 2787.081,
+      "p95_ms": 5730.825,
+      "p99_ms": 5730.825,
+      "tail_estimate_note": "Fewer than 100 samples: p99 is close to the observed maximum."
+    },
+    "/federation/graph": {
+      "samples": 13,
+      "p50_ms": 2410.26,
+      "p95_ms": 3087.548,
+      "p99_ms": 3087.548,
+      "tail_estimate_note": "Fewer than 100 samples: p99 is close to the observed maximum."
+    },
+    "/federation/overview": {
+      "samples": 13,
+      "p50_ms": 1373.988,
+      "p95_ms": 3873.411,
+      "p99_ms": 3873.411,
+      "tail_estimate_note": "Fewer than 100 samples: p99 is close to the observed maximum."
+    }
+  },
+  "successful_writes_including_warmup": 1376,
+  "response_bytes": 138178668,
+  "api_peak_rss_mib": 548.29,
+  "api_cpu_seconds_including_warmup": 148.98,
+  "mysql_resources_including_warmup": {
+    "pid": 2423539,
+    "cpu_seconds": 151.27,
+    "peak_rss_mib": 1275.64,
+    "errors": []
+  },
+  "cgroup_cpu_delta_including_warmup": {
+    "usage_usec": 397215976,
+    "user_usec": 275621308,
+    "system_usec": 121594668,
+    "nice_usec": 0,
+    "nr_periods": 1016,
+    "nr_throttled": 883,
+    "throttled_usec": 51166498,
+    "nr_bursts": 0,
+    "burst_usec": 0
+  },
+  "resource_observability": {
+    "max_observed_processes": 6,
+    "expected_processes_at_least": 5,
+    "errors": []
+  },
+  "acceptance": {
+    "ordinary_read": {
+      "limit_p95_ms": 500,
+      "passed": false
+    },
+    "file_read": {
+      "limit_p95_ms": 500,
+      "passed": false
+    },
+    "write": {
+      "limit_p95_ms": 1000,
+      "passed": false
+    },
+    "hq_aggregate": {
+      "limit_p95_ms": 2000,
+      "passed": false
+    },
+    "hq_each_endpoint": {
+      "limit_p95_ms": 2000,
+      "passed": false
+    },
+    "unprofiled": {
+      "passed": true
+    },
+    "errors": {
+      "count": 0,
+      "passed": true
+    },
+    "steady_duration": {
+      "seconds": 90,
+      "passed": true
+    },
+    "target_scale": {
+      "tenants": 20,
+      "sessions": 50,
+      "entities_per_tenant": 1000,
+      "passed": true
+    },
+    "writes_persisted": {
+      "passed": true
+    }
+  },
+  "final_business_entities": 21396,
+  "database_runtime": {
+    "transport": "MySQL 8.4 on native Linux loopback TCP",
+    "source_image": "mysql:8.4",
+    "version": "8.4.13",
+    "buffer_pool_bytes": 1073741824,
+    "innodb_flush_log_at_trx_commit": 1,
+    "sync_binlog": 1,
+    "log_bin": true
+  }
+}

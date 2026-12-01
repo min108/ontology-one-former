@@ -1,0 +1,15 @@
+1 INFO:     Uvicorn running on http://127.0.0.1:8967 (Press CTRL+C to quit)
+2 INFO:     Started parent process [2430472]
+3 INFO:     Started server process [2430474]
+5 INFO:     Started server process [2430476]
+7 INFO:     Application startup complete.
+8 INFO:     Application startup complete.
+11 INFO:     Started server process [2430475]
+198 backend.infra.migrations.MigrationError: 机构工作区需要升级，请先运行迁移工具。
+200 ERROR:    Application startup failed. Exiting.
+203 INFO:     Started server process [2430477]
+207 INFO:     Application startup complete.
+215 ERROR:    Child process [2430475] failed to start, stopping the parent process.
+216 INFO:     Terminated child process [2430474]
+217 INFO:     Terminated child process [2430476]
+218 INFO:     Terminated child process [2430477]
