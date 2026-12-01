@@ -3,8 +3,10 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
+import * as api from '../api/client';
 import { DesignProvider } from '../design/DesignProvider';
 import { theme } from '../design/theme';
+import { useSceneDossier } from '../features/build/scenarios/model';
 import { terms } from '../i18n/zh-CN';
 import { UserMenu } from './UserMenu';
 import { WorkspaceHeader } from './WorkspaceHeader';
@@ -20,8 +22,8 @@ const identity = vi.hoisted(() => ({
       is_superadmin: true,
       home_tenant_id: 'hq',
     },
-    workspace: { name: 'Headquarters', tenant_id: 'hq' },
-    permissions: { manage_users: true, can_edit: true },
+    workspace: { name: 'Headquarters', tenant_id: 'hq', readonly: false },
+    permissions: { manage_users: true, can_edit: true, can_review: true },
     workspaces: [{ name: 'Headquarters', tenant_id: 'hq' }],
     password_change_recommended: false,
   },
@@ -121,3 +123,56 @@ it('includes the visible institution and role in the identity trigger and keeps 
   await userEvent.click(trigger);
   expect(await screen.findByRole('combobox', { name: terms.labels.organization })).toBeInTheDocument();
 });
+
+function LoadedScene() {
+  const scene = useSceneDossier('SCN-A');
+  return scene.isSuccess ? <output>{scene.data.id}</output> : null;
+}
+
+it.each([
+  ['analyst', 'builder', 'scenario.build', 'hq', false, 'SCN-A/guide', terms.ontology.builder],
+  ['viewer', 'contributor', 'scenario.contribute', 'hq', false, 'SCN-A', terms.ontology.contributor],
+  ['reviewer', 'owner', 'scenario.build', 'hq', false, 'SCN-A', terms.ontology.owner],
+  ['analyst', 'builder', 'scenario.contribute', 'hq', false, 'SCN-A', terms.labels.r4bl_browse],
+  ['viewer', 'builder', 'scenario.build', 'hq', false, 'SCN-A', terms.labels.r4bl_browse],
+  ['analyst', 'builder', 'scenario.build', 'hq', false, 'SCN-B/guide', terms.labels.r4bl_browse],
+  ['analyst', 'builder', 'scenario.build', 'other', false, 'SCN-A/guide', terms.labels.r4bl_browse],
+  ['reviewer', 'builder', 'scenario.build', 'other', true, 'SCN-A/guide', terms.labels.r3_ui_readonly],
+  ['analyst', 'builder', 'scenario.build', 'hq', true, 'SCN-A', terms.labels.r3_ui_readonly],
+] as const)(
+  'shows the verified scope for %s as %s with %s in %s readonly=%s at %s',
+  async (userRole, membership, permission, tenant, readonly, path, label) => {
+    const original = identity.session;
+    identity.session = {
+      ...original,
+      user: { ...original.user, role: userRole, is_superadmin: false },
+      workspace: { ...original.workspace, tenant_id: tenant, readonly },
+      permissions: { manage_users: false, can_edit: false, can_review: userRole === 'reviewer' },
+    };
+    const response = vi.spyOn(api, 'invokeCapability').mockResolvedValue({
+      data: { id: 'SCN-A', membership, permissions: [permission] },
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <DesignProvider>
+            <MemoryRouter initialEntries={['/build/scenarios/' + path]}>
+              <WorkspaceHeader onSearch={() => {}} />
+              <LoadedScene />
+            </MemoryRouter>
+          </DesignProvider>
+        </QueryClientProvider>,
+      );
+      await screen.findByText('SCN-A', { selector: 'output' });
+      expect((await screen.findByText(label)).closest('.ant-tag')).toBeVisible();
+      const membershipTags = screen.queryAllByTitle(terms.labels.r6_my_role);
+      expect(membershipTags).toHaveLength(Object.values(terms.ontology).includes(label) ? 1 : 0);
+      expect(response.mock.calls.filter(([name]) => name === 'scenario.get')).toHaveLength(1);
+    } finally {
+      identity.session = original;
+      response.mockRestore();
+      client.clear();
+    }
+  },
+);

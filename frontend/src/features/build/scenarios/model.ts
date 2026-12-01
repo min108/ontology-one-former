@@ -1,4 +1,5 @@
 import { terms } from '../../../i18n/zh-CN';
+import { useRead } from '../../ontology/objects/model';
 export const c = terms.labels;
 export const stepNames = [c.r6_step1, c.r6_step2, c.r6_step3, c.r6_step4, c.r6_step5];
 export const labels: Record<string, string> = {
@@ -75,3 +76,7 @@ export type Act = (
   body: Record<string, unknown>,
   confirmation?: { title: string; impact: string },
 ) => void | Promise<boolean>;
+
+export function useSceneDossier(id: string, enabled = true) {
+  return useRead<Dossier>('scenario.get', { scenario_id: id }, enabled);
+}

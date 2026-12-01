@@ -11,8 +11,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { BackgroundWork } from '../features/assistant/Activity';
+import { useSceneDossier } from '../features/build/scenarios/model';
 import { readAssistantStatus } from '../api/shell';
 import { workspaceQueryKey } from '../api/query';
 import { terms } from '../i18n/zh-CN';
@@ -23,6 +24,12 @@ import { TopBar } from '../ui/TopBar';
 import { UserMenu } from './UserMenu';
 import { roleLabel } from './identity';
 import styles from './WorkspaceShell.module.css';
+
+const sceneRoles: Record<string, { permission: string; label: string }> = {
+  owner: { permission: 'scenario.build', label: terms.ontology.owner },
+  builder: { permission: 'scenario.build', label: terms.ontology.builder },
+  contributor: { permission: 'scenario.contribute', label: terms.ontology.contributor },
+};
 
 export function WorkspaceHeader({
   onSearch,
@@ -39,6 +46,11 @@ export function WorkspaceHeader({
   const scopeKey = useScopeStore((state) => state.scopeKey);
   const collapsed = useUiStore((state) => state.collapsed);
   const { pathname } = useLocation();
+  const sceneId = (
+    matchPath('/build/scenarios/:id', pathname) || matchPath('/build/scenarios/:id/guide', pathname)
+  )?.params.id;
+  // The open studio loads the dossier. Subscribe to its result without another request from the shell.
+  const dossier = useSceneDossier(sceneId ?? '', false);
   const navigate = useNavigate();
   const { message } = App.useApp();
   const query = useQuery({
@@ -56,6 +68,21 @@ export function WorkspaceHeader({
     void refetch();
   }, [pathname, refetch]);
   if (!session) return null;
+  const scene =
+    sceneId &&
+    dossier.isSuccess &&
+    dossier.data.id === sceneId &&
+    !session.workspace.readonly &&
+    session.workspace.tenant_id === session.user.home_tenant_id
+      ? dossier.data
+      : undefined;
+  const role = scene && sceneRoles[scene.membership];
+  const memberLabel =
+    role &&
+    scene?.permissions.includes(role.permission) &&
+    (role.permission !== 'scenario.build' || session.user.role !== 'viewer')
+      ? role.label
+      : undefined;
   const identityLabel = `${terms.labels.r3_ui_org_switch}：${session.workspace.name} ${roleLabel(session.user.role)}`;
   return (
     <TopBar
@@ -130,7 +157,12 @@ export function WorkspaceHeader({
               {terms.labels.r3_ui_cross_org}
             </Tag>
           )}
-          {(!session.permissions.can_edit || session.workspace.readonly) && (
+          {memberLabel && (
+            <Tag className={styles.restriction} title={terms.labels.r6_my_role}>
+              {memberLabel}
+            </Tag>
+          )}
+          {!memberLabel && (!session.permissions.can_edit || session.workspace.readonly) && (
             <Tag
               className={styles.restriction}
               icon={
@@ -141,9 +173,11 @@ export function WorkspaceHeader({
                 )
               }
             >
-              {session.permissions.can_review && !session.workspace.readonly
-                ? terms.labels.r3_ui_reviewonly
-                : terms.labels.r3_ui_readonly}
+              {session.workspace.readonly
+                ? terms.labels.r3_ui_readonly
+                : session.permissions.can_review
+                  ? terms.labels.r3_ui_reviewonly
+                  : terms.labels.r4bl_browse}
             </Tag>
           )}
         </>

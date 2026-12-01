@@ -106,12 +106,16 @@ test('R6 manually build a scenario from proposition to fifth-step acceptance',as
     surface.getByRole('article').filter({ has: surface.getByRole('heading', { name: new RegExp(question) }) });
   const ruleGap = gap(member, '列出需要跟进的保证金'),
     basisGap = gap(member, basisQuestion);
+  const topBar = member.locator('[data-topbar]');
+  await expect(topBar.getByText(terms.ontology.contributor, { exact: true })).toBeVisible();
   await expect(ruleGap).toBeVisible();
   await expect(button(ruleGap, c.r4a1_legacy_create)).toHaveCount(0);
   await ruleGap.scrollIntoViewIfNeeded();
   await capture(member, 'scenario-gap-contributor');
   await invite(c.r6_builder);
   await member.reload();
+  await expect(topBar.getByText(terms.ontology.builder, { exact: true })).toBeVisible();
+  await expect(topBar.getByText(c.r3_ui_readonly, { exact: true })).toHaveCount(0);
   await basisGap.getByRole('combobox', { name: c.r8_gap_status, exact: true }).click();
   await member.locator('.ant-select-item-option-content').filter({ hasText: c.r8_verify }).click();
   await commit(member, 'scenario.requirement_update', () => button(basisGap, c.r8_save_gap).click());

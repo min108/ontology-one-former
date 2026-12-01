@@ -5,15 +5,15 @@ import { Guide } from './Guidance';
 import { registerWorkspaceGuard } from '../../../state/workspace-guard';
 import { ConfirmCard, PageHeader, PageLayout } from '../../../ui';
 import { ResourceState } from '../../admin/shared';
-import { invoke, useRead } from '../../ontology/objects/model';
+import { invoke } from '../../ontology/objects/model';
 import { useBuildIdentity, useLifetime } from '../shared';
 import s from '../Build.module.css';
-import { c, stepNames, labels, type Dossier, type Act } from './model';
+import { c, stepNames, labels, useSceneDossier, type Act } from './model';
 import { Definition, Problems, Usages, References, Pending } from './StepForms';
 import { Members, Delivery, Tasks } from './PeopleAndDelivery';
 type Proposal = { name: string; body: Record<string, unknown>; title: string; impact: string };
 function Studio({ id }: { id: string }) {
-  const data = useRead<Dossier>('scenario.get', { scenario_id: id }),
+  const data = useSceneDossier(id),
     life = useLifetime();
   const [step, setStep] = useState<number>(),
     [pending, setPending] = useState<Proposal>(),
