@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect } from './runtime.mjs';
 import { evidence } from './fixture.mjs';
@@ -49,6 +50,15 @@ test('R11 seven chapters use the signed world, report and source-level statistic
     await capture('governance');
     await button(page,c.r11_heading_7).click();
     await expect(value(c.r11_reuse)).not.toHaveText('0');
+    const published = JSON.parse(readFileSync(new URL('../demo/packs/group-demo/effect/latest-live.json', import.meta.url), 'utf8'));
+    const comparison = page.getByRole('region',{name:c.r12_effect_title});
+    await expect(comparison.getByText(published.model,{exact:false})).toBeVisible();
+    for (const [label, key] of [[c.r12_effect_accuracy,'correct_pct'],[c.r12_effect_numbers,'numeric_pct'],[c.r12_effect_basis,'basis_pct'],[c.r12_effect_uncertain,'unverified_pct'],[c.r12_effect_invented,'fabrication_pct']]) {
+      const row = comparison.getByRole('row').filter({has:page.getByText(label,{exact:true})});
+      const format = n => n === null ? c.r12_effect_pending : n.toFixed(1)+'%';
+      await expect(row.getByRole('cell')).toHaveText([label,format(published.B[key]),format(published.C[key])]);
+    }
+    await capture('effect-comparison');
     await button(page,c.r11_heading_4).click();
     await button(page,c.r11_report_link).click();
     await expect(page.getByText('【演示】保证金核查报告',{exact:true}).first()).toBeVisible();

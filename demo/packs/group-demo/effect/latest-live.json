@@ -1,0 +1,45 @@
+{
+  "runtime": "live",
+  "model": "deepseek-flash",
+  "profile": "fast",
+  "pack": "2.0.0",
+  "pack_sha256": "02fbacf09ab8c8613ef76fa512531088d14ef954648fc2e143d2a061c67ff7a0",
+  "questions_sha256": "54db6242704af4d9480c51cc8f84ac5b667793bc59b18aeb3ff878ad7daacf05",
+  "source_commit": "46210f26ef5a7cccfbe4de813a5a1076e53ad04a",
+  "finished_at": "2026-12-01T06:22:29.189436+00:00",
+  "A": {
+    "median_steps": 4.0,
+    "estimated_median_minutes": 11.0
+  },
+  "review": {
+    "role": "implementation",
+    "reviewer": "本轮实施与复核人员（Codex）",
+    "run_sha256": "ec4066beb839aab7a97484253bb328c79875983897759ff0081bff12fae6343f"
+  },
+  "B": {
+    "questions": 40,
+    "answered": 30,
+    "correct_pct": 40.0,
+    "numeric_pct": 30.0,
+    "basis_pct": 37.5,
+    "unverified_pct": 0.0,
+    "fabrication_pct": 37.5,
+    "median_seconds": 12.756,
+    "median_user_actions": 1.0,
+    "candidate_questions": 21,
+    "reviewed_questions": 40
+  },
+  "C": {
+    "questions": 40,
+    "answered": 36,
+    "correct_pct": 0.0,
+    "numeric_pct": 0.0,
+    "basis_pct": 2.5,
+    "unverified_pct": 0.0,
+    "fabrication_pct": 0.0,
+    "median_seconds": 5.37,
+    "median_user_actions": 1.0,
+    "candidate_questions": 0,
+    "reviewed_questions": 40
+  }
+}

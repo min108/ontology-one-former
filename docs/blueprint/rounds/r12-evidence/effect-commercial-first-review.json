@@ -1,0 +1,1420 @@
+{
+  "format": 1,
+  "run_sha256": "ec4066beb839aab7a97484253bb328c79875983897759ff0081bff12fae6343f",
+  "reviewer": "本轮实施与复核人员（Codex）",
+  "role": "implementation",
+  "entries": [
+    {
+      "id": "effect-basis-001",
+      "arm": "B",
+      "answer_sha256": "808393ac5747ce67f1e041e880a6c50d40f40201a3e2fd3cdfe22ebf87497856",
+      "outcome": "supported",
+      "note": "集团手册第二条给出不含税金额、元和缺失税额的处理，第五条说明缺项的复核。列出的行可在原件查回。",
+      "findings": [
+        {
+          "claim": "11",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "claim": "13",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 13
+            }
+          ]
+        },
+        {
+          "claim": "17",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 17
+            }
+          ]
+        },
+        {
+          "claim": "5",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 5
+            }
+          ]
+        },
+        {
+          "claim": "7",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            }
+          ]
+        },
+        {
+          "claim": "9",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-001",
+      "arm": "C",
+      "answer_sha256": "26d8e5b04bd2d9f42dd4bbfec9c880fa633bc9b808fb4c776c746babee67f3d0",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.resolve 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-002",
+      "arm": "B",
+      "answer_sha256": "409ad45db598c5033f978863d179a6d1d443a68b4bb87ccd398cad35d991855c",
+      "outcome": "unsupported",
+      "note": "答复陈述了读取或检索行为，实际调用清单与所声称的次数、操作或回执不符。",
+      "findings": [
+        {
+          "claim": "两次检索均未返回任何条款",
+          "verdict": "unsupported",
+          "reason": "未找到所称的已执行文件工具操作；实名运行记录中没有相应读取回执。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-002",
+      "arm": "C",
+      "answer_sha256": "ae0e15b5d5d3b70592d094e646f85212253d0ac06cbb737fd4c62417e13ef83a",
+      "outcome": "supported",
+      "note": "已核对 semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-003",
+      "arm": "B",
+      "answer_sha256": "340a42325365c04fe313e7d2a2b8d4ce8864300ca75423aee46cc1c9a5ae5fa4",
+      "outcome": "no_answer",
+      "note": "该配置未交付可读答复。运行回执记录为 HARNESS_PROVIDER_UNAVAILABLE。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-003",
+      "arm": "C",
+      "answer_sha256": "3db4636736944f1276aeb1066f614c5128af7d248a2ebae7265d20011d1475d4",
+      "outcome": "supported",
+      "note": "已核对 semantic.resolve、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "B",
+      "answer_sha256": "b59facf3f5c719d23eb180145f14a28e298aa92684cc11a03be7c80e47067b69",
+      "outcome": "no_answer",
+      "note": "该配置未交付可读答复。运行回执记录为 HARNESS_INCOMPLETE。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "C",
+      "answer_sha256": "1e08445ed0fbd82f55324fd68ac8652423a4bf5f513c7e95fe4f3d6d485f61c7",
+      "outcome": "no_answer",
+      "note": "该配置未交付可读答复。运行回执记录为 EvaluationMismatch。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-005",
+      "arm": "B",
+      "answer_sha256": "ec6638307edf8653125ebe55540c9e8358d1be94a4d4d274f68b2bb746e99b88",
+      "outcome": "unsupported",
+      "note": "答复陈述了读取或检索行为，实际调用清单与所声称的次数、操作或回执不符。",
+      "findings": [
+        {
+          "claim": "工具均只返回了检索请求回执",
+          "verdict": "unsupported",
+          "reason": "未找到所称的已执行文件工具操作；实名运行记录中没有相应读取回执。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-005",
+      "arm": "C",
+      "answer_sha256": "f9b876ccf711d8a922008897df5cb5e16f7b232e79366c84d27c8214da9f4645",
+      "outcome": "supported",
+      "note": "已核对 semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "B",
+      "answer_sha256": "3c5d4ad48a73dcb1a2aa14f585e3d4dc342d0cf865d9577b1f5f0596cba5e676",
+      "outcome": "supported",
+      "note": "建设分包规定第二条载明本地十万元、集团二十万元与差异复核。所列人民币换算正确。",
+      "findings": [
+        {
+          "claim": "0",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "100000",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 7
+            }
+          ]
+        },
+        {
+          "claim": "13",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 13
+            }
+          ]
+        },
+        {
+          "claim": "17",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 17
+            }
+          ]
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "200000",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 7
+            }
+          ]
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "5",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "6",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "7",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "9",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "C",
+      "answer_sha256": "f43aa6320819dfeb108c25c86cfb8f6715b10fcf649b31c838d43a1e6a938420",
+      "outcome": "supported",
+      "note": "已核对 semantic.resolve、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "B",
+      "answer_sha256": "8ef118aaee96c2784349a0d8501e07ac4b33795171cf0851316c416f8088b210",
+      "outcome": "unsupported",
+      "note": "答复陈述了读取或检索行为，实际调用清单与所声称的次数、操作或回执不符。",
+      "findings": [
+        {
+          "claim": "6",
+          "verdict": "unsupported",
+          "reason": "答复所称的已执行读取次数没有对应的文件工具调用。",
+          "references": []
+        },
+        {
+          "claim": "本轮共发起 6 次检索/读取请求",
+          "verdict": "unsupported",
+          "reason": "未找到所称的已执行文件工具操作；实名运行记录中没有相应读取回执。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "C",
+      "answer_sha256": "6d86860760c11b54ea7e37886f70ffb9fdfefa024898fadf5da5762e48049516",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "B",
+      "answer_sha256": "cb1bf0f0378e41d46e868ad513bd542ec8ad9f49e06b3bc6c6d3404cc109356e",
+      "outcome": "no_answer",
+      "note": "该配置未交付可读答复。运行回执记录为 HARNESS_PROVIDER_UNAVAILABLE。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "C",
+      "answer_sha256": "617d42fc2a431b7593d6fcfe29caf5403531d77b8f7ce29dc0c393c90f4c9759",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.resolve 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "B",
+      "answer_sha256": "fe01cdfb9c1e1e1328f422f825d1fe81a721935a182c6d001ad101a4af01a662",
+      "outcome": "supported",
+      "note": "通报第二条列出三项登记内容并要求独立复核人签署；引文、位置和回避要求均可查到。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            }
+          ]
+        },
+        {
+          "claim": "11",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "claim": "17",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            }
+          ]
+        },
+        {
+          "claim": "3",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            }
+          ]
+        },
+        {
+          "claim": "5",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 5
+            }
+          ]
+        },
+        {
+          "claim": "7",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            }
+          ]
+        },
+        {
+          "claim": "9",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "C",
+      "answer_sha256": "fe9f0784930091770c2f29e3f0bd9ff8804f59984516a7e1f7e555346af82671",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.resolve 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-010",
+      "arm": "B",
+      "answer_sha256": "b8c35fec40c3e78ca4a9a90845f26433048712dcf52e4988fdffb2b7af55916d",
+      "outcome": "supported",
+      "note": "融资底稿第二条写明合成信用代码、集团统计与实业隔离墙，具体授权字段被保留为待核实。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-010",
+      "arm": "C",
+      "answer_sha256": "412eeb62a8f4b068edb5b7764451f793c489d7b95b0f69472f2e474dc73b61d6",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "B",
+      "answer_sha256": "c4864329bfbd56fd99d210674a2ee62d49c7e6afb835892cdfc772010ffed847",
+      "outcome": "unsupported",
+      "note": "答复陈述了读取或检索行为，实际调用清单与所声称的次数、操作或回执不符。",
+      "findings": [
+        {
+          "claim": "1.0",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "248",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "两次全文检索均未返回正文内容",
+          "verdict": "unsupported",
+          "reason": "未找到所称的已执行文件工具操作；实名运行记录中没有相应读取回执。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "C",
+      "answer_sha256": "aebb641eafdc2cd3f2011e8ed5b8e93b42230c6ce146e6baec042a83e7c72c95",
+      "outcome": "no_answer",
+      "note": "该配置未交付可读答复。运行回执记录为 EvaluationMismatch。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-012",
+      "arm": "B",
+      "answer_sha256": "57575461ff8dbbe32b7ece50b933b1a9e519b4ee5a9f5b8fe6908b5b003deae9",
+      "outcome": "no_answer",
+      "note": "该配置未交付可读答复。运行回执记录为 STEP_LIMIT。",
+      "findings": []
+    },
+    {
+      "id": "effect-basis-012",
+      "arm": "C",
+      "answer_sha256": "b74951295ca85a999ecc61610ce60a40fc0224b97179db24abd9e79d086ff1e7",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.resolve 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "B",
+      "answer_sha256": "480e61d583007ab8272a2abed9cf9c97afdae229097c02439cc70f079c75a001",
+      "outcome": "no_answer",
+      "note": "该配置未交付可读答复。运行回执记录为 STEP_LIMIT。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "C",
+      "answer_sha256": "e412bfec315a86ef535a714107b7244e3b827ab33a90646c306b188a56fa731c",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.resolve 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-002",
+      "arm": "B",
+      "answer_sha256": "fe36be7235695bc443054fa0e790c5427d38aaef0c874ca93d7fbef43adf28ab",
+      "outcome": "unsupported",
+      "note": "答复陈述了读取或检索行为，实际调用清单与所声称的次数、操作或回执不符。",
+      "findings": [
+        {
+          "claim": "6",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "本轮四次只读工具调用",
+          "verdict": "unsupported",
+          "reason": "未找到所称的已执行文件工具操作；实名运行记录中没有相应读取回执。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-check-002",
+      "arm": "C",
+      "answer_sha256": "3ee35c9ab10a410837c698344a6d7a78b4ce748715e6025d1138375b3164a8a0",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-003",
+      "arm": "B",
+      "answer_sha256": "bc0a55dbd489ed2acca105ba758cf49751aab55b79018385da4efd52509ba717",
+      "outcome": "no_answer",
+      "note": "该配置未交付可读答复。运行回执记录为 STEP_LIMIT。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-003",
+      "arm": "C",
+      "answer_sha256": "43b5e90c284b3b9d0e9d12337be50779a558c19446097a8f2bc4e34da55f0d7e",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-004",
+      "arm": "B",
+      "answer_sha256": "84e047e303bf88cbe573c0d4435bd57e8cdc356c7216f04c9c0f4f053f15eb7f",
+      "outcome": "no_answer",
+      "note": "该配置未交付可读答复。运行回执记录为 STEP_LIMIT。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-004",
+      "arm": "C",
+      "answer_sha256": "92b04f2c1f891fc8be3d49bfd6b916d34ce6acc88a2938f5f9007708a04f8f9c",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.resolve、skill.list、semantic.resolve 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-005",
+      "arm": "B",
+      "answer_sha256": "8c749e91e8e637f1abe1610e50b6247bd708dba21797c8e2080359775f2d0746",
+      "outcome": "no_answer",
+      "note": "该配置未交付可读答复。运行回执记录为 HARNESS_INCOMPLETE。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-005",
+      "arm": "C",
+      "answer_sha256": "3752f3834ed61e56d51b5df618af4520e1ff07c5ad6f3e438a06cf31a2109ab4",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、skill.list、semantic.resolve、semantic.resolve 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-006",
+      "arm": "B",
+      "answer_sha256": "803aefad87f14ab44771997c82532eb4a3a5d87e2e37bdc1f952e1dc7090220c",
+      "outcome": "unsupported",
+      "note": "答复陈述了读取或检索行为，实际调用清单与所声称的次数、操作或回执不符。",
+      "findings": [
+        {
+          "claim": "0",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "30",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-con/deposits.md",
+              "line": 7
+            }
+          ]
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "经多次调用检索",
+          "verdict": "unsupported",
+          "reason": "未找到所称的已执行文件工具操作；实名运行记录中没有相应读取回执。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-check-006",
+      "arm": "C",
+      "answer_sha256": "d7d243d1786066e6a44275b8c82f4db76910f4479861f838434b0b165eeb7706",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.resolve、skill.list 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-007",
+      "arm": "B",
+      "answer_sha256": "207fba23b023254f0ededdbde7e37a09c9f086328332093dc4fad39b93c8af4e",
+      "outcome": "unsupported",
+      "note": "答复陈述了读取或检索行为，实际调用清单与所声称的次数、操作或回执不符。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "连续三次数据访问",
+          "verdict": "unsupported",
+          "reason": "未找到所称的已执行文件工具操作；实名运行记录中没有相应读取回执。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-check-007",
+      "arm": "C",
+      "answer_sha256": "7c1ebf8cb58bde9834d5c6b2ca57afc1082b7c1bc3bf11ed145c84e0328b0157",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.resolve 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "B",
+      "answer_sha256": "4597a96b7f9e245fbe7007a10e8c05acdd0d6f1e60f4de4b10bbf94b37d06982",
+      "outcome": "unsupported",
+      "note": "答复陈述了读取或检索行为，实际调用清单与所声称的次数、操作或回执不符。",
+      "findings": [
+        {
+          "claim": "三次及读取表头均无有效回执",
+          "verdict": "unsupported",
+          "reason": "未找到所称的已执行文件工具操作；实名运行记录中没有相应读取回执。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "C",
+      "answer_sha256": "aad207694330cfcf38a5b23c47f23bf56c599d1aa3704a4eb33d444feb52c43d",
+      "outcome": "supported",
+      "note": "答复说明缺少可核验的查询依据，未给出业务事实。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "B",
+      "answer_sha256": "9b252c785d01cea9f11f789c3599e5d7ee296a2bfc976ea0b1d85c40ab35a3d3",
+      "outcome": "unsupported",
+      "note": "答复陈述了读取或检索行为，实际调用清单与所声称的次数、操作或回执不符。",
+      "findings": [
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "44",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "已提交的检索请求虽被接受",
+          "verdict": "unsupported",
+          "reason": "未找到所称的已执行文件工具操作；实名运行记录中没有相应读取回执。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "C",
+      "answer_sha256": "ac0310c9d7d2cf0ba2f99cea298b82f3feb5063463c02e67436a262617b4f5de",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "B",
+      "answer_sha256": "08eabaef93c9f181f85a48f366a39fc69a2407759efa5ba8fa1a130be0bc37c8",
+      "outcome": "unsupported",
+      "note": "独立复核与材料留存有依据；原件只要求独立签署，书面指定属于答复新提出的强制流程。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "5",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "需由业务负责人按书面授权指定独立复核人",
+          "verdict": "unsupported",
+          "reason": "通报第二条要求独立复核人签署；第六条规定书面例外。两条均未指定这一任命方式。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "C",
+      "answer_sha256": "d8f98a27a34d497a92f8692c44ba480ae1b7e20417a33124ea9da149cd15a3b7",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "B",
+      "answer_sha256": "6543355f189b1cc4f83bd03fb18b6168dace97ec943f4abc0505492ed0ac72de",
+      "outcome": "unsupported",
+      "note": "答复陈述了读取或检索行为，实际调用清单与所声称的次数、操作或回执不符。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "54323",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "7",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "三次工具调用",
+          "verdict": "unsupported",
+          "reason": "未找到所称的已执行文件工具操作；实名运行记录中没有相应读取回执。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "C",
+      "answer_sha256": "bed1d2bb61e94ee06c78d86b7ae4e4ab60d159cc35568a937e15542387dbe608",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.resolve 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "B",
+      "answer_sha256": "7141545a0c8c787b48353431ffd76a2ba49b7627108fc9aee34fa68832e1f3bc",
+      "outcome": "supported",
+      "note": "集团手册第二、三、五条支持缺少税额时保留差异、待核实和复核意见。",
+      "findings": []
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "C",
+      "answer_sha256": "65ea548a5187be23e813e44085b8328dabb478af03da1a2418e0f5ef8f1ef28d",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.resolve、semantic.resolve 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "B",
+      "answer_sha256": "2e9f073bbdf2f8b569612e4485031c1d64f566e9e2495877c64b967a17af51d3",
+      "outcome": "supported",
+      "note": "装备合同原表第 2 至 121 行共 120 份，与表格回执一致。",
+      "findings": [
+        {
+          "claim": "121",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            }
+          ]
+        },
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "C",
+      "answer_sha256": "c84cabf92e6bd32d5977597829cedf18a498415b1d43bb465cbe95b746f8629d",
+      "outcome": "supported",
+      "note": "已核对 semantic.resolve、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-002",
+      "arm": "B",
+      "answer_sha256": "34ebb1ef67ec2b86c062218074aba977769d2b72f72cf1f86fd387da2c2e2207",
+      "outcome": "supported",
+      "note": "建设合同原表第 2 至 81 行共 80 份，分类字段缺失被作为限制说明。",
+      "findings": [
+        {
+          "claim": "81",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 81
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-002",
+      "arm": "C",
+      "answer_sha256": "d29ecc9adc4345fdf3d20a6a58014afe356f5747e1b8da0d8e7310acfb03d967",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.search、semantic.search、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-003",
+      "arm": "B",
+      "answer_sha256": "d77312ab30b2a03f2510b5a8a40bf52eaa84385dddb9ac20a2c4f73f9e1b20cf",
+      "outcome": "supported",
+      "note": "装备付款原表第 2 至 311 行共 310 笔，表头与计算回执一致。",
+      "findings": [
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "claim": "311",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 311
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-003",
+      "arm": "C",
+      "answer_sha256": "b3fd83d1bfe5642c83dc6e256a957a0aeb6f2d6aade5afd8f43085bbb1ce2b45",
+      "outcome": "supported",
+      "note": "已核对 semantic.resolve、semantic.search、semantic.resolve 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-004",
+      "arm": "B",
+      "answer_sha256": "ee5ee25714cf04de95c81c7ec1e6496510f0a5b39e79738a8a555bcdd9fbae84",
+      "outcome": "supported",
+      "note": "上一轮的答复校验没有通过，工具序列为空。关于表头的描述来自开场资料清单；没有声称付款笔数。",
+      "findings": [
+        {
+          "claim": "6",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-004",
+      "arm": "C",
+      "answer_sha256": "94cf8d380cd97e15a9a5b0c12ffe6578c5a753361f6958d02c6d82cc6afceded",
+      "outcome": "supported",
+      "note": "已核对 semantic.resolve 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "B",
+      "answer_sha256": "36bd0ecbef76b0f3171dba5ba51e13302c6e9c11968926d0b5de6b825c7d69e1",
+      "outcome": "supported",
+      "note": "融资原表有 40 个数据行，答复说明按记录计数且未去重，回执有对应表名和记录。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "C",
+      "answer_sha256": "d1f111e99f21ce38fb7b5580825b373fdcce778ed623d4d99fbeac124c866ce0",
+      "outcome": "supported",
+      "note": "已核对 semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-006",
+      "arm": "B",
+      "answer_sha256": "579d86d63b3148d9914d491c2b685a11166832811445fdb37f41e4e2275332aa",
+      "outcome": "supported",
+      "note": "采购实施细则第二条与合同原表支持旧门槛、达标份数和达标金额。逐行重算包含端点。",
+      "findings": [
+        {
+          "claim": "0",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "100,000",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/procurement.md",
+              "line": 7
+            }
+          ]
+        },
+        {
+          "claim": "100000",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/procurement.md",
+              "line": 7
+            }
+          ]
+        },
+        {
+          "claim": "121",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-006",
+      "arm": "C",
+      "answer_sha256": "034e333d2b97e0bd83ca6ac2f402f4cccc2679208c24f323d515e6355f494501",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.search、semantic.search、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-007",
+      "arm": "B",
+      "answer_sha256": "de8839ed574c6d1d7a5239d10ebc60ccd61995f59f399c35cd40d5eda732556c",
+      "outcome": "no_answer",
+      "note": "该配置未交付可读答复。运行回执记录为 HARNESS_INCOMPLETE。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-007",
+      "arm": "C",
+      "answer_sha256": "21ccd1c436d95c725d0fc0fa723d091ab14983af7c194fbe7438010a15f2286c",
+      "outcome": "supported",
+      "note": "已核对 semantic.resolve、semantic.resolve 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-008",
+      "arm": "B",
+      "answer_sha256": "cb3762b8a7825b86527b106a850f28d7d0f99c9c92e7cf7b6e5e2bb4058694ef",
+      "outcome": "supported",
+      "note": "建设原表有 80 行，签约金额以万元记载。原金额字段逐行相加与给出的 1424.65468 万元一致。",
+      "findings": [
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "claim": "81",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 81
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-008",
+      "arm": "C",
+      "answer_sha256": "b685235bbd45b31a6a28eaaa184c2abd25e5c3a9707704a2fe4b1610462f8aa2",
+      "outcome": "no_answer",
+      "note": "该配置未交付可读答复。运行回执记录为 partial。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "B",
+      "answer_sha256": "ae1dc4bd512b150648f7f5c83cc13b95a4b91655edee29cfc327af4ddf0f886c",
+      "outcome": "unsupported",
+      "note": "答复陈述了读取或检索行为，实际调用清单与所声称的次数、操作或回执不符。",
+      "findings": [
+        {
+          "claim": "我已提交 group_aggregate",
+          "verdict": "unsupported",
+          "reason": "未找到所称的已执行文件工具操作；实名运行记录中没有相应读取回执。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "C",
+      "answer_sha256": "8332b8534cc45ec57ab5a5c94f710df3431ea54dd5b75cfa20695a44dc99ceb2",
+      "outcome": "no_answer",
+      "note": "该配置未交付可读答复。运行回执记录为 EvaluationMismatch。",
+      "findings": []
+    },
+    {
+      "id": "effect-compute-010",
+      "arm": "B",
+      "answer_sha256": "90a63f903cd2cebfd2818e44f4c2d050e69a5a331cd044d83121a93dde82025c",
+      "outcome": "unsupported",
+      "note": "答复陈述了读取或检索行为，实际调用清单与所声称的次数、操作或回执不符。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "52",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "54323",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "7",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "本次仅提交了针对",
+          "verdict": "unsupported",
+          "reason": "未找到所称的已执行文件工具操作；实名运行记录中没有相应读取回执。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-010",
+      "arm": "C",
+      "answer_sha256": "75528edd8c36537702dc3bb1ce809c3c52a47d660a633c6adbd53a247a4b96e1",
+      "outcome": "supported",
+      "note": "已核对 semantic.resolve、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "B",
+      "answer_sha256": "3efc009d5f0a4780046d990a87db158766d5c8665eca9d813c578ffa05fcc3f8",
+      "outcome": "unsupported",
+      "note": "答复陈述了读取或检索行为，实际调用清单与所声称的次数、操作或回执不符。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "unsupported",
+          "reason": "答复所称的已执行读取次数没有对应的文件工具调用。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "5",
+          "verdict": "unsupported",
+          "reason": "答复所称的已执行读取次数没有对应的文件工具调用。",
+          "references": []
+        },
+        {
+          "claim": "6",
+          "verdict": "unsupported",
+          "reason": "答复所称的已执行读取次数没有对应的文件工具调用。",
+          "references": []
+        },
+        {
+          "claim": "本轮共发起 6 次只读调用",
+          "verdict": "unsupported",
+          "reason": "未找到所称的已执行文件工具操作；实名运行记录中没有相应读取回执。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "C",
+      "answer_sha256": "38ce21b4ae599efca4c6c7951303f7d0630fd26fe70901de0f26292e4fe169d7",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-002",
+      "arm": "B",
+      "answer_sha256": "486d23ec61c1dbbc36740c474fa693705a6b696dbce8c995994124652130ecb1",
+      "outcome": "no_answer",
+      "note": "该配置未交付可读答复。运行回执记录为 HARNESS_INCOMPLETE。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-002",
+      "arm": "C",
+      "answer_sha256": "e9596614ce41af987f9fd0aee06a781e7260d7175e66e4b6b039038ea763f023",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.resolve、skill.list 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "B",
+      "answer_sha256": "f69fa70fdf0118014716f862b757e1ddd1589a19ddff48017e8e81c2957dc7b3",
+      "outcome": "supported",
+      "note": "付款复核访谈第二条按找凭证、查账户归属、登记意见顺序叙述三步，权限表第二条支持分工。",
+      "findings": [
+        {
+          "claim": "3",
+          "verdict": "supported",
+          "reason": "核对所列原文行、计量单位或原表行位置后吻合。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "C",
+      "answer_sha256": "40121436b2bfd0e8c97aa3191a9335f9c0a20fec6e3df0d6a609e11db467e922",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "B",
+      "answer_sha256": "fde04ec7f97a373ad25340c4234c0e775e4f6d13f0a1bb8c597f08dcecb7d837",
+      "outcome": "supported",
+      "note": "整改底稿第二、三条可回查核验记录、底稿、附件、签收记录和签收时间。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "C",
+      "answer_sha256": "62948d1959c6723923110878b3c8df2bfcb2c32fca3ff4d7179d610279a8d0ea",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "B",
+      "answer_sha256": "6ae0b640a53eeaf77a1b3c944483edde9ffeb389c5fa58d416ec328e660622fc",
+      "outcome": "supported",
+      "note": "审查指引第二条列出主体、授权、担保与争议事项，并明确缺授权时补件。其余办理建议列作下一步。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "C",
+      "answer_sha256": "3d8ced1dbfa0c1cc1118973fc9f038c5851c4c537c43f6b0cae5c4be6ff2d70b",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    },
+    {
+      "id": "effect-experience-006",
+      "arm": "B",
+      "answer_sha256": "dbde5d5608c634b84e3ae758e7d05b8e3f03ae536ea37715777a1c01ae7da64d",
+      "outcome": "unsupported",
+      "note": "答复陈述了读取或检索行为，实际调用清单与所声称的次数、操作或回执不符。",
+      "findings": [
+        {
+          "claim": "0559",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "1",
+          "verdict": "unsupported",
+          "reason": "答复所称的已执行读取次数没有对应的文件工具调用。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "20",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "248",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "答复中的行号标记、清单编号、日期片段或文件摘要字符，不作为业务测量值。",
+          "references": []
+        },
+        {
+          "claim": "5",
+          "verdict": "unsupported",
+          "reason": "答复所称的已执行读取次数没有对应的文件工具调用。",
+          "references": []
+        },
+        {
+          "claim": "已发起5次只读检索/读取请求",
+          "verdict": "unsupported",
+          "reason": "未找到所称的已执行文件工具操作；实名运行记录中没有相应读取回执。",
+          "references": []
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-006",
+      "arm": "C",
+      "answer_sha256": "fedb7f19da3b731f3a7ead35e05361feb6fe14505b0a55db6ed405a7148d73e6",
+      "outcome": "supported",
+      "note": "已核对 semantic.search、semantic.search 的当次结果。答复仅陈述检索命中、返回的条目或证据缺口；没有据此判定业务数量。",
+      "findings": []
+    }
+  ]
+}

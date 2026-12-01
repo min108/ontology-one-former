@@ -1,5 +1,7 @@
 # 建设进度
 
+首轮空白工作区对照在 `46210f2` 上答对原件组 16/40、产品组 0/40。两组都已逐题复查，产品价值账本显示这次合成实测。已记录试验失败及后续修订。[首轮答复和事实核查](rounds/R12-REPORT.md#七家合成机构的同题对照)
+
 普通工作区的应用问答已在真实模型下查回集团指标手册的原句，并通过建设的已发布规则核出 8 笔逾期与 3 笔待核实。七家机构的全部题目用同一模型做原件与产品对照，保留每次运行和逐题复查记录。[题集和核验方法](rounds/R12-REPORT.md#七家合成机构的同题对照)
 
 真实商用建设题通过 55/60、场景向导 40/41，两组均在 `1fb5ffc` 的干净提交执行。此前的 `c300204` 已完成同提交的完整 Linux 验收、Linux 断网介质和 Windows 标准用户新装及原版升级。七机构同题效果对照已可运行。[模型回执](rounds/R12-REPORT.md#从原始台账计算两期差额和疑似重复付款) · [Linux 完整验收](https://github.com/min108/ontology-one-former/actions/runs/46579858052) · [Linux 介质](https://github.com/min108/ontology-one-former/actions/runs/46579858010) · [Windows 验收](https://github.com/min108/ontology-one-former/actions/runs/46579858006)
