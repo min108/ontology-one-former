@@ -628,15 +628,21 @@ class HarnessExecutor:
         # Only called after the owned Job has been fully reaped. Windows may
         # temporarily deny deletion of a just-unloaded native module. Retry
         # these exact native errors without relaxing ACLs or ignoring failure.
-        deadline = time.monotonic() + WINDOWS_CLEANUP_RETRY_SECONDS
+        deadline = None
         delay = 0.05
         while True:
             try:
                 await asyncio.to_thread(shutil.rmtree, directory, ignore_errors=False)
                 return
             except OSError as exc:
-                remaining = deadline - time.monotonic()
-                if getattr(exc, "winerror", None) not in {5, 32, 33} or remaining <= 0:
+                if getattr(exc, "winerror", None) not in {5, 32, 33}:
+                    raise
+                # Waiting for the first deletion to run is not part of the retry window.
+                now = time.monotonic()
+                if deadline is None:
+                    deadline = now + WINDOWS_CLEANUP_RETRY_SECONDS
+                remaining = deadline - now
+                if remaining <= 0:
                     raise
                 await asyncio.sleep(min(delay, remaining))
                 delay = min(delay * 2, 0.25)

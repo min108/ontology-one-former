@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import time
 import threading
 import unittest
 from unittest.mock import patch
@@ -477,6 +478,9 @@ class WindowsWorkspaceCleanupTests(unittest.IsolatedAsyncioTestCase):
             executor, attempts = client.HarnessExecutor(maximum=1), []
 
             def deletion(path, **_):
+                if not attempts:
+                    # The first deletion can finish after the temporary retry budget.
+                    time.sleep(0.03)
                 attempts.append(path)
                 raise self.native_error(5)
 
