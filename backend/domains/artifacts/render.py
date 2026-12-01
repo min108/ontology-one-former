@@ -364,7 +364,7 @@ def word_paragraph(document: WordDocument, text: str, title: bool = False) -> Pa
     return p
 
 
-def word_bytes(document: WordDocument) -> bytes:
+def word_bytes(document: WordDocument, *, chinese_runs: bool = False) -> bytes:
     footer = document.sections[0].footer.paragraphs[0]
     footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
     _font(footer.add_run("— "), LAYOUT["page_number"])
@@ -372,6 +372,14 @@ def word_bytes(document: WordDocument) -> bytes:
     field.set(qn("w:instr"), "PAGE")
     footer._p.append(field)
     _font(footer.add_run(" —"), LAYOUT["page_number"])
+    if chinese_runs:
+        # A missing official typeface needs Chinese fallback on each run. A
+        # document-level language alone leaves Writer free to choose Mongolian.
+        for part in (document.element, footer._p):
+            for rpr in part.xpath(".//w:rPr[w:rFonts/@w:eastAsia]"):
+                language = OxmlElement("w:lang")
+                language.set(qn("w:eastAsia"), "zh-CN")
+                rpr.append(language)
     stream = io.BytesIO()
     document.save(stream)
     # Fixed ZIP timestamps make a saved spec reproducible and hash-verifiable.
@@ -393,7 +401,7 @@ def docx(spec: dict) -> bytes:
     else:
         verify(spec)
     document = official_document()
-    modern = current and spec.get("_office_layout") == 2
+    modern = current and spec.get("_office_layout") in (2, 3)
     evidence = []
     appendices = []
     figure_number = table_number = 0
@@ -504,4 +512,4 @@ def docx(spec: dict) -> bytes:
         document.add_page_break()
         caption(f"附表 {number} {title}（续）", keep_next=True)
         write_table(columns, rows)
-    return word_bytes(document)
+    return word_bytes(document, chinese_runs=current and spec.get("_office_layout") == 3)

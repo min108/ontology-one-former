@@ -91,6 +91,26 @@ class OfficeLayout(unittest.TestCase):
             {fmt: hashlib.sha256(editions.produce(specimen(), fmt)).hexdigest() for fmt in expected}, expected
         )
 
+    def test_signed_layout_two_bytes_and_layout_three_chinese_runs(self) -> None:
+        expected = {
+            "html": "0b62e7c0a7df7dd3c47ae59ce10208c3311b7369218970826a454e0deea28a8e",
+            "docx": "15b55539452a196a16d44c67da0ef2c73907cc5c0e2121c55602e62e4e448bb5",
+            "xlsx": "c84d33308ee5501cec0afb9898fbf1360ffd883357d9a265c8e28fc8e426467a",
+            "md": "6303b5de17ae58d40138f6439ec745946d432ac6851e4e0128be054c4162506c",
+        }
+        source = current()
+        self.assertEqual(
+            {fmt: hashlib.sha256(editions.produce(source, fmt)).hexdigest() for fmt in expected}, expected
+        )
+        upgraded = source | {"_office_layout": 3}
+        document = Document(io.BytesIO(editions.produce(upgraded, "docx")))
+        for part in (document.element, document.sections[0].footer._element):
+            runs = part.xpath(".//w:rPr[w:rFonts/@w:eastAsia]")
+            self.assertTrue(runs)
+            self.assertTrue(all(run.xpath('./w:lang[@w:eastAsia="zh-CN"]') for run in runs))
+        for fmt in ("html", "xlsx", "md"):
+            self.assertEqual(editions.produce(source, fmt), editions.produce(upgraded, fmt))
+
     def test_office_rows_have_same_version_appendix_and_figure_labels(self) -> None:
         source = current()
         raw = editions.produce(source, "docx")

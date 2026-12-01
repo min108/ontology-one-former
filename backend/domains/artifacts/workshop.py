@@ -287,7 +287,7 @@ def build(
             "toc": True,
             "formats": list(editions.FORMATS),
         },
-        "_office_layout": 2,
+        "_office_layout": 3,
         "_numeric_measures": numeric_measures,
         "_column_labels": labels if recipe["type"] == "query" else {},
         "_handle": handle,
