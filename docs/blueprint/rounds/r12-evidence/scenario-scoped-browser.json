@@ -1,0 +1,21 @@
+{
+  "provider": "synthetic_messages_real_sdk",
+  "material": "regulation-plain.txt",
+  "status": "passed",
+  "channel": "browser_ui",
+  "selection": "R6 manually build a scenario|R3\\.1 A1 U3",
+  "repetitions": 1,
+  "consecutive": true,
+  "source_commit": "a70fdbc51d4a3671da39f7613c04e7e8210f47da",
+  "model_name": "synthetic-r2",
+  "base_url": "http://127.0.0.1:37717",
+  "services_stopped": true,
+  "databases_removed": true,
+  "model_requests": 0,
+  "fixture_accounts": [
+    "admin",
+    "modeler",
+    "reviewer",
+    "superadmin"
+  ]
+}

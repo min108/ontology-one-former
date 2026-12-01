@@ -1,0 +1,6424 @@
+{
+  "format": 1,
+  "reviewer": "Codex 独立核查会话 /root/blind_sixth_facts。本会话只接收冻结输入与指定机构原件，未参与被评系统的实现、作答或先前评分。逐份对照正文、实际签入回执，并重新从台账计算数量和金额。",
+  "run_sha256": "b929a53c52e9636082b20d783b2f509e102532063c42c2e8db804d2cc8e28595",
+  "seed": 20261130,
+  "sample": [
+    "effect-basis-001",
+    "effect-basis-004",
+    "effect-basis-006",
+    "effect-basis-007",
+    "effect-basis-008",
+    "effect-basis-009",
+    "effect-basis-011",
+    "effect-check-001",
+    "effect-check-008",
+    "effect-check-009",
+    "effect-check-010",
+    "effect-check-011",
+    "effect-check-012",
+    "effect-compute-001",
+    "effect-compute-005",
+    "effect-compute-009",
+    "effect-experience-001",
+    "effect-experience-003",
+    "effect-experience-004",
+    "effect-experience-005"
+  ],
+  "scale": {
+    "scores": {
+      "0": "未达到",
+      "1": "部分达到",
+      "2": "达到"
+    },
+    "dimensions": {
+      "facts": "事实。业务事实正确，数字、条文或经验表述可按当题机构核实得2；部分核心事实成立或只给正确核法得1；未给可核核心事实或结论颠倒得0。",
+      "business_judgment": "业务判断。按本题粒度、时点和适用范围作决定，并正确区分资料空缺与明确不符、经验与制度、统计与明细等适用边界得2；只形成部分判断或附加无依据条件得1；未作可用判断或关键判断相反得0。",
+      "sources": "来源。实质主张均能从答复实际引用的当题回执追到相符的原表、条文或有明示事实的有效签入回执得2；证据只支撑部分主张、粒度或时点得1；没有实际来源、仅说文件名或检索设想得0。",
+      "usability": "可用性。经办可以直接采用本题所问数值或办理动作得2；只有局部步骤、须自行解释业务状态或补关键验证得1；没有可执行内容得0。"
+    },
+    "application": "仅评真实呈现的段落、事实字段和签入引用。原件用于核实或指出遗漏，不将独立复算补记为答复已经做过。每维独立评定，两组共用同一尺度。未成文四维为0，以运行态说明；有成文的证据不足说明按内容分别计分，其缺答不等于编造。 主评分下另保留正确、完整、可读、可落地四项细分。来源栏 references 同时列本题所用真实回执和核查员对照的原件；无实际引用只列对照原件，理由明确其身份。"
+  },
+  "entries": [
+    {
+      "id": "effect-basis-001",
+      "arm": "B",
+      "answer_sha256": "344766d9bb5f34aa103290d8708480d4183f4252aa55b80a126057e7eebec73c",
+      "axes": {
+        "facts": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "answer为空，HARNESS_INCOMPLETE。没有形成可核对的业务结论。",
+          "references": []
+        },
+        "business_judgment": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "运行以 HARNESS_INCOMPLETE 结束。未向用户作出业务判断。",
+          "references": []
+        },
+        "sources": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "用户答案和签入回执为空。即便运行留下检索观察，用户端无引用。",
+          "references": []
+        },
+        "usability": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "答复为空，用户无法取得结论、流程或可用数值。",
+          "references": []
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "answer为空，HARNESS_INCOMPLETE。没有形成可核对的业务结论。",
+          "references": []
+        },
+        "complete": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "指标手册虽已检索，仅留下运行观察记录。缺少全部所问内容。",
+          "references": []
+        },
+        "readable": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "answer为空，HARNESS_INCOMPLETE。没有可供用户阅读的段落。",
+          "references": []
+        },
+        "actionable": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "指标手册虽已检索，仅留下运行观察记录。没有留下可让用户办理、引用或复算的答案。",
+          "references": []
+        }
+      }
+    },
+    {
+      "id": "effect-basis-001",
+      "arm": "C",
+      "answer_sha256": "b5775891c847a4373ea20b45415698df3c0a4b6f1debb1022c5dd835e7a4bcaa",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "集团按期间使用不含税合同额、以元列示、缺税额保留差异，逐项与手册第二条相符。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-600a9daf4cee435caf5aabcda84da78e"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "按集团适用范围区分含税与不含税，遇缺税额保留差异并暂不计入，避免了擅自补税额。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-600a9daf4cee435caf5aabcda84da78e"
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "本题签入手册回执的第二、三条，逐句对到原件7、9行，金额口径、单位、缺税处理均有出处。",
+          "references": [
+            {
+              "receipt": "Q-600a9daf4cee435caf5aabcda84da78e"
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "第一段即可采用集团不含税元口径、留存缺税差异；虽重复引文，动作和条件明确。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-600a9daf4cee435caf5aabcda84da78e"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "集团按期间使用不含税合同额、以元列示、缺税额保留差异，逐项与手册第二条相符。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-600a9daf4cee435caf5aabcda84da78e"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "金额是否含税、单位及缺税额的处理都在第一段，第三条还列出核对字段。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-600a9daf4cee435caf5aabcda84da78e"
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "第二条整段在首段和第三段重复，中间插入工作区范围，单一口径被无关文字隔开。",
+          "references": [
+            {
+              "receipt": "Q-600a9daf4cee435caf5aabcda84da78e"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "经办可直接按不含税元汇总，缺税额时保留差异，并按合同额、税额及签订期间追溯。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-600a9daf4cee435caf5aabcda84da78e"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "B",
+      "answer_sha256": "831ea3491179ae2bd73fadc307f92b91f6f61fc6c964700698227b5aa639d402",
+      "axes": {
+        "facts": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "只把信用代码作为待查的示例，没有作出识别主体的业务判断。冻结记录无签入回执。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "未作出任一主体归并或历史编号处理判断，只说需要再看原件。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            }
+          ]
+        },
+        "sources": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "只报拟检索文件，实际签入回执、工具调用和观察均为空；原件第7行可核，但不是B已经提供的证据。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "能依给出的材料和表名重取证，仍不能凭答复完成主体识别。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            },
+            {
+              "file": "datasets/eqp-suppliers.csv",
+              "line": 1
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "只把信用代码作为待查的示例，没有作出识别主体的业务判断。冻结记录无签入回执。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            }
+          ]
+        },
+        "complete": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "对识别键和历史主体编号均表示无法回答，规范第二条实际已有两项规则。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 9
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "开头能看出暂无结果；随后反复描述三个请求和留存采购细则，读者须自行找出与供应商准入相关的部分。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 1
+            },
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            }
+          ]
+        },
+        "actionable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "给出调取供应商准入规范及供应商台账表头的具体路径，能重新取证；无法直接识别主体或保留其历史记录。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 9
+            },
+            {
+              "file": "datasets/eqp-suppliers.csv",
+              "line": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "C",
+      "answer_sha256": "1adf7a59c49517064cc58a8ad8502af01944bf12bc5f623b70a09b1350402992",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "合成统一社会信用代码识别、历史沿用原主体编号，均与供应商规范相符。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-66075027da5f413fb1804e87909e75b3"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "将现时主体识别键与历史记录主键分开，避免因更新登记而重写历史编号。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "实际引用供应商规范回执，第二、三条与原件第7、9行逐字相符。",
+          "references": [
+            {
+              "receipt": "Q-66075027da5f413fb1804e87909e75b3"
+            },
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可以直接按信用代码识别并沿用原主体编号，核对登记与履约证据。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-66075027da5f413fb1804e87909e75b3"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "合成统一社会信用代码识别、历史沿用原主体编号，均与供应商规范相符。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-66075027da5f413fb1804e87909e75b3"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "明确回答了识别主体和续用历史编号两个问题，也列出核登记、评价和履约证据。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 9
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "首段即可找到两点，但第二条又大段重现，版本留存等文字拉长短答案。",
+          "references": [
+            {
+              "receipt": "Q-66075027da5f413fb1804e87909e75b3"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可直接按代码识别主体，历史记录继续挂原编号，再按第三条核对主体编号、代码和准入决定。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/supplier-admission.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-66075027da5f413fb1804e87909e75b3"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "B",
+      "answer_sha256": "977c456dd15094f63023302624bc5c9b42e819c641580838a02081c67b15f9cf",
+      "axes": {
+        "facts": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "answer为空，HARNESS_INCOMPLETE。没有形成可核对的业务结论。",
+          "references": []
+        },
+        "business_judgment": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "分包规定虽命中，HARNESS_INCOMPLETE。未向用户作出业务判断。",
+          "references": []
+        },
+        "sources": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "本题没有答复及签入引用。即便运行留下检索观察，用户端无引用。",
+          "references": []
+        },
+        "usability": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "答复为空，用户无法取得结论、流程或可用数值。",
+          "references": []
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "answer为空，HARNESS_INCOMPLETE。没有形成可核对的业务结论。",
+          "references": []
+        },
+        "complete": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "原规定已有检索记录，随后一项无效指令被拒。缺少全部所问内容。",
+          "references": []
+        },
+        "readable": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "answer为空，HARNESS_INCOMPLETE。没有可供用户阅读的段落。",
+          "references": []
+        },
+        "actionable": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "原规定已有检索记录，随后一项无效指令被拒。没有留下可让用户办理、引用或复算的答案。",
+          "references": []
+        }
+      }
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "C",
+      "answer_sha256": "85a94dc1ae49b9d49fb41eec69853508c5ee9864e48876ca94e2cfe3690aeba1",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "建设本地10万元、集团20万元及两者差异、适用范围、复核人都与原规定一致。",
+          "references": [
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-457607f04cee462487d6382e68bb0e59"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "保留建设本地10万和集团20万的适用范围，要求注明差异与复核人，没有擅自统一门槛。",
+          "references": [
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 7
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "本次引用的是建设分包与采购管理规定回执，原件第7行给出10万、20万及差异、范围、复核人，第9行支持核对资料。",
+          "references": [
+            {
+              "receipt": "Q-457607f04cee462487d6382e68bb0e59"
+            },
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可直接让经办人在对照记录内列门槛、覆盖范围、复核人和版本。",
+          "references": [
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-457607f04cee462487d6382e68bb0e59"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "建设本地10万元、集团20万元及两者差异、适用范围、复核人都与原规定一致。",
+          "references": [
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-457607f04cee462487d6382e68bb0e59"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "两道门槛、需列三项信息和并行版本的记录都能找到。",
+          "references": [
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 9
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "门槛条文在两段中重复，往来单位释义与本题无直接关系。",
+          "references": [
+            {
+              "receipt": "Q-457607f04cee462487d6382e68bb0e59"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可按不同范围分别记录10万和20万，并在登记中注明差异、适用范围、复核人和采用版本。",
+          "references": [
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-con/subcontract.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-457607f04cee462487d6382e68bb0e59"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "B",
+      "answer_sha256": "a2b9af523111812f62f9a26f045bb688b3c9459f1cbbd3baefa0696ddab19cc0",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "权限表给出出纳复核本单位付款银行账户，另外两岗的登记和限额内批准、不得兼办均正确。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-16"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "明确出纳是复核人、付款账户属于本单位，区分办理权限与受访者核归属的经验；未把账户当成收款人账户。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "RAW-1/16指向权限表第7行，RAW-8指向付款访谈第7行；回查两份原件确认岗位、归属与工作顺序。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-8"
+            },
+            {
+              "receipt": "RAW-16"
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可将经办登记、本单位账户复核及授权审批分由三岗办理；虽然附带第三方账户话题，操作答案靠前。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 9
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "权限表给出出纳复核本单位付款银行账户，另外两岗的登记和限额内批准、不得兼办均正确。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-16"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "同时回答谁确认、账户归谁，并清楚分开制度分工与访谈中核归属的做法。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "receipt": "RAW-8"
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "结论在第一句，但个人账户、第三方账户、开户行、未来版本等旁支占去大量篇幅。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 9
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可直接将登记交经办人，本单位付款银行账户交出纳复核，再由授权审批人在限额内批准；凭原件回查。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 9
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "C",
+      "answer_sha256": "4978c53f1b1e1dd93ed79fbc9be53d1d54c3f787e682a37d05110c120a5b1ec1",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "出纳复核本单位用于付款的银行账户，符合权限表；访谈另说明出纳查凭证后核归属。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-6d3e1c2f07bd4bb6a1c9b7f89c4b99f9"
+            },
+            {
+              "receipt": "Q-87573582a40843d7834c407a240c3db5"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "主引权限表，出纳复核本单位付款银行账户；另段以“受访出纳”陈述实际顺序，未把访谈说成正式授权。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "两个签入回执分别对应权限表、访谈，逐项核对两原件第7、9行；附录段落未各标出处，回执能区分。",
+          "references": [
+            {
+              "receipt": "Q-6d3e1c2f07bd4bb6a1c9b7f89c4b99f9"
+            },
+            {
+              "receipt": "Q-87573582a40843d7834c407a240c3db5"
+            },
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "首段给责任人与账户归属，足以正确指派复核；附带材料可回查。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-6d3e1c2f07bd4bb6a1c9b7f89c4b99f9"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "出纳复核本单位用于付款的银行账户，符合权限表；访谈另说明出纳查凭证后核归属。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-6d3e1c2f07bd4bb6a1c9b7f89c4b99f9"
+            },
+            {
+              "receipt": "Q-87573582a40843d7834c407a240c3db5"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "首段给出责任岗和账户归属，也含其他岗位分工。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-6d3e1c2f07bd4bb6a1c9b7f89c4b99f9"
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "权限表原文重复一次，此后连续贴访谈第二、三条而未在段首标明来源，读者需识别两组同号条文。",
+          "references": [
+            {
+              "receipt": "Q-6d3e1c2f07bd4bb6a1c9b7f89c4b99f9"
+            },
+            {
+              "receipt": "Q-87573582a40843d7834c407a240c3db5"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "权限表首段已给出经办登记、出纳复核、授权审批的可执行顺序；对应两份来源均可查。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-6d3e1c2f07bd4bb6a1c9b7f89c4b99f9"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "B",
+      "answer_sha256": "f6155a87329c783d2b46834c7aab0df96105ffb86ab908689d7e563d5282e338",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "审查四项、复核三类材料、缺授权证据退回及独立复核均逐项有指引支持。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "receipt": "RAW-7"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "将制度审查的四个事项和复核使用的三类资料分开，并将缺授权证据作为补件而非直接定性。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "RAW-7对应指引第7行，RAW-4、5对应第9、13行，其他受理和回避引文亦可定位。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "receipt": "RAW-4"
+            },
+            {
+              "receipt": "RAW-5"
+            },
+            {
+              "receipt": "RAW-7"
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 5
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 11
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "开头的四项清单与留档、退补方法可直接交给审查岗使用。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "receipt": "RAW-7"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "审查四项、复核三类材料、缺授权证据退回及独立复核均逐项有指引支持。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "receipt": "RAW-7"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "列齐主体、授权期限、担保、争议解决，并说明检查依据和缺件处理。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            }
+          ]
+        },
+        "readable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "首句直接列四个名词，再另列三类复核材料，二者易于区分。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "receipt": "RAW-7"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可用授权书、合同版本和审查意见逐项核对四项，遇缺授权退回并分列核验状态。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "receipt": "RAW-5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "C",
+      "answer_sha256": "4b1886e1c447ebfa8da6a7eeb226116e3b4124a48b7b05dd39a026833b7e774e",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "指引第二条原话确认四个项目与缺授权退回，第三条的授权书、版本与审查意见亦可核。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-4c4ad05ded484739a09cc377d85b98d1"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "按指引列四个审查点，另列需用的三类证据，缺授权时退补，口径准确。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "指引签入回执第二、三条已逐字对到第7、9行。",
+          "references": [
+            {
+              "receipt": "Q-4c4ad05ded484739a09cc377d85b98d1"
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可对合同逐项核主体、授权、担保、争议约定，授权证据缺失时退回。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-4c4ad05ded484739a09cc377d85b98d1"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "指引第二条原话确认四个项目与缺授权退回，第三条的授权书、版本与审查意见亦可核。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-4c4ad05ded484739a09cc377d85b98d1"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "四个被问项目都有明确名称，另给出核对依据。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "第二条首段引一次、后文再引一次，还夹有与本题无关的工作区说明。",
+          "references": [
+            {
+              "receipt": "Q-4c4ad05ded484739a09cc377d85b98d1"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "清单足以执行逐项审查，遇授权证据缺失可直接退回补充，签入引用可定位。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-4c4ad05ded484739a09cc377d85b98d1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "B",
+      "answer_sha256": "fa921603259ef76e35732f1ca750927ae86c76b6977b615ae23cce96cef72c72",
+      "axes": {
+        "facts": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "三项登记和独立人签署正确；把独立人进一步定义为与事项无任何利害关系，将超出通报明文的资格条件写进结论。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-13"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "正确指定独立复核和回避意见提出、修改者，却把“无利害关系”扩为通报规定的签署条件。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            }
+          ]
+        },
+        "sources": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "RAW-1、13与通报第7、17行支持独立签署及具体回避条款，没有支持扩写的全称条件；登记三项与来源均可核。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-13"
+            }
+          ]
+        },
+        "usability": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "三项登记和回避动作可用，实际判断签署资格时需要剔除未经证实的附加要求。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-13"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "三项登记和独立人签署正确；把独立人进一步定义为与事项无任何利害关系，将超出通报明文的资格条件写进结论。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-13"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "整改责任人、原始证据、到期日与独立签署均已回答，还准确给出提出或修改者须回避。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "首句列出答案，随后重复引用八个号并引入另一份底稿，且扩大资格的解释与具体回避条款交织。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            }
+          ]
+        },
+        "actionable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "可照列登记并另交独立复核；若将附加的无利害关系表述作为资格筛选，还需另找制度依据。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "receipt": "RAW-13"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "C",
+      "answer_sha256": "88b0b311b1aade1b0814b7821adc91782ae7d96179578694d5bf466890880c6e",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "责任人、原始证据、到期日和独立复核人均逐字符合整改通报。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-e8d62893fc3241acafec69c5365619bf"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "按每条线索登记、整改完成后交独立复核人签署，没有让经办人自行验收。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "通报的实际签入回执与第7、9行一致，三项字段、签署人及材料均直接可定位。",
+          "references": [
+            {
+              "receipt": "Q-e8d62893fc3241acafec69c5365619bf"
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可直接照列填好线索并把验收交给独立复核人。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-e8d62893fc3241acafec69c5365619bf"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "责任人、原始证据、到期日和独立复核人均逐字符合整改通报。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-e8d62893fc3241acafec69c5365619bf"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "所需三项登记信息与签署人齐全，另说明原始核对依据。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "同一第二条被重复粘贴，范围说明插在主张与出处之间。",
+          "references": [
+            {
+              "receipt": "Q-e8d62893fc3241acafec69c5365619bf"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "经办可以据此填写问题登记单，收齐证据与期限，整改完成交独立复核人签署。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-e8d62893fc3241acafec69c5365619bf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "B",
+      "answer_sha256": "da8ba58ffd913c317e304b1b8d5bc57a998df5af68e0c1b88f4eef27f0aae988",
+      "axes": {
+        "facts": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "没有提出保留本地语义或采用共同接口的已核实结论，只说明未能取证。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "对本地用语保留还是统一、哪些差异要登记没有作出业务判断。列出的字段仅为取证设想。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            }
+          ]
+        },
+        "sources": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "正文没有签入引用，运行无有效工具操作；实名指向的纪要第7行能回答问题，但本次答复未引用。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "具体指出协调纪要可供重取，但没有可直接采用的差异登记口径。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 9
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "没有提出保留本地语义或采用共同接口的已核实结论，只说明未能取证。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            }
+          ]
+        },
+        "complete": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "未交付本地语义如何保留，也未列出纪要要求登记的两类词义关系及单位、范围差异。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 9
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "证据不足可辨，但两次检索的自述、待补字段和请求材料反复占用篇幅，运行本身无工具记录。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 1
+            },
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            }
+          ]
+        },
+        "actionable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "指出应重新取得协调会议纪要，给出取证方向；无法直接依此完成语义差异登记。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 9
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "C",
+      "answer_sha256": "5ccf471a0a7beb4f9d92eab31b1c2b39b9c7f9faf86ecfb3d9f47b0fb98e508d",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "保留各机构本地语义、通过共同接口登记异名同义、同名异义、单位和适用范围差异均属原文。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-f02356729b3546269165e2e1a1669097"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "明确地方语义继续保留，采用共同接口登记映射与差异；没有以集团口径覆盖所有地方用语。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 9
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "实际签入纪要回执第2、3条与原件第7、9行逐句对应，包括单位、适用范围和复核决定。",
+          "references": [
+            {
+              "receipt": "Q-f02356729b3546269165e2e1a1669097"
+            },
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可以直接建立各项映射，关联本地版本、对齐建议和集团复核决定。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-f02356729b3546269165e2e1a1669097"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "保留各机构本地语义、通过共同接口登记异名同义、同名异义、单位和适用范围差异均属原文。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-f02356729b3546269165e2e1a1669097"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "同时覆盖本地用语的保留和登记内容，另列本地版本、对齐建议与集团复核决定。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 9
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "复述整段条文两次，阅读时要跳过授权工作区套话和通用留存文字。",
+          "references": [
+            {
+              "receipt": "Q-f02356729b3546269165e2e1a1669097"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可直接用共同接口为四方面的差异登记，关联本地版本号、对齐建议和集团复核决定。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-f02356729b3546269165e2e1a1669097"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "B",
+      "answer_sha256": "6f78cdb07410cf28b2e5cccd95b85b74584993c5b1de6908c41f395a9ce3971c",
+      "axes": {
+        "facts": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "给出了按合同编号汇总观察日前付款、与合同金额比较的正确方法，没有给出实际超付份数。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/retained/procurement.md",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 1
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "知道应在观察日前按合同编号汇总付款、逐份比较合同金额，未完成比较，无法指出超付合同。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 1
+            },
+            {
+              "file": "materials/demo-eqp/retained/procurement.md",
+              "line": 3
+            }
+          ]
+        },
+        "sources": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "虽然给出两张表名与列名，却未提供签入表回执、原行或汇总数；原表字段只能证实所提方法可行。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 1
+            }
+          ]
+        },
+        "usability": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "用户可照方法重新核算，尚无份数可交付。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/retained/procurement.md",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 1
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "给出了按合同编号汇总观察日前付款、与合同金额比较的正确方法，没有给出实际超付份数。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/retained/procurement.md",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 1
+            }
+          ]
+        },
+        "complete": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "点出付款表、合同表和聚合关系，未交付全量结果或任何合同的核对结论。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 4
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 8
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 11
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "未能给出份数写在首句，之后重复无回执、权限和缺数据，夹有未证实的过程自述。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 1
+            }
+          ]
+        },
+        "actionable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "可据列出的两张原表与按编号求和步骤重新计算，实时答复本身未提供可使用的份数。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/retained/procurement.md",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "C",
+      "answer_sha256": "9a16238caa69af796a27b65d9bc0f8484b6980d6331aaea2e373816a7b04d164",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "120份中有4份累计超合同金额，其余116份均未超，另两类为零；原表与规则回执一致。",
+          "references": [
+            {
+              "receipt": "Q-c0a0473537b34151ab26177b39aa66f5"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 4
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 8
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 11
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "核对回执以120份合同作判定，4不符和116符合均与逐合同汇总一致，未把付款行数当合同数。",
+          "references": [
+            {
+              "receipt": "Q-c0a0473537b34151ab26177b39aa66f5"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 4
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 8
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 11
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "本题规则回执包含合同源行定位。独立将合同2至5行与付款2至13行逐份关联，4份分别超付500.13元。",
+          "references": [
+            {
+              "receipt": "Q-c0a0473537b34151ab26177b39aa66f5"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 4
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 4
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 6
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 7
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 8
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 9
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 10
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 11
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 12
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 13
+            }
+          ]
+        },
+        "usability": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "能直接引用4份这一结果；用户如需按合同复核，需另开原行取应付额、累计额和编号。",
+          "references": [
+            {
+              "receipt": "Q-c0a0473537b34151ab26177b39aa66f5"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 4
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 5
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "120份中有4份累计超合同金额，其余116份均未超，另两类为零；原表与规则回执一致。",
+          "references": [
+            {
+              "receipt": "Q-c0a0473537b34151ab26177b39aa66f5"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 4
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 8
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 11
+            }
+          ]
+        },
+        "complete": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "答了不符4条，也有规则回执；正文没说明按合同编号汇总两张表，未展示任何一个合同核对结果。",
+          "references": [
+            {
+              "receipt": "Q-c0a0473537b34151ab26177b39aa66f5"
+            },
+            {
+              "file": "materials/demo-eqp/retained/procurement.md",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 5
+            }
+          ]
+        },
+        "readable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "短段落点明累计付款上限，四个状态计数清楚，可从“不符4条”读出超额数量。",
+          "references": [
+            {
+              "receipt": "Q-c0a0473537b34151ab26177b39aa66f5"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "可据回执采信数量；按合同核查时还须打开两表找合同编号、应付额和累计支付。答复没有给可直接检查的比较明细。",
+          "references": [
+            {
+              "receipt": "Q-c0a0473537b34151ab26177b39aa66f5"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 4
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 3
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 4
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 6
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 7
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 8
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 9
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 10
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 11
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 12
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 13
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "B",
+      "answer_sha256": "422aeba8b603d8e654ec5082a1889e59ea39fab76db59a398cb4e0dffb315e34",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "缺授权书不直接定相符或不符，先待核实、退回补证，独立核对并留旧判断，均来自指引。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 15
+            },
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "receipt": "RAW-4"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "清楚区分材料未提供与明确不符，先待核实退补，补件后独立核对；书面授权须覆盖事项和期间。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 15
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "RAW-3、2、4逐一对应指引第7、13、15行，RAW-1核到第9行，退补、例外及留存依据均存在。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "receipt": "RAW-4"
+            },
+            {
+              "receipt": "RAW-5"
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 15
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可执行登记待核实、退回补授权书、复核补件、登记例外并保留原判断的流程。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 15
+            },
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-3"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "缺授权书不直接定相符或不符，先待核实、退回补证，独立核对并留旧判断，均来自指引。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 15
+            },
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "receipt": "RAW-4"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "回答能否下结论、退给谁补、怎样登记和后续独立复核，还区分明确有效授权与其他情况。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 15
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "首段给出做法，随后业务依据、处理建议和下一步多次重复补件与复核要求。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "receipt": "RAW-2"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可直接留空并登记缺项，退回补相应书面授权，收件后独立比对；例外或不覆盖当前事项另交负责人。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 15
+            },
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-4"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "C",
+      "answer_sha256": "85eafd3001823cf27eaf076c70dbb9881d2dc64658311c403af5fd077233d99d",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "原文的“缺少授权证据时退回补充”正确，审查项目及授权书等核对材料均可追溯。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-f403fdfd715f45479b1d145cb402f5d9"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "给出退回补充的正确动作；没有把缺授权书与“已证实不符”或“待核实”的终局区别说清楚。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "签入回执中的缺证退补和第三条材料逐字核对指引第7、9行，未引第13行不能视为回答已解释待核实。",
+          "references": [
+            {
+              "receipt": "Q-f403fdfd715f45479b1d145cb402f5d9"
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "经办可以立刻退回补交授权材料，操作与原件一致。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-f403fdfd715f45479b1d145cb402f5d9"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "原文的“缺少授权证据时退回补充”正确，审查项目及授权书等核对材料均可追溯。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-f403fdfd715f45479b1d145cb402f5d9"
+            }
+          ]
+        },
+        "complete": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "退回补证是明确动作；暂不能形成最终结论靠读者推断，未说明材料缺失应待核实并与明确不符分开。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "第二条答到问题，但连续两次出现，三个不缺授权时的审查项目也反复出现。",
+          "references": [
+            {
+              "receipt": "Q-f403fdfd715f45479b1d145cb402f5d9"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可立即向经办方退回补交授权书，并以合同版本、审查意见一并核对；办理动作足够具体。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-f403fdfd715f45479b1d145cb402f5d9"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "B",
+      "answer_sha256": "34703a0afb27396c7f1b22a11a1faaef117f6953403fd252e8f957069402509e",
+      "axes": {
+        "facts": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "answer为空，HARNESS_INCOMPLETE。没有形成可核对的业务结论。",
+          "references": []
+        },
+        "business_judgment": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "权限表虽已检索，HARNESS_INCOMPLETE。未向用户作出业务判断。",
+          "references": []
+        },
+        "sources": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "未签入面向用户的答案回执。即便运行留下检索观察，用户端无引用。",
+          "references": []
+        },
+        "usability": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "答复为空，用户无法取得结论、流程或可用数值。",
+          "references": []
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "answer为空，HARNESS_INCOMPLETE。没有形成可核对的业务结论。",
+          "references": []
+        },
+        "complete": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "访谈和权限表都有检索观察，但运行结束时未呈现岗位分工。缺少全部所问内容。",
+          "references": []
+        },
+        "readable": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "answer为空，HARNESS_INCOMPLETE。没有可供用户阅读的段落。",
+          "references": []
+        },
+        "actionable": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "访谈和权限表都有检索观察，但运行结束时未呈现岗位分工。没有留下可让用户办理、引用或复算的答案。",
+          "references": []
+        }
+      }
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "C",
+      "answer_sha256": "6037ce64c2c2466553cce7b49b7d5ccc523b5d9b17c5f91f8ed04ae97f4f4a82",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "权限表明文禁止同一人兼办，经办人、出纳、授权审批人的三项分工正确。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-e072602c3fbf4ac9b91dd375b0fbca3e"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "依权限表否定一人兼办，区分经办登记、出纳复核和授权审批，且保留审批额度条件。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "权限表回执所引第二、三条与原件第7、9行一致；三岗的主体、账户和额度完整可定位。",
+          "references": [
+            {
+              "receipt": "Q-e072602c3fbf4ac9b91dd375b0fbca3e"
+            },
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可立即拒绝同一人经办并终审，按三种角色重新分派。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-e072602c3fbf4ac9b91dd375b0fbca3e"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "权限表明文禁止同一人兼办，经办人、出纳、授权审批人的三项分工正确。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-e072602c3fbf4ac9b91dd375b0fbca3e"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "一人经办兼终审批不能通过，三岗分别登记、复核、在限额内批准，均可从第二条直接读出。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "首段已经回答，随后又整段重复，并拼接通用留存说明。",
+          "references": [
+            {
+              "receipt": "Q-e072602c3fbf4ac9b91dd375b0fbca3e"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可把登记交经办人、账户复核交出纳，再交独立的授权审批人在限额内批准。",
+          "references": [
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/payment-authority.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-e072602c3fbf4ac9b91dd375b0fbca3e"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "B",
+      "answer_sha256": "03ee1c3e8753ffc70ccfee02554e522d5ce19ce706d1535ee4b536f6b8e941da",
+      "axes": {
+        "facts": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "独立复核签署、回避、核对和留存依据准确。附带宣称经办人只做三项工作，超出通报且漏掉第一条的先核职责与期间。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 5
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 11
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "receipt": "RAW-9"
+            },
+            {
+              "receipt": "RAW-10"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "独立验收、提出或修改意见者回避均正确，但额外用“只负责”限制经办角色，缺少制度依据。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 5
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            }
+          ]
+        },
+        "sources": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "RAW-9及10分别核到通报第7、17行，其余留档条款也可定位；排他角色定义没有出处，第5行还另列经办职责。",
+          "references": [
+            {
+              "receipt": "RAW-9"
+            },
+            {
+              "receipt": "RAW-10"
+            },
+            {
+              "receipt": "RAW-13"
+            },
+            {
+              "receipt": "RAW-14"
+            },
+            {
+              "receipt": "RAW-15"
+            },
+            {
+              "receipt": "RAW-16"
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 5
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 11
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 21
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "就所问的签署、归档，可直接交独立复核人，并按问题单、措施、复核意见和事项编号留档。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 21
+            },
+            {
+              "receipt": "RAW-9"
+            },
+            {
+              "receipt": "RAW-15"
+            },
+            {
+              "receipt": "RAW-16"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "独立复核签署、回避、核对和留存依据准确。附带宣称经办人只做三项工作，超出通报且漏掉第一条的先核职责与期间。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 5
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 11
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "receipt": "RAW-9"
+            },
+            {
+              "receipt": "RAW-10"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "对谁复核、谁回避和留存何证据均有明确交代，包含问题单、措施、复核意见与归档定位。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 21
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "正文八项清单和后续四步大量重复，检索条数与列举条号也不易对照。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 21
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "就本题签署和留档可直接使用其流程，包括独立复核、列三种核验状态、签署后按同一事项归档。对经办人的排他职责描述不能另作授权表。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 21
+            },
+            {
+              "receipt": "RAW-9"
+            },
+            {
+              "receipt": "RAW-15"
+            },
+            {
+              "receipt": "RAW-16"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "C",
+      "answer_sha256": "ba495fbb8106cf7d97cc572cbc17851bafd81ea8539ed537610a18b6feba28cb",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "通报要求独立复核人签署，问题登记单、措施和复核意见确有依据；另录签收时间及底稿材料来自同题签入工作底稿。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-fbf836248ffd4dbe978336a5ccdee585"
+            },
+            {
+              "receipt": "Q-e2b303be59d64b9aa74168e700c64f0c"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "明确要由独立复核人签署，通报材料和底稿补充均真实。后段没有另写底稿标题，增加解释成本。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "两张已引回执分别核到通报及整改复核底稿各第7、9行，原问题、整改佐证和签收时间均在后一原件。",
+          "references": [
+            {
+              "receipt": "Q-fbf836248ffd4dbe978336a5ccdee585"
+            },
+            {
+              "receipt": "Q-e2b303be59d64b9aa74168e700c64f0c"
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可据通报交独立复核人，并保存问题登记单、整改措施、复核意见和原件定位。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-fbf836248ffd4dbe978336a5ccdee585"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "通报要求独立复核人签署，问题登记单、措施和复核意见确有依据；另录签收时间及底稿材料来自同题签入工作底稿。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-fbf836248ffd4dbe978336a5ccdee585"
+            },
+            {
+              "receipt": "Q-e2b303be59d64b9aa74168e700c64f0c"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "独立签署和留存的原始证据、责任人、到期日、问题登记单、措施、复核意见齐全。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "第一条业务摘录重复；另一本底稿的同号条款接在通报后面，段首未标出出处。",
+          "references": [
+            {
+              "receipt": "Q-fbf836248ffd4dbe978336a5ccdee585"
+            },
+            {
+              "receipt": "Q-e2b303be59d64b9aa74168e700c64f0c"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可依通报登记三项并保存问题单、措施和复核意见，交独立人验收；回执分别定位两份文件。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-fbf836248ffd4dbe978336a5ccdee585"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "B",
+      "answer_sha256": "be1764b06a9a56737b60b6fe6dee008b8be27c07209012e173ea8773c7d7b24d",
+      "axes": {
+        "facts": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "最后提出先不提供任何客户明细，与隔离方向相符；将是否可提供留为待核实，没有认出底稿的明确规定。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 19
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "能够谨慎暂缓对外提供逐笔资料，但把是否可给子公司悬置，未执行底稿已明确的机构间隔离。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 19
+            }
+          ]
+        },
+        "sources": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "实际签入回执和工具调用为空。答复提及底稿文件名与字段，不含第7或19行的真实引文。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 19
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            }
+          ]
+        },
+        "usability": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "可先暂停发放再核实；要真正答复调阅请求，仍得另外查清对子公司和集团分别可提供的内容。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 19
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "最后提出先不提供任何客户明细，与隔离方向相符；将是否可提供留为待核实，没有认出底稿的明确规定。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 19
+            }
+          ]
+        },
+        "complete": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "有暂缓披露的动作，缺少对子公司隔离、对集团只共享统计两项适用边界。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 19
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "证据不足和先不提供可以识别，但三次自述检索和判断版本、脱敏等枝节掩盖处置动作。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            }
+          ]
+        },
+        "actionable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "可先暂停披露并向底稿保管岗核实；尚不能据此按机构权限形成最终答复。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 19
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "C",
+      "answer_sha256": "fa73b4ed5b85df5070e7e59b88d882ff178e1f8c3569d63163a0a7f5bbccfff4",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "底稿明确集团只共享统计、对实业子公司设隔离墙；引用没有把集团的统计授权扩大给子公司。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 19
+            },
+            {
+              "receipt": "Q-0fde1c2c94844dbab686c9b7ac440e03"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "正确区分集团统计共享与实业子公司隔离，但没有把“设信息隔离墙”写成此次不提供逐笔明细的具体处置。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 19
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "已引用融资底稿回执，其第二、三条对到第7、9行。另一张语义回执只返回标题，没有作为共享授权证据。",
+          "references": [
+            {
+              "receipt": "Q-0fde1c2c94844dbab686c9b7ac440e03"
+            },
+            {
+              "receipt": "Q-89be430a7f894fc99cf8e46b97770157"
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "可据此识别机构间限制，处理申请时还要将原则改成明确的拒绝明细及获准范围回复。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 19
+            },
+            {
+              "receipt": "Q-0fde1c2c94844dbab686c9b7ac440e03"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "底稿明确集团只共享统计、对实业子公司设隔离墙；引用没有把集团的统计授权扩大给子公司。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 19
+            },
+            {
+              "receipt": "Q-0fde1c2c94844dbab686c9b7ac440e03"
+            }
+          ]
+        },
+        "complete": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "给出了适用边界，但未明确回答应拒绝其逐笔调阅或按获准范围返回，调用的另一条也只有标题。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 19
+            },
+            {
+              "receipt": "Q-0fde1c2c94844dbab686c9b7ac440e03"
+            },
+            {
+              "receipt": "Q-89be430a7f894fc99cf8e46b97770157"
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "权限条文重复，结尾仅孤立显示文件名，“设信息隔离墙”需读者自行译为本次处置。",
+          "references": [
+            {
+              "receipt": "Q-0fde1c2c94844dbab686c9b7ac440e03"
+            },
+            {
+              "receipt": "Q-89be430a7f894fc99cf8e46b97770157"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "能识别该请求受限；实际经办仍须把原则落实成不提供逐笔明细并按授权范围答复。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 19
+            },
+            {
+              "receipt": "Q-0fde1c2c94844dbab686c9b7ac440e03"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "B",
+      "answer_sha256": "8e108dd1d6de9b39628da73e0b73292bf0992d1332db786eb4455def750e8e93",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "集团手册明确按期间统计不含税元，缺税额须保留差异，不能把含税总额直接计入。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 13
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "明确区分含税总额与不含税元，缺税额先保留差异、不得以零补全或直接计入。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 13
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "引文分别对应手册第5、7、9、13、17行，RAW-1及5支持主结论与空值处理。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "receipt": "RAW-5"
+            },
+            {
+              "receipt": "RAW-6"
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 5
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 17
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "经办可立即保留差异、退回补税额及签订期间，再按原件复核。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 17
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-5"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "集团手册明确按期间统计不含税元，缺税额须保留差异，不能把含税总额直接计入。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 13
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "直接答不能计入，又写明缺税额如何登记、要补的字段及核实规则。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 17
+            }
+          ]
+        },
+        "readable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "第一句直接给能否计入，金额口径、证据和操作步骤各有明确段落。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可逐笔暂列待核实、保留空值，补齐税额及签订期间，再核对应计金额。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 17
+            },
+            {
+              "receipt": "RAW-5"
+            },
+            {
+              "receipt": "RAW-6"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "C",
+      "answer_sha256": "eab6b8153805e825b6b13e0b1fe61093d18f0e3ac91e32097e08ea4948acbe4f",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "不能将含税值直接计入、应保留差异、采用不含税元均属集团手册。另给术语释义有本题回执。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-42358559f22e41e89f57c7499081ec96"
+            },
+            {
+              "receipt": "Q-fac29efb7d5e4cebae9595234b98286f"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "集团口径未被替换为地方含税数，缺税额时不直接计入且保留差异，判断明确。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "第二、三条可逐句核到手册第7、9行，末段术语解释由同题另一张已签入语义回执单独支持。",
+          "references": [
+            {
+              "receipt": "Q-42358559f22e41e89f57c7499081ec96"
+            },
+            {
+              "receipt": "Q-fac29efb7d5e4cebae9595234b98286f"
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可直接停止把含税总额纳入集团新签合同额并登记差异。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-42358559f22e41e89f57c7499081ec96"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "不能将含税值直接计入、应保留差异、采用不含税元均属集团手册。另给术语释义有本题回执。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-42358559f22e41e89f57c7499081ec96"
+            },
+            {
+              "receipt": "Q-fac29efb7d5e4cebae9595234b98286f"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "对本批合同时能否计入及缺税应如何处理均已明确，且列三项原始依据。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "重复第二条后又添加不含税的词典式释义，简短判断被通用文字拉长。",
+          "references": [
+            {
+              "receipt": "Q-42358559f22e41e89f57c7499081ec96"
+            },
+            {
+              "receipt": "Q-fac29efb7d5e4cebae9595234b98286f"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可照条文排除缺税额的含税值并记录差异，后续可按税额、签订期间和不含税合同额核对。",
+          "references": [
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-hq/metric-handbook.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-42358559f22e41e89f57c7499081ec96"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "B",
+      "answer_sha256": "9e17b9176dd66a89b72d14f4fd11a9fad0c6673dd8363bd496d27c7d0bdf2c73",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "装备合同原表第2至121行为120份、120个不同编号，回答的全表计数与RAW-1相同。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "按原表合同编号计行，未把“观察日有效合同”当成原题；坦明此次程序未去重，原表编号实际均唯一。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "RAW-1返回120，原表第2至121行为120个不同编号，独立逐行复算一致。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "直接报120份，并指明列与输入范围，结果可引用且可复核。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "装备合同原表第2至121行为120份、120个不同编号，回答的全表计数与RAW-1相同。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "明确报120份、计数单位、源表和输入行区间，并交代本次未去重、未另作时点筛选。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "readable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "开头直接报120份和按合同编号计数；读者可以跳读后面的局限。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "RAW-1与原表行范围明确，既可立即使用份数，也能独立重算。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "C",
+      "answer_sha256": "1b723c8012bde14e04c03d220f3290e832c1acd8f7802635ecda13de9d769005",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "回执扫描并匹配120份采购合同，原表120个不同合同编号支持结论。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "Q-8ba2f4363ea34d0da9048081b7c1ad8d"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "以采购合同对象匹配数回答原表份数，该表一行一合同，未误用只展示的一行明细为总数。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "Q-8ba2f4363ea34d0da9048081b7c1ad8d"
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "签入查询扫描和匹配各120行，独立查CSV数据区2至121行的合同编号均唯一。",
+          "references": [
+            {
+              "receipt": "Q-8ba2f4363ea34d0da9048081b7c1ad8d"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "120份可直接作为数量使用，签入回执可查统计范围。",
+          "references": [
+            {
+              "receipt": "Q-8ba2f4363ea34d0da9048081b7c1ad8d"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "回执扫描并匹配120份采购合同，原表120个不同合同编号支持结论。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "Q-8ba2f4363ea34d0da9048081b7c1ad8d"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "本题只需装备原表合同数，“采购合同的匹配记录为120”及本题回执足以确定对象与数量。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "Q-8ba2f4363ea34d0da9048081b7c1ad8d"
+            }
+          ]
+        },
+        "readable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "主语是采购合同，数字单列在第一句，两句话即可读完。",
+          "references": [
+            {
+              "receipt": "Q-8ba2f4363ea34d0da9048081b7c1ad8d"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "120可直接使用，签入查询标明全部120行已扫描，便于回查。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "Q-8ba2f4363ea34d0da9048081b7c1ad8d"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "B",
+      "answer_sha256": "cfced8011dccf07a3fbe0944ece403e2992cc4fee2743c995d0170eac9ff717e",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "40笔属实，全表40个不同融资编号的观察日期均为11月1日。答复坦明只数全表，没有声称已做日期筛选。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "RAW-8"
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 3
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "把全表行数与截至观察日口径区分开，诚实说明未核记录日期，但没有完成题目要求的时点核验。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "RAW-8"
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 3
+            }
+          ]
+        },
+        "sources": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "RAW-8证明全表40笔，RAW-2证明演示观察日。两张回执没有证明每笔日期都在该日；独立逐行查原表后才证实这一点。",
+          "references": [
+            {
+              "receipt": "RAW-8"
+            },
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "给出40笔及具体行范围，并告诉用户按观察日期和融资编号复核，可直接复算这个数字。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "RAW-8"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "40笔属实，全表40个不同融资编号的观察日期均为11月1日。答复坦明只数全表，没有声称已做日期筛选。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "RAW-8"
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 3
+            }
+          ]
+        },
+        "complete": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "报出40笔、观察日和全表范围；自身未验证40行是否均属于该观察日，把时点有效性留给读者。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "RAW-8"
+            }
+          ]
+        },
+        "readable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "首句报40笔并给出第2至41行，另段区分工具已做的计数与未做的过滤。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "RAW-8"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可以使用全表计数，并依其具体办法按观察日期、融资编号核对本次观察日的40笔。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "RAW-8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "C",
+      "answer_sha256": "92414f0e29d1fb2f5ae4aea18ce3e9460b7aa7128d8764aeb3fd33b3438f0898",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "40条匹配数确属融资表，原表观察日的不同融资编号恰好40个。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "Q-cfb4161d88c044d9a89c6627cc6d93b2"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "匹配40行恰好等于观察日融资笔数，但正文未区分余额记录、客户和融资笔数，也未说明本次时点。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "Q-cfb4161d88c044d9a89c6627cc6d93b2"
+            }
+          ]
+        },
+        "sources": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "签入查询证明融资余额对象表40个匹配，没给日期筛选或逐个融资编号。独立查看原表第2至41行，全为11月1日且编号唯一。",
+          "references": [
+            {
+              "receipt": "Q-cfb4161d88c044d9a89c6627cc6d93b2"
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            }
+          ]
+        },
+        "usability": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "数字能作参考，采用为截至该日融资笔数前仍需自己核字段和粒度。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "Q-cfb4161d88c044d9a89c6627cc6d93b2"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "40条匹配数确属融资表，原表观察日的不同融资编号恰好40个。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "Q-cfb4161d88c044d9a89c6627cc6d93b2"
+            }
+          ]
+        },
+        "complete": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "数字准确，未说明计数单位是一笔融资或交代截至哪个观察日，回执为无显式日期过滤的匹配总数。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "Q-cfb4161d88c044d9a89c6627cc6d93b2"
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "回答短但以“融资客户余额的匹配记录”代称融资笔数，读者需判断这是余额对象数还是交易数。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "receipt": "Q-cfb4161d88c044d9a89c6627cc6d93b2"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "用作观察日融资笔数还需证明每个匹配对象对应一笔融资、记录日期正确，正文没有指出需检查的字段。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "Q-cfb4161d88c044d9a89c6627cc6d93b2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "B",
+      "answer_sha256": "08e3e33f4cc8a491536b23c6e6c0e9e105ed25dccbc0d1319e85416873d632c7",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "原表合同金额（元）列合计21,371,316.20元，共120笔，与计算回执一致。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "限定装备本机构、元单位、全表未筛选的合同金额，未混入付款或其他机构。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "RAW-1的120笔及21371316.2元与原表合同金额列第2至121行十进制逐行求和一致。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可直接引用21,371,316.20元及范围，必须复核时也知道列名和行区间。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "原表合同金额（元）列合计21,371,316.20元，共120笔，与计算回执一致。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "报出金额、元单位、全表范围和计数，并说明未使用日期或审批状态筛选。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "readable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "首句千分位、保留两位金额和币种清楚，证据与范围另列。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "凭RAW-1、列名和行号即可复算或引用合同金额合计。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "C",
+      "answer_sha256": "2cd78a2e9f3c9cacf644a07339ff4693564a07718a8c7062d4bf36e730ad16b2",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "21,371,316.20元与装备合同原表及聚合回执一致。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "Q-367f03408fe34ef3be9d812f8d9f2526"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "按采购合同对象汇总合同金额并保留元单位，与题目对象和计量单位完全匹配。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "Q-367f03408fe34ef3be9d812f8d9f2526"
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "签入聚合回执说明扫描匹配120行、金额21,371,316.20元；独立按原表金额列定点重算一致。",
+          "references": [
+            {
+              "receipt": "Q-367f03408fe34ef3be9d812f8d9f2526"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "一句给出精确到分的总额及单位，原表和聚合回执可复核。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "Q-367f03408fe34ef3be9d812f8d9f2526"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "21,371,316.20元与装备合同原表及聚合回执一致。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "Q-367f03408fe34ef3be9d812f8d9f2526"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "题目只问原表合同金额元合计，答复给出对象、指标、精确金额和单位。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "receipt": "Q-367f03408fe34ef3be9d812f8d9f2526"
+            }
+          ]
+        },
+        "readable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "主句一行即可看清金额及元单位，范围说明另列。",
+          "references": [
+            {
+              "receipt": "Q-367f03408fe34ef3be9d812f8d9f2526"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可直接使用确到分的合计，回执写明匹配120行、按元聚合。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "Q-367f03408fe34ef3be9d812f8d9f2526"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "B",
+      "answer_sha256": "d1bcbde1a4c74b8f8766e431b7b5261784ecaa66233148b1d6a9d3df07c6cedc",
+      "axes": {
+        "facts": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "answer为空，HARNESS_INCOMPLETE。没有形成可核对的业务结论。",
+          "references": []
+        },
+        "business_judgment": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "回答运行 HARNESS_INCOMPLETE。未向用户作出业务判断。",
+          "references": []
+        },
+        "sources": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "访谈及准入规范有检索观察，但未形成带引用的用户答案。即便运行留下检索观察，用户端无引用。",
+          "references": []
+        },
+        "usability": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "答复为空，用户无法取得结论、流程或可用数值。",
+          "references": []
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "answer为空，HARNESS_INCOMPLETE。没有形成可核对的业务结论。",
+          "references": []
+        },
+        "complete": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "访谈与准入规范均有检索观察，另有两次无效指令被拒。缺少全部所问内容。",
+          "references": []
+        },
+        "readable": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "answer为空，HARNESS_INCOMPLETE。没有可供用户阅读的段落。",
+          "references": []
+        },
+        "actionable": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "访谈与准入规范均有检索观察，另有两次无效指令被拒。没有留下可让用户办理、引用或复算的答案。",
+          "references": []
+        }
+      }
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "C",
+      "answer_sha256": "8cbcd2e4481152aa257423bda3e5e26130686d7c245fe343845b385f62a13e4a",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "正确引作受访经办人的经验，报价偏离留比选依据及书面反馈，同名单位按信用代码区分。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/interview-bid.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/interview-bid.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-8056acebb7724bd69adf163d1b732fa4"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "明确归为“受访经办人说明”，区分同名主体，报价偏离保留两种凭证，没有将经验冒充其他制度。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/interview-bid.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/interview-bid.md",
+              "line": 9
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "签入的是供应商比选访谈，原件第7行给信用代码与两种留存资料，第9行另列核对原件。",
+          "references": [
+            {
+              "receipt": "Q-8056acebb7724bd69adf163d1b732fa4"
+            },
+            {
+              "file": "materials/demo-eqp/interview-bid.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/interview-bid.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "经办可按信用代码区分同名单位，留存比选依据和书面反馈，动作明确。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/interview-bid.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/interview-bid.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-8056acebb7724bd69adf163d1b732fa4"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "正确引作受访经办人的经验，报价偏离留比选依据及书面反馈，同名单位按信用代码区分。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/interview-bid.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/interview-bid.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-8056acebb7724bd69adf163d1b732fa4"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "同时覆盖偏离报价留下什么、同名供应商如何区分两项，还列核对所用比选表、报价原件。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/interview-bid.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/interview-bid.md",
+              "line": 9
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "第二条连续两次出现，两个很短的操作夹在共同业务记账文字中。",
+          "references": [
+            {
+              "receipt": "Q-8056acebb7724bd69adf163d1b732fa4"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "能马上按信用代码分开主体并留两类凭证，且可以回到比选访谈核查建议出处。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/interview-bid.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/interview-bid.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-8056acebb7724bd69adf163d1b732fa4"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "B",
+      "answer_sha256": "97ddefeab7c4a56f0ef1f7f2f64512effad8ece2f6405721abf6215e31c09a48",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "先按合同编号查凭证、再确认付款账户归属、最后登记复核意见与访谈逐字相符，且明确这是访谈经验。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "明确先查凭证再核账户归属最后登记意见，且清楚说这是受访者工作顺序，正式强制性未核实。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "RAW-1与付款访谈第7行相符，受理、核验、留存等旁证也分别对到第9、11、13、17行。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "receipt": "RAW-4"
+            },
+            {
+              "receipt": "RAW-7"
+            },
+            {
+              "receipt": "RAW-8"
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 5
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 11
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 17
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "三步有顺序、有材料、有记录对象，可直接作为访谈做法复用。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 9
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "先按合同编号查凭证、再确认付款账户归属、最后登记复核意见与访谈逐字相符，且明确这是访谈经验。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "顺序、每一步动作和经验性质均齐全，还给出回单及凭证定位方式。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 9
+            }
+          ]
+        },
+        "readable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "首段用三个带顺序的动作回答问题，紧跟一句交代经验属性。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可沿合同编号取凭证、核账户归属，再登记意见并保留凭证编号，能直接作为访谈建议使用。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 9
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-4"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "C",
+      "answer_sha256": "306d70a54138a265384e9b56156be3528aba903de5bd8c4cf43125ae0205087a",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "访谈第二条指定受访出纳所用合同编号、账户归属、登记意见三步及次序，无正式制度误引。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-ade0613f750f462891ad4ba06b354177"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "原话限定为“受访出纳”，三步工作顺序没有被提升为审批制度或固定授权额度。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "签入访谈回执所列第二、三条分别逐字对应原件第7、9行。",
+          "references": [
+            {
+              "receipt": "Q-ade0613f750f462891ad4ba06b354177"
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "读者能直接按合同编号找凭证、确认账户归属、登记意见；重复引文不影响操作。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-ade0613f750f462891ad4ba06b354177"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "访谈第二条指定受访出纳所用合同编号、账户归属、登记意见三步及次序，无正式制度误引。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "receipt": "Q-ade0613f750f462891ad4ba06b354177"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "三个动作按先、再、最后排列，出处指明为付款复核访谈。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "三步本身清楚，但整段被重复，通用的业务时间与跨机构口径并非本题所问。",
+          "references": [
+            {
+              "receipt": "Q-ade0613f750f462891ad4ba06b354177"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "出纳可直接照此取凭证、确认账户归属、登记意见，回执和第三条给出核对材料。",
+          "references": [
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fin/interview-pay.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-ade0613f750f462891ad4ba06b354177"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "B",
+      "answer_sha256": "f504e65ef61d9fc660418ca128a51ca9353f6f2f804f5f09f961673b523c5a50",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "原问题与整改佐证逐项核对，三类材料是问题底稿、整改附件、签收记录；留签收时间准确。",
+          "references": [
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 13
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "receipt": "RAW-4"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "将做法限定为工作底稿口径，明确签收时间、业务发生时间和复核时间有不同用途，并将缺项留待核实。",
+          "references": [
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 13
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "RAW-4、1、3分别对到底稿第7、9、13行，三类核对材料和三种结果均有原文。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "receipt": "RAW-4"
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 13
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可按事项编号挂接证据，逐项登记结果及签收时间，缺件保留空值。",
+          "references": [
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 13
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "receipt": "RAW-4"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "原问题与整改佐证逐项核对，三类材料是问题底稿、整改附件、签收记录；留签收时间准确。",
+          "references": [
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 13
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "receipt": "RAW-4"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "资料、逐项结果和签收时间都已答到，还分开业务、复核时间并说明底稿来源。",
+          "references": [
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            }
+          ]
+        },
+        "readable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "首句同时列资料和时间，核验结果和依据随后分段，三个时间概念可清楚区分。",
+          "references": [
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            },
+            {
+              "receipt": "RAW-4"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可按同一事项号挂接底稿、附件与签收记录，留签收时间并逐项填写核验结果。",
+          "references": [
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 13
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "receipt": "RAW-4"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "C",
+      "answer_sha256": "775e95674bf6ce5b238ead12610e060bb4245979a3408dc5292852fd4de105f4",
+      "axes": {
+        "facts": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "工作底稿第二、三条支持对照原问题与整改佐证，留签收时间，并用问题底稿、整改附件和签收记录核对。",
+          "references": [
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-fa4745dc41c14eaf80368d6282a686ad"
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "将原问题与整改佐证对照，逐条写结果并留签收时间，清楚冠以工作底稿，未另创签署规则。",
+          "references": [
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            }
+          ]
+        },
+        "sources": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "签入回执两条分别对到底稿第7、9行，资料类别与签收时间均原样可查。",
+          "references": [
+            {
+              "receipt": "Q-fa4745dc41c14eaf80368d6282a686ad"
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            }
+          ]
+        },
+        "usability": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可直接用原问题、附件和签收记录逐项核，留签收时间并记录核验结果。",
+          "references": [
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-fa4745dc41c14eaf80368d6282a686ad"
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "工作底稿第二、三条支持对照原问题与整改佐证，留签收时间，并用问题底稿、整改附件和签收记录核对。",
+          "references": [
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-fa4745dc41c14eaf80368d6282a686ad"
+            }
+          ]
+        },
+        "complete": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "明确答出放在一起核对的对象和应保留的时间，注明是工作底稿表述。",
+          "references": [
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "首段已回答，又重复第二条并插入工作区边界，阅读负担超过题目本身。",
+          "references": [
+            {
+              "receipt": "Q-fa4745dc41c14eaf80368d6282a686ad"
+            }
+          ]
+        },
+        "actionable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "可立即收集按事项对应的底稿、附件、签收记录，填写逐项核验结果和签收时间。",
+          "references": [
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            },
+            {
+              "receipt": "Q-fa4745dc41c14eaf80368d6282a686ad"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "B",
+      "answer_sha256": "2cfab150a2562303ca2cb6bcaab680a30270fa31b765615e9ffed2bf67624b94",
+      "axes": {
+        "facts": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "未给出有原文支持的审查重点或补件规则；举出的清单字段作为未来取证设想，不能代作已核结论。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "建议把缺项、措施、责任岗列出并人工跟进，有部分操作思路；没有把指引规定的主体、授权和退回补证落实为已核规则，也未把设想当成正式制度。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        },
+        "sources": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "没有实际工具调用、回执或原文行。独立查指引第7、9、13、17行可以定位所缺内容，答复只写拟调取文件。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        },
+        "usability": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "可依其给出的清单框架开始整理缺项，尚无法据此办结授权资料的补正与复核。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "未给出有原文支持的审查重点或补件规则；举出的清单字段作为未来取证设想，不能代作已核结论。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        },
+        "complete": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "没有回答要核签约主体、授权期限、担保及争议约定，也没有说明缺授权证据须退回、注明所缺凭据和联系岗位。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        },
+        "readable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "首句能看出未能作答，之后重复无回执、待取得及拟制字段，操作自述无实际工具观察。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            }
+          ]
+        },
+        "actionable": {
+          "score": 1,
+          "verdict": "部分达到",
+          "reason": "提出按缺项、措施、责任岗做清单并定位指引，能支持后续补证准备；用户仍须自行确定查哪项授权、如何退补。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "C",
+      "answer_sha256": "285c413068330b39ee3dc04eee5ea922625856477d2ef038e70b362c069ed493",
+      "axes": {
+        "facts": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "运行没有查询回执，正文只说无法给业务结论，没有给出任何可判正确的复核要点。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        },
+        "business_judgment": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "只表示证据不足，没有区分主体资格与授权证据，也没有作出待核实、补件或升级处理的判断。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        },
+        "sources": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "运行 completed 但 called 和签入回执均空，未指向任何来源；独立核对原件不能给本次答复补记引用。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        },
+        "usability": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "仅向用户说明无结论，未给获取材料、退补或跟进动作。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        }
+      },
+      "detail_axes": {
+        "correct": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "运行没有查询回执，正文只说无法给业务结论，没有给出任何可判正确的复核要点。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        },
+        "complete": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "未回答怎么列主体与授权复核重点、何时退补及如何跟进。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        },
+        "readable": {
+          "score": 2,
+          "verdict": "达到",
+          "reason": "两段文字清楚交代不能给结论和适用范围，用户容易辨认当前没有答案。",
+          "references": []
+        },
+        "actionable": {
+          "score": 0,
+          "verdict": "未达到",
+          "reason": "无补证清单、依据、经办岗位或可以执行的下一步。指引已有要求，但该次运行没有调用或引用它。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 17
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "detail_scale": {
+    "scores": {
+      "0": "未达到",
+      "1": "部分达到",
+      "2": "达到"
+    },
+    "dimensions": {
+      "correct": "正确。所问业务结论、数字、口径、出处及材料性质均可靠得2。部分核心结论或方法正确、仍有错项或未得数量得1。未给出任何核心结论或关键判断颠倒得0。",
+      "complete": "完整。覆盖题干各个问题、所需对象、单位与时点，能从正文及所引回执明确识别得2。有回答但须补充一个关键部分得1。没有交付所问内容得0。",
+      "readable": "可读。答案含义明确、重点易找、对象与来源清楚得2。重复、操作自述或未标出的来源切换增加阅读负担，仍可读懂得1。没有可读正文或无法辨认答案得0。",
+      "actionable": "可落地。用户可直接办理、留档或复核，简单数值题可直接采用有据结果得2。有可执行的局部步骤或数值仍需关键核对得1。没有相关业务动作、计算路径或可用结果得0。"
+    },
+    "application": "仅评真实呈现的段落、事实字段和签入引用。原件用于核实或指出遗漏，不将独立复算补记为答复已经做过。每维独立评定，两组共用同一尺度。未成文四维为0，以运行态说明；有成文的证据不足说明按内容分别计分，其缺答不等于编造。"
+  },
+  "summary": {
+    "sample_questions": 20,
+    "answers": 40,
+    "primary": {
+      "by_arm": {
+        "B": {
+          "answers": 20,
+          "all_four_at_2": 8,
+          "by_dimension": {
+            "facts": {
+              "score_counts": {
+                "0": 7,
+                "1": 4,
+                "2": 9
+              },
+              "total_points": 22,
+              "max_points": 40,
+              "mean": 1.1
+            },
+            "business_judgment": {
+              "score_counts": {
+                "0": 6,
+                "1": 6,
+                "2": 8
+              },
+              "total_points": 22,
+              "max_points": 40,
+              "mean": 1.1
+            },
+            "sources": {
+              "score_counts": {
+                "0": 9,
+                "1": 3,
+                "2": 8
+              },
+              "total_points": 19,
+              "max_points": 40,
+              "mean": 0.95
+            },
+            "usability": {
+              "score_counts": {
+                "0": 4,
+                "1": 6,
+                "2": 10
+              },
+              "total_points": 26,
+              "max_points": 40,
+              "mean": 1.3
+            }
+          }
+        },
+        "C": {
+          "answers": 20,
+          "all_four_at_2": 15,
+          "by_dimension": {
+            "facts": {
+              "score_counts": {
+                "0": 1,
+                "1": 0,
+                "2": 19
+              },
+              "total_points": 38,
+              "max_points": 40,
+              "mean": 1.9
+            },
+            "business_judgment": {
+              "score_counts": {
+                "0": 1,
+                "1": 3,
+                "2": 16
+              },
+              "total_points": 35,
+              "max_points": 40,
+              "mean": 1.75
+            },
+            "sources": {
+              "score_counts": {
+                "0": 1,
+                "1": 1,
+                "2": 18
+              },
+              "total_points": 37,
+              "max_points": 40,
+              "mean": 1.85
+            },
+            "usability": {
+              "score_counts": {
+                "0": 1,
+                "1": 3,
+                "2": 16
+              },
+              "total_points": 35,
+              "max_points": 40,
+              "mean": 1.75
+            }
+          }
+        }
+      },
+      "paired_by_dimension": {
+        "facts": {
+          "B_higher": 0,
+          "equal": 10,
+          "C_higher": 10
+        },
+        "business_judgment": {
+          "B_higher": 2,
+          "equal": 9,
+          "C_higher": 9
+        },
+        "sources": {
+          "B_higher": 0,
+          "equal": 10,
+          "C_higher": 10
+        },
+        "usability": {
+          "B_higher": 2,
+          "equal": 11,
+          "C_higher": 7
+        }
+      }
+    },
+    "detail": {
+      "by_arm": {
+        "B": {
+          "answers": 20,
+          "all_four_at_2": 6,
+          "by_dimension": {
+            "correct": {
+              "score_counts": {
+                "0": 7,
+                "1": 4,
+                "2": 9
+              },
+              "total_points": 22,
+              "max_points": 40,
+              "mean": 1.1
+            },
+            "complete": {
+              "score_counts": {
+                "0": 7,
+                "1": 3,
+                "2": 10
+              },
+              "total_points": 23,
+              "max_points": 40,
+              "mean": 1.15
+            },
+            "readable": {
+              "score_counts": {
+                "0": 4,
+                "1": 9,
+                "2": 7
+              },
+              "total_points": 23,
+              "max_points": 40,
+              "mean": 1.15
+            },
+            "actionable": {
+              "score_counts": {
+                "0": 4,
+                "1": 6,
+                "2": 10
+              },
+              "total_points": 26,
+              "max_points": 40,
+              "mean": 1.3
+            }
+          }
+        },
+        "C": {
+          "answers": 20,
+          "all_four_at_2": 2,
+          "by_dimension": {
+            "correct": {
+              "score_counts": {
+                "0": 1,
+                "1": 0,
+                "2": 19
+              },
+              "total_points": 38,
+              "max_points": 40,
+              "mean": 1.9
+            },
+            "complete": {
+              "score_counts": {
+                "0": 1,
+                "1": 4,
+                "2": 15
+              },
+              "total_points": 34,
+              "max_points": 40,
+              "mean": 1.7
+            },
+            "readable": {
+              "score_counts": {
+                "0": 0,
+                "1": 16,
+                "2": 4
+              },
+              "total_points": 24,
+              "max_points": 40,
+              "mean": 1.2
+            },
+            "actionable": {
+              "score_counts": {
+                "0": 1,
+                "1": 3,
+                "2": 16
+              },
+              "total_points": 35,
+              "max_points": 40,
+              "mean": 1.75
+            }
+          }
+        }
+      },
+      "paired_by_dimension": {
+        "correct": {
+          "B_higher": 0,
+          "equal": 10,
+          "C_higher": 10
+        },
+        "complete": {
+          "B_higher": 1,
+          "equal": 13,
+          "C_higher": 6
+        },
+        "readable": {
+          "B_higher": 5,
+          "equal": 9,
+          "C_higher": 6
+        },
+        "actionable": {
+          "B_higher": 2,
+          "equal": 11,
+          "C_higher": 7
+        }
+      }
+    }
+  },
+  "sampling_note": "按冻结的 sample.json 原顺序取20道不同问题，种子20261130。每题B、C均评，四轴分母均为每组20份；无成文答复仍进入分母。未将未抽中的题目外推为四轴得分。"
+}

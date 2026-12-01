@@ -1,0 +1,21 @@
+{
+  "frozen_report": "effect-commercial-sixth.json",
+  "frozen_sha256": "edf873e8d59a14c211c565aa09f15083751b0d4c7fc4962d681bf3e45e3253ad",
+  "original_source_commit": "d342e64b09d9c809c58c33d194a3fd4220e7c58d",
+  "policy_commit": "b1f536b",
+  "new_policy_sha256": "bdeb466eef9db2f33ddbef876e15dc9f5f431f080e84be27206f679cf600bf79",
+  "question_sha256": "54db6242704af4d9480c51cc8f84ac5b667793bc59b18aeb3ff878ad7daacf05",
+  "method": "Each original score was reproduced, then scored on the same answer and same receipts with the two approved equivalent-edition clauses. Only basis_correct may change.",
+  "denominator_each": 40,
+  "basis_before_and_after": {
+    "B": [
+      25,
+      25
+    ],
+    "C": [
+      37,
+      37
+    ]
+  },
+  "changed": []
+}

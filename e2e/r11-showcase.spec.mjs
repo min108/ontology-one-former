@@ -53,11 +53,25 @@ test('R11 seven chapters use the signed world, report and source-level statistic
     const published = JSON.parse(readFileSync(new URL('../demo/packs/group-demo/effect/latest-live.json', import.meta.url), 'utf8'));
     async function verifyComparison(surface) {
       const comparison = surface.getByRole('region',{name:c.r12_effect_title});
-      await expect(comparison.getByText(published.model,{exact:false})).toBeVisible();
+      await expect(comparison.getByText(`${published.finished_at.slice(0,10)} · ${published.model} · ${c.r12_effect_pack} ${published.pack}`,{exact:true})).toBeVisible();
+      await expect(comparison.getByText(c.r12_effect_notice,{exact:true})).toBeVisible();
+      await expect(comparison.getByText(`${c.r12_effect_manual} · ${published.A.median_steps} ${c.r12_effect_steps} · ${published.A.estimated_median_minutes} ${c.r12_effect_minutes}`,{exact:true})).toBeVisible();
+      if (published.review) {
+        const label = published.review.role === 'independent' ? terms.effectReview.independent : terms.effectReview.implementation;
+        await expect(comparison.getByText(label,{exact:true})).toBeVisible();
+      }
       for (const [label, key] of [[c.r12_effect_accuracy,'correct_pct'],[c.r12_effect_numbers,'numeric_pct'],[c.r12_effect_basis,'basis_pct'],[c.r12_effect_uncertain,'unverified_pct'],[c.r12_effect_invented,'fabrication_pct']]) {
         const row = comparison.getByRole('row').filter({has:surface.getByText(label,{exact:true})});
         const format = n => n === null ? c.r12_effect_pending : n.toFixed(1)+'%';
         await expect(row.getByRole('cell')).toHaveText([label,format(published.B[key]),format(published.C[key])]);
+      }
+      for (const [label, values] of [
+        [c.r12_effect_completed, [published.B, published.C].map(v => v.answered + ' / ' + v.questions)],
+        [c.r12_effect_elapsed, [published.B, published.C].map(v => String(v.median_seconds ?? '—'))],
+        [terms.effectReview.actions, [published.B, published.C].map(v => String(v.median_user_actions ?? '—'))],
+      ]) {
+        const row = comparison.getByRole('row').filter({has:surface.getByText(label,{exact:true})});
+        await expect(row.getByRole('cell')).toHaveText([label,...values]);
       }
     }
     await verifyComparison(page);

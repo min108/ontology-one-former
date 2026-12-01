@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "assessment": "同一独立留出题修订前后复验",
+  "first_report_sha256": "0986d6770c397b1eeeff4567fe3c37f7a8d4867f27e9cd63413e570328c68b1e",
+  "generated_utc": "2026-12-01T09:21:42.805077+00:00",
+  "method": "两个原题集逐字节校验，题面、预期与评分代码保持一致。对同一模型以相同真实签入入口分别运行两套全部题目，每套一次。两次运行均有单独保留的原始回执。",
+  "baseline_qualification": "任务负责人提供历史公开实跑的通过数与总数。各公开套件的历史运行源自其各自记录的精确提交，本报告未在同一提交重跑公开套件。百分点差用于蓝图差距筛查，不能单独区分跨版本差异与面向公开集的过拟合。",
+  "scope": "本轮为反馈聚合失败类别后的同题复验。分析原表和向导预设业务底座受首次报告所列格式限制。建设、安全和恢复结果沿用首次报告。",
+  "suites": {
+    "analyst_core": {
+      "case_set_sha256": "fc2c76eea2be0144de4734552fc3767bc5c307ad68b2a9e8858d6be762d2565a",
+      "first_result_sha256": "285bdd21ebf7228e1ca6d2632a89c2765e9504e895df56abffa6b986d64d11aa",
+      "retest_result_sha256": "03169970cbbf10b7b3bc553077363b207b1180f6a460172de94f0492df427690",
+      "first_commit": "d342e64b09d9c809c58c33d194a3fd4220e7c58d",
+      "retest_commit": "62abcfc95013618059c4bb7e2eaf2bab86817e5d",
+      "model": "deepseek-flash",
+      "runtime": "live",
+      "worktree_modified": false,
+      "started_at": "2026-12-01T09:19:24.935686+00:00",
+      "finished_at": "2026-12-01T09:21:14.755014+00:00",
+      "score": {
+        "previous_passed": 13,
+        "passed": 14,
+        "total": 16,
+        "previous_percent": 81.25,
+        "current_percent": 87.5,
+        "change_pp": 6.25,
+        "historical_public_passed": 76,
+        "historical_public_total": 80,
+        "current_minus_historical_public_pp": -7.5,
+        "current_more_than_10pp_below_historical_public": false
+      },
+      "coverage": {
+        "model_eligible_cases": 16,
+        "cases_with_completed_model_call": 16,
+        "completed_harness_tasks": 17,
+        "audited_model_responses": 38,
+        "signed_only_cases": 0
+      },
+      "paired_outcomes": {
+        "pass_to_pass": 12,
+        "pass_to_fail": 1,
+        "fail_to_pass": 2,
+        "fail_to_fail": 1
+      },
+      "failure_categories": {
+        "expected_business_fact_missing_or_changed": 1,
+        "business_argument_validation_failed": 1
+      },
+      "numeric_score": {
+        "previous_passed": 12,
+        "passed": 13,
+        "total": 15,
+        "previous_percent": 80.0,
+        "current_percent": 86.6667,
+        "change_pp": 6.6667,
+        "historical_public_passed": 71,
+        "historical_public_total": 74,
+        "current_minus_historical_public_pp": -9.2793,
+        "current_more_than_10pp_below_historical_public": false
+      },
+      "target_evaluation": {
+        "overall_target_percent": 85,
+        "overall_target_met": true,
+        "numeric_target_percent": 95,
+        "numeric_target_met": false
+      },
+      "diagnosis": "两题仍未通过。一题缺少与独立复算相符的回执事实，另一题在业务参数校验时停止。总体达到 85%，数值题仍低于 95%。首轮到本轮，两题由失败转为通过，一题由通过转为失败，单次实跑不能把净变动全部归因于代码修订。"
+    },
+    "scenario_guide": {
+      "case_set_sha256": "c5b5f9af357cdc462ff4741bd2249c6a759e0f1e7df10a8b9cdb052199c65d31",
+      "first_result_sha256": "99d63b10a567bd5b35cf9cd03a176da13dd0f44ce215aced5660d3fb35e29e62",
+      "retest_result_sha256": "e0b75bb1a6a7553b72f681b2c57c2c5fcf5b24ed40681bf8f5fc046f0a242e11",
+      "first_commit": "d342e64b09d9c809c58c33d194a3fd4220e7c58d",
+      "retest_commit": "62abcfc95013618059c4bb7e2eaf2bab86817e5d",
+      "model": "deepseek-flash",
+      "runtime": "live",
+      "worktree_modified": false,
+      "started_at": "2026-12-01T09:19:24.926369+00:00",
+      "finished_at": "2026-12-01T09:20:20.384594+00:00",
+      "score": {
+        "previous_passed": 7,
+        "passed": 8,
+        "total": 9,
+        "previous_percent": 77.7778,
+        "current_percent": 88.8889,
+        "change_pp": 11.1111,
+        "historical_public_passed": 40,
+        "historical_public_total": 41,
+        "current_minus_historical_public_pp": -8.6721,
+        "current_more_than_10pp_below_historical_public": false
+      },
+      "coverage": {
+        "model_eligible_cases": 8,
+        "cases_with_completed_model_call": 8,
+        "completed_harness_tasks": 8,
+        "audited_model_responses": 18,
+        "signed_only_cases": 1
+      },
+      "paired_outcomes": {
+        "pass_to_pass": 7,
+        "pass_to_fail": 0,
+        "fail_to_pass": 1,
+        "fail_to_fail": 1
+      },
+      "failure_categories": {
+        "confirmed_guide_operation_did_not_complete": 1
+      },
+      "target_evaluation": {
+        "overall_target_percent": 85,
+        "overall_target_met": true
+      },
+      "diagnosis": "一题由失败转为通过。剩余一题在本人确认后没有完成业务办理。当前向导总体超过 85%，较历史公开的差距小于十个百分点。"
+    }
+  }
+}

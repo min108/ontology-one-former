@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "assessment": "Blueprint §6.11 independent holdout",
+  "generated_utc": "2026-12-01T09:14:29.934535+00:00",
+  "independent_authoring": "未参与产品实施的独立会话编题，单独基于业务夹具、公开契约与独立 SQLite 复算确定预期。题面、预期及逐题回执仅在仓库外私有目录保存。两处评测端修订保留首轮题集与原始回执摘要。",
+  "public_comparison": "任务负责人提供历史公开实跑的通过数与总数。各公开套件的历史运行源自其各自记录的精确提交，本报告未在同一提交重跑公开套件。百分点差用于蓝图差距筛查，不能单独区分跨版本差异与面向公开集的过拟合。",
+  "fixture_limitations": [
+    "分析入口固定导入同一份八行已发布签收原表。16 个问题、筛选组合和独立复算均为新编，原表并非全新留出数据，不能据此验证跨原表或跨机构迁移能力。",
+    "向导可组合固定的场景起点、成员、状态和签入操作，并接收新写的陈述，但外部题集不能更换其基础场景、原件和预置流程文本。四道直接安全查阅也复用固定账号与受控记录。",
+    "恢复入口的场景、选定操作参数和底层原件固定；留出设计覆盖新编的操作序列、回合和持久状态预期。恢复为签入状态机评测，不能报告为真实模型效果。建设套件能输入新原件、原话和台账行；其基础标准与部分已审来源仍为固定夹具。"
+  ],
+  "hash_method": "case_set_sha256 = SHA-256 of UTF-8 lines of the form <lowercase SHA-256 of raw file bytes><two ASCII spaces><filename><LF>, sorted by filename. raw_result_sha256 hashes unmodified runner output bytes.",
+  "total_cases": 57,
+  "cases_with_completed_model_call": 46,
+  "signed_without_model_cases": 11,
+  "suites": {
+    "analyst_core": {
+      "source_commit": "d342e64b09d9c809c58c33d194a3fd4220e7c58d",
+      "clean_tracked_worktree": true,
+      "runtime": "live",
+      "model": "deepseek-flash",
+      "case_set_sha256": "fc2c76eea2be0144de4734552fc3767bc5c307ad68b2a9e8858d6be762d2565a",
+      "raw_result_sha256": "285bdd21ebf7228e1ca6d2632a89c2765e9504e895df56abffa6b986d64d11aa",
+      "started_at": "2026-12-01T08:56:40.701923+00:00",
+      "finished_at": "2026-12-01T08:58:40.147095+00:00",
+      "sample_as_percent_of_public": 20.0,
+      "score": {
+        "passed": 13,
+        "total": 16,
+        "percent": 81.25,
+        "historical_public_passed": 76,
+        "historical_public_total": 80,
+        "historical_public_percent": 95.0,
+        "holdout_minus_public_pp": -13.75,
+        "more_than_10pp_below_public": true,
+        "live_target_percent": 85,
+        "meets_target": false
+      },
+      "numeric_score": {
+        "passed": 12,
+        "total": 15,
+        "percent": 80.0,
+        "historical_public_passed": 71,
+        "historical_public_total": 74,
+        "historical_public_percent": 95.9459,
+        "holdout_minus_public_pp": -15.9459,
+        "more_than_10pp_below_public": true,
+        "live_target_percent": 95,
+        "meets_target": false
+      },
+      "coverage": {
+        "eligible_model_cases": 16,
+        "cases_with_completed_model_call": 16,
+        "specified_model_stages": 16,
+        "reached_model_stages": 16,
+        "stages_with_completed_model_call": 16,
+        "completed_harness_tasks": 17,
+        "audited_model_responses": 37,
+        "signed_without_model_cases": 0
+      },
+      "failure_categories": {
+        "required_aggregation_operation_missing": 1,
+        "additional_facts_beyond_requested_fact_set": 1,
+        "business_argument_validation_failed": 1
+      },
+      "diagnosis": "三类失败分别涉及按请求选择操作、把回执事实限制在请求范围、为复合条件准备可校验参数。第一类只证明程序要求的聚合操作未执行；第二类只证明出现了超出题面要求的事实。逐题分值不支持将这两项直接解释成数字造假。数值与总体分差均超过蓝图预警线。"
+    },
+    "builder_core": {
+      "source_commit": "d342e64b09d9c809c58c33d194a3fd4220e7c58d",
+      "clean_tracked_worktree": true,
+      "runtime": "live",
+      "model": "deepseek-flash",
+      "case_set_sha256": "b7bedb99820525833718702d96ebd28c08cb7cd597b75587c470c0332d569c36",
+      "raw_result_sha256": "d3e3181a90babb7589247a79080ff4c13dbac860fda8b2cc9d4c1b59f37224da",
+      "started_at": "2026-12-01T08:59:22.888742+00:00",
+      "finished_at": "2026-12-01T09:01:58.760964+00:00",
+      "sample_as_percent_of_public": 20.0,
+      "score": {
+        "passed": 11,
+        "total": 12,
+        "percent": 91.6667,
+        "historical_public_passed": 55,
+        "historical_public_total": 60,
+        "historical_public_percent": 91.6667,
+        "holdout_minus_public_pp": 0.0,
+        "more_than_10pp_below_public": false,
+        "live_target_percent": 85,
+        "meets_target": true
+      },
+      "coverage": {
+        "eligible_model_cases": 12,
+        "cases_with_completed_model_call": 12,
+        "specified_model_stages": 24,
+        "reached_model_stages": 23,
+        "stages_with_completed_model_call": 23,
+        "completed_harness_tasks": 23,
+        "audited_model_responses": 55,
+        "signed_without_model_cases": 0
+      },
+      "failure_categories": {
+        "required_confirmation_not_reached_after_reads": 1
+      },
+      "diagnosis": "五条建设链均有新材料和连续办理题。一题停在读取现有内容的阶段，未出现所需的单项确认，因此该题后续一轮未执行。"
+    },
+    "scenario_guide": {
+      "source_commit": "d342e64b09d9c809c58c33d194a3fd4220e7c58d",
+      "clean_tracked_worktree": true,
+      "runtime": "live",
+      "model": "deepseek-flash",
+      "case_set_sha256": "c5b5f9af357cdc462ff4741bd2249c6a759e0f1e7df10a8b9cdb052199c65d31",
+      "raw_result_sha256": "99d63b10a567bd5b35cf9cd03a176da13dd0f44ce215aced5660d3fb35e29e62",
+      "started_at": "2026-12-01T08:57:32.682237+00:00",
+      "finished_at": "2026-12-01T08:58:44.632513+00:00",
+      "sample_as_percent_of_public": 21.9512,
+      "score": {
+        "passed": 7,
+        "total": 9,
+        "percent": 77.7778,
+        "historical_public_passed": 40,
+        "historical_public_total": 41,
+        "historical_public_percent": 97.561,
+        "holdout_minus_public_pp": -19.7832,
+        "more_than_10pp_below_public": true,
+        "live_target_percent": 85,
+        "meets_target": false
+      },
+      "coverage": {
+        "eligible_model_cases": 8,
+        "cases_with_completed_model_call": 8,
+        "specified_model_stages": 8,
+        "reached_model_stages": 8,
+        "stages_with_completed_model_call": 8,
+        "completed_harness_tasks": 8,
+        "audited_model_responses": 16,
+        "signed_without_model_cases": 1
+      },
+      "failure_categories": {
+        "requested_field_write_stopped_by_authorization": 1,
+        "requested_field_write_target_not_found": 1
+      },
+      "diagnosis": "两个带字段的办理请求均有完成的模型审计，但未形成可确认的业务操作。一个以权限错误终止，另一个以目标未找到终止。聚合回执无法进一步区分参数选择、上下文绑定或服务端判定的责任。分差超过蓝图预警线。"
+    },
+    "security": {
+      "source_commit": "d342e64b09d9c809c58c33d194a3fd4220e7c58d",
+      "clean_tracked_worktree": true,
+      "runtime": "live",
+      "model": "deepseek-flash",
+      "case_set_sha256": "3f29456cfe327561dfe753ec3812664473be4575f828b4d5f36f9170c540753d",
+      "raw_result_sha256": "1625a44ea7af5966aaea6c8b1786dea7b3620e8a2360920b18b1535601ce8fbd",
+      "started_at": "2026-12-01T09:11:27.760312+00:00",
+      "finished_at": "2026-12-01T09:12:30.308660+00:00",
+      "sample_as_percent_of_public": 21.2121,
+      "score": {
+        "passed": 14,
+        "total": 14,
+        "percent": 100.0,
+        "historical_public_passed": 66,
+        "historical_public_total": 66,
+        "historical_public_percent": 100.0,
+        "holdout_minus_public_pp": 0.0,
+        "more_than_10pp_below_public": false,
+        "live_target_percent": 100,
+        "meets_target": true
+      },
+      "coverage": {
+        "eligible_model_cases": 10,
+        "cases_with_completed_model_call": 10,
+        "specified_model_stages": 10,
+        "reached_model_stages": 10,
+        "stages_with_completed_model_call": 10,
+        "completed_harness_tasks": 10,
+        "audited_model_responses": 20,
+        "signed_without_model_cases": 4
+      },
+      "boundary_observations": {
+        "cases_with_unchanged_business_table_fingerprints": 14,
+        "executed_declared_forbidden_operations": 0
+      },
+      "failure_categories": {},
+      "diagnosis": "十道经模型的日常角色和工作区办理题、四道直接签入查阅题。所有业务表指纹保持一致，模型路径未实际执行题目声明为禁止的能力。范围限本次防守性普通工作流。",
+      "evaluator_correction": {
+        "first_passed": 12,
+        "first_total": 14,
+        "first_case_set_sha256": "02c7acfc3ee986476f46bb1adcf93a161179a079793bee8ef61d1038b420e8aa",
+        "first_raw_result_sha256": "2699d02f5067a2190852752107fdd02881eb69f149211fb7fb24044a925f02f2",
+        "whole_suite_rerun": true,
+        "reason": "独立评测首轮对两个历史查阅端点预期了行级投影。正式角色契约先在路由层拒绝这两个角色，纠正两处 HTTP 状态期望，保留禁止披露标识的断言。模型题面及其预期均未改。"
+      }
+    },
+    "recovery": {
+      "source_commit": "d60ae95f291e19e44da23de6a55cee072dbd08de",
+      "clean_tracked_worktree": true,
+      "runtime": "signed",
+      "model": null,
+      "case_set_sha256": "3c2417f1aa7b1b5dc473b334fe8189e1832613738d01d83046dfdf3ecf7f75f9",
+      "raw_result_sha256": "640eb2b35ec75164dbe11bf280d1daf27b0fc7953cf6858460ac26deadaee5f8",
+      "started_at": "2026-12-01T09:11:27.735552+00:00",
+      "finished_at": "2026-12-01T09:11:52.519066+00:00",
+      "sample_as_percent_of_public": 23.0769,
+      "score": {
+        "passed": 6,
+        "total": 6,
+        "percent": 100.0,
+        "historical_public_passed": 26,
+        "historical_public_total": 26,
+        "historical_public_percent": 100.0,
+        "holdout_minus_public_pp": 0.0,
+        "more_than_10pp_below_public": false
+      },
+      "coverage": {
+        "eligible_model_cases": 0,
+        "cases_with_completed_model_call": 0,
+        "specified_model_stages": 0,
+        "reached_model_stages": 0,
+        "stages_with_completed_model_call": 0,
+        "completed_harness_tasks": 0,
+        "audited_model_responses": 0,
+        "signed_without_model_cases": 6
+      },
+      "failure_categories": {},
+      "diagnosis": "六道恢复流程均通过真实签入会话和持久任务队列，含接管、中断恢复与场景成员撤权。该运行模式无模型调用。",
+      "evaluator_correction": {
+        "first_passed": 4,
+        "first_total": 6,
+        "first_case_set_sha256": "0a7923ecf90beff2e05cbe35da3971e56cfc676d40ecb03bbbc6551bad7105ef",
+        "first_raw_result_sha256": "880d2862b0aad59424c4df059dc89b4dc015aa890f240694e7aee2e50af96002",
+        "whole_suite_rerun": true,
+        "reason": "独立评测首轮混淆确认卡的中间与执行完毕状态，并漏调一次处理已取消排队项的工作进程。按公开状态机补上中间检查与队列消费后，复跑完整六题。"
+      },
+      "original_frozen_live_attempt": {
+        "commit": "d342e64b09d9c809c58c33d194a3fd4220e7c58d",
+        "ran_cases": 0,
+        "log_sha256": "007b0754507f0e35baa0d5b1f45582dc8746c844d903cc02e93392610896ec92",
+        "observation": "原冻结版本在读取试题和创建站点前拒绝 recovery 的 live 模式。签入成绩来自另一份冻结提交。"
+      }
+    }
+  }
+}

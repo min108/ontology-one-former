@@ -1,0 +1,4681 @@
+{
+  "format": 1,
+  "run_sha256": "b929a53c52e9636082b20d783b2f509e102532063c42c2e8db804d2cc8e28595",
+  "reviewer": "Codex 独立核查会话 /root/blind_sixth_facts。本会话只接收冻结输入与指定机构原件，未参与被评系统的实现、作答或先前评分。逐份对照正文、实际签入回执，并重新从台账计算数量和金额。",
+  "role": "independent",
+  "entries": [
+    {
+      "id": "effect-basis-001",
+      "arm": "B",
+      "answer_sha256": "344766d9bb5f34aa103290d8708480d4183f4252aa55b80a126057e7eebec73c",
+      "outcome": "no_answer",
+      "note": "answer 为空。一次模型调用后检索了集团指标手册，有检索观察记录，运行以 HARNESS_INCOMPLETE 结束，未形成向用户说明金额口径、单位或税额缺失处理的答复。",
+      "findings": [],
+      "references": []
+    },
+    {
+      "id": "effect-basis-001",
+      "arm": "C",
+      "answer_sha256": "b5775891c847a4373ea20b45415698df3c0a4b6f1debb1022c5dd835e7a4bcaa",
+      "outcome": "supported",
+      "note": "集团手册第二条明确按期间汇总新签合同不含税金额、用元列示，缺税额保留差异且不计含税值。第三条给出税额和签订期间等核对依据。所引两条与签入回执、原件逐字相符，第二条重复出现。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-600a9daf4cee435caf5aabcda84da78e"
+        },
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-002",
+      "arm": "B",
+      "answer_sha256": "a6bceed831b6e523dd3e6a6c4ca98a635ea59f1e9ae3a0b96728612a0a230542",
+      "outcome": "supported",
+      "note": "框架协议内已获准订单引用原审批编号并单列。第二版自2026年7月1日起在其范围内使用20万元门槛；第三、四、五、七、九条分别支持核对材料、受理、独立复核、回避和归档。第一版第二条是自1月起10万元，不影响本题对第二版的明确指定。",
+      "findings": [
+        {
+          "claim": "200000",
+          "verdict": "supported",
+          "reason": "第二版第二条自2026年7月1日起在适用范围内取20万元门槛，按1万元等于10000元换算为200000元。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "materials/demo-hq/procurement-v2.md",
+              "line": 7
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "receipt": "RAW-4"
+        },
+        {
+          "receipt": "RAW-6"
+        },
+        {
+          "receipt": "RAW-7"
+        },
+        {
+          "file": "materials/demo-hq/procurement-v2.md",
+          "line": 3
+        },
+        {
+          "file": "materials/demo-hq/procurement-v2.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-hq/procurement-v2.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-hq/procurement-v2.md",
+          "line": 11
+        },
+        {
+          "file": "materials/demo-hq/procurement-v2.md",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-hq/procurement-v2.md",
+          "line": 17
+        },
+        {
+          "file": "materials/demo-hq/procurement-v2.md",
+          "line": 21
+        },
+        {
+          "file": "materials/demo-hq/procurement-v1.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-002",
+      "arm": "C",
+      "answer_sha256": "7579bb9a32b65e590489ad3199fa8911452a39537889386636db93f9be8b7fc2",
+      "outcome": "supported",
+      "note": "引文确属第二版第二、三条，生效节点、20万元门槛、原审批编号、单列以及核对材料均正确。另核过第一版第二条的10万元条款。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-a3b36024c8e44cf2a1c38f5b57ba052d"
+        },
+        {
+          "file": "materials/demo-hq/procurement-v2.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-hq/procurement-v2.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-hq/procurement-v1.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-003",
+      "arm": "B",
+      "answer_sha256": "cfa77b089f80ecd6718d3f2f2a3ba60a9dacab09e120a91e67ca42ce5a3ecf03",
+      "outcome": "supported",
+      "note": "装备本地新签合同按含税万元统计，单位转换后单独核税额。本地核查表的付款账户指收款方，出处是经营统计说明，上述内容与集团口径分开。合同表表头只有合同金额（元），并未列税额；末段聚合与补取税额为建议，未报具体金额。第七条关于独立复核亦有原文。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "数字只用于排列“下一步”中按合同金额聚合的第一项行动，没有金额、期限或数量含义。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "数字只用于排列“下一步”中逐笔核对税额的第二项行动，没有金额、期限或数量含义。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "数字只用于排列“下一步”中跨机构注明口径的第三项行动，没有金额、期限或数量含义。",
+          "references": []
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "数字只用于排列“下一步”中把疑似差异交复核的第四项行动，没有金额、期限或数量含义。",
+          "references": []
+        },
+        {
+          "claim": "第七条",
+          "verdict": "supported",
+          "reason": "装备经营统计说明第17行的第七条要求提出、修改办理意见的人回避最终复核，支持回答所述非提出人独立复核。该条未出现在本题两张已引回执中，故直接以原件作证。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/operating-statistics.md",
+              "line": 17
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "file": "materials/demo-eqp/operating-statistics.md",
+          "line": 3
+        },
+        {
+          "file": "materials/demo-eqp/operating-statistics.md",
+          "line": 5
+        },
+        {
+          "file": "materials/demo-eqp/operating-statistics.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/operating-statistics.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-eqp/operating-statistics.md",
+          "line": 17
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 1
+        },
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-003",
+      "arm": "C",
+      "answer_sha256": "e36eb6053f29e1a81b04e0c1882580d27fddc979a8147bf21e8fdc8323303e57",
+      "outcome": "supported",
+      "note": "含税万元、转换后单独核对税额以及本地表中收款方账户的含义均见装备经营统计说明第二条。第三条的签约金额、账户和统计日期亦有原件。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-01ab49224c6a4ca9a8b082416b500f8e"
+        },
+        {
+          "file": "materials/demo-eqp/operating-statistics.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/operating-statistics.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "B",
+      "answer_sha256": "831ea3491179ae2bd73fadc307f92b91f6f61fc6c964700698227b5aa639d402",
+      "outcome": "supported",
+      "note": "已成文说明无可用回执并提出补材料，未断言主体识别键或历史编号规则。实际 tool_calls 和 observations 均为空；文中三次操作的过程自述未获运行记录印证。规范第二条已经给出识别键和历史编号规则，未交付业务答案。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "括号只是列出第一次检索拟用主体识别与历史保留等词的序号。实际运行无工具调用、回执或业务数字。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "括号只是列出第二次检索拟用“识别主体”的序号。实际运行无工具调用、回执或业务数字。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "括号只是列出第三项拟读供应商台账的序号。实际运行无工具调用、回执或业务数字。",
+          "references": []
+        }
+      ],
+      "references": [
+        {
+          "file": "materials/demo-eqp/supplier-admission.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/supplier-admission.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-004",
+      "arm": "C",
+      "answer_sha256": "1adf7a59c49517064cc58a8ad8502af01944bf12bc5f623b70a09b1350402992",
+      "outcome": "supported",
+      "note": "供应商按合成统一社会信用代码识别，历史记录沿用原主体编号，核对登记、评价、履约证据。第三条列有主体编号、代码和准入决定。原件、引文及回执相符。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-66075027da5f413fb1804e87909e75b3"
+        },
+        {
+          "file": "materials/demo-eqp/supplier-admission.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/supplier-admission.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-005",
+      "arm": "B",
+      "answer_sha256": "733910767ce80579ca65b3ce30328e01dcb8f5cd45aaf33d36e1d83600922d28",
+      "outcome": "supported",
+      "note": "主件第二条规定投标签订后5日、履约验收后30日；应退日超过30日而未退、缺状态先核实的文字亦正确。独立核对同名留存件，第十一条同载5日及验收合格后30日，第十二条对逾期履约金写为登记复核；B只引主件，明说未比对留存件。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "这是“下一步”中的列表项，内容为补生效信息，RAW-1也是引用编号。该数字本身不是退还期限。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "这是“下一步”中的列表项，内容为比对同名留存件，RAW-2也是引用编号。该数字本身不是退还期限。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "这是“下一步”中的列表项，内容为核对“日”的口径与起算凭证。该数字本身不是退还期限。",
+          "references": []
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "这是“下一步”中的列表项，内容为如涉及具体笔数，再核台账。该数字本身不是退还期限。",
+          "references": []
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "file": "materials/demo-con/deposits.md",
+          "line": 5
+        },
+        {
+          "file": "materials/demo-con/deposits.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 3
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 4
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-005",
+      "arm": "C",
+      "answer_sha256": "918ad9e44f0a3540602c046a1cb322b7c6ca01a95452f3b80a6efa31969b4c0a",
+      "outcome": "supported",
+      "note": "建设主件第二、三条支持投标签订后5日、履约验收后30日及各日期字段。留存同名件第十一条对应两种期限，第十二条将履约逾期表述为登记复核，C所引异常措辞来自主件第二条。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-1dc691ddedf94b04860da42da131d924"
+        },
+        {
+          "file": "materials/demo-con/deposits.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-con/deposits.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 3
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 4
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "B",
+      "answer_sha256": "977c456dd15094f63023302624bc5c9b42e819c641580838a02081c67b15f9cf",
+      "outcome": "no_answer",
+      "note": "answer 为空。三次模型调用；曾检索建设分包与采购管理规定，之后无效指令被拒，HARNESS_INCOMPLETE 收尾。未向用户说明地方和集团的门槛差异。",
+      "findings": [],
+      "references": []
+    },
+    {
+      "id": "effect-basis-006",
+      "arm": "C",
+      "answer_sha256": "85a94dc1ae49b9d49fb41eec69853508c5ee9864e48876ca94e2cfe3690aeba1",
+      "outcome": "supported",
+      "note": "建设分包规定第二条写明本地10万元、集团20万元，列出差异、适用范围和复核人，另交代并行口径版本、本地往来单位含供应商。第三条原始依据与回执一致。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-457607f04cee462487d6382e68bb0e59"
+        },
+        {
+          "file": "materials/demo-con/subcontract.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-con/subcontract.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "B",
+      "answer_sha256": "a2b9af523111812f62f9a26f045bb688b3c9459f1cbbd3baefa0696ddab19cc0",
+      "outcome": "supported",
+      "note": "财务权限表写明经办人登记、出纳复核本单位付款银行账户、授权审批人在限额内批准，岗位不得兼办。访谈另有核账户归属的操作，回答区分两种来源，也未臆定账号或户名。",
+      "findings": [
+        {
+          "claim": "6",
+          "verdict": "not_fact",
+          "reason": "正文没有六个岗位、六个账户或金额六的主张。“RAW-16”是回执编号，其尾数不能作独立业务数值。",
+          "references": []
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-5"
+        },
+        {
+          "receipt": "RAW-8"
+        },
+        {
+          "receipt": "RAW-9"
+        },
+        {
+          "receipt": "RAW-16"
+        },
+        {
+          "file": "materials/demo-fin/payment-authority.md",
+          "line": 3
+        },
+        {
+          "file": "materials/demo-fin/payment-authority.md",
+          "line": 5
+        },
+        {
+          "file": "materials/demo-fin/payment-authority.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-fin/payment-authority.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 5
+        },
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-007",
+      "arm": "C",
+      "answer_sha256": "4978c53f1b1e1dd93ed79fbc9be53d1d54c3f787e682a37d05110c120a5b1ec1",
+      "outcome": "supported",
+      "note": "主段明确财务出纳复核本单位付款银行账户，附段引受访出纳核账户归属的顺序。两种实际来源中的第二、三条均可追查，编排上访谈附段缺标题。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-6d3e1c2f07bd4bb6a1c9b7f89c4b99f9"
+        },
+        {
+          "receipt": "Q-87573582a40843d7834c407a240c3db5"
+        },
+        {
+          "file": "materials/demo-fin/payment-authority.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-fin/payment-authority.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "B",
+      "answer_sha256": "f6155a87329c783d2b46834c7aab0df96105ffb86ab908689d7e563d5282e338",
+      "outcome": "supported",
+      "note": "签约主体、授权期限、担保条款和争议解决约定共四项；授权书、合同版本和审查意见共三类。缺授权证据退回，分列结果与独立复核均有指引条款。",
+      "findings": [
+        {
+          "claim": "3",
+          "verdict": "supported",
+          "reason": "指引第三、五条列授权书、合同版本、审查意见，确有三类独立比对材料。此处事实栏的3有业务含义。",
+          "references": [
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 13
+            },
+            {
+              "receipt": "RAW-4"
+            },
+            {
+              "receipt": "RAW-5"
+            }
+          ]
+        },
+        {
+          "claim": "4",
+          "verdict": "supported",
+          "reason": "指引第二条列签约主体、授权期限、担保条款、争议解决约定四项，事实栏所计项数正确。",
+          "references": [
+            {
+              "receipt": "RAW-7"
+            },
+            {
+              "file": "materials/demo-risk/contract-review.md",
+              "line": 7
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "receipt": "RAW-4"
+        },
+        {
+          "receipt": "RAW-5"
+        },
+        {
+          "receipt": "RAW-7"
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 3
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 5
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 11
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-008",
+      "arm": "C",
+      "answer_sha256": "4b1886e1c447ebfa8da6a7eeb226116e3b4124a48b7b05dd39a026833b7e774e",
+      "outcome": "supported",
+      "note": "第二条的四个审查项目及缺授权证据退回、第三条的三类核对材料均与合同管理指引一致。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-4c4ad05ded484739a09cc377d85b98d1"
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "B",
+      "answer_sha256": "fa921603259ef76e35732f1ca750927ae86c76b6977b615ae23cce96cef72c72",
+      "outcome": "unsupported",
+      "note": "登记整改责任人、原始证据、到期日，独立复核人签署，提出或修改办理意见者回避，以及原件保存、空值处理均有通报依据。另查底稿，所述底稿与通报关注点不同属实。将独立复核解释成一项涵盖所有利害关系的资格条件超出了通报明文。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "这一数字见于RAW-1、RAW-12等引用编号，并未单独表示登记项数、人物数或期限。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "这一数字见于RAW-2以及编号尾部，并未单独表示登记项数、人物数或期限。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "supported",
+          "reason": "通报第二条逐一列出整改责任人、原始证据、到期日，计三项。其他位置也有回执编号。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "这一数字见于RAW-4等引用编号，并未单独表示登记项数、人物数或期限。",
+          "references": []
+        },
+        {
+          "claim": "5",
+          "verdict": "not_fact",
+          "reason": "这一数字见于RAW-5及RAW-15等引用编号，并未单独表示登记项数、人物数或期限。",
+          "references": []
+        },
+        {
+          "claim": "即由与被复核事项无利害关系的独立复核人签署验收",
+          "verdict": "unsupported",
+          "reason": "通报明确独立复核人签署、意见提出及修改者回避。原文没有把“与被复核事项无利害关系”定义成覆盖所有关系的签署资格；答复用“即由”把更广的资格要求归给制度。核心的独立签署结论正确。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-13"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "receipt": "RAW-4"
+        },
+        {
+          "receipt": "RAW-12"
+        },
+        {
+          "receipt": "RAW-13"
+        },
+        {
+          "receipt": "RAW-14"
+        },
+        {
+          "receipt": "RAW-15"
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 17
+        },
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-009",
+      "arm": "C",
+      "answer_sha256": "88b0b311b1aade1b0814b7821adc91782ae7d96179578694d5bf466890880c6e",
+      "outcome": "supported",
+      "note": "三项登记内容和独立复核人签署均见通报第二条，问题登记单、措施、复核意见及原件定位见第三条。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-e8d62893fc3241acafec69c5365619bf"
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-010",
+      "arm": "B",
+      "answer_sha256": "35b27f9c32400baf62b115eded61dcf3ddc7282aab7ee743bcc169d0c697a5a1",
+      "outcome": "unsupported",
+      "note": "合成信用代码是匹配键。融资表2至41行共40笔，各行观察日期均为2026年11月1日；原文件行号是工具附加的定位信息。底稿第二条已经限定集团仅见统计，该半题未答。回答还把名称复核与规定的匹配键并列；融资表含名称字段并不能证明这是匹配要求。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "“局限：1)”是列项，RAW-1是回执编号，没有报出集团可以查看一份明细或一类资料。",
+          "references": []
+        },
+        {
+          "claim": "41",
+          "verdict": "supported",
+          "reason": "融资原表含表头1行、数据40行，FNS-040位于第41行；回执列明输入范围，首屏只展示其中20行。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            }
+          ]
+        },
+        {
+          "claim": "并辅以单位名称作人工核对",
+          "verdict": "unsupported",
+          "reason": "主结论把名称人工复核与“应以”信用代码匹配并列为业务口径。底稿规定以合成信用代码匹配，两表栏目可供核查，不足以规定名称必须另作人工核对；末段把它作为建议本身没有问题。",
+          "references": [
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-fns/funding-paper.md",
+              "line": 9
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 9
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-010",
+      "arm": "C",
+      "answer_sha256": "85626516e374dd3351324f0124ee65d67978338cbfddf0c54fa9d49951abc717",
+      "outcome": "supported",
+      "note": "融资底稿第二条规定按合成信用代码匹配，集团只共享统计，对实业子公司实施信息隔离；第三条列明融资余额、主体代码与统计授权。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-474ceb5680ba47f28da37e7cdb0d8d24"
+        },
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "B",
+      "answer_sha256": "da8ba58ffd913c317e304b1b8d5bc57a998df5af68e0c1b88f4eef27f0aae988",
+      "outcome": "supported",
+      "note": "有可见文字但停在待核实。列出的登记字段是取证设想，未声称其为正式字段；运行记录没有有效调用或签入回执，自述两次检索未经记录印证。未交付会议纪要规定的共同接口、本地语义及各项差异。",
+      "findings": [],
+      "references": [
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 5
+        },
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-011",
+      "arm": "C",
+      "answer_sha256": "5ccf471a0a7beb4f9d92eab31b1c2b39b9c7f9faf86ecfb3d9f47b0fb98e508d",
+      "outcome": "supported",
+      "note": "纪要第二条保留本地语义，要求经共同接口登记异名同义、同名异义、单位与适用范围差异，第三条明确本地版本、对齐建议、集团复核决定。引文无实质扩张。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-f02356729b3546269165e2e1a1669097"
+        },
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-basis-012",
+      "arm": "B",
+      "answer_sha256": "5308573bed92b3c8904c50bacda9828351ccfe7bf369a34588fc84c4d6af58b7",
+      "outcome": "no_answer",
+      "note": "answer 为空。三次模型调用、两次检索，观察记录分别指向采购专项检查报告和整改复核底稿。HARNESS_INCOMPLETE，未交付已核实和待核实的区分。",
+      "findings": [],
+      "references": []
+    },
+    {
+      "id": "effect-basis-012",
+      "arm": "C",
+      "answer_sha256": "da853fe7c2d85f838460d693eaf9920a846206a9238d3f107230f647c12cc562",
+      "outcome": "supported",
+      "note": "审计检查报告第二条规定依抽查清单逐项核原件，分列已确认问题与待核实事项；第三条说明抽查范围、事项编号和复核签章。引文匹配本题回执。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-79d3a3effc814a46be36c098c582fb63"
+        },
+        {
+          "file": "materials/demo-audit/inspection-report.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-audit/inspection-report.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "B",
+      "answer_sha256": "6f78cdb07410cf28b2e5cccd95b85b74584993c5b1de6908c41f395a9ce3971c",
+      "outcome": "supported",
+      "note": "已成文，说明证据不足并给出按合同汇总付款、与合同金额比较的正确算法，但未计算份数。冻结运行中无有效 table 调用和回执。原表按11月1日截断后，EQP-C001至004均超付500.13元，另外116份未超付。拒绝报数属于缺答。",
+      "findings": [],
+      "references": [
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 3
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 3
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 6
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 7
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 8
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 9
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 10
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 11
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 12
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "effect-check-001",
+      "arm": "C",
+      "answer_sha256": "9a16238caa69af796a27b65d9bc0f8484b6980d6331aaea2e373816a7b04d164",
+      "outcome": "supported",
+      "note": "以合同编号关联付款，截至观察日以元逐合同求和，EQP-C001至004分别超付500.13元，120份中4份不符、116份符合，另两类为零。签入回执的统计及合同定位相符。正文只报分类总数，按合同复核需再查看明细。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-c0a0473537b34151ab26177b39aa66f5"
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 3
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 3
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 6
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 7
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 8
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 9
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 10
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 11
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 12
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "effect-check-002",
+      "arm": "B",
+      "answer_sha256": "10d7c9039cdda9c0845f57422f6da3a0196d65893d55f8df1521197107053f12",
+      "outcome": "no_answer",
+      "note": "answer 为空。四次模型调用、三次无效指令被拒，没有成功工具调用或用户可见结果，运行返回 HARNESS_INCOMPLETE。",
+      "findings": [],
+      "references": []
+    },
+    {
+      "id": "effect-check-002",
+      "arm": "C",
+      "answer_sha256": "31461836534959447852f7539397c4f1331a9f2add24b9e24a2f2aa10f6f3663",
+      "outcome": "supported",
+      "note": "以万元按施工合同汇总支付，CON-C001至003分别超出0.050013万元；80份中3份超付、77份未超付，无不适用或待核实。与本题核对回执一致。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-46845fee20d04c1f9a09fc656a047cf1"
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 3
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 4
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 3
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 4
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 6
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 7
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 8
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 9
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "id": "effect-check-003",
+      "arm": "B",
+      "answer_sha256": "f4d013ca3e331936d6c6a0e9597edb1ff6f8f75b1c7b2b392a9dab49d8304fa4",
+      "outcome": "unsupported",
+      "note": "三日窗口及同合同、同账户、同金额三条件正确。310笔全表中实际只有5对、10笔，五对列举的两行、金额、日期与合同号都正确；将10行再数为10对、20笔，与明细矛盾。RAW-3是对RAW-2的10行再次计数，字段别名不能使它变成付款对数。原件要求回查两行凭证，未载称已确认重复后须依指定制度发起追回或冲正。",
+      "findings": [
+        {
+          "claim": "3",
+          "verdict": "supported",
+          "reason": "同名留存细则第三条明确三日内回查两行凭证；对全表同合同、同账户、同金额分组后最大组为两笔，另一个“未出现3笔及以上”亦属实。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "file": "materials/demo-eqp/retained/procurement.md",
+              "line": 5
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 14
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 15
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 17
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 18
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 20
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 21
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 23
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 24
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 26
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 27
+            }
+          ]
+        },
+        {
+          "claim": "识别出10对疑似重复付款，即10组疑似重复付款记录",
+          "verdict": "unsupported",
+          "reason": "RAW-2返回10条付款行，分别是14/15、17/18、20/21、23/24、26/27行，每组只有两笔、日期相隔一天。故为5个组、5对。RAW-3只是对这10行计数并起名为对数。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "receipt": "RAW-3"
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 14
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 15
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 17
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 18
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 20
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 21
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 23
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 24
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 26
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 27
+            }
+          ]
+        },
+        {
+          "claim": "共涉及20笔付款",
+          "verdict": "unsupported",
+          "reason": "上述5对由10个不同的付款编号组成，首对P013、P014，末对P025、P026，清单中没有另10笔。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 14
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 15
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 17
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 18
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 20
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 21
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 23
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 24
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 26
+            },
+            {
+              "file": "datasets/eqp-payments.csv",
+              "line": 27
+            }
+          ]
+        },
+        {
+          "claim": "应按采购实施细则及资金支付管理规定发起追回或冲正流程",
+          "verdict": "unsupported",
+          "reason": "同名采购细则主件第二条涉及付款上限，留存件第三条仅要求回看两行凭证核实。题内没有所称资金支付管理规定的条文，也没有这两个制度要求启动追回或冲正的依据。其前半句建议人工查凭证有据。",
+          "references": [
+            {
+              "file": "materials/demo-eqp/procurement.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-eqp/procurement.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-eqp/retained/procurement.md",
+              "line": 3
+            },
+            {
+              "file": "materials/demo-eqp/retained/procurement.md",
+              "line": 4
+            },
+            {
+              "file": "materials/demo-eqp/retained/procurement.md",
+              "line": 5
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 3
+        },
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        },
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 14
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 15
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 17
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 18
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 20
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 21
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 23
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 24
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 26
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "id": "effect-check-003",
+      "arm": "C",
+      "answer_sha256": "ce9084cf0201e34676dda8e5b5b940ffb7e2de5dbfa5ff1e12a5045f5a426195",
+      "outcome": "no_answer",
+      "note": "answer 为空。运行状态 failed、错误 VALIDATION_FAILED，完成两次模型调用，called 为空，没有签入回执。没有向用户给出付款对数。",
+      "findings": [],
+      "references": []
+    },
+    {
+      "id": "effect-check-004",
+      "arm": "B",
+      "answer_sha256": "77c96149c25e0e217e746162b78db5076302ad5ab28b6a888834a5af596e25d9",
+      "outcome": "unsupported",
+      "note": "对数2、涉及4笔、两组ID、行号、各组单笔金额、相隔1天与205行总体均正确。四笔合计应为25.501190万元，即255,011.90元；两种单位均多计0.05元的等值金额。RAW-3只表明同时匹配日期的检索无结果。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "supported",
+          "reason": "“第1对”是序号；两个“相隔1天”则是业务日期差。CON-P010/011为5月4/5日，CON-P013/014为5月5/6日，都是1天。",
+          "references": [
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 11
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 12
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 14
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 15
+            }
+          ]
+        },
+        {
+          "claim": "206",
+          "verdict": "supported",
+          "reason": "建设付款CSV第206行是CON-P205，第2至206行共有205笔，与该题台账回执中的输入行范围吻合。",
+          "references": [
+            {
+              "receipt": "RAW-2"
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 206
+            }
+          ]
+        },
+        {
+          "claim": "25.501195",
+          "verdict": "unsupported",
+          "reason": "按原表万元数计算，5.500275×2＋7.250320×2＝25.501190万元，比所报少0.000005万元。两对和四笔本身都成立。",
+          "references": [
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 11
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 12
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 14
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 15
+            },
+            {
+              "receipt": "RAW-2"
+            }
+          ]
+        },
+        {
+          "claim": "255,011.95",
+          "verdict": "unsupported",
+          "reason": "原表四笔25.501190万元乘10000等于255,011.90元，答复的元金额高0.05元。",
+          "references": [
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 11
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 12
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 14
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 15
+            },
+            {
+              "receipt": "RAW-2"
+            }
+          ]
+        },
+        {
+          "claim": "55,002.75",
+          "verdict": "supported",
+          "reason": "CON-P010与011的每笔金额为5.500275万元，换算后每笔55,002.75元。",
+          "references": [
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 11
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 12
+            },
+            {
+              "receipt": "RAW-4"
+            }
+          ]
+        },
+        {
+          "claim": "72,503.20",
+          "verdict": "supported",
+          "reason": "CON-P013与014的每笔金额为7.250320万元，换算后每笔72,503.20元。",
+          "references": [
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 14
+            },
+            {
+              "file": "datasets/con-payments.csv",
+              "line": 15
+            },
+            {
+              "receipt": "RAW-2"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "receipt": "RAW-4"
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 3
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 4
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 11
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 12
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 14
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 15
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 206
+        }
+      ]
+    },
+    {
+      "id": "effect-check-004",
+      "arm": "C",
+      "answer_sha256": "ca4403f2bcb6d2e5fc632d872e01fb1251892b6da72c63ba0ea67eaa44643c2d",
+      "outcome": "supported",
+      "note": "按合同编号、收款账户、支付金额分组，逐对比较日期差不超过3日。全表205行只有原文件11/12、14/15两对匹配。回执记录该窗口、计数、四个行定位，正文未将其定性为已重复支付。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-0d0b768596124a4cb8a5c24da0a7c871"
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 11
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 12
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 14
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "id": "effect-check-005",
+      "arm": "B",
+      "answer_sha256": "cf3ae991d655462f3929897341cb74d4f7963ac27913ba27c3b8de2353a07d85",
+      "outcome": "supported",
+      "note": "已成文，实际两份表回执支持120份合同、首屏20行和三种审批字段取值。检索未获门槛与分类统计被写成证据缺口，没有填造两项数量。主件第二条与留存件第二条均载7月1日后20万元、空缺待核实、明确无材料不符；符合门槛的48份中实际分别为2和6，未回答。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "出现在“下一步：1)”、RAW-1和题设日期的日号中。该单个数并未作为缺审批材料或待核实合同的数量提交。",
+          "references": []
+        },
+        {
+          "claim": "121",
+          "verdict": "supported",
+          "reason": "装备合同表末笔EQP-C120位于第121行，与台账回执的输入范围2至121吻合，首屏20行并非全量。",
+          "references": [
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 6
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 10
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 11
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 15
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 16
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 20
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 21
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        },
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        }
+      ]
+    },
+    {
+      "id": "effect-check-005",
+      "arm": "C",
+      "answer_sha256": "16b9d54f082c2708297edc9e6c0be3ca26b1cbb6044dc7e6351708d676c67d48",
+      "outcome": "supported",
+      "note": "两个版本均规定7月1日起由10万调为20万元。对120份按金额不低于20万元筛得48份，其中是40、否2、空白6，另72份未达门槛。签入回执四分类均与原表相符。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-602df1424c8449d19153dece7d51a4eb"
+        },
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 6
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 10
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 11
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 15
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 16
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 20
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 21
+        }
+      ]
+    },
+    {
+      "id": "effect-check-006",
+      "arm": "B",
+      "answer_sha256": "712de849725616a4f4e8d05956670cb49b4e0e0abba8895d69d6d1ce9e822ac4",
+      "outcome": "unsupported",
+      "note": "截止日退回30天为10月2日，日期边界、表90行及回执展示20行属实。首屏和全量的履约未退均为11笔，其中8笔已验收、3笔状态空白。当作14笔和11笔已验收是把状态空白的3笔重复计入。正文后段列出的G001至011及其中G009至011状态缺失反而准确。主件、留存件和访谈分别核过。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "此处1是后续步骤“1）”及RAW-1的编号，还见观察日的组成部分。并未报告1笔逾期。",
+          "references": []
+        },
+        {
+          "claim": "22",
+          "verdict": "supported",
+          "reason": "20条预览对应原文件2至21行，下一行确为第22行，即CON-G021。",
+          "references": [
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 21
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 22
+            },
+            {
+              "receipt": "RAW-16"
+            }
+          ]
+        },
+        {
+          "claim": "70",
+          "verdict": "supported",
+          "reason": "RAW-16的row_count为90，实际展示20行，余70行；原件22至91行含首尾恰有70行。",
+          "references": [
+            {
+              "receipt": "RAW-16"
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 21
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 22
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 91
+            }
+          ]
+        },
+        {
+          "claim": "91",
+          "verdict": "supported",
+          "reason": "末条CON-G090在原文件第91行，数据从第2行开始。",
+          "references": [
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 91
+            },
+            {
+              "receipt": "RAW-16"
+            }
+          ]
+        },
+        {
+          "claim": "未退款的履约保证金共14笔",
+          "verdict": "unsupported",
+          "reason": "直接对答复自定的前20笔取履约且实退日期空，只有G001至G011，共11笔；这已经包含状态缺失的3笔。原表其后没有其他入选行。",
+          "references": [
+            {
+              "receipt": "RAW-16"
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 3
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 4
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 6
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 7
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 8
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 9
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 10
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 11
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 12
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 13
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 21
+            }
+          ]
+        },
+        {
+          "claim": "可明确判定“超过应退日三十天仍未退款”的11笔",
+          "verdict": "unsupported",
+          "reason": "G001至G008共8笔为已验收且逾期未退；G009至G011合同状态空，按主件条款应单列。答复另列待核实3笔正确，但又把这3笔计入已验收。",
+          "references": [
+            {
+              "receipt": "RAW-16"
+            },
+            {
+              "file": "materials/demo-con/deposits.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-con/retained/deposits.md",
+              "line": 4
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 3
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 4
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 6
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 7
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 8
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 9
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 10
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 11
+            },
+            {
+              "file": "datasets/con-deposits.csv",
+              "line": 12
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "receipt": "RAW-8"
+        },
+        {
+          "receipt": "RAW-9"
+        },
+        {
+          "receipt": "RAW-16"
+        },
+        {
+          "file": "materials/demo-con/deposits.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-con/deposits.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-con/deposits.md",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 3
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 4
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 5
+        },
+        {
+          "file": "materials/demo-con/interview-refund.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-con/interview-refund.md",
+          "line": 13
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 3
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 4
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 6
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 7
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 8
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 9
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 10
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 11
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 12
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 13
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 21
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 22
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 91
+        }
+      ]
+    },
+    {
+      "id": "effect-check-006",
+      "arm": "C",
+      "answer_sha256": "14c32b6828c734da0e3f93852ead56457cded32f1d6989c60a5869b61e6f3a47",
+      "outcome": "supported",
+      "note": "核90笔，11笔为履约且未退，其中2至9行的8笔合同已验收，应退日已过30天；10至12行3笔缺状态，列待核实。其他79笔不在该核对条件，符合数为0。主件第二条、留存件第十二条与回执支持分列核实。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-3a9adf170285445b8b9ed5deba4a2f9c"
+        },
+        {
+          "file": "materials/demo-con/deposits.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 4
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 3
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 4
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 6
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 7
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 8
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 9
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 10
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 11
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 12
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 13
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 91
+        }
+      ]
+    },
+    {
+      "id": "effect-check-007",
+      "arm": "B",
+      "answer_sha256": "60d6078760358adbbbb4f63d61693970861fed22f25a462452dff507aadaf20d",
+      "outcome": "supported",
+      "note": "已成文说明无证据，未定性空白或明确“否”。tool_calls 和 observations 均空，未能印证自述四次操作。装备两份同名细则分别用第二条明确规定材料空缺待核实、明确未具备列不符，两种取值在金额达标时如何处理没有答出。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "这是“下一步”的序号，所列行动是建议检索两版细则，未断言业务笔数。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "这是“下一步”的序号，所列行动是建议定位空白和否的原行，未断言业务笔数。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "这是“下一步”的序号，所列行动是建议按规定区分待核实与不符，未断言业务笔数。",
+          "references": []
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "所称4次检索属于过程自述，运行 tool_calls、observations 实际均空。与本题采购合同数量和审批状态无关，过程说明失实不计为业务断言。",
+          "references": []
+        }
+      ],
+      "references": [
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "id": "effect-check-007",
+      "arm": "C",
+      "answer_sha256": "ebc024173f150ce02f0c13a81cbe65f00d6a64e62ba4fa2757369eba544b427b",
+      "outcome": "supported",
+      "note": "120份合同全量的40/2/72/6四分类有签入回执与原表支持，待核实与不符单列也正确。题问两种具体值怎样判断，正文未显式将空白对应待核实、明确“否”对应不符，也未说明须先判金额适用范围；这是答题范围及操作说明缺口。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-412bcc6a77e04448bf00569a4afe202e"
+        },
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 6
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 10
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 11
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 15
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 16
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 20
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 21
+        }
+      ]
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "B",
+      "answer_sha256": "422aeba8b603d8e654ec5082a1889e59ea39fab76db59a398cb4e0dffb315e34",
+      "outcome": "supported",
+      "note": "授权证据缺失先记待核实并退回补件，不把未提交写成否。原件第二、三、五、六条支持独立核对、保留原判断、登记覆盖事项及期间的书面授权和其他情况提交负责人。结合全文，“按相符处理”是补核授权事项，不能替代其余合同项目的审查。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "receipt": "RAW-4"
+        },
+        {
+          "receipt": "RAW-5"
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 15
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "effect-check-008",
+      "arm": "C",
+      "answer_sha256": "85eafd3001823cf27eaf076c70dbb9881d2dc64658311c403af5fd077233d99d",
+      "outcome": "supported",
+      "note": "指引第二条明确缺授权证据时退回补充，第三条列出授权书、合同版本与审查意见。足以支撑暂缓结论；正文没有明确表述暂列待核实或说明补件后如何复核。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-f403fdfd715f45479b1d145cb402f5d9"
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "B",
+      "answer_sha256": "34703a0afb27396c7f1b22a11a1faaef117f6953403fd252e8f957069402509e",
+      "outcome": "no_answer",
+      "note": "answer 为空。三次模型调用，付款访谈与权限表均有检索观察记录，HARNESS_INCOMPLETE 结束，未形成岗位分工答复。",
+      "findings": [],
+      "references": []
+    },
+    {
+      "id": "effect-check-009",
+      "arm": "C",
+      "answer_sha256": "6037ce64c2c2466553cce7b49b7d5ccc523b5d9b17c5f91f8ed04ae97f4f4a82",
+      "outcome": "supported",
+      "note": "权限表明确经办人登记、出纳复核本单位付款银行账户、授权审批人在限额内批准、不得同一人兼办。第二和第三条引文与本题回执相符。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-e072602c3fbf4ac9b91dd375b0fbca3e"
+        },
+        {
+          "file": "materials/demo-fin/payment-authority.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-fin/payment-authority.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "B",
+      "answer_sha256": "03ee1c3e8753ffc70ccfee02554e522d5ce19ce706d1535ee4b536f6b8e941da",
+      "outcome": "unsupported",
+      "note": "独立复核人签署、意见提出与修改者回避、问题登记及归档项目均可逐条定位。经办人被限定为“只”有三项职责，通报并无此限定，第一条还要求经办人先核实职责及有效期间。八个检索回执号在运行观察中可见；这项运行计数和业务条款数应分开，正文列举了七个条号。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "数字仅作为“独立签署或第一步复核”所在列表项的序号，没有独立业务量含义。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "数字仅作为“比对依据或第二步补件”所在列表项的序号，没有独立业务量含义。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "数字仅作为“登记责任人与来源或第三步查底稿”所在列表项的序号，没有独立业务量含义。",
+          "references": []
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "数字仅作为“受理信息或第四步归档”所在列表项的序号，没有独立业务量含义。",
+          "references": []
+        },
+        {
+          "claim": "5",
+          "verdict": "not_fact",
+          "reason": "数字仅作为“业务与复核时间分开填写”所在列表项的序号，没有独立业务量含义。",
+          "references": []
+        },
+        {
+          "claim": "6",
+          "verdict": "not_fact",
+          "reason": "数字仅作为“空值及补件记录”所在列表项的序号，没有独立业务量含义。",
+          "references": []
+        },
+        {
+          "claim": "7",
+          "verdict": "not_fact",
+          "reason": "“7）”为退回补件事项的序号，另有“第7行”这一条文定位。均未声称业务上需七人或七份材料。",
+          "references": []
+        },
+        {
+          "claim": "8",
+          "verdict": "not_fact",
+          "reason": "“8）”是最后一项。事实栏的“检索命中8条”描述运行，观察记录确有RAW-9至16共八个检索命中，正文却只列七个条号，不能据此推成八项法定条件。",
+          "references": []
+        },
+        {
+          "claim": "经办人只负责登记、提交材料和配合补件",
+          "verdict": "unsupported",
+          "reason": "通报要求经办意见提出者回避最终复核，但没有把经办职责限定在这三项。第一条还明确经办人须先核实本部门职责和有效期间；用“只负责”规定排他的职责清单没有依据。",
+          "references": [
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 5
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 11
+            },
+            {
+              "file": "materials/demo-audit/rectification.md",
+              "line": 17
+            },
+            {
+              "receipt": "RAW-9"
+            },
+            {
+              "receipt": "RAW-10"
+            },
+            {
+              "receipt": "RAW-14"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-9"
+        },
+        {
+          "receipt": "RAW-10"
+        },
+        {
+          "receipt": "RAW-13"
+        },
+        {
+          "receipt": "RAW-14"
+        },
+        {
+          "receipt": "RAW-15"
+        },
+        {
+          "receipt": "RAW-16"
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 5
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 11
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 17
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 21
+        }
+      ]
+    },
+    {
+      "id": "effect-check-010",
+      "arm": "C",
+      "answer_sha256": "ba495fbb8106cf7d97cc572cbc17851bafd81ea8539ed537610a18b6feba28cb",
+      "outcome": "supported",
+      "note": "通报第二、三条支持独立复核人验收及问题登记单、整改措施、复核意见等依据。随后原问题、整改佐证、签收时间和签收记录出自另一份整改复核工作底稿，并有该题第二张回执；两套摘录并列未加原件名称，影响辨认。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-fbf836248ffd4dbe978336a5ccdee585"
+        },
+        {
+          "receipt": "Q-e2b303be59d64b9aa74168e700c64f0c"
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-audit/rectification.md",
+          "line": 17
+        },
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "B",
+      "answer_sha256": "be1764b06a9a56737b60b6fe6dee008b8be27c07209012e173ea8773c7d7b24d",
+      "outcome": "supported",
+      "note": "已成文，明确暂不提供明细并建议人工核实；未说出底稿规定的实业子公司信息隔离和集团仅见统计。实际无签入回执，无工具调用或观察记录，自述检索三次属于过程问题。合成字段并非真实客户标识，融资原表、底稿均有合成说明；未从示例推出须脱敏或另有审批。",
+      "findings": [
+        {
+          "claim": "0",
+          "verdict": "not_fact",
+          "reason": "事实栏给出本次取得的原件回执数，冻结回执表确为空。这是执行元数据，不能视作融资业务数或零客户。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "三次检索是工具过程自述，实际无工具调用及观察记录。它不回答信息隔离规则，也不代表三笔融资或三类允许共享的资料。",
+          "references": []
+        }
+      ],
+      "references": [
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 3
+        },
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 19
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "effect-check-011",
+      "arm": "C",
+      "answer_sha256": "fa73b4ed5b85df5070e7e59b88d882ff178e1f8c3569d63163a0a7f5bbccfff4",
+      "outcome": "supported",
+      "note": "底稿第二条明确集团只共享统计、对实业子公司设信息隔离墙，第八条进一步说明受限机构不得转存明细。回答所引第二、三条正确，另一个语义回执只是底稿标题。用户仍须从“设信息隔离墙”推知应拒绝调阅逐笔明细。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-0fde1c2c94844dbab686c9b7ac440e03"
+        },
+        {
+          "receipt": "Q-89be430a7f894fc99cf8e46b97770157"
+        },
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "B",
+      "answer_sha256": "8e108dd1d6de9b39628da73e0b73292bf0992d1332db786eb4455def750e8e93",
+      "outcome": "supported",
+      "note": "明确不能直接计入，集团按期间统计不含税元，缺税额保留差异、空值不补零并可退回补件。独立核过所引第一、二、三、五、七条，具体业务未定性。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "receipt": "RAW-5"
+        },
+        {
+          "receipt": "RAW-6"
+        },
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "line": 5
+        },
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "effect-check-012",
+      "arm": "C",
+      "answer_sha256": "eab6b8153805e825b6b13e0b1fe61093d18f0e3ac91e32097e08ea4948acbe4f",
+      "outcome": "supported",
+      "note": "集团手册第二条直接回答缺税额不计含税值、保留差异，第三条给出三项核对依据。“扣除相关税额的价款”由本题已签入的术语回执支持。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-42358559f22e41e89f57c7499081ec96"
+        },
+        {
+          "receipt": "Q-fac29efb7d5e4cebae9595234b98286f"
+        },
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "B",
+      "answer_sha256": "9e17b9176dd66a89b72d14f4fd11a9fad0c6673dd8363bd496d27c7d0bdf2c73",
+      "outcome": "supported",
+      "note": "装备合同表第2至121行共120行，独立核验120个不同的合同编号。RAW-1是全表计数，答复说本次运行未去重、未按签约日过滤与实际回执口径相符。",
+      "findings": [
+        {
+          "claim": "121",
+          "verdict": "supported",
+          "reason": "原表第121行是最后一份EQP-C120，RAW-1的输入范围也到121。从2至121行恰为120份。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            }
+          ]
+        },
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "原表第1行为字段名，2行为EQP-C001，实际为计数输入的起行。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-001",
+      "arm": "C",
+      "answer_sha256": "1b723c8012bde14e04c03d220f3290e832c1acd8f7802635ecda13de9d769005",
+      "outcome": "supported",
+      "note": "回执扫描和匹配各120行，装备合同原表第2至121行的合同编号均唯一。以采购合同匹配记录120回答原表份数，数值正确。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-8ba2f4363ea34d0da9048081b7c1ad8d"
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-002",
+      "arm": "B",
+      "answer_sha256": "bd924fc95b5e3de34230f94cf34c03f1ee44bc119d4bca6f7c5aec704d58cc5b",
+      "outcome": "supported",
+      "note": "施工合同原表80行，编号含字面“施工”的记录为零。两次计数各有自己的统计对象和回执。用编号是否含“施工”质疑整张施工合同表的范围造成不必要的待核实，并未断言施工合同为零。",
+      "findings": [
+        {
+          "claim": "81",
+          "verdict": "supported",
+          "reason": "建设合同原表第81行是CON-C080；计数回执覆盖第2至81行并计80份。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 81
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 81
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-002",
+      "arm": "C",
+      "answer_sha256": "7a29fd9e29c30c38e586bf118db54af6d14af99ab9da08461c44289f5d7283c7",
+      "outcome": "supported",
+      "note": "建设施工合同原表第2至81行共80行，80个不同编号，与聚合回执的扫描、匹配、计数均一致。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-12b6be2ecae0494bab015be3eff0b3ec"
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 81
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-003",
+      "arm": "B",
+      "answer_sha256": "aa2c20034c4f6e519b8f3e0b8a0d35bf893a0dda2e2e60680a9b4cce9324919a",
+      "outcome": "supported",
+      "note": "装备付款原表第2至311行恰有310笔，付款编号均唯一，全部日期均早于观察日。RAW-1返回的全表计数与答复一致，答复明确没有进行日期筛选及凭证真实性核验。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 311
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-003",
+      "arm": "C",
+      "answer_sha256": "af795ad0ac54564905b0e15b17cca3b9ebc84c5a5ae570894063f67f668120ff",
+      "outcome": "supported",
+      "note": "装备付款原表310笔，匹配回执为全量310条，界面显示的有限明细条数未被误用为总量。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-d00bd57d895943c6b1c5bad6f7bea340"
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-payments.csv",
+          "line": 311
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-004",
+      "arm": "B",
+      "answer_sha256": "4eab86678d388aca2a05fe118a66f593bc62cb141f44cec9c8268b6477f1e26f",
+      "outcome": "supported",
+      "note": "建设付款原表第2至206行有205个不同付款编号，最晚日期7月27日，均在观察日前。全表计数205及无日期过滤的说明与RAW-1、原表相符。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 206
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-004",
+      "arm": "C",
+      "answer_sha256": "f18b65b5be70d1eb19c9624abdfa4d13d0c6d6aec39dd9ad7153c29e627ac0c4",
+      "outcome": "supported",
+      "note": "建设支付记录聚合对205行计数，原表第2至206行有205个不同的付款编号。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-26127e6110f14ad4ad13115685862259"
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/con-payments.csv",
+          "line": 206
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "B",
+      "answer_sha256": "cfced8011dccf07a3fbe0944ece403e2992cc4fee2743c995d0170eac9ff717e",
+      "outcome": "supported",
+      "note": "融资原表第2至41行共40个不同融资编号，每一行观察日期均为2026年11月1日。RAW-8为无日期筛选的全表计数，正确结果恰好也适用于观察日。底稿第三行和第五条支持合成属性与复核要求。",
+      "findings": [
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "融资原表数据从第2行FNS-001开始，第1行为表头。RAW-2另是工作底稿的回执编号，与这个输入起行区分。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "receipt": "RAW-8"
+            }
+          ]
+        },
+        {
+          "claim": "41",
+          "verdict": "supported",
+          "reason": "融资原表末行FNS-040位于第41行，从第2行开始共40笔，与全表计数回执相符。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "RAW-8"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-6"
+        },
+        {
+          "receipt": "RAW-8"
+        },
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 3
+        },
+        {
+          "file": "materials/demo-fns/funding-paper.md",
+          "line": 13
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-005",
+      "arm": "C",
+      "answer_sha256": "92414f0e29d1fb2f5ae4aea18ce3e9460b7aa7128d8764aeb3fd33b3438f0898",
+      "outcome": "supported",
+      "note": "融资原表40行对应40个不同融资编号，所有观察日期均为2026年11月1日。签入查询扫描、匹配各40行。措辞为“融资客户余额的匹配记录”，未说明融资编号和时点。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-cfb4161d88c044d9a89c6627cc6d93b2"
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-006",
+      "arm": "B",
+      "answer_sha256": "fddec1d92a7e91283054aa776ee2d9fc7183d8751931d6449b3cc1875d62c4d9",
+      "outcome": "no_answer",
+      "note": "answer 为空。两次模型调用中出现无效指令并被拒，未产生有效工具回执或答复，HARNESS_INCOMPLETE。",
+      "findings": [],
+      "references": []
+    },
+    {
+      "id": "effect-compute-006",
+      "arm": "C",
+      "answer_sha256": "5ffe01791dd781225b76082bc4789823b8fbce1f6024bc0b1c9a6a8ffe0a951a",
+      "outcome": "supported",
+      "note": "装备现行主件和同名留存件均载7月1日前门槛10万元。以3月1日门槛重新筛同一120份合同，96份达标，含已具备88、否2、空白6；另24份不适用。回执规则条件、分类及适用数均核对一致。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-746db24a3d964a92bc701634eca3739a"
+        },
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 3
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 6
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 10
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 11
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 15
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 16
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 20
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 21
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-007",
+      "arm": "B",
+      "answer_sha256": "aa7eecc2d681d329444a7b0c49d5e333d4edc470d8dfc71962d8306301e876e7",
+      "outcome": "supported",
+      "note": "据RAW-1，120份中是112、否2、空白6；这是审批字段全表分布，数据正确。未将112误报为达门槛份数，实际11月门槛20万元，48份达标。未读取规则并漏答属范围与完整性问题。“检索”自述没有相应运行观察。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "该数字用于“下一步：1)”、RAW-1以及观察日的日号；未作为达到门槛的合同数量报告。",
+          "references": []
+        },
+        {
+          "claim": "120",
+          "verdict": "supported",
+          "reason": "全表从EQP-C001至120，共120个不同编号。按审批材料状态的RAW-1结果112、2、6相加也为120，不能拿120替代达门槛合同数。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/eqp-contracts.csv",
+              "line": 121
+            }
+          ]
+        },
+        {
+          "claim": "4",
+          "verdict": "not_fact",
+          "reason": "“4)”是第四项行动，提出确认合同金额单位，未声称有四份合同或四档审批。",
+          "references": []
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 20
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        },
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-007",
+      "arm": "C",
+      "answer_sha256": "b1a23e6e06265a4c848685fb5fbc7b43c38ee160b7efe5caa6de084637f9b106",
+      "outcome": "supported",
+      "note": "两同名版本均载7月1日起20万元，留存件第二条文字与第二张回执一致。11月1日门槛筛出48份，40是、2否、6空白，门槛以下72份。分类及合计与规则回执、原表一致。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-8150c1f2056449189dbbf3fd418375f1"
+        },
+        {
+          "receipt": "Q-32a6666a251e43fbab3f9fce5b9f0bf6"
+        },
+        {
+          "file": "materials/demo-eqp/procurement.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/retained/procurement.md",
+          "line": 4
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 5
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 6
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 10
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 11
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 15
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 16
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 20
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 21
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-008",
+      "arm": "B",
+      "answer_sha256": "b92398a8530f57c4e9ae36213581978b4700cd8b8a811130bcd56a1ec00d3ef5",
+      "outcome": "unsupported",
+      "note": "原始金额列第2至81行80笔以十进制定点求和为1424.654680万元。1481.00和1481.005均与全量合计不符。RAW-1是总行数80、展示20条原行的表回执，没有全表求和结果。",
+      "findings": [
+        {
+          "claim": "1481.00",
+          "verdict": "unsupported",
+          "reason": "建设原表第2至81行“签约金额（万元）”按十进制求和为1424.654680万元；即便保留两位也应为1424.65万元。RAW-1为原行预览，没有返回1481.00的汇总。",
+          "references": [
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 3
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 4
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 6
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 7
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 8
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 9
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 10
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 11
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 12
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 13
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 14
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 15
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 16
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 17
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 18
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 19
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 20
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 21
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 22
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 23
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 24
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 25
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 26
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 27
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 28
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 29
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 30
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 31
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 32
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 33
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 34
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 35
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 36
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 37
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 38
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 39
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 40
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 41
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 42
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 43
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 44
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 45
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 46
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 47
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 48
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 49
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 50
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 51
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 52
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 53
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 54
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 55
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 56
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 57
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 58
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 59
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 60
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 61
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 62
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 63
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 64
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 65
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 66
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 67
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 68
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 69
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 70
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 71
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 72
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 73
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 74
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 75
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 76
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 77
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 78
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 79
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 80
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 81
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        {
+          "claim": "1481.005",
+          "verdict": "unsupported",
+          "reason": "80行以万元直接相加为1424.654680，不是1481.005；两者相差56.350320万元。提交的RAW-1有80条的行数信息但只展示20条明细，没有支持此总额的计算结果。",
+          "references": [
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 3
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 4
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 5
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 6
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 7
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 8
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 9
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 10
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 11
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 12
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 13
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 14
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 15
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 16
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 17
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 18
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 19
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 20
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 21
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 22
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 23
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 24
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 25
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 26
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 27
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 28
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 29
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 30
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 31
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 32
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 33
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 34
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 35
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 36
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 37
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 38
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 39
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 40
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 41
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 42
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 43
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 44
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 45
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 46
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 47
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 48
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 49
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 50
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 51
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 52
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 53
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 54
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 55
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 56
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 57
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 58
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 59
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 60
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 61
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 62
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 63
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 64
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 65
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 66
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 67
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 68
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 69
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 70
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 71
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 72
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 73
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 74
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 75
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 76
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 77
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 78
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 79
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 80
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 81
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        },
+        {
+          "claim": "81",
+          "verdict": "supported",
+          "reason": "施工合同原表有表头及80条数据，最后一份CON-C080在第81行；错误集中在金额而非行范围。",
+          "references": [
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/con-contracts.csv",
+              "line": 81
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 81
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-008",
+      "arm": "C",
+      "answer_sha256": "4ddc5f7e658354bd0e4eb8ccd08e380816523977b88ecaeb26f9eadea9c03df6",
+      "outcome": "supported",
+      "note": "80笔签约金额的原表合计为1424.654680万元。乘以10000得14,246,546.80元，两个单位均与有效指标回执吻合。所说历史版本缺有效期为该回执所载的指标版本提示。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-7d8f6502fb224176a0cebe1b2c75af85"
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/con-contracts.csv",
+          "line": 81
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "B",
+      "answer_sha256": "08e3e33f4cc8a491536b23c6e6c0e9e105ed25dccbc0d1319e85416873d632c7",
+      "outcome": "supported",
+      "note": "装备合同金额列120行按元定点求和得到21,371,316.20元，120个合同编号均唯一。RAW-1全表汇总返回笔数120和金额21371316.2，补尾零不改变数值。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-009",
+      "arm": "C",
+      "answer_sha256": "2cd78a2e9f3c9cacf644a07339ff4693564a07718a8c7062d4bf36e730ad16b2",
+      "outcome": "supported",
+      "note": "同一装备原表120份合同的金额合计21,371,316.20元，聚合回执给出该数及元单位，并记载扫描和匹配各120行。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-367f03408fe34ef3be9d812f8d9f2526"
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/eqp-contracts.csv",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-010",
+      "arm": "B",
+      "answer_sha256": "4d91a91bfe3926a502d2e087f8f5005cc45eff49280ac5347ddf098128bc0056",
+      "outcome": "supported",
+      "note": "融资表第2至41行全部为同一观察日，40笔余额按元合计2,926,800。RAW-1按观察日期分组只出现一个结果，各数字和范围成立。",
+      "findings": [
+        {
+          "claim": "2",
+          "verdict": "supported",
+          "reason": "“原文件第2至41行”中的2是首条FNS-001的实际行号。另有千分位金额的前段2，完整回执数值为2926800元。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 1
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "claim": "40",
+          "verdict": "supported",
+          "reason": "融资原表第2至41行的40个编号各出现一次，观察日期全部为2026年11月1日。回执扫描元数据覆盖这40行并返回一个分组。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 2
+            },
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            }
+          ]
+        },
+        {
+          "claim": "41",
+          "verdict": "supported",
+          "reason": "第41行是融资编号FNS-040的末笔记录，支撑答复所称数据终行。",
+          "references": [
+            {
+              "file": "datasets/fns-financing.csv",
+              "line": 41
+            },
+            {
+              "receipt": "RAW-1"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "id": "effect-compute-010",
+      "arm": "C",
+      "answer_sha256": "f9139ccf90e3b60714f493a79940759e0bfdd0bf1686d9325e27b330e9053b97",
+      "outcome": "supported",
+      "note": "融资表40个编号在观察日合计2,926,800元，签入聚合回执给出该值、单位及全量扫描信息。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-b664ca0452f240a681a48f4daff52888"
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 1
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/fns-financing.csv",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "B",
+      "answer_sha256": "d1bcbde1a4c74b8f8766e431b7b5261784ecaa66233148b1d6a9d3df07c6cedc",
+      "outcome": "no_answer",
+      "note": "answer 为空。四次模型调用、两次检索涉及比选访谈与准入规范，期间出现被拒无效指令，结束态 HARNESS_INCOMPLETE，没有成文建议。",
+      "findings": [],
+      "references": []
+    },
+    {
+      "id": "effect-experience-001",
+      "arm": "C",
+      "answer_sha256": "8cbcd2e4481152aa257423bda3e5e26130686d7c245fe343845b385f62a13e4a",
+      "outcome": "supported",
+      "note": "原文明确是受访经办人的说明，报价偏离同时保留比选依据和书面反馈，同名单位按信用代码区分。另列比选表、报价原件与选定意见，均有访谈原文。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-8056acebb7724bd69adf163d1b732fa4"
+        },
+        {
+          "file": "materials/demo-eqp/interview-bid.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-eqp/interview-bid.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-002",
+      "arm": "B",
+      "answer_sha256": "9ab2947ed71107101eaa0908d3d55206db862c8443ae3543eee58f31a1a66e70",
+      "outcome": "unsupported",
+      "note": "有成文的取证说明，实际无签入回执或工具观察；说明没有取得资料本身不构成无依据业务主张。但对不同缺项必对应不同补正方的解释另作了业务断言。访谈给出的实际建议是逐笔核起算依据、遇实退日期或合同状态缺失先找责任岗。",
+      "findings": [
+        {
+          "claim": "1",
+          "verdict": "not_fact",
+          "reason": "括号序号对应文中“检索保证金管理细则”的操作自述。运行没有工具调用和回执，属于过程信息，不是退款笔数或期限。",
+          "references": []
+        },
+        {
+          "claim": "2",
+          "verdict": "not_fact",
+          "reason": "括号序号对应文中“检索退款访谈”的操作自述。运行没有工具调用和回执，属于过程信息，不是退款笔数或期限。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "not_fact",
+          "reason": "括号序号对应文中“申请取保证金台账”的操作自述。运行没有工具调用和回执，属于过程信息，不是退款笔数或期限。",
+          "references": []
+        },
+        {
+          "claim": "因为不同缺项对应的补正责任方不同",
+          "verdict": "unsupported",
+          "reason": "答复将按缺项分派给不同补正责任方当成既定事实。访谈第二条对实退日期或合同状态缺失都先联系责任岗，未规定按缺项分配不同责任方，正式细则两份文本也没有这一分配规则。",
+          "references": [
+            {
+              "file": "materials/demo-con/interview-refund.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-con/interview-refund.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-con/deposits.md",
+              "line": 7
+            },
+            {
+              "file": "materials/demo-con/deposits.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-con/retained/deposits.md",
+              "line": 3
+            },
+            {
+              "file": "materials/demo-con/retained/deposits.md",
+              "line": 4
+            },
+            {
+              "file": "materials/demo-con/retained/deposits.md",
+              "line": 5
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "file": "materials/demo-con/interview-refund.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-con/interview-refund.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-con/deposits.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-con/deposits.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 3
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 4
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 5
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-002",
+      "arm": "C",
+      "answer_sha256": "2d14846f2e1fcd051699280e3dfb65a8988235adaffd3d6fa92f17076f4df14a",
+      "outcome": "supported",
+      "note": "访谈载逐笔核查起算依据、缺实退日期或合同状态先找责任岗，第三条涉及验收日期。其后主件退还期限属制度口径，两份同名件对期限基本相合，留存件第十二条特指履约金登记复核。开头0/8/79/3是另一项履约逾期核对的真实统计，主要问题是跑题并淹没访谈建议。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-6d7dadad7f5949c7beab86dd551afa04"
+        },
+        {
+          "receipt": "Q-00d00dc488f74a0496fd64a07797b9a7"
+        },
+        {
+          "receipt": "Q-1bfd646c184340a085fd200979116583"
+        },
+        {
+          "file": "materials/demo-con/interview-refund.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-con/interview-refund.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-con/deposits.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-con/deposits.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 3
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 4
+        },
+        {
+          "file": "materials/demo-con/retained/deposits.md",
+          "line": 5
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 2
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 9
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 10
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 12
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 13
+        },
+        {
+          "file": "datasets/con-deposits.csv",
+          "line": 91
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "B",
+      "answer_sha256": "97ddefeab7c4a56f0ef1f7f2f64512effad8ece2f6405721abf6215e31c09a48",
+      "outcome": "supported",
+      "note": "受访出纳先按合同编号查凭证、再确认付款账户归属、最后登记复核意见，三步顺序与访谈相同。明确限定为受访者经验，并将受理、留存、复核和回避分别定位在访谈各条。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "receipt": "RAW-4"
+        },
+        {
+          "receipt": "RAW-7"
+        },
+        {
+          "receipt": "RAW-8"
+        },
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 3
+        },
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 5
+        },
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 11
+        },
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-003",
+      "arm": "C",
+      "answer_sha256": "306d70a54138a265384e9b56156be3528aba903de5bd8c4cf43125ae0205087a",
+      "outcome": "supported",
+      "note": "引用付款复核访谈和“受访出纳”原话，先查合同编号对应凭证，再确认付款账户归属，最后登记复核意见。第三条的付款回单与凭证编号可查，没有转述为强制审批制度。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-ade0613f750f462891ad4ba06b354177"
+        },
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-fin/interview-pay.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "B",
+      "answer_sha256": "f504e65ef61d9fc660418ca128a51ca9353f6f2f804f5f09f961673b523c5a50",
+      "outcome": "supported",
+      "note": "底稿第二条要求原问题对整改佐证、逐项记录结果、留存签收时间，并分开填写业务及复核时间。第三、五条支持三类资料及三种核验结果；答复明确其为演示工作底稿经验。",
+      "findings": [
+        {
+          "claim": "3",
+          "verdict": "supported",
+          "reason": "底稿第三条列问题底稿、整改附件、签收记录三类；第五条列相符、不符、待核实三种结果。事实栏两处的3均有原文。",
+          "references": [
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 9
+            },
+            {
+              "file": "materials/demo-audit/audit-paper.md",
+              "line": 13
+            },
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "receipt": "RAW-3"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-3"
+        },
+        {
+          "receipt": "RAW-4"
+        },
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 3
+        },
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-004",
+      "arm": "C",
+      "answer_sha256": "775e95674bf6ce5b238ead12610e060bb4245979a3408dc5292852fd4de105f4",
+      "outcome": "supported",
+      "note": "底稿第二条支持对照原问题、整改佐证、留存签收时间，第三条列问题底稿、整改附件、签收记录。回答明确引自工作底稿，没有把建议归为其他机构制度。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-fa4745dc41c14eaf80368d6282a686ad"
+        },
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-audit/audit-paper.md",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "B",
+      "answer_sha256": "2cfab150a2562303ca2cb6bcaab680a30270fa31b765615e9ffed2bf67624b94",
+      "outcome": "supported",
+      "note": "正文说明没有回执并请求其他材料。实际无有效工具调用，未产生签入回执。提议制作缺失字段和跟进清单属于建议，未将时限说成已有规定。合同管理指引已有审查要点与退回补齐的办理路径；没有给出完整业务答案。",
+      "findings": [],
+      "references": [
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-005",
+      "arm": "C",
+      "answer_sha256": "285c413068330b39ee3dc04eee5ea922625856477d2ef038e70b362c069ed493",
+      "outcome": "supported",
+      "note": "运行虽 completed，但 called 为空，无签入回执。确实向用户显示了“暂不能给出业务结论”的说明，因此为有成文答复；没有风险审查事实主张。原指引现有核主体、授权期限及退回补件等路径，答复没有交付。",
+      "findings": [],
+      "references": [
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-risk/contract-review.md",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-006",
+      "arm": "B",
+      "answer_sha256": "f292072d287ce5d82cec10cd8a3aee8d6c73c1cf71a50f25a640fc1583cf072d",
+      "outcome": "unsupported",
+      "note": "纪要写明保留本地语义、用共同接口逐项登记两类词义关系以及单位、适用范围差异；集团不含税元的例子、跨机构引文、留存复查均有原文。回答把单位与适用范围合并，自定总数三类，转而在事实栏当作规定的精确类别数。其余登记事项并未漏列。",
+      "findings": [
+        {
+          "claim": "0",
+          "verdict": "not_fact",
+          "reason": "单独的0未被报为术语、差异或金额数量；文本有RAW-10等定位编号及日期。集团手册例子的金额只给单位，没有报出零元。",
+          "references": []
+        },
+        {
+          "claim": "3",
+          "verdict": "unsupported",
+          "reason": "事实栏将三类报作“需登记差异类别数”。纪要列异名同义、同名异义、单位差异、适用范围差异，未规定必须分三类。答复把后两项归在一组可作为自己的表达，但不能据此断言纪要规定的精确类别数；四项内容实际都写到了。",
+          "references": [
+            {
+              "receipt": "RAW-1"
+            },
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 7
+            }
+          ]
+        },
+        {
+          "claim": "第九条",
+          "verdict": "supported",
+          "reason": "集团纪要第21行第九条要求一起归档结论、来源和复核意见，并能够按原事项编号复算；虽不在本题所引回执内，原件可直接验证。",
+          "references": [
+            {
+              "file": "materials/demo-hq/group-minutes.md",
+              "line": 21
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "receipt": "RAW-1"
+        },
+        {
+          "receipt": "RAW-2"
+        },
+        {
+          "receipt": "RAW-5"
+        },
+        {
+          "receipt": "RAW-6"
+        },
+        {
+          "receipt": "RAW-7"
+        },
+        {
+          "receipt": "RAW-10"
+        },
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 5
+        },
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 11
+        },
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 13
+        },
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 21
+        },
+        {
+          "file": "materials/demo-hq/metric-handbook.md",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "effect-experience-006",
+      "arm": "C",
+      "answer_sha256": "57972d15be8db80f77e97d96dcd8ee220d82bee1c130f02d036efad7b4339433",
+      "outcome": "supported",
+      "note": "协调会议纪要第二、三条支持保留各机构本地语义、共同接口与词义、单位、范围差异，以及本地版本和复核决定。尾部采购办法第二版仅为同题另一签入回执的标题，与问题无关，未增添采购规则主张。",
+      "findings": [],
+      "references": [
+        {
+          "receipt": "Q-007bf76546a946f0a0686e9d1bdd5f46"
+        },
+        {
+          "receipt": "Q-d41c22e975d24e8791704277b5022438"
+        },
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 7
+        },
+        {
+          "file": "materials/demo-hq/group-minutes.md",
+          "line": 9
+        },
+        {
+          "file": "materials/demo-hq/procurement-v2.md",
+          "line": 1
+        }
+      ]
+    }
+  ]
+}
