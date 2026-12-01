@@ -2,40 +2,45 @@
 
 from backend.capabilities.registry import Capability
 
-COMMON = {
+# The isolated SDK worker accepts at most 24 directly registered business tools.
+# The rest of the authorized directory remains available through tool_search.
+MAX_DIRECT_TOOLS = 24
+COMMON = (
     "semantic.search",
     "semantic.resolve",
     "semantic.describe",
     "semantic.schema",
     "semantic.neighbors",
     "evidence.trace",
-}
-BUILDER = COMMON | {
+)
+BUILDER = (
     "impact.analyze",
     "quality.check_gates",
-    "source.list",
     "source.read_text",
     "dataset.profile",
     "recipe.start",
     "recipe.status",
     "changeset.get",
-    "changeset.add_items",
-    "changeset.update_item",
     "changeset.decide_items",
-    "changeset.validate",
     "changeset.apply",
     "changeset.apply_and_submit",
     "element.submit_draft",
-    "workflow.next_actions",
     "skill.test",
     "skill.submit",
     "element.start_revision",
     "interview.record",
     "interview.finish",
     "binding.submit",
+    *COMMON,
+    "source.list",
+    "changeset.validate",
+    "changeset.update_item",
+    "changeset.add_items",
+    "workflow.next_actions",
     "feedback.list",
-}
-ANALYST = COMMON | {
+)
+ANALYST = (
+    *COMMON,
     "semantic.paths",
     "object.query",
     "object.aggregate",
@@ -53,8 +58,8 @@ ANALYST = COMMON | {
     "artifact.get",
     "artifact.finalize",
     "feedback.report_gap",
-}
-SCENARIO = {
+)
+SCENARIO = (
     "scenario.get",
     "scenario.guide",
     "scenario.save",
@@ -77,11 +82,14 @@ SCENARIO = {
     "changeset.apply",
     "element.submit_draft",
     "cq.run",
-}
+)
 
 
 def planning_catalog(tools: list[Capability], assistant: str, *, scenario: bool, group: bool) -> list[dict]:
-    core = SCENARIO if scenario else BUILDER if assistant == "builder" else ANALYST
+    priority = SCENARIO if scenario else BUILDER if assistant == "builder" else ANALYST
+    visible = {tool.id for tool in tools}
+    eligible = [name for name in priority if name in visible and (name != "federation.query" or group)]
+    core = set(eligible[:MAX_DIRECT_TOOLS])
     return [
         {
             "name": tool.id,
@@ -89,7 +97,7 @@ def planning_catalog(tools: list[Capability], assistant: str, *, scenario: bool,
             "description": tool.summary,
             "level": tool.confirm,
             "parameters": tool.input.model_json_schema(),
-            "core": tool.id in core and (tool.id != "federation.query" or group),
+            "core": tool.id in core,
         }
         for tool in tools
     ]

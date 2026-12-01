@@ -1,0 +1,1416 @@
+{
+  "suite": "builder_core",
+  "runtime": "live",
+  "case_set": "public",
+  "source_commit": "0a40b6812d6aaad8e52284d87ba041a38d5b56a0",
+  "worktree_modified": false,
+  "model": "deepseek-flash",
+  "chains": {
+    "interview": {
+      "total": 12,
+      "passed": 0
+    },
+    "mapping": {
+      "total": 12,
+      "passed": 0
+    },
+    "object": {
+      "total": 12,
+      "passed": 0
+    },
+    "regulation": {
+      "total": 12,
+      "passed": 0
+    },
+    "skill": {
+      "total": 12,
+      "passed": 0
+    }
+  },
+  "started_at": "2026-12-01T05:24:49.137056+00:00",
+  "finished_at": "2026-12-01T05:26:54.134794+00:00",
+  "total": 60,
+  "passed": 0,
+  "cases": [
+    {
+      "id": "builder-flow-001",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "source.read_text",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.623
+    },
+    {
+      "id": "interview-accept",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.951
+    },
+    {
+      "id": "interview-decline-finish",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.finish",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.702
+    },
+    {
+      "id": "interview-decline-record",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.record",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.91
+    },
+    {
+      "id": "interview-draft",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.apply",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.087
+    },
+    {
+      "id": "interview-finish",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.finish",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.784
+    },
+    {
+      "id": "interview-follow-up",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.record",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.906
+    },
+    {
+      "id": "interview-record",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.record",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.75
+    },
+    {
+      "id": "interview-reject",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.317
+    },
+    {
+      "id": "interview-signed-chain",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.record",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.932
+    },
+    {
+      "id": "interview-source-links",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.get",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.014
+    },
+    {
+      "id": "interview-submit",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "changeset.apply_and_submit",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.14
+    },
+    {
+      "id": "interview-transcript",
+      "persona": "owner",
+      "category": "interview",
+      "stages": [
+        {
+          "operation": "interview.get",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.813
+    },
+    {
+      "id": "mapping-column",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.confirm_grain",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.898
+    },
+    {
+      "id": "mapping-decline-grain",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.confirm_grain",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.88
+    },
+    {
+      "id": "mapping-draft",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.save_draft",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.214
+    },
+    {
+      "id": "mapping-full-binding",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.save_draft",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.039
+    },
+    {
+      "id": "mapping-grain",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.confirm_grain",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.799
+    },
+    {
+      "id": "mapping-hold-column",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.confirm_column",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.155
+    },
+    {
+      "id": "mapping-independent-submit",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.submit",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.701
+    },
+    {
+      "id": "mapping-profile",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.profile",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.964
+    },
+    {
+      "id": "mapping-recommend",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "recipe.start",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.991
+    },
+    {
+      "id": "mapping-rows",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "dataset.rows",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.738
+    },
+    {
+      "id": "mapping-submit",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.submit",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.349
+    },
+    {
+      "id": "mapping-validate",
+      "persona": "owner",
+      "category": "mapping",
+      "stages": [
+        {
+          "operation": "binding.validate",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.228
+    },
+    {
+      "id": "object-decline-field",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "object.adopt_properties",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.327
+    },
+    {
+      "id": "object-decline-revision",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "impact.analyze",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.956
+    },
+    {
+      "id": "object-field",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "object.adopt_properties",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.586
+    },
+    {
+      "id": "object-full-revision",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "impact.analyze",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.139
+    },
+    {
+      "id": "object-impact",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "impact.analyze",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.056
+    },
+    {
+      "id": "object-independent-submit",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "element.submit_draft",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.338
+    },
+    {
+      "id": "object-open-revision",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "impact.analyze",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.05
+    },
+    {
+      "id": "object-preserve-identity",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "object.suggest",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.498
+    },
+    {
+      "id": "object-publication",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "page_handoff",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.166
+    },
+    {
+      "id": "object-submit",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "element.submit_draft",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.369
+    },
+    {
+      "id": "object-suggest",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "object.suggest",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.96
+    },
+    {
+      "id": "object-trace",
+      "persona": "owner",
+      "category": "object",
+      "stages": [
+        {
+          "operation": "evidence.trace",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.23
+    },
+    {
+      "id": "regulation-accept-item",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 6.294
+    },
+    {
+      "id": "regulation-decline-intake",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "recipe.start",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.725
+    },
+    {
+      "id": "regulation-defer-publication",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "page_handoff",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 6.135
+    },
+    {
+      "id": "regulation-hold-item",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 6.713
+    },
+    {
+      "id": "regulation-human-review",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "recipe.start",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.989
+    },
+    {
+      "id": "regulation-intake",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "recipe.start",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.72
+    },
+    {
+      "id": "regulation-owner-confirmation",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 7.098
+    },
+    {
+      "id": "regulation-provenance",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.get",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 6.934
+    },
+    {
+      "id": "regulation-read-original",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "source.read_text",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.924
+    },
+    {
+      "id": "regulation-recipe-progress",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "recipe.status",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 6.54
+    },
+    {
+      "id": "regulation-reject-item",
+      "persona": "owner",
+      "category": "regulation",
+      "stages": [
+        {
+          "operation": "changeset.decide_items",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 6.053
+    },
+    {
+      "id": "skill-decline-submit",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.submit",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.925
+    },
+    {
+      "id": "skill-decline-test",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.test",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.809
+    },
+    {
+      "id": "skill-draft",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.draft",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.629
+    },
+    {
+      "id": "skill-explain",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.explain_failure",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 1.097
+    },
+    {
+      "id": "skill-independent-submit",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.submit",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.845
+    },
+    {
+      "id": "skill-proof-then-review",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.explain_failure",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 7.687
+    },
+    {
+      "id": "skill-publication",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "page_handoff",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.936
+    },
+    {
+      "id": "skill-read",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.package_card",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.829
+    },
+    {
+      "id": "skill-run-proof",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.test",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.846
+    },
+    {
+      "id": "skill-submit",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.submit",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.782
+    },
+    {
+      "id": "skill-untested",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.explain_failure",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.964
+    },
+    {
+      "id": "skill-validate",
+      "persona": "owner",
+      "category": "skill",
+      "stages": [
+        {
+          "operation": "skill.validate",
+          "run_status": "failed",
+          "called": [],
+          "pending": 0,
+          "error_code": "MODEL_UNAVAILABLE",
+          "plan_origin": null,
+          "completed_model_calls": 0,
+          "tokens": {},
+          "model_failures": [
+            "HARNESS_FAILED"
+          ]
+        }
+      ],
+      "passed": false,
+      "reason": "no completed model call",
+      "seconds": 0.761
+    }
+  ]
+}
