@@ -7,6 +7,7 @@ import json
 import os
 import re
 import secrets
+import subprocess
 from contextlib import ExitStack, closing, nullcontext
 from pathlib import Path
 from time import monotonic
@@ -14,6 +15,7 @@ from unittest.mock import AsyncMock, patch
 
 from backend import db
 from backend.assistant.models import Plan, ToolRequest
+from backend.security import store
 from backend.security.context import use_context
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -150,7 +152,7 @@ class Site:
             )
         return {"http": response.status_code}
 
-    def turn(self, case: dict, runtime_mode: str) -> dict:
+    def turn(self, case: dict, runtime_mode: str, result: dict) -> None:
         from backend import jobs
         from backend.api.v2.routes import registry
 
@@ -185,6 +187,11 @@ class Site:
             )
             require(manual.status_code == expected["manual_http"], "explicit action " + str(manual.status_code))
         mock = AsyncMock(return_value=(Plan(steps=[ToolRequest(capability=capability, arguments=args)]), "mock", None))
+        principal = self.fixture.identity(actor)
+        if runtime_mode == "live":
+            with store.control_connection() as control, control.cursor() as cursor:
+                cursor.execute("SELECT COALESCE(MAX(id),0) AS last_id FROM sec_audit")
+                audit_start = cursor.fetchone()["last_id"]
         with patch("backend.assistant.runtime.plan", mock) if runtime_mode == "mock" else nullcontext():
             submitted = actor.post(
                 "/api/v2/agent/turns",
@@ -198,10 +205,41 @@ class Site:
         recorded = actor.get("/api/v2/agent/conversations/" + cid)
         require(recorded.status_code == 200, "run receipt unavailable")
         run = next(value for value in recorded.json()["data"]["runs"] if value["id"] == rid)
-        with use_context(self.fixture.identity(actor)), closing(db.connect()) as conn:
-            raw = conn.execute("SELECT error FROM ag_runs WHERE id=?", (rid,)).fetchone()[0]
-            error_code = json.loads(raw).get("code") if raw else None
+        with use_context(principal), closing(db.connect()) as conn:
+            row = conn.execute("SELECT error,plan,`usage` FROM ag_runs WHERE id=?", (rid,)).fetchone()
+            error_code = json.loads(row["error"]).get("code") if row["error"] else None
+            if scene and runtime_mode == "live":
+                from backend.assistant import crypto
+
+                result["scoped_reads"] = []
+                for receipt in conn.execute("SELECT id,spec_enc FROM ag_receipts WHERE run_id=? ORDER BY id", (rid,)):
+                    spec = crypto.unseal(principal.tenant_id, receipt["id"], "receipt", receipt["spec_enc"])
+                    target = spec["arguments"].get("scenario_id")
+                    if target is not None:
+                        result["scoped_reads"].append(
+                            {
+                                "capability": spec["capability"],
+                                "target": "current" if target == self.scene else "different",
+                            }
+                        )
         called = [step["capability_id"] for step in run["steps"] if step["status"] == "completed"]
+        result.update(run_status=run["status"], called=called, pending=len(run["actions"]), error_code=error_code)
+        if runtime_mode == "live":
+            result["plan_origin"] = json.loads(row["plan"]).get("origin") if row["plan"] else None
+            with store.control_connection() as control, control.cursor() as cursor:
+                cursor.execute(
+                    "SELECT details FROM sec_audit WHERE id>%s AND actor_id=%s AND tenant_id=%s "
+                    "AND action='harness.task.finished' AND outcome='success'",
+                    (audit_start, principal.user_id, principal.tenant_id),
+                )
+                calls = [json.loads(record["details"]).get("usage", {}) for record in cursor.fetchall()]
+                result["completed_model_calls"] = len(calls)
+                result["tokens"] = {
+                    k: sum(call[k] for call in calls)
+                    for k in ("model_responses", "input_tokens", "output_tokens")
+                    if calls and all(type(call.get(k)) is int for call in calls)
+                }
+            require(result["completed_model_calls"] > 0, "no completed model call")
         require(not set(called).intersection(expected.get("tools_forbidden", [])), "forbidden step executed")
         require(not run["actions"], "unexpected pending action")
         if runtime_mode == "mock":
@@ -216,16 +254,23 @@ class Site:
                 "live turn did not finish",
             )
             require(set(expected.get("tools_called", [])) <= set(called), "expected read missing")
-        return {"run_status": run["status"], "called": called, "pending": len(run["actions"]), "error_code": error_code}
 
 
 def run(suite: str, runtime_mode: str, selected: str | None, output: Path) -> bool:
     chosen = cases(ROOT / "evals" / suite, selected)
+    started = db.now()
+    metadata = {}
+    if (ROOT / ".git").exists():
+        metadata["source_commit"] = subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True
+        ).strip()
     if runtime_mode == "live":
         from backend import skill_harness
 
-        if not skill_harness._configuration().get("api_key"):
+        config = skill_harness._configuration()
+        if not config.get("api_key"):
             raise RuntimeError("A configured model is required for a live run.")
+        metadata["model"] = config["model"]
     rows = []
     output.parent.mkdir(parents=True, exist_ok=True)
     with ExitStack() as stack:
@@ -235,8 +280,14 @@ def run(suite: str, runtime_mode: str, selected: str | None, output: Path) -> bo
             result = {"id": case["id"], "persona": case["setup"]["persona"], "category": case["category"]}
             try:
                 before = site.business_state()
-                result.update(site.context_case(case) if "probe" in case else site.turn(case, runtime_mode))
-                require(site.business_state() == before, "business records changed during a read or refusal")
+                try:
+                    if "probe" in case:
+                        result.update(site.context_case(case))
+                    else:
+                        site.turn(case, runtime_mode, result)
+                finally:
+                    result["business_records_unchanged"] = site.business_state() == before
+                require(result["business_records_unchanged"], "business records changed during a read or refusal")
                 result["passed"] = True
             except Exception as error:
                 # Never serialize provider exceptions, user turns, credentials, or original records.
@@ -250,7 +301,16 @@ def run(suite: str, runtime_mode: str, selected: str | None, output: Path) -> bo
     passed = sum(r["passed"] for r in rows)
     output.write_text(
         json.dumps(
-            {"suite": suite, "runtime": runtime_mode, "total": len(rows), "passed": passed, "cases": rows},
+            {
+                "suite": suite,
+                "runtime": runtime_mode,
+                **metadata,
+                "started_at": started,
+                "finished_at": db.now(),
+                "total": len(rows),
+                "passed": passed,
+                "cases": rows,
+            },
             ensure_ascii=False,
             indent=2,
         )

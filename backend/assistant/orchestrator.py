@@ -218,7 +218,7 @@ async def run(rid: str) -> None:
                 person,
                 assistant,
                 content,
-                capsule,
+                {**capsule, "conversation_id": cid},
                 history,
                 gateway.catalog(person, assistant, capsule.get("scenario_id")),
                 content["profile"],

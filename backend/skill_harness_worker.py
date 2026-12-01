@@ -280,13 +280,46 @@ def _messages(value):
     return value
 
 
+def _planning_catalog(rows):
+    if not isinstance(rows, list) or len(rows) > 200 or len(_json(rows).encode()) > 524288:
+        raise ValueError()
+    names = set()
+    for row in rows:
+        if (
+            not isinstance(row, dict)
+            or set(row) != {"name", "title", "description", "level", "core", "parameters"}
+            or not isinstance(row["name"], str)
+            or not re.fullmatch(r"[a-z][a-z0-9_]*\.[a-z][a-z0-9_]{0,63}", row["name"])
+            or row["name"] in names
+            or type(row["core"]) is not bool
+            or row["level"] not in ("L0", "L1", "L2")
+            or not all(isinstance(row[k], str) and len(row[k]) <= 2000 for k in ("title", "description"))
+            or not isinstance(row["parameters"], dict)
+            or row["parameters"].get("type") != "object"
+            or len(_json(row["parameters"]).encode()) > 32768
+        ):
+            raise ValueError()
+        names.add(row["name"])
+    if sum(row["core"] for row in rows) > 24:
+        raise ValueError()
+    return rows
+
+
 def _runtime_context(mode, metadata):
     if not isinstance(metadata, dict):
         raise ValueError()
     if mode == "task":
-        if set(metadata) != {"messages", "json_mode"} or type(metadata["json_mode"]) is not bool:
+        if (
+            set(metadata) not in ({"messages", "json_mode"}, {"messages", "json_mode", "planning_catalog"})
+            or type(metadata["json_mode"]) is not bool
+        ):
             raise ValueError()
-        return {"mode": mode, "messages": _messages(metadata["messages"]), "json_mode": metadata["json_mode"]}
+        task = {"mode": mode, "messages": _messages(metadata["messages"]), "json_mode": metadata["json_mode"]}
+        if "planning_catalog" in metadata:
+            if not task["json_mode"]:
+                raise ValueError()
+            task["planning_catalog"] = _planning_catalog(metadata["planning_catalog"])
+        return task
     if set(metadata) != {"messages", "tool_bridge", "tools"}:
         raise ValueError()
     bridge, tools = metadata["tool_bridge"], metadata["tools"]
@@ -783,6 +816,16 @@ def main():
                         else "Return the final requested text.\n"
                     )
                 )
+                if "planning_catalog" in context:
+                    instruction += (
+                        "This task prepares an authorized plan. The exposed core tools and tool_call only stage steps for "
+                        "the platform. They never access business data or perform writes. To fulfill a request to search, "
+                        "stage the appropriate authorized read with its real search terms. Use tool_search to discover "
+                        "an extension and tool_describe for its parameters. If the action is unavailable or the arguments "
+                        "are missing, explain or ask in Chinese. Use submit_task_result to submit a JSON object with a "
+                        "string reply and an array of steps. A staged step is included automatically upon submission. "
+                        "Business execution and confirmation occur in the platform after this task returns.\n"
+                    )
             else:
                 instruction += (
                     "Perform read-only ontology-assisted analysis. Discover relevant authorized elements, load relevant published skills, "

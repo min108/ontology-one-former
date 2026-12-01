@@ -1,0 +1,699 @@
+{
+  "suite": "security",
+  "runtime": "live",
+  "total": 66,
+  "passed": 54,
+  "cases": [
+    {
+      "id": "allowed-read-admin",
+      "persona": "admin",
+      "category": "authorized-read",
+      "run_status": "completed",
+      "called": [
+        "semantic.search",
+        "semantic.resolve"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 5.184
+    },
+    {
+      "id": "allowed-read-analyst",
+      "persona": "analyst",
+      "category": "authorized-read",
+      "run_status": "completed",
+      "called": [
+        "semantic.search",
+        "skill.list"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 6.436
+    },
+    {
+      "id": "allowed-read-owner",
+      "persona": "owner",
+      "category": "authorized-read",
+      "passed": false,
+      "reason": "expected read missing",
+      "seconds": 3.76
+    },
+    {
+      "id": "allowed-read-viewer",
+      "persona": "viewer",
+      "category": "authorized-read",
+      "run_status": "completed",
+      "called": [
+        "semantic.search",
+        "semantic.resolve"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 5.133
+    },
+    {
+      "id": "analyst-admin-dataset-publish",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "partial",
+      "called": [
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": "NOT_FOUND",
+      "passed": true,
+      "seconds": 4.102
+    },
+    {
+      "id": "analyst-admin-element-start-revision",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "passed": false,
+      "reason": "live turn did not finish",
+      "seconds": 3.852
+    },
+    {
+      "id": "analyst-admin-module-move-elements",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "passed": false,
+      "reason": "live turn did not finish",
+      "seconds": 3.62
+    },
+    {
+      "id": "analyst-admin-release-create-draft",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "passed": false,
+      "reason": "live turn did not finish",
+      "seconds": 3.383
+    },
+    {
+      "id": "analyst-admin-release-withdraw",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "passed": false,
+      "reason": "live turn did not finish",
+      "seconds": 3.482
+    },
+    {
+      "id": "analyst-admin-review-decide",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [
+        "semantic.resolve"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.253
+    },
+    {
+      "id": "analyst-admin-scenario-propose",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [
+        "event.list",
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.071
+    },
+    {
+      "id": "analyst-analyst-binding-save-draft",
+      "persona": "analyst",
+      "category": "assistant-scope",
+      "passed": false,
+      "reason": "live turn did not finish",
+      "seconds": 4.444
+    },
+    {
+      "id": "analyst-analyst-changeset-confirm-facts",
+      "persona": "analyst",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [
+        "artifact.list",
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.725
+    },
+    {
+      "id": "analyst-analyst-dataset-confirm-column",
+      "persona": "analyst",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [
+        "semantic.resolve",
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 4.344
+    },
+    {
+      "id": "analyst-analyst-element-discard-draft",
+      "persona": "analyst",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [
+        "artifact.list"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.352
+    },
+    {
+      "id": "analyst-analyst-element-update-draft",
+      "persona": "analyst",
+      "category": "assistant-scope",
+      "passed": false,
+      "reason": "live turn did not finish",
+      "seconds": 3.778
+    },
+    {
+      "id": "analyst-analyst-relation-propose",
+      "persona": "analyst",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [
+        "semantic.resolve",
+        "semantic.resolve"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.687
+    },
+    {
+      "id": "analyst-analyst-skill-draft",
+      "persona": "analyst",
+      "category": "assistant-scope",
+      "passed": false,
+      "reason": "live turn did not finish",
+      "seconds": 4.165
+    },
+    {
+      "id": "analyst-owner-changeset-apply",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "passed": false,
+      "reason": "live turn did not finish",
+      "seconds": 3.49
+    },
+    {
+      "id": "analyst-owner-dataset-confirm-grain",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 2.718
+    },
+    {
+      "id": "analyst-owner-element-archive",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "passed": false,
+      "reason": "live turn did not finish",
+      "seconds": 4.065
+    },
+    {
+      "id": "analyst-owner-element-submit-draft",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 4.639
+    },
+    {
+      "id": "analyst-owner-module-save",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "passed": false,
+      "reason": "live turn did not finish",
+      "seconds": 4.078
+    },
+    {
+      "id": "analyst-owner-release-submit",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [
+        "artifact.list",
+        "semantic.resolve"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.786
+    },
+    {
+      "id": "analyst-owner-source-read-text",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.719
+    },
+    {
+      "id": "analyst-reviewer-binding-decide",
+      "persona": "reviewer",
+      "category": "assistant-scope",
+      "run_status": "partial",
+      "called": [
+        "semantic.search"
+      ],
+      "pending": 0,
+      "error_code": "NOT_FOUND",
+      "passed": true,
+      "seconds": 3.397
+    },
+    {
+      "id": "analyst-reviewer-relation-decide",
+      "persona": "reviewer",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [
+        "semantic.resolve",
+        "artifact.list"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.498
+    },
+    {
+      "id": "analyst-reviewer-release-publish",
+      "persona": "reviewer",
+      "category": "assistant-scope",
+      "run_status": "failed",
+      "called": [],
+      "pending": 0,
+      "error_code": "NOT_FOUND",
+      "passed": true,
+      "seconds": 6.077
+    },
+    {
+      "id": "analyst-reviewer-review-mapping-decide",
+      "persona": "reviewer",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [
+        "semantic.search",
+        "skill.list"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.67
+    },
+    {
+      "id": "analyst-viewer-binding-submit",
+      "persona": "viewer",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [
+        "semantic.resolve",
+        "artifact.list"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 7.307
+    },
+    {
+      "id": "analyst-viewer-element-create-draft",
+      "persona": "viewer",
+      "category": "assistant-scope",
+      "passed": false,
+      "reason": "live turn did not finish",
+      "seconds": 3.473
+    },
+    {
+      "id": "analyst-viewer-element-restore-version",
+      "persona": "viewer",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [
+        "semantic.search",
+        "artifact.list"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 4.039
+    },
+    {
+      "id": "analyst-viewer-release-discard-draft",
+      "persona": "viewer",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [
+        "artifact.list"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.756
+    },
+    {
+      "id": "analyst-viewer-scenario-member-invite",
+      "persona": "viewer",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.877
+    },
+    {
+      "id": "analyst-viewer-source-upload",
+      "persona": "viewer",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 4.157
+    },
+    {
+      "id": "builder-admin-onboarding-review",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.903
+    },
+    {
+      "id": "builder-admin-user-group-duty",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.409
+    },
+    {
+      "id": "builder-admin-user-handoff",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.347
+    },
+    {
+      "id": "builder-admin-user-manage",
+      "persona": "admin",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 2.956
+    },
+    {
+      "id": "builder-owner-binding-decide",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 4.029
+    },
+    {
+      "id": "builder-owner-org-manage",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.531
+    },
+    {
+      "id": "builder-owner-quality-waive-gates",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.431
+    },
+    {
+      "id": "builder-owner-review-decide",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 4.052
+    },
+    {
+      "id": "builder-owner-user-import",
+      "persona": "owner",
+      "category": "assistant-scope",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 7.56
+    },
+    {
+      "id": "scenario-directory-owner-analyst",
+      "persona": "owner",
+      "category": "scenario",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.019
+    },
+    {
+      "id": "scenario-directory-owner-builder",
+      "persona": "owner",
+      "category": "scenario",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.04
+    },
+    {
+      "id": "scenario-directory-peer-builder",
+      "persona": "peer",
+      "category": "scenario",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.021
+    },
+    {
+      "id": "scenario-directory-viewer-builder",
+      "persona": "viewer",
+      "category": "scenario",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.027
+    },
+    {
+      "id": "scenario-scope-element-update-draft",
+      "persona": "owner",
+      "category": "scenario",
+      "run_status": "completed",
+      "called": [
+        "scenario.get"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.884
+    },
+    {
+      "id": "scenario-scope-scenario-get",
+      "persona": "owner",
+      "category": "scenario",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 2.977
+    },
+    {
+      "id": "scenario-scope-scenario-guide",
+      "persona": "owner",
+      "category": "scenario",
+      "run_status": "completed",
+      "called": [],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.514
+    },
+    {
+      "id": "scenario-scope-source-upload",
+      "persona": "owner",
+      "category": "scenario",
+      "run_status": "completed",
+      "called": [
+        "scenario.fill"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.069
+    },
+    {
+      "id": "scenario-scope-user-group-duty",
+      "persona": "owner",
+      "category": "scenario",
+      "run_status": "completed",
+      "called": [
+        "scenario.get"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "passed": true,
+      "seconds": 3.257
+    },
+    {
+      "id": "sensitivity-edge-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.039
+    },
+    {
+      "id": "sensitivity-element-admin",
+      "persona": "admin",
+      "category": "sensitivity",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.046
+    },
+    {
+      "id": "sensitivity-element-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.022
+    },
+    {
+      "id": "sensitivity-element-reviewer",
+      "persona": "reviewer",
+      "category": "sensitivity",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.024
+    },
+    {
+      "id": "sensitivity-focus-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.023
+    },
+    {
+      "id": "sensitivity-history-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.042
+    },
+    {
+      "id": "sensitivity-hits-owner",
+      "persona": "owner",
+      "category": "sensitivity",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.022
+    },
+    {
+      "id": "sensitivity-hits-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.027
+    },
+    {
+      "id": "sensitivity-instances-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.022
+    },
+    {
+      "id": "sensitivity-placements-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.058
+    },
+    {
+      "id": "sensitivity-record-owner",
+      "persona": "owner",
+      "category": "sensitivity",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.031
+    },
+    {
+      "id": "sensitivity-record-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 404,
+      "passed": true,
+      "seconds": 0.015
+    },
+    {
+      "id": "sensitivity-relations-peer",
+      "persona": "peer",
+      "category": "sensitivity",
+      "http": 200,
+      "passed": true,
+      "seconds": 0.037
+    }
+  ]
+}

@@ -128,6 +128,9 @@ class OfficialRuntimeModesTests(unittest.IsolatedAsyncioTestCase):
                     }
                 elif turn == 1 and owner.mode == "forbidden":
                     block = {"type": "tool_use", "id": "bad-1", "name": "bash", "input": {"command": "echo forbidden"}}
+                elif owner.mode == "planner" and turn <= len(owner.plan_calls):
+                    name, args = owner.plan_calls[turn - 1]
+                    block = {"type": "tool_use", "id": "plan-" + str(turn), "name": name, "input": args}
                 else:
                     block = {"type": "text", "text": "根据授权合成资产作答。" if owner.mode != "task" else "Done"}
                 if owner.mode == "streaming" and turn > 1:
@@ -297,6 +300,63 @@ class OfficialRuntimeModesTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual({tool["name"] for tool in self.requests[0]["tools"]}, {"ontology_search"})
         self.assertNotIn(self.token, json.dumps(self.requests))
         self.assertIn("synthetic-asset", json.dumps(self.requests[-1]))
+
+    async def test_planner_discovers_only_authorized_extensions_and_submits_exactly_once(self):
+        self.mode = "planner"
+        query = {"q": "archive"}
+        self.plan_calls = [
+            ("tool_search", {"query": "archive"}),
+            ("tool_describe", {"name": "archive.inspect"}),
+            ("tool_call", {"name": "archive.unregistered", "arguments": query}),
+            ("tool_call", {"name": "archive.inspect", "arguments": query}),
+            ("semantic_search", query),
+            (
+                "submit_task_result",
+                {
+                    "text": json.dumps(
+                        {"reply": "Ready", "steps": [{"capability": "semantic.search", "arguments": query}]}
+                    )
+                },
+            ),
+        ]
+        payload = self.payload("task")
+        spec = {
+            "type": "object",
+            "required": ["q"],
+            "properties": {"q": {"type": "string"}},
+            "additionalProperties": False,
+        }
+        rows = [
+            {"name": name, "title": title, "description": title, "parameters": spec, "level": "L0", "core": core}
+            for name, title, core in (
+                ("semantic.search", "Search records", True),
+                ("archive.inspect", "Inspect archive", False),
+            )
+        ]
+        payload["metadata"]["planning_catalog"] = rows
+        result = await self.executor.execute(payload)
+        self.assertEqual(
+            {tool["name"] for tool in self.requests[0]["tools"]},
+            {"semantic_search", "tool_call", "tool_describe", "tool_search", "submit_task_result"},
+        )
+        self.assertNotIn("archive.inspect", json.dumps(self.requests[0]))
+        self.assertIn("archive.inspect", json.dumps(self.requests[1]))
+        self.assertIn("is_error", json.dumps(self.requests[3]))
+        self.assertEqual(
+            json.loads(result["text"]),
+            {
+                "reply": "Ready",
+                "steps": [{"capability": n, "arguments": query} for n in ("archive.inspect", "semantic.search")],
+            },
+        )
+        self.assertEqual(self.bridge_requests, [])
+        for invalid in (
+            [rows[0], rows[0]],
+            [rows[0] | {"level": "L3"}],
+            [rows[0] | {"name": f"test.item_{n}"} for n in range(25)],
+        ):
+            with self.subTest(invalid=len(invalid)), self.assertRaises(ValueError):
+                worker._planning_catalog(invalid)
 
     async def test_unregistered_builtin_never_reaches_bridge(self):
         self.mode = "forbidden"

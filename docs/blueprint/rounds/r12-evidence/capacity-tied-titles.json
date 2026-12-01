@@ -1,0 +1,121 @@
+{
+  "result": "failed",
+  "started_at": "2026-12-01T02:20:21.970253+00:00",
+  "backend_snapshot_sha256": "ce3c13782198dc0915aa1f2911f87e259262d08f11c0201afc833104c07a891d",
+  "database_version": "8.4.13",
+  "active_sessions": 50,
+  "distinct_session_cookies_verified": true,
+  "institution_tenants": 20,
+  "initial_business_entities": 20000,
+  "initial_relations": 10000,
+  "file_bytes_total": 990420,
+  "mix": "49 institution sessions cycle 60% reads (list/search/graph), 20% file reads, 20% creates; one HQ session cycles aggregate overview/search/graph. Closed-loop no think time. Setup and warmup excluded.",
+  "steady_duration_seconds": 90,
+  "requests": 7064,
+  "throughput_rps": 77.621,
+  "groups": {
+    "ordinary_read": {
+      "requests": 4216,
+      "p50_ms": 528.53,
+      "p95_ms": 1304.724,
+      "p99_ms": 1649.992,
+      "max_ms": 2904.933,
+      "throughput_rps": 46.327
+    },
+    "file_read": {
+      "requests": 1412,
+      "p50_ms": 341.571,
+      "p95_ms": 1006.445,
+      "p99_ms": 1275.486,
+      "max_ms": 1936.02,
+      "throughput_rps": 15.515
+    },
+    "hq_aggregate": {
+      "requests": 44,
+      "p50_ms": 1860.568,
+      "p95_ms": 3093.178,
+      "p99_ms": 4210.647,
+      "max_ms": 4210.647,
+      "throughput_rps": 0.483
+    },
+    "write": {
+      "requests": 1392,
+      "p50_ms": 790.823,
+      "p95_ms": 1809.38,
+      "p99_ms": 2451.545,
+      "max_ms": 3044.596,
+      "throughput_rps": 15.296
+    }
+  },
+  "errors": {},
+  "status_codes": {
+    "200": 7064
+  },
+  "hq_endpoints": {
+    "/federation/overview": {
+      "samples": 15,
+      "p50_ms": 1436.126,
+      "p95_ms": 2236.497,
+      "p99_ms": 2236.497,
+      "tail_estimate_note": "Fewer than 100 samples: p99 is close to the observed maximum."
+    },
+    "/federation/search": {
+      "samples": 15,
+      "p50_ms": 2614.941,
+      "p95_ms": 3702.024,
+      "p99_ms": 3702.024,
+      "tail_estimate_note": "Fewer than 100 samples: p99 is close to the observed maximum."
+    },
+    "/federation/graph": {
+      "samples": 14,
+      "p50_ms": 1615.104,
+      "p95_ms": 4210.647,
+      "p99_ms": 4210.647,
+      "tail_estimate_note": "Fewer than 100 samples: p99 is close to the observed maximum."
+    }
+  },
+  "successful_writes_including_warmup": 1528,
+  "acceptance": {
+    "ordinary_read": {
+      "limit_p95_ms": 500,
+      "passed": false
+    },
+    "file_read": {
+      "limit_p95_ms": 500,
+      "passed": false
+    },
+    "write": {
+      "limit_p95_ms": 1000,
+      "passed": false
+    },
+    "hq_aggregate": {
+      "limit_p95_ms": 2000,
+      "passed": false
+    },
+    "hq_each_endpoint": {
+      "limit_p95_ms": 2000,
+      "passed": false
+    },
+    "unprofiled": {
+      "passed": true
+    },
+    "errors": {
+      "count": 0,
+      "passed": true
+    },
+    "steady_duration": {
+      "seconds": 90,
+      "passed": true
+    },
+    "target_scale": {
+      "tenants": 20,
+      "sessions": 50,
+      "entities_per_tenant": 1000,
+      "passed": true
+    },
+    "writes_persisted": {
+      "passed": true
+    }
+  },
+  "candidate": "试验性同分标题窗口，未合入"
+}

@@ -1,10 +1,19 @@
 """Probe results must distinguish observed runtime behavior and live evidence."""
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from scripts.probes.harness.run import CASES, build_patch, classify, compaction_evidence, live_configuration
+from scripts.probes.harness.run import (
+    CASES,
+    build_patch,
+    classify,
+    compaction_evidence,
+    live_configuration,
+    probe_transport,
+)
 from scripts.probes.harness.versions import verify_digest
 
 
@@ -25,6 +34,18 @@ class ProbeContractTests(unittest.TestCase):
 
     def test_live_configuration_uses_only_named_key(self) -> None:
         self.assertEqual(live_configuration({"DEEPSEEK_API_KEY": "fixture"})["api_key"], "fixture")
+
+    def test_transport_uses_site_proxy_and_trust_for_live_requests_only(self) -> None:
+        settings = {
+            "HTTPS_PROXY": "http://proxy.example",
+            "SSL_CERT_FILE": "/site/ca.pem",
+            "DEEPSEEK_API_KEY": "fixture",
+        }
+        with patch.dict(os.environ, settings, clear=True):
+            self.assertEqual(probe_transport(False), {})
+            self.assertEqual(
+                probe_transport(True), {"HTTPS_PROXY": settings["HTTPS_PROXY"], "NODE_EXTRA_CA_CERTS": "/site/ca.pem"}
+            )
 
     def test_loop_requires_forty_completed_tool_calls(self) -> None:
         self.assertFalse(classify("loop", {"requests": 41, "tool_calls": 39, "completed": True}))

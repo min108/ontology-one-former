@@ -1,0 +1,13 @@
+{
+  "source_commit": "64549c24cac9de17fe005712e1baeac1db04cf46",
+  "mode": "product administrator connection test on a disposable signed site",
+  "model": "deepseek-flash",
+  "endpoint": "https://api.deepseek.com/anthropic",
+  "started_at": "2026-12-01T01:45:51.977989+00:00",
+  "exported_business_documents": 0,
+  "http_status": 200,
+  "seconds": 3.521,
+  "verified": true,
+  "provider_ok": true,
+  "finished_at": "2026-12-01T01:46:02.429847+00:00"
+}

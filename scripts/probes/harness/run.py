@@ -48,6 +48,12 @@ def live_configuration(environment: dict[str, str]) -> dict[str, str] | None:
     return {"api_key": key} if key else None
 
 
+def probe_transport(live: bool) -> dict[str, str]:
+    from backend.skill_harness_worker import deployment_network_environment
+
+    return deployment_network_environment(os.environ) if live else {}
+
+
 def classify(case: str, evidence: dict[str, Any]) -> bool:
     if case == "cancel":
         return bool(evidence.get("cancelled") and evidence.get("reaped"))
@@ -282,9 +288,11 @@ def worker(case: str, live: bool, model: str, base_url: str) -> dict[str, Any]:
             patch.write_text(json.dumps(build_patch(case, Path(__file__).with_name("plugin.mjs"))), encoding="utf-8")
             home = directory / "home"
             home.mkdir(mode=0o700)
+            transport = probe_transport(live)
             os.environ.clear()
             os.environ.update(
                 {
+                    **transport,
                     "PATH": os.defpath,
                     "HOME": str(home),
                     "TMPDIR": str(directory),
@@ -382,7 +390,7 @@ def execute(case: str, live: bool, model: str, base_url: str) -> dict[str, Any]:
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         start_new_session=True,
-        env={"PATH": os.defpath, "PYTHONDONTWRITEBYTECODE": "1"},
+        env={**probe_transport(live), "PATH": os.defpath, "PYTHONDONTWRITEBYTECODE": "1"},
     )
     try:
         raw, _ = process.communicate(json.dumps(config).encode(), timeout=90)
@@ -438,4 +446,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT))
     main()

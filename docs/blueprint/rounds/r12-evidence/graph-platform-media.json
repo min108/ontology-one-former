@@ -1,0 +1,23 @@
+{
+  "commit": "a041a818ec7e51a3b7711f050dc0d3a92ee88aaa",
+  "windows": {
+    "run": 46553897910,
+    "distribution_artifact": 15444303570,
+    "reports_artifact": 15445765595,
+    "zip": {
+      "filename": "ontology-one-2.0.0-windows-x64.zip",
+      "sha256": "c6a9a2557018808a892c394a8ab62bba62fad48f10e628c2e7b95db4173823c6",
+      "bytes": 211503028
+    },
+    "standard_user": true,
+    "fresh": 13,
+    "upgrade_from": "0.7.0",
+    "upgrade_checks": 11,
+    "native_tests": 293,
+    "native_skipped": 11
+  },
+  "linux": {
+    "run": 46553897920,
+    "distribution_artifact": 15442646881
+  }
+}
