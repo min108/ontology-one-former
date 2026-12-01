@@ -3,6 +3,7 @@
 import hashlib
 import json
 import uuid
+from collections import Counter
 from contextlib import closing
 
 from backend import db
@@ -85,6 +86,74 @@ def active_user(conn: db.Connection, person: Principal, ident: str) -> dict:
     if not user:
         raise ApiError("NOT_FOUND", "未找到本机构的有效人员。")
     return dict(user)
+
+
+def active_members(conn: db.Connection, person: Principal, scenario_id: str) -> list[dict]:
+    """Members selectable for work in this specific dossier, with active local accounts only."""
+    from backend.infra.migrations import database_name
+
+    control = database_name(store._config()["database"])
+    people = [
+        dict(row)
+        for row in conn.execute(
+            f"SELECT u.id,u.display_name,u.username,m.role FROM `{control}`.sec_users u "
+            "JOIN scn_members m ON m.user_id=u.id COLLATE utf8mb4_unicode_ci "
+            "WHERE m.scenario_id=? AND m.status='active' AND u.home_tenant_id=? AND u.is_active=1 "
+            "ORDER BY u.display_name,u.username",
+            (scenario_id, person.tenant_id),
+        )
+    ]
+    return label_members(people)
+
+
+def label_members(people: list[dict]) -> list[dict]:
+    for row in people:
+        row["display_name"] = (row["display_name"] or "").strip() or row["username"]
+    counts = Counter(row["display_name"] for row in people)
+    for row in people:
+        name = row["display_name"]
+        row["label"] = name if counts[name] == 1 else f"{name}（{row['username']}）"
+    return people
+
+
+def can_edit_tasks(principal: Principal, scope: PermissionScope) -> bool:
+    return scope.membership in {"owner", "builder"} and "scenario.build" in permissions_for(principal, scope)
+
+
+def task_assignees(conn: db.Connection, person: Principal, scenario_id: str) -> list[dict]:
+    return [
+        {"id": m["id"], "label": m["label"]}
+        for m in active_members(conn, person, scenario_id)
+        if m["role"] in {"owner", "builder"}
+    ]
+
+
+def task_recipient(conn: db.Connection, person: Principal, scenario_id: str, value: str) -> dict:
+    _, scope = scoped(conn, person, scenario_id, lock=True)
+    if not can_edit_tasks(person, scope):
+        raise ApiError("PERMISSION_DENIED")
+    # A canonical account id is authoritative. A legacy name may identify exactly one active member.
+    people = active_members(conn, person, scenario_id)
+    exact = [m for m in people if m["id"] == value]
+    matches = exact or [m for m in people if value in {m["display_name"], m["username"], m["label"]}]
+    if not matches:
+        raise ApiError("NOT_SCENARIO_MEMBER", "请选择本场景的负责人或共建人。")
+    if len(matches) != 1:
+        raise ApiError("VALIDATION_FAILED", "有同名成员，请从本场景的办理人名单中选择。")
+    selected = matches[0]
+    # The legacy task editor may already hold a read snapshot. Lock the *current*
+    # membership before persisting the assignment, just as the consultation sender does.
+    role = conn.execute(
+        "SELECT role FROM scn_members WHERE scenario_id=? AND user_id=? AND status='active' FOR UPDATE",
+        (scenario_id, selected["id"]),
+    ).fetchone()
+    if not role:
+        raise ApiError("NOT_SCENARIO_MEMBER", "该成员已离开本场景。请重新选择办理人。")
+    if role["role"] not in {"owner", "builder"}:
+        raise ApiError(
+            "VALIDATION_FAILED", "请从本场景的负责人或共建人中选择办理人。向业务贡献者核对规定请使用成员请教。"
+        )
+    return active_user(conn, person, selected["id"])
 
 
 def membership(conn: db.Connection, scenario: str, actor: str, role: str, invited_by: str) -> None:
@@ -277,6 +346,9 @@ def dossier(ctx: CapabilityContext, ident: str) -> dict:
                 if k.startswith("scenario.") or k == "agent.scenario.use"
             ),
             "members": members,
+            "active_members": [
+                {k: m[k] for k in ("id", "role", "label")} for m in active_members(conn, ctx.principal, ident)
+            ],
             "people": users,
             "refs": [{k: r[k] for k in ("id", "kind", "title", "status", "version")} for r in exposed.values()],
             "problems": collection(conn, "scn_problems", ident, ("step_keys",)),
@@ -305,15 +377,16 @@ def directory(conn: db.Connection, principal: Principal, *, scenario_id: str | N
             " AND m.scenario_id=?)"
         )
         params.append(scenario_id)
-    return [
+    people = [
         dict(r)
         for r in conn.execute(
-            f"SELECT id,display_name,role FROM `{control}`.sec_users u WHERE home_tenant_id=? AND is_active=1"
+            f"SELECT id,display_name,role,username FROM `{control}`.sec_users u WHERE home_tenant_id=? AND is_active=1"
             + match
             + " ORDER BY display_name,id LIMIT 500",
             params,
         )
     ]
+    return [{k: row[k] for k in ("id", "display_name", "role", "label")} for row in label_members(people)]
 
 
 def link_task(conn: db.Connection, record: dict, task_id: str) -> None:
@@ -372,6 +445,9 @@ def guard_asset(conn: db.Connection, entity: dict, mode: str) -> str | None:
         column = "project_id" if kind == "project" else "process_id"
         query = f"SELECT id,lifecycle FROM scn_scenarios WHERE {column}=?"
     row = conn.execute(query, (entity["id"],)).fetchone()
+    if not row and kind == "task" and (parent := entity["payload"].get("project_id")):
+        # Older project tasks may have the stored parent without a contains relation.
+        row = conn.execute("SELECT id,lifecycle FROM scn_scenarios WHERE project_id=?", (parent,)).fetchone()
     if not row:
         return None
     from backend.security.context import require_context
@@ -392,5 +468,7 @@ def guard_asset(conn: db.Connection, entity: dict, mode: str) -> str | None:
             raise ApiError("PERMISSION_DENIED", "请由其他审核人独立复核这项任务。")
         return row["id"]
     if mode == "edit" and scope.membership and "scenario.build" in perms:
+        if kind == "task" and scope.membership not in {"owner", "builder"}:
+            raise ApiError("PERMISSION_DENIED")
         return row["id"]
     raise ApiError("NOT_FOUND" if mode == "read" else "PERMISSION_DENIED")

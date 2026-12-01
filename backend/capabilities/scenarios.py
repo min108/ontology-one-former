@@ -546,12 +546,7 @@ def new_task(ctx: CapabilityContext, body: m.TaskStart) -> InstanceResult:
     from backend import projects
 
     conn, record = service.write(ctx, body)
-    user = service.active_user(conn, ctx.principal, body.owner_user_id)
-    if not conn.execute(
-        "SELECT user_id FROM scn_members WHERE scenario_id=? AND user_id=? AND status='active'",
-        (record["id"], user["id"]),
-    ).fetchone():
-        raise ApiError("VALIDATION_FAILED", "场景任务需交给本场景的成员。")
+    user = service.task_recipient(conn, ctx.principal, record["id"], body.owner_user_id)
     template = projects.TYPE_MAP.get(body.task_type)
     if not template:
         raise ApiError("VALIDATION_FAILED", "请选择明确的任务类型。")
@@ -645,6 +640,7 @@ def get_task(ctx: CapabilityContext, body: m.TaskRef) -> InstanceResult:
             conn, [o["target"] for o in info["objects"]], scope=visibility.scope_for(conn)
         )
         dossier = task["payload"]
+        can_edit = service.can_edit_tasks(ctx.principal, scope)
         return InstanceResult(
             data={
                 "id": task["id"],
@@ -662,9 +658,13 @@ def get_task(ctx: CapabilityContext, body: m.TaskRef) -> InstanceResult:
                     if o["target"] in visible
                 ],
                 "missing": info["missing"],
-                "can_edit": bool(
-                    scope.membership and "scenario.build" in service.permissions_for(ctx.principal, scope)
-                ),
+                "can_edit": can_edit,
+                "task_assignees": (
+                    info.get("task_assignees") or service.task_assignees(conn, ctx.principal, record["id"])
+                )
+                if can_edit
+                else [],
+                **({"owner_user_id": dossier.get("owner_user_id")} if can_edit else {}),
                 "can_review": "review.decide" in ctx.permissions and info["can_review"],
             }
         )
@@ -683,6 +683,7 @@ def save_task(ctx: CapabilityContext, body: m.TaskSave) -> InstanceResult:
             "version": body.version,
             "checklist": [{"done": done} for done in body.checklist],
             "delivery_note": body.delivery_note,
+            **({"owner": body.owner_user_id} if body.owner_user_id else {}),
         },
     )
     return InstanceResult(data={"id": task["id"]})

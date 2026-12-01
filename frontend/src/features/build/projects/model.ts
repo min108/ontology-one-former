@@ -32,6 +32,7 @@ export type WorkRecord = {
     project_mode?: string;
     topic_label?: string;
     owner?: string;
+    owner_user_id?: string;
     work_period?: string;
     period?: string;
     due_date?: string;
@@ -133,6 +134,7 @@ export type TaskType = {
 };
 export type WorkDossier = {
   scenario_id?: string;
+  task_assignees?: { id: string; label: string }[];
   entity: WorkRecord;
   project?: WorkRecord | null;
   tasks?: WorkRecord[];

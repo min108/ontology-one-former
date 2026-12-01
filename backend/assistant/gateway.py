@@ -193,6 +193,13 @@ def contract(
         body = item.input.model_validate(args)
     except ValidationError as error:
         raise ApiError("VALIDATION_FAILED", "操作所需的信息不完整，请核对后重试。") from error
+    if name == "scenario.ask_draft" and scenario_id:
+        from backend.domains.scenarios import active_members
+
+        with closing(db.connect()) as conn:
+            candidates = active_members(conn, person, scenario_id)
+        if body.assignee_id == person.user_id or all(m["id"] != body.assignee_id for m in candidates):
+            raise ApiError("NOT_SCENARIO_MEMBER", "请选择当前场景中可请教的其他成员。")
     return item, body.model_dump(exclude_unset=True, by_alias=True, mode="json")
 
 
@@ -263,6 +270,8 @@ def describe_result(name: str, result: dict) -> dict:
         )
         if k in result and isinstance(result[k], (str, int, bool))
     }
+    if name == "scenario.ask_draft":
+        summary["ask_id"] = result["ask_id"]
     if name in {"element.start_revision", "element.submit_draft"} and (entity := result.get("entity")):
         summary.update({k: entity[k] for k in ("id", "title", "version", "status")})
     if name == "impact.analyze":

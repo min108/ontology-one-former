@@ -94,7 +94,13 @@ export interface Detail extends Chat {
   messages: { id: string; text: string; role: string; run_id: string; created_at: string }[];
   runs: Run[];
 }
+export type AssistantScene = {
+  scenario_id: string;
+  version: number;
+  consultation_members: { id: string; label: string }[];
+};
 export interface Directory {
+  scene?: AssistantScene;
   table_analysis_enabled?: boolean;
   items: Chat[];
   tools: Tool[];

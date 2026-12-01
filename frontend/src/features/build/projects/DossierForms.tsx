@@ -20,10 +20,14 @@ export function TaskForm({
 }) {
   const row = data.entity,
     editing = row.kind === 'task';
+  const currentOwner =
+    editing && data.task_assignees?.some((m) => m.id === row.payload.owner_user_id)
+      ? row.payload.owner_user_id || ''
+      : '';
   const [form, setForm] = useState({
     title: editing ? row.title : (initial?.title ?? ''),
     task_type: editing ? (row.payload.task_type ?? '') : (initial?.task_type ?? 'material'),
-    owner: row.payload.owner ?? '',
+    owner: data.scenario_id ? currentOwner : (row.payload.owner ?? ''),
     due_date: row.payload.due_date ?? '',
     instruction: editing ? (row.payload.instruction ?? row.summary) : (initial?.instruction ?? ''),
   });
@@ -33,12 +37,13 @@ export function TaskForm({
   const type = data.types.find((t) => t.value === form.task_type);
   useWorkspaceDialogGuard('work-task-form', form);
   async function save() {
-    const { task_type, ...fields } = form;
+    const { task_type, owner, ...fields } = form;
     await action.run<{ id: string }>(
       editing ? 'work.task_update' : 'work.task_create',
       {
         ...base,
         ...fields,
+        ...(!editing || !data.scenario_id || (owner && owner !== currentOwner) ? { owner } : {}),
         ...(task_type ? { task_type } : {}),
         ...(editing ? { summary: form.instruction } : {}),
       },
@@ -58,7 +63,10 @@ export function TaskForm({
       onOk={() => void save()}
       confirmLoading={action.busy}
       okButtonProps={{
-        disabled: !form.title.trim() || !form.instruction.trim() || (!editing && !form.task_type),
+        disabled:
+          !form.title.trim() ||
+          !form.instruction.trim() ||
+          (!editing && (!form.task_type || Boolean(data.scenario_id && !form.owner))),
       }}
     >
       <div className={styles.stack}>
@@ -84,7 +92,23 @@ export function TaskForm({
         </label>
         <label>
           {c.assignee}
-          <Input value={form.owner} aria-label={c.assignee} onChange={(e) => set('owner', e.target.value)} />
+          {data.scenario_id ? (
+            <Select
+              aria-label={c.assignee}
+              showSearch
+              optionFilterProp="label"
+              value={form.owner || undefined}
+              placeholder={editing ? row.payload.owner : undefined}
+              options={data.task_assignees?.map((m) => ({ value: m.id, label: m.label }))}
+              onChange={(v) => set('owner', v)}
+            />
+          ) : (
+            <Input
+              value={form.owner}
+              aria-label={c.assignee}
+              onChange={(e) => set('owner', e.target.value)}
+            />
+          )}
         </label>
         <label>
           {c.deadline}

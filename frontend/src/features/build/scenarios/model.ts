@@ -28,7 +28,7 @@ export type ShortScene = {
   membership: string;
   state_version: number;
 };
-export type Person = { id: string; display_name: string; role: string };
+export type Person = { id: string; label: string; display_name: string; role: string };
 export type Step = { key: string; name: string; actors: { note?: string }[]; confirmed: boolean };
 export type Dossier = ShortScene & {
   goal: string;
@@ -46,6 +46,7 @@ export type Dossier = ShortScene & {
   permissions: string[];
   steps: Step[];
   people: Person[];
+  active_members: { id: string; label: string; role: string }[];
   members: { user_id: string; role: string; status: string }[];
   problems: { id: number; title: string; priority: number; step_keys: string[] }[];
   usages: {

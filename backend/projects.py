@@ -289,7 +289,7 @@ def _guard_work_change(c, entity, mode="edit"):
     from backend.security.visibility import require_local_element
 
     require_local_element(c, entity["id"])
-    guard_asset(c, entity, mode)
+    scene_id = guard_asset(c, entity, mode)
     _authorize_objects(c, entity, _objects(c, entity))
     parent = entity
     if entity["kind"] == "task" and (parent_id := entity["payload"].get("project_id")):
@@ -297,6 +297,7 @@ def _guard_work_change(c, entity, mode="edit"):
         require_local_element(c, parent_id)
     if parent["payload"].get("project_mode") == "special_review":
         authorize_project_context(c, parent)
+    return scene_id
 
 
 def workspace(eid, kind=None):
@@ -317,10 +318,14 @@ def workspace_in(c, eid, kind=None):
 
     can_edit = can_edit_build(principal)
     if scenario_id and can_edit:
-        from backend.domains.scenarios import scoped
+        from backend.domains.scenarios import can_edit_tasks, scoped
 
         _, scope = scoped(c, principal, scenario_id)
-        can_edit = bool(scope.membership and "scenario.build" in permissions_for(principal, scope))
+        can_edit = (
+            can_edit_tasks(principal, scope)
+            if e["kind"] == "task"
+            else bool(scope.membership and "scenario.build" in permissions_for(principal, scope))
+        )
     objects = _objects(c, e)
     _authorize_objects(c, e, objects)
     p = e["payload"]
@@ -382,6 +387,12 @@ def workspace_in(c, eid, kind=None):
         authorize_project_context(c, parent, data)
     if scenario_id and (e["kind"] == "project" or data.get("project")):
         data["scenario_id"] = scenario_id
+        if can_edit:
+            from backend.domains.scenarios import task_assignees
+
+            data["task_assignees"] = (
+                task_assignees(c, principal, scenario_id) if scope.membership in {"owner", "builder"} else []
+            )
     return data
 
 
@@ -525,7 +536,7 @@ async def create_task(pid: str, request: Request):
 def create_task_in(c, pid, b):
     p = _get(c, pid, "project", lock=True)
     _expect(p, b)
-    _guard_work_change(c, p)
+    scene_id = _guard_work_change(c, p)
     tp = TYPE_MAP.get(b.get("task_type"))
     if not tp:
         raise HTTPException(400, "请选择明确的任务类型。")
@@ -551,6 +562,11 @@ def create_task_in(c, pid, b):
         "created_by": require_context().user_id,
         "created_by_name": require_context().username,
     }
+    if scene_id:
+        from backend.domains.scenarios import task_recipient
+
+        user = task_recipient(c, require_context(), scene_id, payload["owner"])
+        payload.update(owner=user["display_name"], owner_user_id=user["id"], scenario_id=scene_id)
     c.execute(
         "INSERT INTO entities(id,kind,title,summary,domain,org_id,status,source_kind,payload,created_at,updated_at,version) "
         "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -589,7 +605,7 @@ async def edit_task(tid: str, request: Request):
 
 def edit_task_in(c, tid, b):
     e = _get(c, tid, "task", lock=True)
-    _guard_work_change(c, e)
+    scene_id = _guard_work_change(c, e)
     _expect(e, b)
     if "status" in b and b["status"] != e["status"]:
         raise HTTPException(400, "请通过任务办理操作调整状态。")
@@ -603,7 +619,18 @@ def edit_task_in(c, tid, b):
                 raise HTTPException(400, "任务名称和说明不能为空。")
             e[key] = str(b[key]).strip()
     p = e["payload"]
-    for key in ("owner", "due_date", "instruction", "delivery_note"):
+    if "owner" in b:
+        owner = str(b["owner"]).strip()
+        if not scene_id:
+            p["owner"] = owner
+        elif owner != p.get("owner"):
+            # Older clients send the current display name with every checklist edit.
+            # Preserve a historical assignment until an authorized editor chooses a replacement.
+            from backend.domains.scenarios import task_recipient
+
+            user = task_recipient(c, require_context(), scene_id, owner)
+            p.update(owner=user["display_name"], owner_user_id=user["id"])
+    for key in ("due_date", "instruction", "delivery_note"):
         if key in b:
             p[key] = str(b[key]).strip()
     if "task_type" in b:
