@@ -2,13 +2,49 @@
 
 from backend import db, jobs
 from backend.capabilities.context import CapabilityContext
-from backend.security import visibility
+from backend.infra.migrations import database_name
+from backend.security import store, visibility
+from backend.security.permissions import can_edit_build
 
 SOURCE = (
     " FROM recipe_runs r JOIN entities e ON e.id=r.input->>'$.material_id' AND e.kind='material' "
     "LEFT JOIN changesets c ON c.id=r.changeset_id AND c.origin_ref=r.id "
 )
 PROVIDER = "r.recipe='A' AND r.input->>'$.provider_submission'='true'"
+
+
+def construction_owner(conn: db.Connection) -> str | None:
+    owner = conn.execute("SELECT owner_user_id FROM ont_modules WHERE id='MOD-DEFAULT' FOR SHARE").fetchone()
+    if not owner or not owner["owner_user_id"]:
+        return None
+    control = database_name(store._config()["database"])
+    row = conn.execute(
+        f"SELECT id FROM `{control}`.sec_users WHERE id=? AND home_tenant_id=? "
+        "AND is_active=1 AND role IN ('admin','modeler') FOR SHARE",
+        (owner["owner_user_id"], conn.principal.tenant_id),
+    ).fetchone()
+    return row["id"] if row else None
+
+
+def claim_available(conn: db.Connection, plan: dict) -> bool:
+    """The first builder who handles an unassigned provider plan takes it in the same write transaction."""
+    if (
+        plan.get("assigned_to")
+        or plan["origin"] != "recipe"
+        or not conn.principal
+        or not can_edit_build(conn.principal)
+    ):
+        return False
+    run = conn.execute(
+        "SELECT input->>'$.material_id' AS material_id FROM recipe_runs WHERE id=? AND changeset_id=? "
+        "AND input->>'$.provider_submission'='true'",
+        (plan["origin_ref"], plan["id"]),
+    ).fetchone()
+    if not run:
+        return False
+    visibility.require_local_element(conn, run["material_id"])
+    conn.execute("UPDATE changesets SET assigned_to=? WHERE id=?", (conn.principal.user_id, plan["id"]))
+    return True
 
 
 def receipts(conn: db.Connection, ctx: CapabilityContext, scope: visibility.Scope) -> list[dict]:
@@ -58,8 +94,8 @@ def inbox(conn: db.Connection, ctx: CapabilityContext, scope: visibility.Scope) 
         + " AND "
         + allowed
         + " AND (c.status IN ('open','partially_applied') OR r.changeset_id IS NULL) "
-        "ORDER BY r.created_at DESC,r.id LIMIT 20",
-        args,
+        "AND (c.assigned_to IS NULL OR c.assigned_to=?) ORDER BY r.created_at DESC,r.id LIMIT 20",
+        (*args, ctx.principal.user_id),
     )
     return [
         {

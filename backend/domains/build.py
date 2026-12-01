@@ -14,6 +14,7 @@ from fastapi import HTTPException
 
 from backend import ai, db, jobs, materials, provenance
 from backend.core.errors import ApiError, NextAction, from_http
+from backend.domains import material_submissions
 from backend.domains.build_source_facts import FACTS_VERSION, document_facts, ground_candidate
 from backend.domains.build_source_facts import source_exception as source_exception
 from backend.domains.build_sources import preserved_paragraphs, proposal_sources, unformed_chunks
@@ -105,9 +106,9 @@ def queue_material(
     else:
         ident = "RCP-" + uuid.uuid4().hex[:24]
     item = materials.material(conn, material_id)
-    # Recipe A is explicitly the institution's regulation intake. Classifying
-    # the material here does not change its original text or immutable anchors.
-    sync_meta(conn, item, {"subtype": "regulation"})
+    # Only the builder's explicit regulation intake classifies a document as a
+    # regulatory source. Provider originals retain their recorded evidence type.
+    sync_meta(conn, item, None if provider_submission else {"subtype": "regulation"})
     ensure_org_root(conn)
     if jobs.active_for("material_extract", material_id) or jobs.active_for("recipe_run", material_id):
         raise ApiError("RUN_BUSY")
@@ -273,7 +274,9 @@ async def run_recipe(ident: str) -> None:
                     ident,
                     materials.dump(refs),
                     run["created_by"],
-                    None if run["input"].get("provider_submission") else run["created_by"],
+                    material_submissions.construction_owner(conn)
+                    if run["input"].get("provider_submission")
+                    else run["created_by"],
                     stamp,
                     stamp,
                 ),
@@ -558,6 +561,7 @@ def lock_changeset(conn: db.Connection, ident: str) -> dict:
         raise proposals.domain_action(result)
     if result["status"] == "abandoned":
         raise ApiError("PRECONDITION_FAILED", "此方案已关闭，请先恢复核对。")
+    material_submissions.claim_available(conn, result)
     return result
 
 
@@ -567,7 +571,9 @@ def set_abandoned(conn: db.Connection, ident: str, token: str, abandon: bool) ->
     if not row:
         raise ApiError("NOT_FOUND")
     record = decode(row)
-    if person.user_id not in {record["created_by"], record["assigned_to"]}:
+    if person.user_id not in {record["created_by"], record["assigned_to"]} and not material_submissions.claim_available(
+        conn, record
+    ):
         raise ApiError("PERMISSION_DENIED", "请由方案创建人或经办人办理。")
     items = [
         decode(r)
