@@ -264,6 +264,7 @@ def value_profile(values):
     return {
         "sampled_rows": len(values),
         "nonempty": len(strings),
+        "distinct_nonempty": len(set(strings)),
         "min_length": min(lengths, default=0),
         "max_length": max(lengths, default=0),
         "numeric_values": sum(bool(re.fullmatch(r"-?\d+(?:\.\d+)?", v)) for v in strings),
@@ -271,3 +272,39 @@ def value_profile(values):
         "leading_zero_values": sum(bool(re.match(r"0\d", v)) for v in strings),
         "raw_values_included": False,
     }
+
+
+_IDENTITY_CLAIM = re.compile(
+    r"唯一|惟一|主键|业务键|候选键|业务标识|一一对应|一对一|不(?:会|可|得|能|允许)?重复|无重复|不重号|"
+    r"各不相同|互异|互不相同|一号一[单笔行]|(?:单独|独立).{0,4}定位|区分每[笔条行]|"
+    r"每[一笔行条单].{0,10}(?:一个|一条|一行|一笔)|标识每[一笔行条]|primary\s*key|unique\b",
+    re.IGNORECASE,
+)
+
+
+def recognition_notes(item: dict, sheet: dict, profile: dict, header: str, standard_definition: str) -> dict:
+    """Keep signed granularity, sample counts and dictionary semantics attributable to their own sources."""
+    grain = (
+        f"工作表已确认的一行含义为“{sheet['grain']}”。"
+        if sheet.get("grain_confirmed") and sheet.get("grain")
+        else "工作表的一行含义尚未确认。"
+    )
+    observed = "本次未取得完整的样本计数。"
+    if {"sampled_rows", "nonempty", "distinct_nonempty"} <= profile.keys():
+        observed = (
+            f"本次抽查 {profile['sampled_rows']} 行，“{header}”有 {profile['nonempty']} 个非空值，"
+            f"共 {profile['distinct_nonempty']} 种取值。"
+        )
+    reason = str(item.get("reason") or "未形成可用建议，请人工核对")[:1800]
+    if _IDENTITY_CLAIM.search(reason):
+        reason = (
+            f"原表头为“{header}”。所选标准的原文为“{standard_definition}”。"
+            if 0 < len(standard_definition) <= 1500
+            else f"已取得原表头“{header}”，请核对与标准定义的对应关系。"
+        )
+    review = item.get("needs_review") if isinstance(item.get("needs_review"), list) else []
+    warnings = [
+        "业务标识及适用范围需对照已确认的业务定义核实。" if _IDENTITY_CLAIM.search(str(v)) else str(v)[:500]
+        for v in review[:8]
+    ]
+    return {"reason": reason, "grain_assessment": grain + observed, "review": list(dict.fromkeys(warnings))}
