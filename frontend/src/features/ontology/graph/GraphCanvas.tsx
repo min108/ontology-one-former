@@ -56,7 +56,7 @@ export function GraphCanvas({
       animation: false,
       autoFit: { type: 'view', options: { when: 'overflow', direction: 'both' } },
       padding: 24,
-      zoomRange: instances ? [0.3, 1.6] : undefined,
+      ...(instances ? { zoomRange: [0.3, 1.6] as [number, number] } : {}),
       layout: instances
         ? undefined
         : hasEdges

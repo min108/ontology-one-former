@@ -402,13 +402,21 @@ test('R12 数据档案从映射进入原表第二页并核对同一完整原行'
     await expect(p.getByText('已确认对应', { exact: false }).first()).toBeVisible();
     await button(p, '放大实例图').click();
     await expect(p).toHaveURL((u) => Number(u.searchParams.get('ivz')) > 0);
-    const bookmarked = p.url();
+    const viewState = () => {
+      const url = new URL(p.url());
+      url.searchParams.delete('via'); // The navigation trail issues a fresh visit id on reload.
+      url.searchParams.sort();
+      return url.pathname + url.search;
+    };
+    const bookmarked = viewState();
+    const beforeReload = await canvas.screenshot();
     await p.reload();
     await expect(canvas).toHaveAttribute('aria-busy', 'false');
-    expect(p.url()).toBe(bookmarked);
-    await canvas.screenshot({
+    expect(viewState()).toBe(bookmarked);
+    const afterReload = await canvas.screenshot({
       path: test.info().outputPath('instance-source-graph.png'),
     });
+    expect(afterReload.equals(beforeReload)).toBe(true);
     await examples.getByRole('link', { name: '查看完整原行' }).first().click();
     await expect(p).toHaveURL((u) => u.pathname === '/datasets/' + ds && u.searchParams.has('row'));
     await expect(p.getByText('经办1', { exact: true }).first()).toBeVisible();
