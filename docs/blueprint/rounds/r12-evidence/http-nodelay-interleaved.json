@@ -1,0 +1,119 @@
+{
+  "source_commit": "abc120fbf7ffe069c5002b5f3c5332317bc72fd1",
+  "method": "Loopback HTTP, two independent two-worker Uvicorn services, same signed cookie and MySQL namespace, one in flight, alternated AB/BA per endpoint, first four pairs excluded",
+  "measured_pairs_per_endpoint": 40,
+  "accepted_socket": {
+    "default": {
+      "protocol": 0,
+      "tcp_nodelay": 0
+    },
+    "product": {
+      "protocol": 0,
+      "tcp_nodelay": 1
+    }
+  },
+  "endpoints": {
+    "health": {
+      "default": {
+        "count": 40,
+        "p50_ms": 43.912,
+        "p95_ms": 47.946
+      },
+      "product": {
+        "count": 40,
+        "p50_ms": 1.501,
+        "p95_ms": 5.044
+      }
+    },
+    "list": {
+      "default": {
+        "count": 40,
+        "p50_ms": 51.045,
+        "p95_ms": 67.885
+      },
+      "product": {
+        "count": 40,
+        "p50_ms": 7.645,
+        "p95_ms": 47.419
+      }
+    },
+    "search": {
+      "default": {
+        "count": 40,
+        "p50_ms": 56.169,
+        "p95_ms": 62.887
+      },
+      "product": {
+        "count": 40,
+        "p50_ms": 11.498,
+        "p95_ms": 19.411
+      }
+    },
+    "graph": {
+      "default": {
+        "count": 40,
+        "p50_ms": 53.895,
+        "p95_ms": 60.572
+      },
+      "product": {
+        "count": 40,
+        "p50_ms": 12.124,
+        "p95_ms": 48.549
+      }
+    },
+    "file": {
+      "default": {
+        "count": 40,
+        "p50_ms": 50.874,
+        "p95_ms": 61.518
+      },
+      "product": {
+        "count": 40,
+        "p50_ms": 7.658,
+        "p95_ms": 22.546
+      }
+    },
+    "streaming_file": {
+      "default": {
+        "count": 40,
+        "p50_ms": 49.291,
+        "p95_ms": 56.403
+      },
+      "product": {
+        "count": 40,
+        "p50_ms": 8.818,
+        "p95_ms": 13.232
+      }
+    },
+    "write": {
+      "default": {
+        "count": 40,
+        "p50_ms": 67.752,
+        "p95_ms": 82.144
+      },
+      "product": {
+        "count": 40,
+        "p50_ms": 29.571,
+        "p95_ms": 69.759
+      }
+    }
+  },
+  "identical_read_pairs_including_warmup": 220,
+  "persisted_writes": 88,
+  "tested_originals": {
+    "file": {
+      "bytes": 48993,
+      "sha256": "1c861ff45c01eeeaced3d86b607ef6e0af4826a1a2e9ac1dc43d7f716d5b9796"
+    },
+    "streaming_file": {
+      "bytes": 315000,
+      "sha256": "9737db88abcfc086ad21d3ff545b15456b32b7bfe9541a38977d16fe3888671f"
+    }
+  },
+  "revoked_http_status": {
+    "default/list": 401,
+    "default/file": 401,
+    "product/list": 401,
+    "product/file": 401
+  }
+}

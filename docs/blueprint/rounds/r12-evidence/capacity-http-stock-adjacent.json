@@ -1,0 +1,13 @@
+{
+  "result": "failed",
+  "fatal_error": "[Errno 111] Connection refused",
+  "database_runtime": {
+    "transport": "MySQL 8.4 on native Linux loopback TCP",
+    "source_image": "mysql:8.4",
+    "version": "8.4.13",
+    "buffer_pool_bytes": 1073741824,
+    "innodb_flush_log_at_trx_commit": 1,
+    "sync_binlog": 1,
+    "log_bin": true
+  }
+}
