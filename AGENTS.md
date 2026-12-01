@@ -26,6 +26,8 @@ R12 的表格计算和实名建设助手核验见 [R12 报告](docs/blueprint/ro
 
 ## 3 代码地图
 
+- 工作区中的应用问答在 `backend/assistant/discovery.py` 从本人可见的正式目录选取档案。回答中的原文在 `retrieval.py` 按已发布条目、原件版本和准确锚点核对。效果对照的逐题事实复核在 `backend/agent/effect_review.py`，导入须与当次答复摘要吻合。
+
 - 场景下一问按现行五步档案选择，规则在 `backend/domains/guide_questions.py`。问卷原话与本人明确填入的草稿字段在 `scenario_guidance.py` 留痕，撤回沿用请教陈述服务。41 道公开题和真实签入的执行器见 `evals/scenario_guide`、`backend/agent/guide_eval.py`。
 
 - 机构会话与助手办理的留存在 `backend/assistant/retention.py`，用户删除与后台到期任务使用同一清理过程。个人定稿的读取在 `backend/domains/artifacts/workshop.py` 核对当前账号和来源。区间输入在 `features/ontology/objects/InstanceFilter`，具体日期及金额按已发布字段类型解释。

@@ -50,7 +50,13 @@ export interface Run {
   answer?: {
     conclusion: string;
     excerpts?: { title: string; locator: string; text: string; href: string; receipt_id: string }[];
-    facts: { label: string; value: string | number | boolean; unit?: string; receipt_id?: string }[];
+    facts: {
+      label: string;
+      value: string | number | boolean;
+      unit?: string;
+      subject?: string;
+      receipt_id?: string;
+    }[];
     row_locations?: {
       sheet: string;
       source_row: number;

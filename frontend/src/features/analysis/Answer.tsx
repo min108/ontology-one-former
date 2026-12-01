@@ -43,6 +43,7 @@ export function Answer({ run, cid }: { run: Run; cid: string }) {
         <ul>
           {answer.facts.map((f, i) => (
             <li key={i}>
+              {f.subject && <>{f.subject} · </>}
               {f.label} · {String(f.value)}
               {f.unit}
               {f.receipt_id && tables.some((receipt) => receipt.id === f.receipt_id) && (

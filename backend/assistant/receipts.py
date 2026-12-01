@@ -154,13 +154,25 @@ def save(conn: db.Connection, person: Principal, assistant: str, rid: str, step:
         refs.append({"kind": "edition", "id": basis["entity_id"], "version": basis["version"], "basis": basis})
     if name == "semantic.search":
         refs.extend(retrieval.anchors(conn, result, refs))
+    if (
+        assistant == "analyst"
+        and name in {"semantic.search", "semantic.describe", "evidence.trace"}
+        and not (args.get("as_of") or args.get("anchor_id") or args.get("chunk_id") or args.get("receipt_id"))
+    ):
+        subjects = (
+            [h["id"] for h in result.get("items", []) if h.get("doc_type") == "element"][:3]
+            if name == "semantic.search"
+            else [args.get("entity_id")]
+        )
+        with visibility.assistant_publication(True):
+            refs.extend(retrieval.cited_passages(conn, visibility.scope_for(conn, published_only=True), subjects, refs))
     locations = row_locations(name, result)
     if locations:
         facts["row_locations"] = locations
     if name in figures.CAPABILITIES:
         inputs = [bindings.binding_row(conn, ref["id"]) for ref in refs if ref["kind"] == "binding"]
         if inputs and all(binding["source_kind"] == "dataset" for binding in inputs):
-            facts["aggregation"] = figures.project(name, args, result, inputs)
+            facts["aggregation"] = figures.for_result(conn, name, args, result, inputs)
         else:
             facts.pop("items", None)
     if name == "federation.search":
@@ -268,18 +280,18 @@ def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict, s
                 if item["version"] != ref["version"]:
                     raise ApiError("DATA_CHANGED")
                 ref["title"] = item["title"]
-                if ref["kind"] == "passage":
-                    excerpts.append(retrieval.excerpt(conn, scope, ref))
+                if ref["kind"] in {"passage", "citation"}:
+                    passage = retrieval.excerpt(conn, scope, ref)
+                    excerpts.append(passage)
+                    ref["href"] = passage["href"]
                 elif spec["capability"] == "semantic.search":
                     ref["href"] = element_href(ref["id"], item["kind"])
     if spec["capability"] == "semantic.search":
         by_source = {ref["id"]: ref["href"] for ref in refs if ref["kind"] == "entity"}
-        by_chunk = {
-            ref["chunk_id"]: passage["href"]
-            for ref, passage in zip((ref for ref in refs if ref["kind"] == "passage"), excerpts, strict=True)
-        }
+        by_chunk = {ref["chunk_id"]: ref["href"] for ref in refs if ref["kind"] == "passage"}
         for hit in summary.get("items", []):
             hit["href"] = by_chunk.get(hit.get("id")) or by_source.get(hit.get("id"))
+    if excerpts or spec["capability"] == "semantic.search":
         summary["excerpts"] = excerpts
     if spec["capability"] == "semantic.describe" and summary.get("edition"):
         live = gateway.execute(
@@ -296,7 +308,9 @@ def inspect(conn: db.Connection, person: Principal, assistant: str, row: dict, s
         )
         if not matches_fingerprint(spec["capability"], live, row["result_hash"], refs):
             raise ApiError("DATA_CHANGED")
-        spec["summary"]["aggregation"] = figures.project(spec["capability"], spec["arguments"], live, checked_bindings)
+        spec["summary"]["aggregation"] = figures.for_result(
+            conn, spec["capability"], spec["arguments"], live, checked_bindings
+        )
     return store.selected(row, ("id", "row_count", "scanned_rows", "as_of", "result_hash")) | {
         "capability": spec["capability"],
         "summary": spec["summary"],
@@ -343,7 +357,7 @@ def requery(person: Principal, cid: str, ident: str) -> dict:
             summary["row_locations"] = locations
         if item.id in figures.CAPABILITIES:
             inputs = [bindings.binding_row(conn, ref["id"]) for ref in result["receipt"]["bindings"]]
-            summary["aggregation"] = figures.project(item.id, args, result, inputs)
+            summary["aggregation"] = figures.for_result(conn, item.id, args, result, inputs)
         return {
             "receipt_id": ident,
             "as_of": db.now(),

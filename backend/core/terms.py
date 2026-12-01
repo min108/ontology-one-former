@@ -2095,5 +2095,8 @@ TERMS = json.loads(
     'us":"上一页实例来源","next":"下一页实例来源","orgFilter":"实例报送'
     '单位","tableFilter":"实例导入数据表","levels":{"standard"'
     ':"标准数据项","organization":"报送单位","dataset":"导入批次",'
-    '"sheet":"原始工作表","field":"已确认原字段","row":"原行样例"}}}'
+    '"sheet":"原始工作表","field":"已确认原字段","row":"原行样例"}},'
+    '"effectReview":{"actions":"用户操作次数中位数","implement'
+    'ation":"编造率由实施方逐题复查","independent":"编造率由独立核查员逐题复'
+    '核"}}'
 )

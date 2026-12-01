@@ -11,11 +11,13 @@ type Result = {
   unverified_pct: number | null;
   fabrication_pct: number | null;
   median_seconds: number | null;
+  median_user_actions: number | null;
 };
 export type Effect = {
   model: string;
   pack: string;
   finished_at: string;
+  review?: { role: 'implementation' | 'independent' };
   A: { median_steps: number; estimated_median_minutes: number };
   B: Result;
   C: Result;
@@ -46,6 +48,11 @@ export function EffectComparison({ result }: { result: Effect }) {
       raw: result.B.median_seconds ?? '—',
       product: result.C.median_seconds ?? '—',
     },
+    {
+      name: terms.effectReview.actions,
+      raw: result.B.median_user_actions ?? '—',
+      product: result.C.median_user_actions ?? '—',
+    },
   ];
   return (
     <section aria-label={c.r12_effect_title}>
@@ -69,6 +76,11 @@ export function EffectComparison({ result }: { result: Effect }) {
         {result.A.estimated_median_minutes} {c.r12_effect_minutes}
       </p>
       <p>{c.r12_effect_notice}</p>
+      {result.review && (
+        <p>
+          {result.review.role === 'independent' ? terms.effectReview.independent : terms.effectReview.implementation}
+        </p>
+      )}
     </section>
   );
 }

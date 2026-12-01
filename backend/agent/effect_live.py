@@ -90,23 +90,57 @@ def original_answer(actor: Principal, pack: Path, question: dict) -> tuple[dict,
     ]
     calls = 0
     log = []
-    for _ in range(8):
-        response = asyncio.run(
-            agent_tasks.execute_controlled(
-                actor,
-                mode="task",
-                profile="fast",
-                wait_for_slot=True,
-                metadata={"messages": messages, "json_mode": True},
-                timeout_seconds=75,
+    requested_read = False
+    observations = []
+    for step in range(8):
+        if step == 7:
+            messages.append(
+                {
+                    "role": "user",
+                    "content": "这是最后一次答复。请用 action=answer 提交已取得的结论、真实回执和余下缺口。",
+                }
             )
-        )
+        try:
+            response = asyncio.run(
+                agent_tasks.execute_controlled(
+                    actor,
+                    mode="task",
+                    profile="fast",
+                    wait_for_slot=True,
+                    metadata={"messages": messages, "json_mode": True},
+                    timeout_seconds=75,
+                )
+            )
+        except HTTPException as err:
+            return (
+                {},
+                {},
+                {
+                    "model_calls": calls,
+                    "tool_calls": log,
+                    "observations": observations,
+                    "error": error_code(err),
+                    "user_actions": 1,
+                },
+            )
         calls += 1
         text = response["text"]
         try:
             command = json.loads(text)
             action = command.get("action") if isinstance(command, dict) else ""
             if action == "answer":
+                if not raw.receipts and not requested_read and step < 7:
+                    requested_read = True
+                    messages.append(
+                        {
+                            "role": "user",
+                            "content": (
+                                "当前实际取得的原件回执为零。需要依据时请直接提交 search 或 table 的 JSON 对象，"
+                                "执行器会返回原文。若选择回答证据不足，请仅陈述实际发生的操作。"
+                            ),
+                        }
+                    )
+                    continue
                 answer = answer_shape(command)
                 refs = {
                     k: {
@@ -118,7 +152,11 @@ def original_answer(actor: Principal, pack: Path, question: dict) -> tuple[dict,
                     for k, r in raw.receipts.items()
                     if k in answer["citations"]
                 }
-                return answer, refs, {"model_calls": calls, "tool_calls": log, "user_actions": 1}
+                return (
+                    answer,
+                    refs,
+                    {"model_calls": calls, "tool_calls": log, "observations": observations, "user_actions": 1},
+                )
             if action == "search":
                 result = raw.search(command.get("query", ""), command.get("file"))
             elif action == "table":
@@ -126,7 +164,19 @@ def original_answer(actor: Principal, pack: Path, question: dict) -> tuple[dict,
             else:
                 raise ValueError("请选择 search、table 或 answer")
             log.append(action)
-        except (ValueError, TypeError, KeyError, ValidationError, ApiError):
+            observations.append(
+                {
+                    "action": action,
+                    "file": command.get("file") if action == "search" else command.get("source"),
+                    "receipts": [h["receipt"] for h in result["hits"]] if action == "search" else [result["receipt"]],
+                }
+            )
+        except ValidationError as err:
+            result = {
+                "error": "原表操作参数不符合声明式工具定义。",
+                "fields": [(v["loc"], v["type"]) for v in err.errors(include_input=False)[:4]],
+            }
+        except (ValueError, TypeError, KeyError, ApiError):
             result = {"error": "所提操作或答复未通过校验，请核对工具参数、字段和当次回执。"}
         messages.extend(
             [
@@ -134,7 +184,17 @@ def original_answer(actor: Principal, pack: Path, question: dict) -> tuple[dict,
                 {"role": "user", "content": json.dumps({"tool_result": result}, ensure_ascii=False)},
             ]
         )
-    return {}, {}, {"model_calls": calls, "tool_calls": log, "error": "STEP_LIMIT", "user_actions": 1}
+    return (
+        {},
+        {},
+        {
+            "model_calls": calls,
+            "tool_calls": log,
+            "observations": observations,
+            "error": "STEP_LIMIT",
+            "user_actions": 1,
+        },
+    )
 
 
 def answer_shape(command: dict) -> dict:

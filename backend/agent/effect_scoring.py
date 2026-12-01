@@ -94,17 +94,53 @@ def correct_number(actual: object, expected: dict, unit: str = "") -> bool:
         if unit != expected["unit"]:
             left *= Decimal(10000) if unit == "万元" else Decimal("0.0001")
         return abs(left - right) <= abs(right) * Decimal("0.005")
-    if unit in AMOUNTS or (expected["unit"] == "日" and unit not in {"日", "天"}):
+    if (
+        unit in AMOUNTS
+        or (expected["unit"] == "日" and unit not in {"日", "天"})
+        or (expected["unit"] != "日" and unit in {"日", "天", "工作日"})
+    ):
         return False
     return left == right
+
+
+LABELS = {
+    "逾期未退": ["不符", "逾期"],
+    "不符": ["缺审批", "不符"],
+    "待核实": ["待核实", "待核查"],
+    "投标退还期限": ["投标"],
+    "履约退还期限": ["履约"],
+    "超合同付款": ["超额", "超过", "超合同", "超付", "不符"],
+    "三日疑似重复": ["重复"],
+    "达到审批门槛": ["达到", "门槛", "达标"],
+    "签约金额合计": ["签约", "合同金额"],
+    "合同金额合计": ["合同金额", "签约"],
+    "融资余额合计": ["融资余额"],
+    "合同笔数": ["合同", "笔数", "总数", "行数"],
+    "付款笔数": ["付款", "支付记录", "支付笔数", "行数"],
+    "融资笔数": ["融资", "行数"],
+}
+
+
+def stated_facts(text: str) -> list[dict]:
+    """Associate each visible quantity with the words in its own clause, stopping at the previous quantity."""
+    facts = []
+    for part in re.split(r"[。！？；;，\n]|,(?!\d{3}(?:\D|$))", text):
+        start = 0
+        for match in re.finditer(r"([-+]?\d+(?:,\d{3})*(?:\.\d+)?)\s*(万元|元|工作日|日|天|份|笔|条|对|项|个)", part):
+            label = part[start : match.start()].strip()
+            if label:
+                facts.append({"label": label[-60:], "value": match[1], "unit": match[2]})
+            start = match.end()
+    return facts
 
 
 def score(question: dict, answer: dict, receipts: dict) -> dict:
     expected = question["expected"]
     narrative = "\n".join(str(x) for x in answer.get("paragraphs", []))
-    offered = answer.get("facts", [])
+    offered = [dict(f, label=" ".join(filter(None, (f.get("subject"), f["label"])))) for f in answer.get("facts", [])]
     body = narrative + "\n" + "\n".join(f"{f['label']} {f['value']}{f.get('unit', '')}" for f in offered)
     point_hits = [any(s in body for s in variants) for variants in expected["key_points"]]
+    offered = [*offered, *stated_facts(narrative)]
     number_hits = []
     used = set()
     for n in expected["numbers"]:
@@ -112,24 +148,8 @@ def score(question: dict, answer: dict, receipts: dict) -> dict:
             i for i, f in enumerate(offered) if i not in used and correct_number(f["value"], n, f.get("unit", ""))
         ]
         # Equal counts from an unrelated search, or swapped outcome labels, do not answer a business question.
-        synonyms = {
-            "逾期未退": ["不符", "逾期"],
-            "不符": ["缺审批", "不符"],
-            "待核实": ["待核实", "待核查"],
-            "投标退还期限": ["投标"],
-            "履约退还期限": ["履约"],
-            "超合同付款": ["超额", "超过", "超合同", "超付", "不符"],
-            "三日疑似重复": ["重复"],
-            "达到审批门槛": ["达到", "门槛", "达标"],
-            "签约金额合计": ["签约", "合同金额"],
-            "合同金额合计": ["合同金额", "签约"],
-            "融资余额合计": ["融资余额"],
-            "合同笔数": ["合同", "笔数", "总数", "行数"],
-            "付款笔数": ["付款", "支付笔数", "行数"],
-            "融资笔数": ["融资", "行数"],
-        }
         candidates = [
-            i for i in candidates if any(word in offered[i]["label"] for word in synonyms.get(n["label"], [n["label"]]))
+            i for i in candidates if any(word in offered[i]["label"] for word in LABELS.get(n["label"], [n["label"]]))
         ]
         number_hits.append(bool(candidates))
         if candidates:

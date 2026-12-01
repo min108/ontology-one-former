@@ -3954,5 +3954,10 @@
       "field": "已确认原字段",
       "row": "原行样例"
     }
+  },
+  "effectReview": {
+    "actions": "用户操作次数中位数",
+    "implementation": "编造率由实施方逐题复查",
+    "independent": "编造率由独立核查员逐题复核"
   }
 }

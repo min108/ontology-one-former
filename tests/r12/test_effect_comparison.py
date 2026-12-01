@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend.agent import effect, effect_scoring
+from backend.agent import effect, effect_review, effect_scoring
 from backend.agent.effect_raw import RawSources
 from backend.domains import showcase_effect
 
@@ -53,6 +53,48 @@ class EffectComparison(unittest.TestCase):
         self.assertTrue(effect_scoring.correct_number(200999, amount, "元"))
         self.assertFalse(effect_scoring.correct_number(201001, amount, "元"))
         self.assertFalse(effect_scoring.correct_number(20, amount, ""))
+
+    def test_numbers_in_cited_prose_remain_attached_to_the_right_clause(self) -> None:
+        cases, _, _ = effect_scoring.checked_cases(effect.PACK)
+        q = next(q for q in cases if q["id"] == "effect-basis-005")
+
+        def check(text: str) -> list:
+            return effect_scoring.score(q, {"completed": True, "paragraphs": [text]}, {})["numbers"]
+
+        self.assertEqual(check("投标保证金在签订后5日内退还，履约保证金在验收后30日内退还。"), [True, True])
+        self.assertEqual(check("投标保证金在签订后30日内退还，履约保证金在验收后5日内退还。"), [False, False])
+        self.assertEqual(check("编号为5及30，期限没有提供。"), [False, False])
+
+    def test_review_requires_the_same_answers_all_candidates_and_valid_original_lines(self) -> None:
+        from copy import deepcopy
+
+        with tempfile.TemporaryDirectory() as folder:
+            # Explicitly manufactured run metadata exercises the importer, never the production dashboard.
+            raw = effect.run("mock", ["A", "B", "C"], Path(folder)) | {"runtime": "live", "model": "fixture"}
+            review = effect_review.template(raw)
+            review["reviewer"] = "测试"
+            for entry in review["entries"]:
+                entry.update(outcome="supported", note="测试校验录入表。")
+                for f in entry["findings"]:
+                    f.update(verdict="unsupported", reason="测试资料故意引入该数字。")
+                    entry["outcome"] = "unsupported"
+            applied = effect_review.apply(raw, review, effect.PACK)
+            self.assertEqual(applied["review"]["role"], "implementation")
+            self.assertTrue(any(r["B"]["review"]["outcome"] == "unsupported" for r in applied["cases"]))
+            with self.assertRaises(ValueError):
+                effect_review.apply(raw, review | {"entries": review["entries"][1:]}, effect.PACK)
+            changed = deepcopy(raw)
+            changed["cases"][0]["C"]["answer"]["paragraphs"] = ["改变原始答复"]
+            with self.assertRaises(ValueError):
+                effect_review.apply(changed, review, effect.PACK)
+            bad = deepcopy(review)
+            entry = next(v for v in bad["entries"] if v["findings"])
+            entry["findings"][0].update(verdict="supported", references=[{"file": "../manifest.json", "line": 1}])
+            entry["outcome"] = (
+                "unsupported" if any(f["verdict"] == "unsupported" for f in entry["findings"]) else "supported"
+            )
+            with self.assertRaises(ValueError):
+                effect_review.apply(raw, bad, effect.PACK)
 
     def test_mock_report_checks_all_arms_and_ignores_outdated_model_evidence(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

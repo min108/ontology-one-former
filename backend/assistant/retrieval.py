@@ -66,26 +66,54 @@ def excerpt(conn: db.Connection, scope: Scope, ref: dict) -> dict:
     page = material_source.read_page(
         conn,
         scope,
-        ref["id"],
+        ref.get("material_id", ref["id"]),
         offset=ref["offset"],
-        chunk_id=ref["chunk_id"],
+        chunk_id=ref.get("chunk_id"),
         anchor_id=ref["anchor_id"],
         source_version=ref["source_version"],
+        citing_entity_id=ref["id"] if ref["kind"] == "citation" else None,
     )
     return {
         "title": page["title"],
         "text": page["text"][:240],
         "locator": page["locator"],
         "href": "/materials/"
-        + quote(ref["id"], safe="")
+        + quote(ref.get("material_id", ref["id"]), safe="")
         + "?"
         + urlencode(
             {
                 "tab": "source",
-                "chunk": ref["chunk_id"],
+                **({"chunk": ref["chunk_id"]} if ref.get("chunk_id") else {}),
+                **({"citing_entity_id": ref["id"]} if ref["kind"] == "citation" else {}),
                 "anchor": ref["anchor_id"],
                 "source_version": ref["source_version"],
                 "offset": ref["offset"],
             }
         ),
     }
+
+
+def cited_passages(conn: db.Connection, scope: Scope, subjects: list[str], records: list[dict]) -> list[dict]:
+    versions = {r["id"]: r["version"] for r in records if r["kind"] == "entity"}
+    refs = []
+    seen = set()
+    for ident in dict.fromkeys(subjects):
+        if ident not in versions:
+            continue
+        trace = semantic_evidence.trace(conn, scope, entity_id=ident)
+        for source in trace["sources"][:2]:
+            key = (source["material_id"], source["source_version"], source["anchor_id"])
+            if key not in seen:
+                seen.add(key)
+                refs.append(
+                    {
+                        "kind": "citation",
+                        "id": ident,
+                        "version": versions[ident],
+                        "material_id": key[0],
+                        "source_version": key[1],
+                        "anchor_id": key[2],
+                        "offset": 0,
+                    }
+                )
+    return refs

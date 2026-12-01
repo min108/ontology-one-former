@@ -44,3 +44,5 @@ python -m backend.agent.evals run --suite analyst_core --runtime live --case met
 `python -m backend.agent.evals effect --runtime mock` 以固定脚本复测 40 道公开题及两项负例。`--runtime live` 使用同一已配置模型和 fast 档，B 在题目指定机构的原始资料内检索和计算，C 用演示应用账号在正常助手工作区办事。两个方案都可使用 13 种表格操作。原表回执列出文件行号和计算输入，C 的查询回执另经原账号复核。办理结束后 C 的评测专用会话逐份清除。
 
 可用 `--config A,B,C` 选择配置，`--case effect-check-006` 定向复验一题。默认在 `data/effect/<UTC时间>/` 生成可直接打开的 `report.html` 和逐题 `summary.json`。A 只记录估算的步骤与时间。完整真实对照取得双方的完成回执后，价值账本可读取与数据包和题集摘要相符的最新汇总。编造候选留存供原件复核，缺少裁决时显示待逐题复核。
+
+逐题复核可在模型调用结束后离线进行。用 `python -m backend.agent.evals effect --review-report <原始summary.json> --make-review <复核表.json>` 生成带答复摘要的表格，填写核查人、身份、每题结论与理由。逐项核对程序列出的数字或条款，另行登记在完整答复中发现的无依据陈述。依据填本题实际引用的回执，或所在机构原件的文件名和行号。对没有答复的题登记模型或运行器的实际状态。随后以 `--review-report <原始summary.json> --adjudication <已填复核表.json> --output <复核目录>` 生成含编造率的报告。价值账本标出实施方复查或独立核查员复核。

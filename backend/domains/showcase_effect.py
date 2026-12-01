@@ -15,13 +15,29 @@ def publication(report: dict) -> dict | None:
         return None
     result = {
         k: report.get(k)
-        for k in ("runtime", "model", "profile", "pack", "pack_sha256", "questions_sha256", "finished_at")
+        for k in (
+            "runtime",
+            "model",
+            "profile",
+            "pack",
+            "pack_sha256",
+            "questions_sha256",
+            "source_commit",
+            "finished_at",
+        )
     }
     metrics = report["metrics"]
     if any(group.get("all", {}).get("questions") != 40 for group in metrics.values()):
         return None
     a = metrics["A"]["all"]
     result["A"] = {k: a.get(k) for k in ("median_steps", "estimated_median_minutes")}
+    review = report.get("review") or {}
+    if (
+        review.get("role") in {"implementation", "independent"}
+        and isinstance(review.get("run_sha256"), str)
+        and len(review["run_sha256"]) == 64
+    ):
+        result["review"] = {k: review.get(k) for k in ("role", "reviewer", "run_sha256")}
     for arm in ("B", "C"):
         values = metrics[arm]["all"]
         if not values.get("answered"):
@@ -35,8 +51,11 @@ def publication(report: dict) -> dict | None:
                 "median_seconds",
                 "median_user_actions",
                 "candidate_questions",
+                "reviewed_questions",
             )
         }
+        if "review" not in result or values.get("reviewed_questions") != 40:
+            result[arm]["fabrication_pct"] = None
     return result
 
 

@@ -86,6 +86,27 @@ class WorldWorkflow(unittest.TestCase):
 
         self.addCleanup(cleanup)
         self.assertEqual(len(demo_pack.run(real, "world", "load")["items"]), 7)
+        from backend.assistant import discovery, retrieval
+        from backend.core.errors import ApiError
+        from backend.kernel import material_source
+        from backend.security import visibility
+
+        with (
+            demo_space.baseline_actor(real, "demo-hq", "analyst") as reader,
+            use_context(reader),
+            closing(db.connect()) as conn,
+        ):
+            scope = visibility.scope_for(conn, published_only=True)
+            selected = discovery.shortlist("集团的经营指标口径手册如何登记新签合同额？")
+            card = next(r for r in selected if r["kind"] == "knowledge" and "经营指标口径手册" in r["title"])
+            refs = retrieval.cited_passages(
+                conn, scope, [card["id"]], [{"kind": "entity", "id": card["id"], "version": card["version"]}]
+            )
+            clause = retrieval.excerpt(conn, scope, refs[0])
+            self.assertIn("缺少税额时保留差异", clause["text"])
+            self.assertIn("citing_entity_id=", clause["href"])
+            with self.assertRaises(ApiError):
+                material_source.read_page(conn, scope, refs[0]["material_id"], offset=0)
         with demo_space.baseline_actor(real, "demo-hq", "viewer") as hq:
             baseline = demo_pack.invoke(hq, "showcase.read", {})
             self.assertEqual(len(baseline["organizations"]), 5)

@@ -8,12 +8,11 @@ from pydantic import ValidationError
 
 from backend import agent_tasks, db, skill_harness
 from backend.agent.catalog import planning_catalog
-from backend.assistant import planning, retrieval
+from backend.assistant import discovery, planning, retrieval
 from backend.assistant.models import Plan, ToolRequest
 from backend.assistant.store import dump
 from backend.capabilities.registry import Capability
 from backend.core.errors import ApiError
-from backend.kernel import bindings
 from backend.security import demo_space, visibility
 from backend.security.context import Principal
 
@@ -22,32 +21,7 @@ def selected_record(ident: str) -> dict:
     """Attach only the published labels and typed fields the analyst can currently inspect."""
     with closing(db.connect()) as conn, visibility.assistant_publication(True):
         scope = visibility.scope_for(conn, published_only=True)
-        entity = visibility.visible_entity(conn, ident, scope=scope)
-        record = {key: entity[key] for key in ("id", "kind", "title", "version")}
-        if entity["kind"] not in {"object_type", "rule", "metric"}:
-            return record
-        target = ident
-        if entity["kind"] != "object_type":
-            payload = bindings.visible_record(conn, scope, ident, entity["kind"])["payload"]
-            target = payload.get("object_type") or (payload.get("judgement") or {}).get("applies_to", {}).get(
-                "object_type"
-            )
-        if target:
-            try:
-                obj, fields = bindings.object_schema(conn, scope, target)
-            except ApiError as error:
-                if error.code != "NOT_FOUND":
-                    raise
-            else:
-                record["object"] = {
-                    "id": obj["id"],
-                    "title": obj["title"],
-                    "properties": [
-                        {key: item[key] for key in ("key", "name", "datatype") if key in item}
-                        for item in list(fields.values())[:100]
-                    ],
-                }
-        return record
+        return discovery.record_fields(conn, scope, ident)
 
 
 def scenario_state(person: Principal, ident: str) -> dict:
@@ -173,6 +147,17 @@ class HarnessRuntime:
                 system += "本次打开的是已发布指标。metric.evaluate 按正式口径计算，可在同一次查询指定筛选或分组。"
             elif record["kind"] == "object_type":
                 system += "本次打开的是业务对象。明细和原行用 object.query，统计用 object.aggregate，可一次求多个量。"
+
+        elif assistant == "analyst" and any(t.id == "semantic.search" for t in tools):
+            context["matching_records"] = await asyncio.to_thread(discovery.shortlist, content["text"])
+            system += (
+                "matching_records 是当前机构已发布、本人可读且名称与问题相近的档案。每个编号来自实际目录。"
+                "所问对象明确时，直接使用匹配档案的编号和字段执行核对或汇总；字段用 key。"
+                "问制度、访谈、工作底稿的具体做法，用相应知识档案的 evidence.trace 取得已审核的原文段落。"
+                "问笔数和金额时，以对象执行 object.aggregate 或以适用指标执行 metric.evaluate。"
+                "问违反规则或缺少材料时用适用的 rule.evaluate，as_of 取问题要求核对的日期。"
+                "仅在用户明确只要搜索，或没有适合的档案时，检索具体的业务名称。"
+            )
 
         messages = [
             {"role": "system", "content": system},

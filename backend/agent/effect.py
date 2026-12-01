@@ -65,6 +65,7 @@ def metrics(rows: list[dict], arm: str, live: bool) -> dict:
     nums = [hit for r in results for hit in r["score"]["numbers"]]
     unknown = [r["score"]["unverified"] for r in results if r["score"]["unverified"] is not None]
     candidates = [r for r in results if r["score"]["unsupported_candidates"]]
+    reviewed = [r["review"] for r in results if r.get("review")]
     completed = [r for r in results if r["score"]["answered"]]
     return {
         "questions": len(results),
@@ -76,7 +77,10 @@ def metrics(rows: list[dict], arm: str, live: bool) -> dict:
         "unverified_pct": percent(sum(unknown), len(unknown)),
         "unverified_questions": len(unknown),
         "candidate_questions": len(candidates),
-        "fabrication_pct": None,
+        "reviewed_questions": len(reviewed),
+        "fabrication_pct": percent(sum(r["outcome"] == "unsupported" for r in reviewed), len(results))
+        if len(reviewed) == len(results)
+        else None,
         "median_seconds": round(median(r["seconds"] for r in completed), 3) if live and completed else None,
         "median_user_actions": median(r["runtime"].get("user_actions", 1) for r in completed)
         if live and completed
@@ -98,8 +102,18 @@ def render(report: dict) -> str:
     if "A" in report["metrics"]:
         a = report["metrics"]["A"]["all"]
         body.append(f"<p>人工估算中位数为 {a['median_steps']} 步，{a['estimated_median_minutes']} 分钟。</p>")
+    if review := report.get("review"):
+        body.append(
+            "<p>"
+            + esc(
+                ("实施方逐题复查" if review["role"] == "implementation" else "独立核查员逐题复核")
+                + " · "
+                + review["reviewer"]
+            )
+            + "</p>"
+        )
     body.append(
-        "<table><caption>按实际运行方式及用法核对</caption><thead><tr><th>配置</th><th>用法</th><th>完成/题数</th><th>答对率</th><th>数值准确率</th><th>依据正确率</th><th>待核实识别率</th><th>待人工核对的题数</th></tr></thead><tbody>"
+        "<table><caption>按实际运行方式及用法核对</caption><thead><tr><th>配置</th><th>用法</th><th>完成/题数</th><th>答对率</th><th>数值准确率</th><th>依据正确率</th><th>待核实识别率</th><th>含程序候选的题数</th><th>编造率</th></tr></thead><tbody>"
     )
     labels = {"all": "全部", "basis": "查依据", "check": "做核对", "compute": "算数据", "experience": "给经验提示"}
     for arm, groups in report["metrics"].items():
@@ -115,6 +129,7 @@ def render(report: dict) -> str:
                     for k in ("correct_pct", "numeric_pct", "basis_pct", "unverified_pct")
                 ),
                 str(data["candidate_questions"]),
+                str(data["fabrication_pct"]) + "%" if data["fabrication_pct"] is not None else "待逐题复核",
             ]
             body.append("<tr>" + "".join("<td>" + esc(c) + "</td>" for c in cells) + "</tr>")
     body.append("</tbody></table><h2>逐题原始结果</h2>")
@@ -219,11 +234,42 @@ def run(runtime: str, configs: list[str], output: Path, selected: str | None = N
 
 def main(argv: list[str]) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--runtime", choices=("mock", "live"), required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--runtime", choices=("mock", "live"))
+    mode.add_argument("--review-report", type=Path)
+    parser.add_argument("--make-review", type=Path)
+    parser.add_argument("--adjudication", type=Path)
     parser.add_argument("--config", default="A,B,C")
     parser.add_argument("--case")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     output = args.output or ROOT / "data/effect" / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-    report = run(args.runtime, args.config.split(","), output, args.case)
+    if args.review_report:
+        from backend.agent import effect_review
+
+        raw = scoring.load_json(args.review_report)
+        if bool(args.make_review) == bool(args.adjudication):
+            parser.error("复核须选择生成表格或导入一份完整判定。")
+        if args.make_review:
+            if args.make_review.exists():
+                parser.error("请选择新的复核表文件名。")
+            write_json(args.make_review, effect_review.template(raw))
+            return
+        if (output / "summary.json").resolve() == args.review_report.resolve():
+            parser.error("请选择单独目录以保留本次原始答复。")
+        report = effect_review.apply(raw, scoring.load_json(args.adjudication), PACK)
+        for arm in ("B", "C"):
+            for kind in report["metrics"][arm]:
+                group = [r for r in report["cases"] if kind == "all" or r["usage"] == kind]
+                report["metrics"][arm][kind] = metrics(group, arm, True)
+        write_json(output / "summary.json", report)
+        (output / "report.html").write_text(render(report), encoding="utf-8")
+        from backend.domains.showcase_effect import publication
+
+        if published := publication(report):
+            write_json(ROOT / "data/effect/latest.json", published)
+    else:
+        if args.adjudication or args.make_review:
+            parser.error("生成或导入逐题复核需选择原始报告。")
+        report = run(args.runtime, args.config.split(","), output, args.case)
     print(json.dumps({k: v["all"] for k, v in report["metrics"].items()}, ensure_ascii=False))

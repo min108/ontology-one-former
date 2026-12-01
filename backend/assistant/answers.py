@@ -76,9 +76,16 @@ def for_run(receipts: list[dict]) -> dict:
             + "，".join(f"{x['label']} {x['value']} 条" for x in facts if x["label"] in analysis.OUTCOMES.values())
             + "。"
         )
+    elif excerpts and all(
+        r["capability"] in {"semantic.search", "semantic.describe", "evidence.trace"} for r in available
+    ):
+        passage = excerpts[0]
+        conclusion = f"《{passage['title']}》的原文记载“{passage['text']}”。"
     elif facts:
         first = facts[0]
-        conclusion = f"{first['label']}为 {first['value']}{first.get('unit', '')}。"
+        subject = first.get("subject")
+        label = f"{subject}的{first['label']}" if subject else first["label"]
+        conclusion = f"{label}为 {first['value']}{first.get('unit', '')}。"
     else:
         conclusion = "已取得本次业务操作的回执，可按执行时点和来源版本复查。"
     return {

@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from backend import db
-from backend.assistant import analysis, store
+from backend.assistant import analysis, retrieval, store
 from backend.capabilities.context import CapabilityContext
 from backend.core.errors import ApiError
 from backend.domains.artifacts import editions, service
@@ -30,10 +30,12 @@ def references(conn: db.Connection, person: Principal, recipe: dict) -> None:
                     bindings.verify(conn, scope, current)
                     if current["version"] != ref["version"] or current["source_version"] != ref["source_version"]:
                         raise ApiError("DATA_CHANGED")
-                elif ref["kind"] == "entity":
+                elif ref["kind"] in {"entity", "citation", "passage"}:
                     current = visibility.visible_entity(conn, ref["id"], scope=scope)
                     if current["version"] != ref["version"]:
                         raise ApiError("DATA_CHANGED")
+                    if ref["kind"] != "entity":
+                        retrieval.excerpt(conn, scope, ref)
 
 
 def authorize(conn: db.Connection, person: Principal, asset: dict, spec: dict, *, recompute: bool = True) -> None:

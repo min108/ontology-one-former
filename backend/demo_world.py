@@ -7,7 +7,7 @@ from contextlib import closing
 
 from fastapi import HTTPException
 
-from backend import db, demo_catalog
+from backend import db, demo_blueprints, demo_catalog, provenance
 from backend import demo_pack as pack
 from backend.assistant import models, orchestrator
 from backend.assistant import store as conversations
@@ -372,9 +372,50 @@ def build_institution(
         demo_space.baseline_actor(origin, tenant, "analyst") as analyst,
     ):
         docs = {}
-        with use_context(builder):
-            for path in sorted((pack.PACK / "materials" / tenant).glob("*.md")):
-                docs[path.stem] = pack._reference(org, path.stem, preserve=True)[0]
+        for path in sorted((pack.PACK / "materials" / tenant).glob("*.md")):
+            with use_context(builder), closing(db.connect()) as conn, conn:
+                material, _ = pack._reference(org, path.stem, preserve=True)
+                docs[path.stem] = material
+                source = provenance.get_source_version(conn, material)
+                original = path.read_text(encoding="utf-8")
+                if source["text"] != original:
+                    # A locally edited intake file is never submitted under the packaged review.
+                    continue
+                clauses = [line for line in original.splitlines() if "　办理口径。" in line or "　原始依据。" in line]
+                if not clauses:
+                    continue
+                references = []
+                for clause in clauses:
+                    start = original.index(clause)
+                    references.append(
+                        provenance.normalize_source_ref(
+                            conn,
+                            material,
+                            {
+                                "source_version": source["id"],
+                                "start": start,
+                                "end": start + len(clause),
+                                "quote": clause,
+                                "locator": clause.split("　")[0],
+                            },
+                        )
+                    )
+            title = original.splitlines()[0].removeprefix("【演示】")
+            definition = clauses[0].split("　办理口径。", 1)[-1].split(" 经办记录", 1)[0]
+            body = demo_blueprints.asset(
+                org,
+                "knowledge",
+                "reading_" + path.stem.replace("-", "_"),
+                title,
+                {
+                    "definition": definition,
+                    "content": definition,
+                    "source_refs": references,
+                    "usage_conditions": "限本机构该版本所载事项，须核对适用时间和具体条件。",
+                    "boundary": "本机构演示原件的办理摘录。其他机构另查其正式版本。",
+                },
+            )
+            pack._asset(body, builder, reviewer, preserve=True)
         if not demo_catalog.SCENES[org]:
             return
         with use_context(builder), closing(db.connect()) as conn:
