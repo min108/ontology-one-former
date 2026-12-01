@@ -1,5 +1,6 @@
 import { Alert, Button, Input, InputNumber, Table } from 'antd';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { terms } from '../../../i18n/zh-CN';
 import InterviewPage from '../workbenches/Interview';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../../../api/client';
@@ -13,7 +14,15 @@ import { c, invoke, useRead } from '../../ontology/objects/model';
 import layout from '../Build.module.css';
 
 type Item = { id: string; title: string; kind: string; summary: string; version: number; status: string };
-export function UploadPanel({ ledger, onComplete }: { ledger: boolean; onComplete: (id: string) => void }) {
+export function UploadPanel({
+  ledger,
+  onComplete,
+  contribution = false,
+}: {
+  ledger: boolean;
+  onComplete: (id: string) => void;
+  contribution?: boolean;
+}) {
   const allowed = useSessionStore(
     (s) => s.permission_keys.includes('source.submit') && !s.session?.workspace.readonly,
   );
@@ -35,7 +44,7 @@ export function UploadPanel({ ledger, onComplete }: { ledger: boolean; onComplet
       return true;
     },
     allowed,
-    ledger ? '/build/ledgers' : '/build/sources',
+    contribution ? '/' : ledger ? '/build/ledgers' : '/build/sources',
   );
   async function upload() {
     if (busy || !files.length || !allowed) return;
@@ -64,10 +73,11 @@ export function UploadPanel({ ledger, onComplete }: { ledger: boolean; onComplet
         });
         if (signal?.aborted) return;
         completed.push(res.data.id);
+        if (contribution) window.dispatchEvent(new Event('ontology:source-submitted'));
         setDone((prev) => [...prev, { id: res.data.id, name: file.name }]);
         setFiles((prev) => prev.filter((f) => f !== file));
       }
-      if (completed.length === 1) onComplete(completed[0]);
+      if (contribution || completed.length === 1) onComplete(completed[0]);
     } catch (e) {
       if (!signal?.aborted) setError(e instanceof Error ? e.message : c.r2_failure);
     } finally {
@@ -84,7 +94,11 @@ export function UploadPanel({ ledger, onComplete }: { ledger: boolean; onComplet
         if (!busy) setFiles(Array.from(e.dataTransfer.files));
       }}
     >
-      <h2>{ledger ? c.r6_upload_ledger : c.r6_upload_doc}</h2>
+      {contribution ? (
+        <p>{terms.readerIntake.handoff}</p>
+      ) : (
+        <h2>{ledger ? c.r6_upload_ledger : c.r6_upload_doc}</h2>
+      )}
       <Button disabled={busy} onClick={() => input.current?.click()}>
         {c.r2_choose_file}
       </Button>
@@ -118,14 +132,18 @@ export function UploadPanel({ ledger, onComplete }: { ledger: boolean; onComplet
         </FoldRow>
       )}
       <Button type="primary" disabled={!files.length} loading={busy} onClick={() => void upload()}>
-        {ledger ? c.r6_upload_ledger : c.r6_upload_doc}
+        {contribution ? terms.readerIntake.confirm : ledger ? c.r6_upload_ledger : c.r6_upload_doc}
       </Button>
       {error && <Alert role="alert" type="error" title={error} />}
       {!!done.length && (
         <ul>
           {done.map((d) => (
             <li key={d.id}>
-              <Link to={(ledger ? '/build/ledgers/' : '/build/sources/') + d.id}>{d.name}</Link>
+              {contribution ? (
+                d.name + ' · ' + terms.readerIntake.receivedFile
+              ) : (
+                <Link to={(ledger ? '/build/ledgers/' : '/build/sources/') + d.id}>{d.name}</Link>
+              )}
             </li>
           ))}
         </ul>
@@ -312,22 +330,73 @@ function Material({ id }: { id: string }) {
     </PageLayout>
   );
 }
+type Submission = { id: string; title: string; status: string; items: number; published: number };
+function summary(receipt: Submission) {
+  const words = terms.readerIntake;
+  switch (receipt.status) {
+    case 'queued':
+      return words.queued;
+    case 'running':
+      return words.running;
+    case 'checking':
+      return words.checking.replace('{count}', String(receipt.items));
+    case 'processed':
+      return words.processed.replace('{count}', String(receipt.items));
+    case 'closed':
+      return words.closed;
+    default:
+      return words.interrupted;
+  }
+}
 export function NextWork() {
-  const result = useRead<{ items: { title: string; status: string; href: string }[] }>(
-    'workflow.next_actions',
-    {},
-  );
-  if (!result.data?.items.length) return null;
+  const { data, refetch } = useRead<{
+    items: { title: string; status: string; href: string }[];
+    submissions?: Submission[];
+  }>('workflow.next_actions', {});
+  const submissions = data?.submissions ?? [];
+  const processing = submissions.some((r) => ['queued', 'running'].includes(r.status));
+  useEffect(() => {
+    const update = () => void refetch();
+    window.addEventListener('ontology:source-submitted', update);
+    const timer = processing ? window.setInterval(update, 2000) : undefined;
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('ontology:source-submitted', update);
+    };
+  }, [processing, refetch]);
   return (
-    <section className={layout.card}>
-      <h2>{c.r6_next_actions}</h2>
-      <ul>
-        {result.data.items.slice(0, 5).map((r) => (
-          <li key={r.href + r.title}>
-            <Link to={r.href}>{r.title}</Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      {!!submissions.length && (
+        <section className={layout.card} id="my-materials">
+          <div className={layout.actions}>
+            <h2>{terms.readerIntake.received}</h2>
+            <Button type="link" onClick={() => void refetch()}>
+              {terms.actions.identity_refresh}
+            </Button>
+          </div>
+          <ul>
+            {submissions.map((r) => (
+              <li key={r.id}>
+                <strong>{r.title}</strong> · {summary(r)}
+                {r.published > 0 &&
+                  ' · ' + terms.readerIntake.published.replace('{count}', String(r.published))}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {!!data?.items.length && (
+        <section className={layout.card}>
+          <h2>{c.r6_next_actions}</h2>
+          <ul>
+            {data.items.slice(0, 5).map((r) => (
+              <li key={r.href + r.title}>
+                <Link to={r.href}>{r.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }

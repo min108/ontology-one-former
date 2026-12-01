@@ -3965,5 +3965,27 @@
     "actions": "用户操作次数中位数",
     "implementation": "编造率由实施方逐题复查",
     "independent": "编造率由独立核查员逐题复核"
+  },
+  "readerIntake": {
+    "entry": "查找内容或说说想做的事",
+    "searchHint": "输入关键词或一句话",
+    "submit": "交一份材料",
+    "confirm": "交给平台整理",
+    "received": "我交的材料",
+    "receivedFile": "已收到原件",
+    "handoff": "提交后由平台整理，本机构建设人员核对。可在工作台查看进展。",
+    "sceneHint": "想围绕哪件业务建一个场景？",
+    "startGuide": "发起并进入向导",
+    "asMaterial": "交材料整理",
+    "sceneStep": "第 {step} 步 · {name}",
+    "queued": "已收到原件，等待整理",
+    "running": "正在整理原件",
+    "checking": "已整理出 {count} 条，待建设人员核对",
+    "processed": "已完成核对，共整理出 {count} 条",
+    "closed": "建设人员已关闭本次方案",
+    "published": "已发布 {count} 条",
+    "interrupted": "整理已中断，建设人员可从已保存的进度继续",
+    "progress": "查看材料进展",
+    "sceneLimit": "请将场景命题写在 500 字以内。"
   }
 }

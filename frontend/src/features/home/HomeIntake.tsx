@@ -17,8 +17,14 @@ import {
   type IntakeTarget,
 } from './intake';
 import styles from './Home.module.css';
-function transferPath(target: IntakeTarget, recipe: boolean, id: string) {
-  const path = recipe ? '/build/intake' : target === 'datasets' ? '/build/ledgers' : '/build/sources';
+function transferPath(target: IntakeTarget, recipe: boolean, id: string, provider: boolean) {
+  const path = provider
+    ? '/'
+    : recipe
+      ? '/build/intake'
+      : target === 'datasets'
+        ? '/build/ledgers'
+        : '/build/sources';
   return path + '?' + new URLSearchParams({ upload: '1', intake: id });
 }
 
@@ -31,6 +37,7 @@ export function HomeIntake() {
 function WorkspaceIntake() {
   const session = useSessionStore((state) => state.session),
     scopeKey = useScopeStore((state) => state.scopeKey);
+  const canSubmit = useSessionStore((s) => s.permission_keys.includes('source.submit'));
   const navigate = useNavigate();
   const [files, setFiles] = useState<File[]>([]),
     [open, setOpen] = useState(false),
@@ -40,8 +47,14 @@ function WorkspaceIntake() {
   const input = useRef<HTMLInputElement>(null);
   useWorkspaceGuard(files.length > 0);
   const allowed = !!session?.permissions.can_edit && !session.workspace.readonly;
+  const provider =
+    canSubmit && session?.user.role === 'analyst' && !session.workspace.readonly && scopeKey === 'local';
   const take = (incoming: File[]) => {
     if (isWorkspaceLeaving() || isWorkspaceConfirmationOpen()) return;
+    if (provider) {
+      handoff(incoming, 'materials', []);
+      return;
+    }
     if (!allowed) {
       setError(terms.labels.home_readonly_files);
       return;
@@ -57,7 +70,7 @@ function WorkspaceIntake() {
     }
   };
   function handoff(selected: File[], target: IntakeTarget, remaining: File[], recipe = false) {
-    if (!session || !allowed) return;
+    if (!session || (!allowed && !(provider && target === 'materials'))) return;
     const problems = fileProblems(selected, target);
     if (problems.length) {
       setError(problems.join(' '));
@@ -73,7 +86,7 @@ function WorkspaceIntake() {
       setFiles(remaining);
       setOpen(false);
       setError('');
-      requestRouteNavigation(transferPath(target, recipe, id), navigate);
+      requestRouteNavigation(transferPath(target, recipe, id, provider), navigate);
     } catch {
       setError(terms.labels.home_transfer_unavailable);
       setFiles([...selected, ...remaining]);
@@ -150,11 +163,11 @@ function WorkspaceIntake() {
           action={
             <div className={styles.actions}>
               <Button
-                disabled={!allowed}
+                disabled={!allowed && !provider}
                 onClick={() => {
                   if (!isWorkspaceLeaving() && !isWorkspaceConfirmationOpen())
                     requestRouteNavigation(
-                      transferPath(transfer.target, transfer.recipe, transfer.id),
+                      transferPath(transfer.target, transfer.recipe, transfer.id, provider),
                       navigate,
                     );
                 }}

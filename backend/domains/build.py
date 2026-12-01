@@ -20,6 +20,7 @@ from backend.domains.build_sources import preserved_paragraphs, proposal_sources
 from backend.kernel import gates
 from backend.kernel.metadata import get_meta, sync_meta
 from backend.security.context import require_context
+from backend.security.visibility import require_local_element
 
 JSON_FIELDS = {
     "source_refs",
@@ -83,52 +84,58 @@ def write_session(transaction: db.Connection | None = None) -> Iterator[db.Conne
 
 
 def start(material_id: str, *, idempotency_key: str | None = None) -> dict:
-    person = require_context()
     with closing(db.connect()) as conn, conn:
-        from backend.security.visibility import require_local_element
-
-        require_local_element(conn, material_id, lock=True)
-        if idempotency_key:
-            import hashlib
-
-            ident = (
-                "RCP-"
-                + hashlib.sha256((person.user_id + "|" + material_id + "|" + idempotency_key).encode()).hexdigest()[:32]
-            )
-            existing = conn.execute("SELECT * FROM recipe_runs WHERE id=? FOR UPDATE", (ident,)).fetchone()
-            if existing:
-                return decode(existing)
-        else:
-            ident = "RCP-" + uuid.uuid4().hex[:24]
-        item = materials.material(conn, material_id)
-        # Recipe A is explicitly the institution's regulation intake. Classifying
-        # the material here does not change its original text or immutable anchors.
-        sync_meta(conn, item, {"subtype": "regulation"})
-        ensure_org_root(conn)
-        if jobs.active_for("material_extract", material_id) or jobs.active_for("recipe_run", material_id):
-            raise ApiError("RUN_BUSY")
-        stamp = db.now()
-        title = ("《" + item["title"] + "》整理")[:255]
-        conn.execute(
-            "INSERT INTO recipe_runs(id,recipe,title,status,stage,stage_message,input,state,created_by,created_at) "
-            "VALUES(?,'A',?,'queued','queued',?,?,?, ?,?)",
-            (
-                ident,
-                title,
-                "已收到材料，正在等待整理",
-                materials.dump({"material_id": material_id}),
-                "{}",
-                person.user_id,
-                stamp,
-            ),
-        )
-        conn.execute(
-            "INSERT INTO jobs(id,kind,entity_id,status,progress,message,result,created_at,updated_at) "
-            "VALUES(?,'recipe_run',?,'queued',0,?,'{}',?,?)",
-            (ident, material_id, "已收到材料，正在等待整理", stamp, stamp),
-        )
-        jobs.enqueue(ident, "recipe_run", material_id, [ident])
+        ident = queue_material(conn, material_id, idempotency_key=idempotency_key)
     return status(ident)
+
+
+def queue_material(
+    conn: db.Connection, material_id: str, *, idempotency_key: str | None, provider_submission: bool = False
+) -> str:
+    person = require_context()
+    require_local_element(conn, material_id, lock=True)
+    if idempotency_key:
+        ident = (
+            "RCP-"
+            + hashlib.sha256((person.user_id + "|" + material_id + "|" + idempotency_key).encode()).hexdigest()[:32]
+        )
+        existing = conn.execute("SELECT id FROM recipe_runs WHERE id=? FOR UPDATE", (ident,)).fetchone()
+        if existing:
+            return ident
+    else:
+        ident = "RCP-" + uuid.uuid4().hex[:24]
+    item = materials.material(conn, material_id)
+    # Recipe A is explicitly the institution's regulation intake. Classifying
+    # the material here does not change its original text or immutable anchors.
+    sync_meta(conn, item, {"subtype": "regulation"})
+    ensure_org_root(conn)
+    if jobs.active_for("material_extract", material_id) or jobs.active_for("recipe_run", material_id):
+        raise ApiError("RUN_BUSY")
+    stamp = db.now()
+    title = ("《" + item["title"] + "》整理")[:255]
+    inputs = {"material_id": material_id}
+    if provider_submission:
+        inputs["provider_submission"] = True
+    conn.execute(
+        "INSERT INTO recipe_runs(id,recipe,title,status,stage,stage_message,input,state,created_by,created_at) "
+        "VALUES(?,'A',?,'queued','queued',?,?,?, ?,?)",
+        (
+            ident,
+            title,
+            "已收到材料，正在等待整理",
+            materials.dump(inputs),
+            "{}",
+            person.user_id,
+            stamp,
+        ),
+    )
+    conn.execute(
+        "INSERT INTO jobs(id,kind,entity_id,status,progress,message,result,created_at,updated_at) "
+        "VALUES(?,'recipe_run',?,'queued',0,?,'{}',?,?)",
+        (ident, material_id, "已收到材料，正在等待整理", stamp, stamp),
+    )
+    jobs.enqueue(ident, "recipe_run", material_id, [ident])
+    return ident
 
 
 def status(ident: str) -> dict:
@@ -266,7 +273,7 @@ async def run_recipe(ident: str) -> None:
                     ident,
                     materials.dump(refs),
                     run["created_by"],
-                    run["created_by"],
+                    None if run["input"].get("provider_submission") else run["created_by"],
                     stamp,
                     stamp,
                 ),

@@ -10,6 +10,7 @@ import logging
 import re
 import uuid
 from bisect import bisect_right
+from collections.abc import Callable
 from contextlib import closing
 from datetime import datetime, timezone
 from html.parser import HTMLParser
@@ -20,7 +21,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from .db import connect
+from .db import Connection, Row, connect
 from .provenance import (
     initialize_provenance,
     ensure_source_version,
@@ -263,6 +264,26 @@ async def upload_material(
     matter_id: str = Form(""),
     upload_token: str = Form(""),
 ):
+    return await receive_material(file, org_id, domain, project_id, task_id, matter_id, upload_token)
+
+
+async def receive_material(
+    file: UploadFile,
+    org_id: str,
+    domain: str,
+    project_id: str,
+    task_id: str,
+    matter_id: str,
+    upload_token: str,
+    *,
+    on_received: Callable[[Connection, str], None] | None = None,
+) -> dict:
+    def receipt(conn: Connection, row: Row, digest: str, material_id: str) -> dict:
+        previous = _upload_receipt(conn, row, digest, material_id)
+        if on_received:
+            on_received(conn, material_id)
+        return previous
+
     filename = Path((file.filename or "未命名材料").replace("\\", "/")).name
     suffix = Path(filename).suffix.lower()
     if suffix not in {".txt", ".md", ".csv", ".pdf", ".docx", ".html", ".htm"}:
@@ -279,10 +300,10 @@ async def upload_material(
     )
     digest = hashlib.sha256(data).hexdigest()
     if upload_token:
-        with closing(connect()) as conn:
+        with closing(connect()) as conn, conn:
             previous = conn.execute("SELECT * FROM entities WHERE id=?", (material_id,)).fetchone()
             if previous:
-                return _upload_receipt(conn, previous, digest, material_id)
+                return receipt(conn, previous, digest, material_id)
     try:
         original_text, physical_blocks, warnings = await asyncio.to_thread(read_source, data, suffix)
     except (ValueError, UnicodeError) as exc:
@@ -318,7 +339,7 @@ async def upload_material(
             conn.execute("BEGIN IMMEDIATE")
             existing = conn.execute("SELECT * FROM entities WHERE id=?", (material_id,)).fetchone()
             if existing:
-                return _upload_receipt(conn, existing, digest, material_id)
+                return receipt(conn, existing, digest, material_id)
             from .work_context import validate_matter_context
 
             project_id, task_id, matter_id = validate_matter_context(conn, project_id, task_id, matter_id)
@@ -353,14 +374,16 @@ async def upload_material(
             attach_matter_context(conn, material_id, project_id, task_id, matter_id, role="source_material")
             activity(conn, material_id, "upload", f"上传 {filename}，保存原件与连续原文，尚未分段")
             item = material(conn, material_id)
+            if on_received:
+                on_received(conn, material_id)
     except Exception as exc:
         if written:
             path.unlink(missing_ok=True)
         if upload_token and getattr(exc, "args", (None,))[0] == 1062:
-            with closing(connect()) as conn:
+            with closing(connect()) as conn, conn:
                 existing = conn.execute("SELECT * FROM entities WHERE id=?", (material_id,)).fetchone()
                 if existing:
-                    return _upload_receipt(conn, existing, digest, material_id)
+                    return receipt(conn, existing, digest, material_id)
         raise
     return {"entity": item, "id": material_id, "chunks": 0, "warnings": warnings}
 

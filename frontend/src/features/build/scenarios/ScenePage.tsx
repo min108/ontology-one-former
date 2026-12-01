@@ -2,6 +2,8 @@ import { Alert, Button, Input, Steps } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useLocation } from 'react-router-dom';
 import { Guide } from './Guidance';
+import { isReadingRole } from '../../../app/navigation';
+import { useSessionStore } from '../../../state/session';
 import { registerWorkspaceGuard } from '../../../state/workspace-guard';
 import { ConfirmCard, PageHeader, PageLayout } from '../../../ui';
 import { ResourceState } from '../../admin/shared';
@@ -21,6 +23,7 @@ function Studio({ id }: { id: string }) {
     [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
     [pendingReason, setReason] = useState('');
+  const reader = useSessionStore((s) => isReadingRole(s.session?.user.role));
   const dirty = useRef(false);
   useEffect(() => registerWorkspaceGuard(() => dirty.current), []);
   const scene = data.data;
@@ -65,7 +68,7 @@ function Studio({ id }: { id: string }) {
         <PageHeader
           title={scene?.title || c.r6_scenes}
           note={
-            scene?.membership && scene.project_id ? (
+            !reader && scene?.membership && scene.project_id ? (
               <Link to={'/projects/' + encodeURIComponent(scene.project_id)}>{c.r6_historical_projects}</Link>
             ) : undefined
           }
