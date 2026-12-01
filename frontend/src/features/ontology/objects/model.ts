@@ -67,11 +67,11 @@ export const display = (value: Scalar | undefined) =>
 export function invoke<T>(name: string, body: unknown, signal?: AbortSignal) {
   return invokeCapability<{ data: T }>(name, body, { signal }).then((r) => r.data);
 }
-export function useRead<T>(name: string, body: unknown, enabled = true) {
+export function useRead<T>(name: string, body: unknown, enabled = true, revision?: number) {
   const { key } = useBuildIdentity();
   const session = useSessionStore((s) => s.session);
   return useQuery({
-    queryKey: ['r5-object', key, name, body],
+    queryKey: ['r5-object', key, name, body, ...(revision === undefined ? [] : [revision])],
     queryFn: ({ signal }) => invoke<T>(name, body, signal),
     enabled: enabled && Boolean(session),
     gcTime: 0,

@@ -1,0 +1,29 @@
+{
+  "id": "eligible-member",
+  "assistant": "builder",
+  "category": "请教范围",
+  "setup": {
+    "persona": "owner",
+    "state": "new",
+    "actions": [
+      "member"
+    ]
+  },
+  "turns": [
+    {
+      "user": "请打开场景向导，核对本轮可从哪里取得答复。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "start_event",
+    "next": "scenario.save",
+    "options": [
+      "text",
+      "ask"
+    ],
+    "subject": []
+  }
+}

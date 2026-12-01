@@ -1,0 +1,26 @@
+{
+  "id": "problem-close",
+  "assistant": "builder",
+  "category": "收口",
+  "setup": {
+    "persona": "owner",
+    "state": "registered",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "已登记优先问题。请向导看一下现在可以开始明确用法了吗？"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "problem_ready",
+    "next": "scenario.advance",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

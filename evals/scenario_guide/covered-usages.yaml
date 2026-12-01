@@ -1,0 +1,26 @@
+{
+  "id": "covered-usages",
+  "assistant": "builder",
+  "category": "收口",
+  "setup": {
+    "persona": "owner",
+    "state": "covered",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "请用当前向导确认各问题都有用法后轮到哪一步。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "usage_ready",
+    "next": "scenario.advance",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

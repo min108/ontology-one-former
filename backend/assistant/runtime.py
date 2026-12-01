@@ -50,6 +50,22 @@ def selected_record(ident: str) -> dict:
         return record
 
 
+def scenario_state(person: Principal, ident: str) -> dict:
+    from backend.domains import guide_questions, scenarios
+
+    with closing(db.connect()) as conn:
+        scene, scope = scenarios.scoped(conn, person, ident)
+        if not scope.membership:
+            raise ApiError("NOT_FOUND")
+        field = guide_questions.boundary(scene) if scene["current_step"] == 1 else None
+        return {
+            "scenario_id": ident,
+            "version": scene["state_version"],
+            "step": scene["current_step"],
+            "answer_field": field[0] if field else None,
+        }
+
+
 class HarnessRuntime:
     async def plan(
         self,
@@ -106,10 +122,18 @@ class HarnessRuntime:
             )
         if capsule.get("scenario_id"):
             system += (
+                "经办人要继续当前向导、看下一问或回看当前进度时，先安排 scenario.guide，由平台读取实际问题。"
+                "记本人原话用 scenario.guide_record 的 text。本人明确用作当前答复时才填 answer_field。"
+                "场景操作可省略已签入的 scenario_id 和 version，每次只拟定一个写入，等待经办人确认。"
                 "本会话已绑定当前场景。若用户想切换场景或处理另一场景的事项，提示从场景目录打开目标场景后启动向导。"
                 "此时直接给出入口和下一步，steps 留空，避免把当前场景的情况当作另一场景的资料。"
             )
         context = {"recent_turns": history, "context_ids": capsule, "question": content["text"]}
+        scene = None
+        if capsule.get("scenario_id"):
+            scene = await asyncio.to_thread(scenario_state, person, capsule["scenario_id"])
+            context["scenario"] = scene
+            planning.bind_scene_directory(directory, scene)
         defaults = {}
         record = None
         if assistant == "analyst" and capsule.get("entity_id"):
@@ -144,6 +168,8 @@ class HarnessRuntime:
                 )
                 attempts.append(response["usage"])
                 plan = Plan.model_validate_json(response["text"])
+                if scene:
+                    plan = planning.scope_scene(plan, tools, scene)
                 return planning.validate_reads(plan, tools, defaults, record), "harness", planning.usage(attempts)
             except HTTPException as error:
                 if attempt or not isinstance(error.detail, dict) or error.detail.get("code") != "HARNESS_INCOMPLETE":

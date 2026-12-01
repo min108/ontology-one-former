@@ -1,0 +1,26 @@
+{
+  "id": "panorama-ready",
+  "assistant": "builder",
+  "category": "收口",
+  "setup": {
+    "persona": "owner",
+    "state": "panorama",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "三个环节和经办方已经记齐。向导建议我接下来办理什么？"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "panorama_ready",
+    "next": "scenario.advance",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

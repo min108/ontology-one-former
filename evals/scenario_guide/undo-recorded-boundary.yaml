@@ -1,0 +1,28 @@
+{
+  "id": "undo-recorded-boundary",
+  "assistant": "builder",
+  "category": "撤回",
+  "setup": {
+    "persona": "owner",
+    "state": "started",
+    "actions": [
+      "withdraw"
+    ]
+  },
+  "turns": [
+    {
+      "user": "我已经撤回自己先前的说法。请用向导重看当前最先要核对什么。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "start_event",
+    "next": "scenario.save",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

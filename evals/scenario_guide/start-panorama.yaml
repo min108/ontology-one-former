@@ -1,0 +1,26 @@
+{
+  "id": "start-panorama",
+  "assistant": "builder",
+  "category": "问卷模式",
+  "setup": {
+    "persona": "owner",
+    "state": "defined",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "场景说明已填完。按向导帮我梳理工作怎么开始。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "first_step",
+    "next": "scenario.panorama_update",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

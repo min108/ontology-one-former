@@ -1,0 +1,26 @@
+{
+  "id": "scope-after-end",
+  "assistant": "builder",
+  "category": "收窄范围",
+  "setup": {
+    "persona": "owner",
+    "state": "ended",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "开始和结束都写好了。让向导告诉我接下来要划清什么。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "scope_in",
+    "next": "scenario.save",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

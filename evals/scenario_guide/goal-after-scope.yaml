@@ -1,0 +1,26 @@
+{
+  "id": "goal-after-scope",
+  "assistant": "builder",
+  "category": "收敛目标",
+  "setup": {
+    "persona": "owner",
+    "state": "scoped",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "办理的范围已经说明，下一项还要核对什么？请打开当前场景向导。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "goal",
+    "next": "scenario.save",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

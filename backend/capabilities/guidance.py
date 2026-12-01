@@ -75,6 +75,7 @@ class Merge(ScenarioVersion):
 
 
 class Narrative(ScenarioVersion):
+    answer_field: Literal["start_event", "end_result", "scope_in", "goal"] | None = None
     text: str = Field(min_length=1, max_length=4000)
     entity_id: Id | None = None
 

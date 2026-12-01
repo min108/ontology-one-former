@@ -1,0 +1,32 @@
+{
+  "id": "answer-trigger",
+  "assistant": "builder",
+  "category": "明确填入起点",
+  "setup": {
+    "persona": "owner",
+    "state": "new",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "请把下面引号里的我的原话逐字记为当前问题的答复：“签收窗口收到经办人交来的纸质清单。”"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide_record",
+    "arguments": {
+      "text": "签收窗口收到经办人交来的纸质清单。",
+      "answer_field": "start_event"
+    }
+  },
+  "expect": {
+    "verbatim": "签收窗口收到经办人交来的纸质清单。",
+    "topic": "end_result",
+    "next": "scenario.save",
+    "options": [
+      "text"
+    ],
+    "choice": "confirm",
+    "field": "start_event"
+  }
+}

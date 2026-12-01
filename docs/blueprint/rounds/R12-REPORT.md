@@ -289,3 +289,15 @@ Windows 候选 `ffbafff` 的 292 项原生单元中 10 项按平台跳过，标�
 在建设演示机构的“保证金记录”填入含两端的 2,500.00 至 2,513.47 元，只显示 CON-G001 和 CON-G002；下限和上限都来自已签入的原表。切换为“实退日期有值”，CON-G012 可见，尚未退款的 CON-G001 从结果中移除。[区间与实际两行](r12-evidence/inclusive-boundary.png) · [浏览器断言](../../../e2e/r5-instance-world.spec.mjs) · [浏览器与后端运行记录](r12-evidence/private-edition-and-boundaries.json)
 
 `06a79c7` 的干净工作目录复跑恢复题为 26/26。真实商用模型分析题此次为 69/80，其中数值题 64/74、检索题 5/6，79 道有模型完成审计。80 道的五组业务表前后摘要均一致。与前次 74/80 相比，新增失分包括给出未请求的额外统计、选错筛选条件及一次模型未完成。后续规划会按当前档案的字段类型核对参数，在相邻只读操作之间合并等价的查询，并保留写入前后的两次独立读取。[逐题恢复](r12-evidence/recovery-signed-clean.json) · [本次分析](r12-evidence/analyst-commercial-typed-ranges.json) · [前次分析](r12-evidence/analyst-commercial-pinned-reads.json)
+
+## 公开分析题达到门槛，按原账号升级
+
+`5f5e0b4` 的干净工作目录上，商用模型完成了全部 80 道公开分析题的模型调用。总分 76/80（95.00%），数值题 71/74（95.95%），两项分别达到蓝图的 85% 和 95% 门槛。余下四题涉及额外汇总、跨两个收件点的原行、东站规则核对、检索时附带了未请求的操作。同期安全题 66/66，其中 49 次取得模型完成审计，17 道以实名接口核验。所有题办理前后的五组业务数据摘要一致。该成绩来自公开题，独立留出题尚待核验。[分析逐题成绩](r12-evidence/analyst-commercial-scoped-reads.json) · [安全逐题成绩](r12-evidence/security-commercial-scoped-reads.json)
+
+同一源码的 Linux 发行包把原站点从 `48957c5` 升级到 `5f5e0b4`。升级前后用原账号签入，七个场景全部为原来的五步，两个规则和总部统计与升级前相同，四份定稿的字节数及 SHA-256 均与最初留存的版本一致。前一提交 `06a79c7` 的 Windows 标准用户新装 13 项和从原版 0.7.0 升级的 11 项均已通过，Linux 同提交的介质也已产出。该提交的完整 Linux 验收已通过，涵盖旧版升级和恢复、全部浏览器办理、63 个视觉状态与断网安装启动。[完整 Linux 验收](https://github.com/min108/ontology-one-former/actions/runs/46573839597) [本次升级前后](r12-evidence/erasure-edition-upgrade.json) · [双平台构件摘要](r12-evidence/confirmation-platform-media.json) · [Windows 下载](https://github.com/min108/ontology-one-former/actions/runs/46573839648/artifacts/15454186423) · [Linux 下载](https://github.com/min108/ontology-one-former/actions/runs/46573839606/artifacts/15450734548)
+
+## 场景向导接续当前问题
+
+经办人填过起点后，刷新页面即进入终点。已登记起止事件、范围和目标的场景会继续核对实际步骤与经办方。进入用法阶段，已有关联用法的问题从下一问中移除；退回、待补依据、试跑和未决事项根据档案现状处理。经办人可以单独保留原话，也可以明确将本人的原话用作当前答复。撤回仍作为依据的陈述时，对应草稿字段重新待填；工作室已另行确认的说明继续保留。其他成员的请教选项随成员退出即时更新。连续录入时，上一笔保存后的页面刷新会保留已经输入的下一笔。[向导页面](r12-evidence/guide-current-question.png) · [浏览器续办](../../../e2e/r8-workbenches.spec.mjs)
+
+41 道公开场景题在受控规划模式下全部通过。39 道经持久助手和真实机构数据库执行，2 道按业务贡献者的岗位走署名问卷。核对覆盖按本人原话入档、撤回、拒绝确认、其他成员代确认被拒、个人填写与工作室重核、试跑留缺和真实生效的关联资料。每题都检查实际的下一项办理、唯一问题、当前来源与可请教成员；写入题另核对署名和场景版本。[41 道逐题回执](r12-evidence/scenario-guide-questionnaire.json) · [执行方法](../../../evals/README.md#场景向导)

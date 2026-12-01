@@ -74,4 +74,4 @@ export type Act = (
   name: string,
   body: Record<string, unknown>,
   confirmation?: { title: string; impact: string },
-) => void;
+) => void | Promise<boolean>;

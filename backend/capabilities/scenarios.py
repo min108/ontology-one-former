@@ -100,7 +100,7 @@ def save(ctx: CapabilityContext, body: m.ScenarioDefinition) -> InstanceResult:
         maintainer = body.maintainer_user_id
     conn.execute(
         "UPDATE scn_scenarios SET proposition=?,goal=?,scope_in=?,scope_out=?,"
-        "start_event=?,end_result=?,maintainer_user_id=? WHERE id=?",
+        "start_event=?,end_result=?,maintainer_user_id=?,checkup=JSON_REMOVE(checkup,'$.guide_answers') WHERE id=?",
         (
             body.proposition,
             body.goal,

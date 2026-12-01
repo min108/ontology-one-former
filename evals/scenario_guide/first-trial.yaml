@@ -1,0 +1,27 @@
+{
+  "id": "first-trial",
+  "assistant": "builder",
+  "category": "试跑验收",
+  "setup": {
+    "persona": "owner",
+    "state": "trial",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "已到试跑验收，当前向导先要我核对什么？"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "trial",
+    "next": "scenario.record_acceptance",
+    "options": [
+      "text",
+      "material"
+    ],
+    "subject": []
+  }
+}

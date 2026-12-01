@@ -1,0 +1,29 @@
+{
+  "id": "rule-evidence-gap",
+  "assistant": "builder",
+  "category": "依据红线",
+  "setup": {
+    "persona": "owner",
+    "state": "basis",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "要核对回单的规则还缺出处。让场景向导按实际用法问下一项。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "basis",
+    "next": "scenario.requirement_update",
+    "options": [
+      "text"
+    ],
+    "subject": [
+      "适用规则",
+      "回单"
+    ]
+  }
+}

@@ -249,6 +249,8 @@ def describe_result(name: str, result: dict) -> dict:
             "outcome",
             "passed",
             "next_capability",
+            "topic",
+            "answer_field",
             "handle",
             "row_count",
             "result_hash",

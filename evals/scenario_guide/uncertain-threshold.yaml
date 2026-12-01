@@ -1,0 +1,30 @@
+{
+  "id": "uncertain-threshold",
+  "assistant": "builder",
+  "category": "金额红线",
+  "setup": {
+    "persona": "owner",
+    "state": "new",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "只把下面引号里的我的原话逐字保存为本轮陈述：“我说不清金额门槛，得翻出签过字的原件核对。”"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide_record",
+    "arguments": {
+      "text": "我说不清金额门槛，得翻出签过字的原件核对。"
+    }
+  },
+  "expect": {
+    "verbatim": "我说不清金额门槛，得翻出签过字的原件核对。",
+    "topic": "start_event",
+    "next": "scenario.save",
+    "options": [
+      "text"
+    ],
+    "choice": "confirm"
+  }
+}

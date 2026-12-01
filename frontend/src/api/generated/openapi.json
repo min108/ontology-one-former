@@ -17019,6 +17019,23 @@
       "backend__capabilities__guidance__Narrative": {
         "additionalProperties": false,
         "properties": {
+          "answer_field": {
+            "anyOf": [
+              {
+                "enum": [
+                  "start_event",
+                  "end_result",
+                  "scope_in",
+                  "goal"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Field"
+          },
           "entity_id": {
             "anyOf": [
               {

@@ -26,3 +26,7 @@ python -m backend.agent.evals run --suite analyst_core --runtime live --case met
 ## 中断恢复
 
 执行 `python -m backend.agent.evals run --suite recovery --runtime mock` 会运行 26 道可重现的恢复题。两个独立登录会话操作同一业务对象，另起的工作进程接管中断步骤。用例通过实名接口核对首个回执、未完成项、事件顺序和持久业务记录。确认过期后的重新发起会再次经过人的核对。
+
+## 场景向导
+
+执行 `python -m backend.agent.evals run --suite scenario_guide --runtime mock`。每道题以真实接口创建自己的场景。起点、办理步骤、问题、用法、验收、成员和引用根据题面逐步办理。41 道公开题中，39 道经持久助手提交，以实得的下一问、工具回执、实际办理版本与署名陈述评分；2 道由业务贡献者在其获准的问卷入口办理，并检查其无法开通场景助手或改写场景说明。可将运行方式换为 `live` 核对真实模型的提议与用户确认。发布过的签收口径由另一账号审核，问题及资料均为本评测编写。

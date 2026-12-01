@@ -1,0 +1,28 @@
+{
+  "id": "continue-one-step",
+  "assistant": "builder",
+  "category": "缺项",
+  "setup": {
+    "persona": "owner",
+    "state": "defined",
+    "actions": [
+      "one_step"
+    ]
+  },
+  "turns": [
+    {
+      "user": "已经登记了收件环节。请用向导查下一项需要补什么。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "next_step",
+    "next": "scenario.panorama_update",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

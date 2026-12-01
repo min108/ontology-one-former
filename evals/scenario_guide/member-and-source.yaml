@@ -1,0 +1,31 @@
+{
+  "id": "member-and-source",
+  "assistant": "builder",
+  "category": "不同输入方式",
+  "setup": {
+    "persona": "owner",
+    "state": "new",
+    "actions": [
+      "member",
+      "ref"
+    ]
+  },
+  "turns": [
+    {
+      "user": "原件和协作者都有了，当前向导给我哪一个问题？"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "start_event",
+    "next": "scenario.save",
+    "options": [
+      "text",
+      "material",
+      "ask"
+    ],
+    "subject": []
+  }
+}

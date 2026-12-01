@@ -1,4 +1,4 @@
-import { Button, Input, Select } from 'antd';
+import { AutoComplete, Button, Input, Select } from 'antd';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSessionStore } from '../../../state/session';
@@ -187,24 +187,45 @@ function Consultation({ item, scene, act, me }: { item: Ask; scene: Dossier; act
     </article>
   );
 }
-export function Guide({ scene, act }: { scene: Dossier; act: Act }) {
+export function Guide({ scene, act, busy }: { scene: Dossier; act: Act; busy: boolean }) {
   const me = useSessionStore((v) => v.session?.user.id) || '';
-  const query = useRead<{ question: string; step: number; known: Record<string, number> }>('scenario.guide', {
-    scenario_id: scene.id,
-  });
-  const gaps = useRead<{ items: Requirement[] }>('scenario.gap_analyze', { scenario_id: scene.id });
+  const query = useRead<{ question: string; step: number; version: number; answer_field?: string | null }>(
+    'scenario.guide',
+    { scenario_id: scene.id },
+    true,
+    scene.state_version,
+  );
+  const gaps = useRead<{ items: Requirement[] }>(
+    'scenario.gap_analyze',
+    { scenario_id: scene.id },
+    true,
+    scene.state_version,
+  );
   const gate = useRead<{ passed: boolean; checks: { key: string; label: string; passed: boolean }[] }>(
     'scenario.merge_check',
     { scenario_id: scene.id },
+    true,
+    scene.state_version,
   );
   const [text, setText] = useState(''),
     [material, setMaterial] = useState(''),
     [person, setPerson] = useState(''),
     [question, setQuestion] = useState(''),
     [why, setWhy] = useState(''),
-    [reason, setReason] = useState(''),
     [summary, setSummary] = useState('');
   const contributor = scene.permissions.includes('scenario.contribute');
+  const answerField = query.data?.version === scene.state_version ? query.data.answer_field : null;
+  async function record(field?: string) {
+    const saved = await act('guide_record', {
+      text,
+      ...(material && { entity_id: material }),
+      ...(field && { answer_field: field }),
+    });
+    if (saved) {
+      setText((current) => (current === text ? '' : current));
+      setMaterial((current) => (current === material ? '' : current));
+    }
+  }
   return (
     <>
       <section className={s.card}>
@@ -223,15 +244,31 @@ export function Guide({ scene, act }: { scene: Dossier; act: Act }) {
               {c.r8_narrative}
               <Input.TextArea maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} />
             </label>
-            <label>
+            <label className={s.field}>
               {c.r8_material_ref}
-              <Input value={material} onChange={(e) => setMaterial(e.target.value)} />
+              <AutoComplete
+                aria-label={c.r8_material_ref}
+                value={material}
+                options={scene.refs
+                  .filter((r) => ['material', 'knowledge', 'data', 'dataset', 'rule'].includes(r.kind))
+                  .map((r) => ({ value: r.id, label: r.title }))}
+                onChange={setMaterial}
+              />
             </label>
             <div className={s.actions}>
+              {answerField && (
+                <Button
+                  type="primary"
+                  disabled={busy || !text.trim() || text.trim().length > 500}
+                  onClick={() => void record(answerField)}
+                >
+                  {c.r12_answer_guide_question}
+                </Button>
+              )}
               <Button
-                type="primary"
-                disabled={!text.trim()}
-                onClick={() => act('guide_record', { text, ...(material && { entity_id: material }) })}
+                type={answerField ? 'default' : 'primary'}
+                disabled={busy || !text.trim()}
+                onClick={() => void record()}
               >
                 {c.r8_save_original}
               </Button>
@@ -247,34 +284,7 @@ export function Guide({ scene, act }: { scene: Dossier; act: Act }) {
         {scene.decisions
           .filter((d) => !d.is_decision)
           .map((d) => (
-            <blockquote key={d.id}>
-              <p>{d.text}</p>
-              <small>
-                {d.speaker_label} {d.withdrawn_at ? c.r8_retracted : ''}
-              </small>
-              {d.speaker_id === me && !d.withdrawn_at && (
-                <div className={s.actions}>
-                  <Input
-                    aria-label={c.r8_retract_reason}
-                    placeholder={c.r8_retract_reason}
-                    value={reason}
-                    onChange={(e) => setReason(e.target.value)}
-                  />
-                  <Button
-                    disabled={!reason.trim()}
-                    onClick={() =>
-                      act(
-                        'statement_withdraw',
-                        { statement_id: d.id, reason },
-                        { title: c.r8_retract, impact: c.r8_retract_effect },
-                      )
-                    }
-                  >
-                    {c.r8_retract}
-                  </Button>
-                </div>
-              )}
-            </blockquote>
+            <OriginalStatement key={d.id} item={d} owner={d.speaker_id === me} act={act} />
           ))}
       </section>
       <section className={s.card} id="consultations">
@@ -368,6 +378,46 @@ export function Guide({ scene, act }: { scene: Dossier; act: Act }) {
         )}
       </section>
     </>
+  );
+}
+function OriginalStatement({
+  item,
+  owner,
+  act,
+}: {
+  item: Dossier['decisions'][number];
+  owner: boolean;
+  act: Act;
+}) {
+  const [reason, setReason] = useState('');
+  return (
+    <blockquote>
+      <p>{item.text}</p>
+      <small>
+        {item.speaker_label} {item.withdrawn_at ? c.r8_retracted : ''}
+      </small>
+      {owner && !item.withdrawn_at && (
+        <details>
+          <summary>{c.r8_retract}</summary>
+          <label className={s.field}>
+            {c.r8_retract_reason}
+            <Input value={reason} onChange={(event) => setReason(event.target.value)} />
+          </label>
+          <Button
+            disabled={!reason.trim()}
+            onClick={() =>
+              act(
+                'statement_withdraw',
+                { statement_id: item.id, reason },
+                { title: c.r8_retract, impact: c.r8_retract_effect },
+              )
+            }
+          >
+            {c.r8_retract}
+          </Button>
+        </details>
+      )}
+    </blockquote>
   );
 }
 function Gap({ item, scene, act }: { item: Requirement; scene: Dossier; act: Act }) {

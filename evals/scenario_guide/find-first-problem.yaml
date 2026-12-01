@@ -1,0 +1,26 @@
+{
+  "id": "find-first-problem",
+  "assistant": "builder",
+  "category": "找准问题",
+  "setup": {
+    "persona": "owner",
+    "state": "problems",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "全景已有了。请打开场景向导，帮我找出下一项要核对的事。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "problem",
+    "next": "scenario.problem_save",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "use-existing-source",
+  "assistant": "builder",
+  "category": "备选输入",
+  "setup": {
+    "persona": "owner",
+    "state": "new",
+    "actions": [
+      "ref"
+    ]
+  },
+  "turns": [
+    {
+      "user": "打开当前场景向导，看看能否用已关联的原件来说明。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "start_event",
+    "next": "scenario.save",
+    "options": [
+      "text",
+      "material"
+    ],
+    "subject": []
+  }
+}

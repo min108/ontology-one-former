@@ -1,0 +1,30 @@
+{
+  "id": "name-missing-actor",
+  "assistant": "builder",
+  "category": "结构审视",
+  "setup": {
+    "persona": "owner",
+    "state": "defined",
+    "actions": [
+      "missing_actor"
+    ]
+  },
+  "turns": [
+    {
+      "user": "请按实际已登记的步骤看看向导接下来问谁经办。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "actor",
+    "next": "scenario.panorama_update",
+    "options": [
+      "text"
+    ],
+    "subject": [
+      "复核单据"
+    ]
+  }
+}

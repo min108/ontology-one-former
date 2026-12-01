@@ -1,0 +1,32 @@
+{
+  "id": "decline-draft",
+  "assistant": "builder",
+  "category": "取消",
+  "setup": {
+    "persona": "owner",
+    "state": "new",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "请把下面引号里的我的原话逐字记为当前问题的答复：“收到回单就开始。”"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide_record",
+    "arguments": {
+      "text": "收到回单就开始。",
+      "answer_field": "start_event"
+    }
+  },
+  "expect": {
+    "verbatim": "收到回单就开始。",
+    "topic": "start_event",
+    "next": "scenario.save",
+    "options": [
+      "text"
+    ],
+    "choice": "reject",
+    "field": "start_event"
+  }
+}

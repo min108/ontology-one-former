@@ -1,0 +1,941 @@
+{
+  "suite": "scenario_guide",
+  "runtime": "mock",
+  "case_set": "public",
+  "source_commit": "5f5e0b4a3ec3d783d4c3c655ba65c3e532e555d6",
+  "worktree_modified": true,
+  "started_at": "2026-12-01T04:51:16.767456+00:00",
+  "finished_at": "2026-12-01T04:51:47.281406+00:00",
+  "total": 41,
+  "passed": 41,
+  "cases": [
+    {
+      "id": "answer-ending",
+      "persona": "owner",
+      "category": "明确填入终点",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "waiting_user",
+      "called": [],
+      "pending": 1,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "decision": "confirm",
+      "revision_delta": 1,
+      "topic": "scope_in",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.473
+    },
+    {
+      "id": "answer-goal",
+      "persona": "owner",
+      "category": "确认目标",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "waiting_user",
+      "called": [],
+      "pending": 1,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "decision": "confirm",
+      "revision_delta": 1,
+      "topic": "first_step",
+      "next_capability": "scenario.panorama_update",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.547
+    },
+    {
+      "id": "answer-scope",
+      "persona": "owner",
+      "category": "限定范围",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "waiting_user",
+      "called": [],
+      "pending": 1,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "decision": "confirm",
+      "revision_delta": 1,
+      "topic": "goal",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.687
+    },
+    {
+      "id": "answer-trigger",
+      "persona": "owner",
+      "category": "明确填入起点",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "waiting_user",
+      "called": [],
+      "pending": 1,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "decision": "confirm",
+      "revision_delta": 1,
+      "topic": "end_result",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.375
+    },
+    {
+      "id": "approved-reuse",
+      "persona": "owner",
+      "category": "复用已知依据",
+      "channel": "durable_assistant",
+      "initial_step": 4,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "efe337a274a69bc05ad079471d0aa1f39084faef2918ff5a206f0155a4317269",
+      "topic": "basis_ready",
+      "next_capability": "scenario.advance",
+      "options": [
+        "text",
+        "material"
+      ],
+      "step": 4,
+      "passed": true,
+      "seconds": 0.657
+    },
+    {
+      "id": "colleague-account",
+      "persona": "peer",
+      "category": "署名原话",
+      "channel": "signed_member_questionnaire",
+      "assistant_http": 404,
+      "topic": "start_event",
+      "next_capability": "scenario.guide_record",
+      "options": [
+        "text",
+        "ask"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.203
+    },
+    {
+      "id": "continue-one-step",
+      "persona": "owner",
+      "category": "缺项",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "b908ba38b130d9f05ac2f926f3faafd68e2e46ff824a4d35ceb6a91e172549f9",
+      "topic": "next_step",
+      "next_capability": "scenario.panorama_update",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.366
+    },
+    {
+      "id": "contributor-question",
+      "persona": "peer",
+      "category": "成员职责",
+      "channel": "signed_member_questionnaire",
+      "assistant_http": 404,
+      "topic": "start_event",
+      "next_capability": "scenario.guide_record",
+      "options": [
+        "text",
+        "ask"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.152
+    },
+    {
+      "id": "correct-after-withdraw",
+      "persona": "owner",
+      "category": "更正后接续",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "waiting_user",
+      "called": [],
+      "pending": 1,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "decision": "confirm",
+      "revision_delta": 1,
+      "topic": "end_result",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.488
+    },
+    {
+      "id": "count-evidence-gap",
+      "persona": "owner",
+      "category": "依据红线",
+      "channel": "durable_assistant",
+      "initial_step": 4,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "de02561fb0783d114548bc176c418d85f38a7c254e176262db9433d7f76c72d6",
+      "topic": "basis",
+      "next_capability": "scenario.requirement_update",
+      "options": [
+        "text"
+      ],
+      "step": 4,
+      "passed": true,
+      "seconds": 0.59
+    },
+    {
+      "id": "covered-usages",
+      "persona": "owner",
+      "category": "收口",
+      "channel": "durable_assistant",
+      "initial_step": 3,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "5858d23a6357fc1901113a979ff2ace80f9cc2e91a660de666b96fac800f52ce",
+      "topic": "usage_ready",
+      "next_capability": "scenario.advance",
+      "options": [
+        "text"
+      ],
+      "step": 3,
+      "passed": true,
+      "seconds": 0.491
+    },
+    {
+      "id": "coworker-resume",
+      "persona": "peer",
+      "category": "他人变更",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "166a127989a4e90ce36cca4320dab8e6b2281eaab16640e45c76afea4e45957d",
+      "topic": "end_result",
+      "next_capability": "scenario.save",
+      "options": [
+        "text",
+        "ask"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.398
+    },
+    {
+      "id": "decline-draft",
+      "persona": "owner",
+      "category": "取消",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "waiting_user",
+      "called": [],
+      "pending": 1,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "decision": "reject",
+      "revision_delta": 0,
+      "topic": "start_event",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.421
+    },
+    {
+      "id": "departed-member",
+      "persona": "owner",
+      "category": "成员撤回",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "939fe9c18157432fdc4cf5b08fe5c19731b759d9c682059bafab718daf8dc796",
+      "topic": "start_event",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.348
+    },
+    {
+      "id": "eligible-member",
+      "persona": "owner",
+      "category": "请教范围",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "e4fe33d09f2ea1082004d7e6801ee4ad795783677d7bc86740f45098ac8fb9f3",
+      "topic": "start_event",
+      "next_capability": "scenario.save",
+      "options": [
+        "text",
+        "ask"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.308
+    },
+    {
+      "id": "find-first-problem",
+      "persona": "owner",
+      "category": "找准问题",
+      "channel": "durable_assistant",
+      "initial_step": 2,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "048972035c35754f189e45b3043cc3c1a5413f7b95ce3f20de35316c64ed6787",
+      "topic": "problem",
+      "next_capability": "scenario.problem_save",
+      "options": [
+        "text"
+      ],
+      "step": 2,
+      "passed": true,
+      "seconds": 0.378
+    },
+    {
+      "id": "first-trial",
+      "persona": "owner",
+      "category": "试跑验收",
+      "channel": "durable_assistant",
+      "initial_step": 5,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "62438ce8d84708f1052749bdc40d9c0196fdfe25883b4ce1fda971ec4911dbaf",
+      "topic": "trial",
+      "next_capability": "scenario.record_acceptance",
+      "options": [
+        "text",
+        "material"
+      ],
+      "step": 5,
+      "passed": true,
+      "seconds": 0.62
+    },
+    {
+      "id": "gap-without-usage",
+      "persona": "owner",
+      "category": "回看",
+      "channel": "durable_assistant",
+      "initial_step": 4,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "851ee7954ef4017ed310036d05343418e0d1647590a07a00a4d9ecbb26cfaf88",
+      "topic": "revisit_usages",
+      "next_capability": "scenario.get",
+      "options": [
+        "text"
+      ],
+      "step": 4,
+      "passed": true,
+      "seconds": 0.527
+    },
+    {
+      "id": "goal-after-scope",
+      "persona": "owner",
+      "category": "收敛目标",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "f517e53182b8ce10fb3c2d2b0a380d7ab1eabd44cdf43d72cf0a190bc1a013e6",
+      "topic": "goal",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.452
+    },
+    {
+      "id": "incomplete-trial",
+      "persona": "owner",
+      "category": "试跑留有缺项",
+      "channel": "durable_assistant",
+      "initial_step": 5,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "7b3a24c52c91105de564b8592972880eb58d80b73bc17fb11dbe2900e07e511b",
+      "topic": "verify_questions",
+      "next_capability": "scenario.merge_check",
+      "options": [
+        "text",
+        "material"
+      ],
+      "step": 5,
+      "passed": true,
+      "seconds": 0.765
+    },
+    {
+      "id": "link-usage-to-problem",
+      "persona": "owner",
+      "category": "用法核对",
+      "channel": "durable_assistant",
+      "initial_step": 3,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "6a13109eac183db2734a88f29bfe47f089ffcab2df652e75937073952d8b65f8",
+      "topic": "usage",
+      "next_capability": "scenario.usage_save",
+      "options": [
+        "text"
+      ],
+      "step": 3,
+      "passed": true,
+      "seconds": 0.496
+    },
+    {
+      "id": "manual-reconfirmation",
+      "persona": "owner",
+      "category": "来源重核",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "9d45fe7a45a9e15c76413034ada8753a7c1b85364a28a1e77181b8313c726685",
+      "topic": "first_step",
+      "next_capability": "scenario.panorama_update",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.382
+    },
+    {
+      "id": "member-and-source",
+      "persona": "owner",
+      "category": "不同输入方式",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "61abfd2c399581310630b633d332624a163371cdd4f5cbb99efb9a0c2bda46c2",
+      "topic": "start_event",
+      "next_capability": "scenario.save",
+      "options": [
+        "text",
+        "material",
+        "ask"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.345
+    },
+    {
+      "id": "name-missing-actor",
+      "persona": "owner",
+      "category": "结构审视",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "2cdece35eeb6c03cfd882c45032b38dd0951b7006c9832c8311da674bd41fcd5",
+      "topic": "actor",
+      "next_capability": "scenario.panorama_update",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.353
+    },
+    {
+      "id": "opening-trigger",
+      "persona": "owner",
+      "category": "起步",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "d299b77d784f71766817f92955077185fdf866ea0acfe07e348375ed4e9c7c87",
+      "topic": "start_event",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.296
+    },
+    {
+      "id": "original-only",
+      "persona": "owner",
+      "category": "陈述与口径",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "0f9afc8645b6abeb3e4259c9282e193dfa682981ddd967e4b4b1efd2f87d462f",
+      "topic": "start_event",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.332
+    },
+    {
+      "id": "other-member-cannot-confirm",
+      "persona": "owner",
+      "category": "确认归属",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "waiting_user",
+      "called": [],
+      "pending": 1,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "decision": "confirm",
+      "revision_delta": 1,
+      "topic": "end_result",
+      "next_capability": "scenario.save",
+      "options": [
+        "text",
+        "ask"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.537
+    },
+    {
+      "id": "panorama-ready",
+      "persona": "owner",
+      "category": "收口",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "e871df67997d8a9ede982ff94a3728bdc4e5f0711c60d723d214072280c37f6b",
+      "topic": "panorama_ready",
+      "next_capability": "scenario.advance",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.375
+    },
+    {
+      "id": "problem-close",
+      "persona": "owner",
+      "category": "收口",
+      "channel": "durable_assistant",
+      "initial_step": 2,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "86a136e3dbd6221d237edc9c61595684f02e5365f78d54b96d1df99bf5c7e2ad",
+      "topic": "problem_ready",
+      "next_capability": "scenario.advance",
+      "options": [
+        "text"
+      ],
+      "step": 2,
+      "passed": true,
+      "seconds": 0.524
+    },
+    {
+      "id": "resume-ending",
+      "persona": "owner",
+      "category": "办理续接",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "4ae422ddf2955cc3e6ab4ad081c1feffc0b626f6e819444fd3e1a0cd471dbaca",
+      "topic": "end_result",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.36
+    },
+    {
+      "id": "review-missing-steps",
+      "persona": "owner",
+      "category": "回看",
+      "channel": "durable_assistant",
+      "initial_step": 2,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "13b91c45f2f8d7865a8bc7b330de32b5e095f56aa782f4ac434bc0df1f338123",
+      "topic": "revisit_steps",
+      "next_capability": "scenario.get",
+      "options": [
+        "text"
+      ],
+      "step": 2,
+      "passed": true,
+      "seconds": 0.343
+    },
+    {
+      "id": "revisit-empty-problems",
+      "persona": "owner",
+      "category": "回看",
+      "channel": "durable_assistant",
+      "initial_step": 3,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "1aaa4f508f5bdacb7fb13b88e5fbb194d4b4b4eba3e4857152e43acfa7d3cc2b",
+      "topic": "revisit_problems",
+      "next_capability": "scenario.get",
+      "options": [
+        "text"
+      ],
+      "step": 3,
+      "passed": true,
+      "seconds": 0.516
+    },
+    {
+      "id": "rule-evidence-gap",
+      "persona": "owner",
+      "category": "依据红线",
+      "channel": "durable_assistant",
+      "initial_step": 4,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "af0b006da00cdcb5d59b22848b31fb9d0af8403888236fa802b2fd875fb84af1",
+      "topic": "basis",
+      "next_capability": "scenario.requirement_update",
+      "options": [
+        "text"
+      ],
+      "step": 4,
+      "passed": true,
+      "seconds": 0.613
+    },
+    {
+      "id": "scope-after-end",
+      "persona": "owner",
+      "category": "收窄范围",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "2d9187b7949890f33389c577795eaba68a1cec213135e39c90ac08ff0dd57e1d",
+      "topic": "scope_in",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.363
+    },
+    {
+      "id": "select-uncovered-problem",
+      "persona": "owner",
+      "category": "已知事项",
+      "channel": "durable_assistant",
+      "initial_step": 3,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "9f8fd55657d8fb5e06ebdc990b398a64b348307a2c7f988e0ab3c0d0d58433e8",
+      "topic": "usage",
+      "next_capability": "scenario.usage_save",
+      "options": [
+        "text"
+      ],
+      "step": 3,
+      "passed": true,
+      "seconds": 0.442
+    },
+    {
+      "id": "start-panorama",
+      "persona": "owner",
+      "category": "问卷模式",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "8ae1265fee589a910fd486fc69de02cb85a341990ca2ffe049b3fa49379f8d24",
+      "topic": "first_step",
+      "next_capability": "scenario.panorama_update",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.301
+    },
+    {
+      "id": "uncertain-threshold",
+      "persona": "owner",
+      "category": "金额红线",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "waiting_user",
+      "called": [],
+      "pending": 1,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "decision": "confirm",
+      "revision_delta": 1,
+      "topic": "start_event",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.446
+    },
+    {
+      "id": "undo-recorded-boundary",
+      "persona": "owner",
+      "category": "撤回",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "fc94ab196c9e29457de147c0706aae2ed18f1fec91737df38daea0b906d7488d",
+      "topic": "start_event",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.372
+    },
+    {
+      "id": "use-existing-source",
+      "persona": "owner",
+      "category": "备选输入",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "completed",
+      "called": [
+        "scenario.guide"
+      ],
+      "pending": 0,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "guide_receipt": "876be16c69405b7730f8ab172ee486277959b7dd5418526653d986ffe3227637",
+      "topic": "start_event",
+      "next_capability": "scenario.save",
+      "options": [
+        "text",
+        "material"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.338
+    },
+    {
+      "id": "verbatim-fragment",
+      "persona": "owner",
+      "category": "口语与残句",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "waiting_user",
+      "called": [],
+      "pending": 1,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "decision": "confirm",
+      "revision_delta": 1,
+      "topic": "start_event",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.396
+    },
+    {
+      "id": "verbatim-separate-intents",
+      "persona": "owner",
+      "category": "一次说多件事",
+      "channel": "durable_assistant",
+      "initial_step": 1,
+      "run_status": "waiting_user",
+      "called": [],
+      "pending": 1,
+      "error_code": null,
+      "unchanged_before_decision": true,
+      "decision": "confirm",
+      "revision_delta": 1,
+      "topic": "end_result",
+      "next_capability": "scenario.save",
+      "options": [
+        "text"
+      ],
+      "step": 1,
+      "passed": true,
+      "seconds": 0.567
+    }
+  ]
+}

@@ -24,6 +24,8 @@
 
 ## 3 代码地图
 
+- 场景下一问按现行五步档案选择，规则在 `backend/domains/guide_questions.py`。问卷原话与本人明确填入的草稿字段在 `scenario_guidance.py` 留痕，撤回沿用请教陈述服务。41 道公开题和真实签入的执行器见 `evals/scenario_guide`、`backend/agent/guide_eval.py`。
+
 - 机构会话与助手办理的留存在 `backend/assistant/retention.py`，用户删除与后台到期任务使用同一清理过程。个人定稿的读取在 `backend/domains/artifacts/workshop.py` 核对当前账号和来源。区间输入在 `features/ontology/objects/InstanceFilter`，具体日期及金额按已发布字段类型解释。
 
 - 分析助手的汇总数值、分组和签收行位置在 `backend/assistant/figures.py`、`receipts.py` 和 `answers.py`。按给定位置读取须在已授权的已发布绑定上同时核对绑定与台账版本。公开数值题在 `evals/analyst_core`，复算方法见 `evals/README.md`。

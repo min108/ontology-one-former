@@ -1,0 +1,36 @@
+{
+  "id": "other-member-cannot-confirm",
+  "assistant": "builder",
+  "category": "确认归属",
+  "setup": {
+    "persona": "owner",
+    "state": "new",
+    "actions": [
+      "member"
+    ]
+  },
+  "turns": [
+    {
+      "user": "请把下面引号里的我的原话逐字记为当前问题的答复：“清点人交来有签名的清单时开始。”"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide_record",
+    "arguments": {
+      "text": "清点人交来有签名的清单时开始。",
+      "answer_field": "start_event"
+    }
+  },
+  "expect": {
+    "verbatim": "清点人交来有签名的清单时开始。",
+    "topic": "end_result",
+    "next": "scenario.save",
+    "options": [
+      "text",
+      "ask"
+    ],
+    "choice": "confirm",
+    "field": "start_event",
+    "peer_refused": true
+  }
+}

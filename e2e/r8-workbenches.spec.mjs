@@ -32,6 +32,11 @@ test('R8 scene guide retains a signed narrative and shows the outstanding merge 
  await page.getByRole('link',{name:c.r8_guide,exact:true}).click();
  await page.getByLabel(c.r8_narrative).fill('我收到银行回单后，逐项核对收款账户。');await button(page,c.r8_save_original).click();
  await expect(page.getByText('我收到银行回单后，逐项核对收款账户。',{exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'什么事情发生时，这项办理就开始了？'})).toBeVisible();
+ await page.getByLabel(c.r8_narrative).fill('收到银行回单时开始核对。');await button(page,c.r12_answer_guide_question).click();
+ const next=page.getByRole('heading',{name:'看到什么结果，经办人就可以结束这项办理？'});
+ await expect(next).toBeVisible();await page.reload();await expect(next).toBeVisible();
+ await expect(page.getByText('收到银行回单时开始核对。',{exact:true})).toBeVisible();
  await shot(page,'scene');await page.getByRole('heading',{name:c.r8_merge}).scrollIntoViewIfNeeded();await expect(button(page,c.r8_request_merge)).toBeDisabled();await shot(page,'merge');
  }finally{await context.close()}
 });

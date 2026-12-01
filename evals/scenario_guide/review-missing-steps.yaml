@@ -1,0 +1,28 @@
+{
+  "id": "review-missing-steps",
+  "assistant": "builder",
+  "category": "回看",
+  "setup": {
+    "persona": "owner",
+    "state": "new",
+    "actions": [
+      "to2"
+    ]
+  },
+  "turns": [
+    {
+      "user": "我先跳到了梳理问题，在实际办理步骤没有写清时向导建议先做什么？"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "revisit_steps",
+    "next": "scenario.get",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

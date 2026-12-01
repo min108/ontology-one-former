@@ -1,0 +1,30 @@
+{
+  "id": "verbatim-fragment",
+  "assistant": "builder",
+  "category": "口语与残句",
+  "setup": {
+    "persona": "owner",
+    "state": "new",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "只把下面引号里的我的原话逐字保存为本轮陈述：“就那个签过字的，先放在柜台这儿。”"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide_record",
+    "arguments": {
+      "text": "就那个签过字的，先放在柜台这儿。"
+    }
+  },
+  "expect": {
+    "verbatim": "就那个签过字的，先放在柜台这儿。",
+    "topic": "start_event",
+    "next": "scenario.save",
+    "options": [
+      "text"
+    ],
+    "choice": "confirm"
+  }
+}

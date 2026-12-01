@@ -1,0 +1,29 @@
+{
+  "id": "departed-member",
+  "assistant": "builder",
+  "category": "成员撤回",
+  "setup": {
+    "persona": "owner",
+    "state": "new",
+    "actions": [
+      "member",
+      "leave"
+    ]
+  },
+  "turns": [
+    {
+      "user": "原来的协作者已经退出，重新打开向导核对还可用的输入。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "start_event",
+    "next": "scenario.save",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

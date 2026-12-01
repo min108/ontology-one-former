@@ -1,0 +1,29 @@
+{
+  "id": "gap-without-usage",
+  "assistant": "builder",
+  "category": "回看",
+  "setup": {
+    "persona": "owner",
+    "state": "registered",
+    "actions": [
+      "to3",
+      "to4"
+    ]
+  },
+  "turns": [
+    {
+      "user": "缺口清单为什么没有对应项？用当前向导告诉我先回看什么。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "revisit_usages",
+    "next": "scenario.get",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

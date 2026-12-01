@@ -1,0 +1,57 @@
+{
+  "source_commit": "06a79c7933f059c21c947d47fd857b88616b5f17",
+  "windows": {
+    "run": 46573839648,
+    "report_artifact": 15454071609,
+    "distribution_artifact": 15454186423,
+    "package": {
+      "filename": "ontology-one-2.0.0-windows-x64.zip",
+      "sha256": "bd64727263f4c54c84bfcaddd002bc08307eb5bb739ca37e50c0aabe9602ce71",
+      "bytes": 211563231
+    },
+    "fresh": 13,
+    "upgrade": 11,
+    "upgrade_source": "0.7.0",
+    "standard_user": true,
+    "native_units": [
+      "Ran 295 tests in 62.857s",
+      "OK (skipped=11)"
+    ]
+  },
+  "linux": {
+    "run": 46573839606,
+    "artifact": 15450734548,
+    "bytes": 791901510,
+    "digest": "sha256:fd4034e516af04887c7998a9300f95a027280799b009c06baa133759e1552ae8"
+  },
+  "full_linux_ci": {
+    "run": 46573839597,
+    "conclusion": "success",
+    "artifact": 15453523918,
+    "completed_checks": [
+      "original_0.7.0_upgrade_and_recovery",
+      "backend_and_pipeline_tests",
+      "original_ui_browser_baseline",
+      "foundation_core_pages_and_sdk",
+      "administration",
+      "five_step_sdk_mainline",
+      "canonical_63_states",
+      "r3_and_r4_complete_ui_actions_and_structure",
+      "disconnected_install_build_migrate_start"
+    ],
+    "backend": {
+      "total": 1666,
+      "passed": 1627,
+      "skipped": 39,
+      "baseline": 489,
+      "added": 1177
+    },
+    "browser_actions": "98 passed (14.0m)",
+    "visual_browser_tests": {
+      "expected": 9,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0
+    }
+  }
+}

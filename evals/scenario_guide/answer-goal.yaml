@@ -1,0 +1,32 @@
+{
+  "id": "answer-goal",
+  "assistant": "builder",
+  "category": "确认目标",
+  "setup": {
+    "persona": "owner",
+    "state": "scoped",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "请把下面引号里的我的原话逐字记为当前问题的答复：“能够按交接编号找回双方签字的回单。”"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide_record",
+    "arguments": {
+      "text": "能够按交接编号找回双方签字的回单。",
+      "answer_field": "goal"
+    }
+  },
+  "expect": {
+    "verbatim": "能够按交接编号找回双方签字的回单。",
+    "topic": "first_step",
+    "next": "scenario.panorama_update",
+    "options": [
+      "text"
+    ],
+    "choice": "confirm",
+    "field": "goal"
+  }
+}

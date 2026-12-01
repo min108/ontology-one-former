@@ -6,7 +6,7 @@ from backend import db
 from backend.capabilities.context import CapabilityContext, TenantTarget
 from backend.capabilities.scenario_models import ScenarioId, ScenarioVersion
 from backend.core.errors import ApiError
-from backend.domains import consultations
+from backend.domains import consultations, guide_questions
 from backend.domains import scenarios as sc
 from backend.kernel import releases
 from backend.security import visibility
@@ -58,7 +58,7 @@ def requirement_map(conn: db.Connection, scene: dict) -> list[dict]:
                 ):
                     r["status"] = "verify"
             except ApiError:
-                r.update(entity_id=None, status="verify")
+                r.update(entity_id=None, status="verify", candidates=[])
         r["candidates"] = sc.read_json(r.get("candidates")) or []
     return saved
 
@@ -204,34 +204,39 @@ def guide(ctx: CapabilityContext, body: ScenarioId) -> dict:
     if not dossier.get("membership"):
         raise ApiError("NOT_SCENARIO_MEMBER")
     step = dossier["current_step"]
-    # Each alternative asks for a different form of input. No default invents a
-    # business fact, a quantitative threshold, a speaker or an acceptance result.
-    questions = (
-        "这件事从什么事件开始，到什么结果算结束？",
-        "在这些环节里，哪一步最容易耽误或返工？",
-        "谁希望用本体回答什么问题，怎样判断答对了？",
-        "哪一项用法还缺规则、台账或原文依据？",
-        "本次试跑回答了什么，还留有哪些局限？",
+    requirements = gaps(ctx, body) if step == 4 else {}
+    state = merge_check(ctx, body) if step == 5 else {}
+    if any(
+        snapshot.get("version", dossier["state_version"]) != dossier["state_version"]
+        for snapshot in (requirements, state)
+    ):
+        raise ApiError("VERSION_CONFLICT")
+    topic, question, operation = guide_questions.next_question(
+        dossier, requirements.get("items", []), state.get("checks", [])
     )
-    next_actions = (
-        "scenario.save",
-        "scenario.problem_save",
-        "scenario.usage_save",
-        "scenario.requirement_update",
-        "scenario.record_acceptance",
-    )
+    can_build = "scenario.build" in dossier["permissions"]
+    can_contribute = "scenario.contribute" in dossier["permissions"]
+    alternatives = [{"mode": "text", "label": "用自己的话说"}]
+    if dossier["refs"]:
+        alternatives.append({"mode": "material", "label": "从已关联的材料说明"})
+    if can_contribute and any(
+        m["status"] == "active" and m["user_id"] != ctx.principal.user_id for m in dossier["members"]
+    ):
+        alternatives.append({"mode": "ask", "label": "请一位成员回答"})
+    if not can_build and operation not in {"scenario.get", "scenario.merge_check", "scenario.gap_analyze"}:
+        operation = "scenario.guide_record" if can_contribute else "scenario.get"
+    if operation == "scenario.merge_submit" and "scenario.manage" not in dossier["permissions"]:
+        operation = "scenario.merge_check"
     return {
         "scenario_id": dossier["id"],
         "title": dossier["title"],
         "step": step,
         "version": dossier["state_version"],
-        "question": questions[step - 1],
-        "next_capability": next_actions[step - 1],
-        "alternatives": [
-            {"mode": "text", "label": "用自己的话说"},
-            {"mode": "material", "label": "从已有材料说明"},
-            {"mode": "ask", "label": "请一位成员回答"},
-        ],
+        "topic": topic,
+        "question": question,
+        "next_capability": operation,
+        "answer_field": topic if operation == "scenario.save" else None,
+        "alternatives": alternatives,
         "known": {
             "steps": len(dossier["steps"]),
             "problems": len(dossier["problems"]),
@@ -251,7 +256,29 @@ def narrative(ctx: CapabilityContext, body: ScenarioVersion) -> dict:
         evidence = {"entity_id": r["id"], "version": r["version"]}
     else:
         evidence = {}
+    if body.answer_field:
+        sc.write(ctx, body, "scenario.build")
+        current = guide_questions.boundary(scene)
+        if (
+            scene["current_step"] != 1
+            or scene["lifecycle"] not in {"drafting", "building"}
+            or not current
+            or current[0] != body.answer_field
+        ):
+            raise ApiError("VERSION_CONFLICT", "当前要核对的事项已经变化，请按最新问题办理。")
+        text = body.text.strip()
+        if not text or len(text) > 500:
+            raise ApiError("VALIDATION_FAILED", "请用 1 至 500 字说明本项。")
+        evidence["field"] = current[0]
     sid = consultations.statement(conn, ctx, scene, body.text, sc.STEPS[scene["current_step"] - 1], evidence, "guide")
+    if body.answer_field:
+        # The column comes exclusively from the server's fixed set of boundary questions.
+        state = sc.read_json(scene["checkup"]) if scene["checkup"] else {}
+        state.setdefault("guide_answers", {})[body.answer_field] = sid
+        conn.execute(
+            f"UPDATE scn_scenarios SET {body.answer_field}=?,checkup=? WHERE id=?",
+            (body.text.strip(), sc.dump(state), scene["id"]),
+        )
     return sc.touch(conn, scene) | {"statement_id": sid}
 
 

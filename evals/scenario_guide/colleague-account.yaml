@@ -1,0 +1,34 @@
+{
+  "id": "colleague-account",
+  "assistant": "builder",
+  "category": "署名原话",
+  "setup": {
+    "persona": "peer",
+    "state": "new",
+    "actions": [
+      "member"
+    ],
+    "channel": "questionnaire"
+  },
+  "turns": [
+    {
+      "user": "只把下面引号里的我的原话逐字保存为本轮陈述：“我本人会把签字的那联交回收件窗口。”"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide_record",
+    "arguments": {
+      "text": "我本人会把签字的那联交回收件窗口。"
+    }
+  },
+  "expect": {
+    "verbatim": "我本人会把签字的那联交回收件窗口。",
+    "topic": "start_event",
+    "next": "scenario.guide_record",
+    "options": [
+      "text",
+      "ask"
+    ],
+    "choice": "confirm"
+  }
+}

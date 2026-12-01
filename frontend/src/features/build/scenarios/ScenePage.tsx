@@ -26,7 +26,7 @@ function Studio({ id }: { id: string }) {
   const scene = data.data;
   const guided = useLocation().pathname.endsWith('/guide');
   async function save(name: string, body: Record<string, unknown>) {
-    if (!scene || busy) return;
+    if (!scene || busy) return false;
     const signal = life.current?.signal;
     setBusy(true);
     setError('');
@@ -42,16 +42,18 @@ function Studio({ id }: { id: string }) {
           setReason('');
         }
         await data.refetch();
+        return true;
       }
     } catch (e) {
       if (!signal?.aborted) setError(e instanceof Error ? e.message : c.r2_failure);
     } finally {
       if (!signal?.aborted) setBusy(false);
     }
+    return false;
   }
   const act: Act = (name, body, approval) => {
     if (approval) setPending({ name, body, ...approval });
-    else void save(name, body);
+    else return save(name, body);
   };
   const active = step || scene?.current_step || 1;
   const enabled = Boolean(scene?.permissions.includes('scenario.build')) && !busy;
@@ -90,7 +92,7 @@ function Studio({ id }: { id: string }) {
           <>
             {error && <Alert role="alert" type="error" title={error} />}
             {notice && <Alert role="status" type="success" title={notice} />}
-            {guided && <Guide key={scene.state_version} scene={scene} act={act} />}
+            {guided && <Guide key={scene.id} scene={scene} act={act} busy={busy} />}
             {!guided && (
               <>
                 <section className={s.card}>

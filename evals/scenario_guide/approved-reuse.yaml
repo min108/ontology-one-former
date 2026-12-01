@@ -1,0 +1,27 @@
+{
+  "id": "approved-reuse",
+  "assistant": "builder",
+  "category": "复用已知依据",
+  "setup": {
+    "persona": "owner",
+    "state": "reused",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "我已经选择审核过的签收口径。请用向导检查下一步。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "basis_ready",
+    "next": "scenario.advance",
+    "options": [
+      "text",
+      "material"
+    ],
+    "subject": []
+  }
+}

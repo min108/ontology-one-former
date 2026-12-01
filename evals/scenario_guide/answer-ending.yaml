@@ -1,0 +1,32 @@
+{
+  "id": "answer-ending",
+  "assistant": "builder",
+  "category": "明确填入终点",
+  "setup": {
+    "persona": "owner",
+    "state": "started",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "请把下面引号里的我的原话逐字记为当前问题的答复：“经办人与收件人逐项签字后办结。”"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide_record",
+    "arguments": {
+      "text": "经办人与收件人逐项签字后办结。",
+      "answer_field": "end_result"
+    }
+  },
+  "expect": {
+    "verbatim": "经办人与收件人逐项签字后办结。",
+    "topic": "scope_in",
+    "next": "scenario.save",
+    "options": [
+      "text"
+    ],
+    "choice": "confirm",
+    "field": "end_result"
+  }
+}

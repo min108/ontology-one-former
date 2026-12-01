@@ -250,6 +250,19 @@ def withdraw_statement(ctx: CapabilityContext, body: ScenarioVersion) -> dict:
     conn.execute(
         "UPDATE scn_statements SET withdrawn_at=?,withdrawn_reason=? WHERE id=?", (db.now(), body.reason, item["id"])
     )
+    from backend.domains.guide_questions import BOUNDARIES
+
+    state = sc.read_json(scene["checkup"]) if scene["checkup"] else {}
+    origins = state.get("guide_answers", {})
+    if scene["lifecycle"] in {"drafting", "building"}:
+        for field, _ in BOUNDARIES:
+            if origins.get(field) == item["id"]:
+                del origins[field]
+                conn.execute(
+                    f"UPDATE scn_scenarios SET {field}='',checkup=? WHERE id=?",
+                    (sc.dump(state), scene["id"]),
+                )
+                break
     # Open a recheck item for every explicit dependency before the next acceptance.
     conn.execute(
         "INSERT INTO scn_open_items(scenario_id,type,subject,description,"

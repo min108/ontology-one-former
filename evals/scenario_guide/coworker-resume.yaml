@@ -1,0 +1,30 @@
+{
+  "id": "coworker-resume",
+  "assistant": "builder",
+  "category": "他人变更",
+  "setup": {
+    "persona": "peer",
+    "state": "new",
+    "actions": [
+      "builder",
+      "start_event"
+    ]
+  },
+  "turns": [
+    {
+      "user": "同事刚补充了起点。现在请从我的场景向导接续办理。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "end_result",
+    "next": "scenario.save",
+    "options": [
+      "text",
+      "ask"
+    ],
+    "subject": []
+  }
+}

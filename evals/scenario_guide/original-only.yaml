@@ -1,0 +1,28 @@
+{
+  "id": "original-only",
+  "assistant": "builder",
+  "category": "陈述与口径",
+  "setup": {
+    "persona": "owner",
+    "state": "new",
+    "actions": [
+      "plain"
+    ]
+  },
+  "turns": [
+    {
+      "user": "此前只记下了一句原话。请用向导核对哪些事项还需要我正式回答。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "start_event",
+    "next": "scenario.save",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

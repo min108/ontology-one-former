@@ -1,0 +1,32 @@
+{
+  "id": "answer-scope",
+  "assistant": "builder",
+  "category": "限定范围",
+  "setup": {
+    "persona": "owner",
+    "state": "ended",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "请把下面引号里的我的原话逐字记为当前问题的答复：“只查本次移交的纸质回单。”"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide_record",
+    "arguments": {
+      "text": "只查本次移交的纸质回单。",
+      "answer_field": "scope_in"
+    }
+  },
+  "expect": {
+    "verbatim": "只查本次移交的纸质回单。",
+    "topic": "goal",
+    "next": "scenario.save",
+    "options": [
+      "text"
+    ],
+    "choice": "confirm",
+    "field": "scope_in"
+  }
+}

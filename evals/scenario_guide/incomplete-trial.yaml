@@ -1,0 +1,29 @@
+{
+  "id": "incomplete-trial",
+  "assistant": "builder",
+  "category": "试跑留有缺项",
+  "setup": {
+    "persona": "owner",
+    "state": "trial",
+    "actions": [
+      "partial"
+    ]
+  },
+  "turns": [
+    {
+      "user": "上一轮只有部分试跑结果。请用向导指出还要核对的验收条件。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "verify_questions",
+    "next": "scenario.merge_check",
+    "options": [
+      "text",
+      "material"
+    ],
+    "subject": []
+  }
+}

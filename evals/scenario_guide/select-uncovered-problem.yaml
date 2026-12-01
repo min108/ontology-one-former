@@ -1,0 +1,30 @@
+{
+  "id": "select-uncovered-problem",
+  "assistant": "builder",
+  "category": "已知事项",
+  "setup": {
+    "persona": "owner",
+    "state": "covered",
+    "actions": [
+      "second_problem"
+    ]
+  },
+  "turns": [
+    {
+      "user": "一个问题已经有用法，另一个还没有。请运行向导找还需要问的那一个。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "usage",
+    "next": "scenario.usage_save",
+    "options": [
+      "text"
+    ],
+    "subject": [
+      "交接编号重复"
+    ]
+  }
+}

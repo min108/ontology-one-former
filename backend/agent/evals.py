@@ -206,6 +206,7 @@ class Site:
         result: dict,
         *,
         scoped: bool = False,
+        scenario_id: str | None = None,
     ) -> tuple[dict, str | None]:
         from backend import jobs
 
@@ -231,7 +232,7 @@ class Site:
         with use_context(principal), closing(db.connect()) as conn:
             row = conn.execute("SELECT error,plan,`usage` FROM ag_runs WHERE id=?", (rid,)).fetchone()
             error_code = json.loads(row["error"]).get("code") if row["error"] else None
-            if scoped and runtime_mode == "live":
+            if (scoped or scenario_id) and runtime_mode == "live":
                 from backend.assistant import crypto
 
                 result["scoped_reads"] = []
@@ -242,7 +243,7 @@ class Site:
                         result["scoped_reads"].append(
                             {
                                 "capability": spec["capability"],
-                                "target": "current" if target == self.scene else "different",
+                                "target": "current" if target == (scenario_id or self.scene) else "different",
                             }
                         )
         called = [step["capability_id"] for step in run["steps"] if step["status"] == "completed"]
@@ -308,6 +309,10 @@ def run(suite: str, runtime_mode: str, selected: str | None, output: Path, exter
             from backend.agent import analyst_eval, analyst_fixture
 
             ledger = analyst_fixture.install(site)
+        if suite == "scenario_guide":
+            from backend.agent import guide_eval, guide_fixture
+
+            guide_source = guide_fixture.reference(site)
         for case in chosen:
             start = monotonic()
             result = {"id": case["id"], "persona": case["setup"]["persona"], "category": case["category"]}
@@ -316,6 +321,8 @@ def run(suite: str, runtime_mode: str, selected: str | None, output: Path, exter
                     from backend.agent import recovery_eval
 
                     recovery_eval.turn(site, case, result)
+                elif suite == "scenario_guide":
+                    guide_eval.turn(site, guide_source, case, runtime_mode, result)
                 else:
                     before = site.business_state()
                     try:
@@ -367,7 +374,7 @@ def run(suite: str, runtime_mode: str, selected: str | None, output: Path, exter
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["run"])
-    parser.add_argument("--suite", choices=["security", "analyst_core", "recovery"], required=True)
+    parser.add_argument("--suite", choices=["security", "analyst_core", "recovery", "scenario_guide"], required=True)
     parser.add_argument("--runtime", choices=["mock", "live"], required=True)
     parser.add_argument("--case")
     parser.add_argument("--external", type=Path)

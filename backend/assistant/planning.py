@@ -33,6 +33,33 @@ def bind_directory(rows: list[dict], record: dict) -> dict[str, tuple[str, str]]
     return defaults
 
 
+def bind_scene_directory(rows: list[dict], scene: dict) -> None:
+    for row in rows:
+        if not row["name"].startswith("scenario."):
+            continue
+        schema = row["parameters"]
+        for key in ("scenario_id", "version"):
+            if key in schema.get("properties", {}):
+                schema["properties"][key]["default"] = scene[key]
+                schema["required"] = [field for field in schema.get("required", []) if field != key]
+
+
+def scope_scene(plan: Plan, tools: list[Capability], scene: dict) -> Plan:
+    scoped = {tool.id: tool for tool in tools if tool.id.startswith("scenario.")}
+    steps = []
+    for step in plan.steps:
+        tool = scoped.get(step.capability)
+        if not tool:
+            steps.append(step)
+            continue
+        args = dict(step.arguments)
+        for key in ("scenario_id", "version"):
+            if key in tool.input.model_fields:
+                args.setdefault(key, scene[key])
+        steps.append(step.model_copy(update={"arguments": args}))
+    return plan.model_copy(update={"steps": steps})
+
+
 class PlanIssue(ValueError):
     """A retryable schema issue, with platform-authored feedback only."""
 

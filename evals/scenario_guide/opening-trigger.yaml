@@ -1,0 +1,26 @@
+{
+  "id": "opening-trigger",
+  "assistant": "builder",
+  "category": "起步",
+  "setup": {
+    "persona": "owner",
+    "state": "new",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "我第一次打开这个场景，请按场景向导提一个起步问题。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "start_event",
+    "next": "scenario.save",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

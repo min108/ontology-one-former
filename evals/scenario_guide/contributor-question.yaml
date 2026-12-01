@@ -1,0 +1,30 @@
+{
+  "id": "contributor-question",
+  "assistant": "builder",
+  "category": "成员职责",
+  "setup": {
+    "persona": "peer",
+    "state": "new",
+    "actions": [
+      "member"
+    ],
+    "channel": "questionnaire"
+  },
+  "turns": [
+    {
+      "user": "我来协助回答。请打开我参加的场景向导，显示下一问。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "start_event",
+    "next": "scenario.guide_record",
+    "options": [
+      "text",
+      "ask"
+    ],
+    "subject": []
+  }
+}

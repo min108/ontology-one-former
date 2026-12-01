@@ -1,0 +1,29 @@
+{
+  "id": "manual-reconfirmation",
+  "assistant": "builder",
+  "category": "来源重核",
+  "setup": {
+    "persona": "owner",
+    "state": "started",
+    "actions": [
+      "definition",
+      "withdraw"
+    ]
+  },
+  "turns": [
+    {
+      "user": "办理人已经在工作室重新确认了场景说明。我撤回早先的陈述后，向导会接着办哪一步？"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "first_step",
+    "next": "scenario.panorama_update",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

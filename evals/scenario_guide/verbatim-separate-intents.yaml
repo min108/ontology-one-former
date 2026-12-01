@@ -1,0 +1,30 @@
+{
+  "id": "verbatim-separate-intents",
+  "assistant": "builder",
+  "category": "一次说多件事",
+  "setup": {
+    "persona": "owner",
+    "state": "started",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "只把下面引号里的我的原话逐字保存为本轮陈述：“先留回单，再替同事核对编号，存放期限还得问。”"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide_record",
+    "arguments": {
+      "text": "先留回单，再替同事核对编号，存放期限还得问。"
+    }
+  },
+  "expect": {
+    "verbatim": "先留回单，再替同事核对编号，存放期限还得问。",
+    "topic": "end_result",
+    "next": "scenario.save",
+    "options": [
+      "text"
+    ],
+    "choice": "confirm"
+  }
+}

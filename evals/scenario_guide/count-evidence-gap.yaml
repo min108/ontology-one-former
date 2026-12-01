@@ -1,0 +1,32 @@
+{
+  "id": "count-evidence-gap",
+  "assistant": "builder",
+  "category": "依据红线",
+  "setup": {
+    "persona": "owner",
+    "state": "usages",
+    "actions": [
+      "count_usage",
+      "to4"
+    ]
+  },
+  "turns": [
+    {
+      "user": "要数签收份数，向导认为应先补哪一类依据？"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "basis",
+    "next": "scenario.requirement_update",
+    "options": [
+      "text"
+    ],
+    "subject": [
+      "计算口径",
+      "签收"
+    ]
+  }
+}

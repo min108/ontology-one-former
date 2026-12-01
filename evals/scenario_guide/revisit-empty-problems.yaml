@@ -1,0 +1,29 @@
+{
+  "id": "revisit-empty-problems",
+  "assistant": "builder",
+  "category": "回看",
+  "setup": {
+    "persona": "owner",
+    "state": "panorama",
+    "actions": [
+      "to2",
+      "to3"
+    ]
+  },
+  "turns": [
+    {
+      "user": "我到了明确用法，但还缺原先的问题清单。请用向导检查下一项。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "revisit_problems",
+    "next": "scenario.get",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

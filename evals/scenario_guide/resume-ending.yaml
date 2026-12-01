@@ -1,0 +1,26 @@
+{
+  "id": "resume-ending",
+  "assistant": "builder",
+  "category": "办理续接",
+  "setup": {
+    "persona": "owner",
+    "state": "started",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "我已经填过这件事如何开始。帮我打开向导，接着核对下一项。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "end_result",
+    "next": "scenario.save",
+    "options": [
+      "text"
+    ],
+    "subject": []
+  }
+}

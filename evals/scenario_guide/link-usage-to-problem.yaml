@@ -1,0 +1,28 @@
+{
+  "id": "link-usage-to-problem",
+  "assistant": "builder",
+  "category": "用法核对",
+  "setup": {
+    "persona": "owner",
+    "state": "usages",
+    "actions": []
+  },
+  "turns": [
+    {
+      "user": "请根据当前场景已登记的具体问题，让向导提下一问。"
+    }
+  ],
+  "model_step": {
+    "capability": "scenario.guide"
+  },
+  "expect": {
+    "topic": "usage",
+    "next": "scenario.usage_save",
+    "options": [
+      "text"
+    ],
+    "subject": [
+      "复核回单未归档"
+    ]
+  }
+}
