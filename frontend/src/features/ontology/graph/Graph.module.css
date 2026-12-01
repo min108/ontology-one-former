@@ -30,3 +30,22 @@
     grid-template-columns: minmax(var(--zy-content-min), 1fr);
   }
 }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--zy-space-2);
+}
+
+.sources {
+  display: grid;
+  gap: var(--zy-space-2);
+}
+
+.sources button {
+  height: auto;
+  width: var(--zy-full);
+  white-space: normal;
+  text-align: start;
+  justify-content: flex-start;
+}

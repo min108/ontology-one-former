@@ -1,5 +1,5 @@
 import { Button, Empty, Input, Segmented, Select } from 'antd';
-import { useState } from 'react';
+import { lazy, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { terms } from '../../../i18n/zh-CN';
 import type { ElementDetailResult } from '../../../api/generated/types';
@@ -13,10 +13,12 @@ import { GraphCanvas, type CanvasNode, type GraphData } from './GraphCanvas';
 import layout from '../../build/Build.module.css';
 import styles from './Graph.module.css';
 
+const Instances = lazy(() => import('./InstanceGraphPage'));
 const copy = terms.labels;
 const kinds: Record<string, string> = terms.kinds;
 const statuses: Record<string, string> = terms.statuses.element;
 function Inspector({ node, reader }: { node: CanvasNode; reader: boolean }) {
+  const [query] = useSearchParams();
   const detail = useResource<ElementDetailResult>('/v2/elements/' + encodeURIComponent(node.id));
   return (
     <aside className={layout.stack} aria-label={copy.r5_graph_inspector}>
@@ -31,10 +33,27 @@ function Inspector({ node, reader }: { node: CanvasNode; reader: boolean }) {
         <BusinessCard detail={detail.data.data} />
       )}
       <Link to={elementHref(node.id, node.kind, reader)}>{copy.r5_open_element}</Link>
+      {node.kind === 'data' && !reader && (
+        <Link
+          to={
+            '/ontology/graph?' +
+            new URLSearchParams({ view: 'instances', node: node.id, origin_query: query.toString() })
+          }
+        >
+          {terms.assetRecords.graph}
+        </Link>
+      )}
     </aside>
   );
 }
 export default function GraphPage() {
+  const [params] = useSearchParams();
+  const role = useSessionStore((s) => s.session?.user.role);
+  if (params.get('view') === 'instances' && role && !['viewer', 'analyst'].includes(role))
+    return <Instances />;
+  return <GraphWorkspace />;
+}
+function GraphWorkspace() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const session = useSessionStore((s) => s.session);

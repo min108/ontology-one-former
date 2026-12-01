@@ -132,6 +132,16 @@ class DatasetLibrary(unittest.TestCase):
             source = directory.json()["sources"][0]
             self.assertEqual(source.get("previous_id"), expected)
             self.assertEqual(source["records"], 2)
+            graph = person.get(url + "/graph", params={"dataset_id": latest})
+            self.assertEqual(graph.status_code, 200, graph.text)
+            self.assertEqual(graph.json()["sources"][0].get("previous_id"), expected)
+            if expected is None:
+                self.assertNotIn(prior, graph.text)
+            self.assertEqual(
+                {n["level"] for n in graph.json()["nodes"]},
+                {"standard", "organization", "dataset", "sheet", "field", "row"},
+            )
+            self.assertEqual([r["raw_value"] for r in graph.json()["sources"][0]["samples"]], ["签收甲", "签收乙"])
             page = person.get(url + "/rows", params={"source_id": source["source_id"]})
             self.assertEqual(page.status_code, 200, page.text)
             self.assertEqual(page.json()["source"].get("previous_id"), expected)

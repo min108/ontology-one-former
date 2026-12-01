@@ -384,6 +384,34 @@ test('R12 数据档案从映射进入原表第二页并核对同一完整原行'
     await modal.screenshot({ path: test.info().outputPath('record-source-row.png') });
     await button(modal, '上一页数据实例').click();
     await expect(modal.getByText('交接事项1', { exact: true }).first()).toBeVisible();
+    await p.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+    await panel.getByRole('link', { name: '实例关系图' }).click();
+    await expect(p.getByRole('heading', { name: '数据实例穿透' })).toBeVisible();
+    await expect(p.getByLabel('实例导入数据表')).toHaveValue(ds);
+    const canvas = p.getByRole('img', { name: '实例关系图画布' });
+    await expect(canvas).toHaveAttribute('aria-busy', 'false');
+    const examples = p.getByRole('region', { name: '原行样例' });
+    await expect(examples.getByText('已显示 2 / 18 行')).toBeVisible();
+    await expect(examples.getByRole('row').nth(1)).toContainText('交接事项1');
+    await expect(examples.getByRole('link', { name: '查看完整原行' }).first()).toHaveAttribute(
+      'href',
+      new RegExp(ds),
+    );
+    await p.getByText('关系方向', { exact: true }).click();
+    await expect(p.getByText('已确认对应', { exact: false }).first()).toBeVisible();
+    await button(p, '放大实例图').click();
+    await expect(p).toHaveURL((u) => Number(u.searchParams.get('ivz')) > 0);
+    const bookmarked = p.url();
+    await p.reload();
+    await expect(canvas).toHaveAttribute('aria-busy', 'false');
+    expect(p.url()).toBe(bookmarked);
+    await canvas.screenshot({
+      path: test.info().outputPath('instance-source-graph.png'),
+    });
+    await examples.getByRole('link', { name: '查看完整原行' }).first().click();
+    await expect(p).toHaveURL((u) => u.pathname === '/datasets/' + ds && u.searchParams.has('row'));
+    await expect(p.getByText('经办1', { exact: true }).first()).toBeVisible();
   } finally {
     await checker.context.close();
     await maker.context.close();
@@ -625,7 +653,10 @@ test('R12 外部字段血缘、权责对象、技能与分析档案保留业务�
       .locator('section')
       .filter({ has: p.getByRole('heading', { name: '外部数据来源', exact: true }) })
       .last();
-    const entry = external.getByRole('article').filter({ has: p.getByRole('heading', { name: mapping.title, exact: true }) }).first();
+    const entry = external
+      .getByRole('article')
+      .filter({ has: p.getByRole('heading', { name: mapping.title, exact: true }) })
+      .first();
     await expect(entry).toBeVisible();
     await expect(entry).toContainText(mapping.matched_fields[0].column);
     await expect(entry).toContainText('v' + mapping.version);

@@ -7,6 +7,7 @@ import { LegacyBlock } from '../ui/LegacyBlock';
 import { StateBlock } from '../ui/StateBlock';
 import { terms } from '../i18n/zh-CN';
 import { LegacyPage } from './LegacyPage';
+import GraphBookmark from './GraphBookmark';
 import { EntityDossierRoute } from './EntityDossierRoute';
 import { LegacyRedirect } from './LegacyRedirect';
 import { WorkspaceLanding } from './WorkspaceLanding';
@@ -89,7 +90,6 @@ const retained = [
   { path: '/datasets/:id', component: lazy(() => import('@legacy/pages/DatasetDetail')) },
   { path: '/data-sources', component: lazy(() => import('@legacy/pages/DataSources')) },
   { path: '/data-sources/:sourceId', component: lazy(() => import('@legacy/pages/DataSources')) },
-  { path: '/graph', component: lazy(() => import('@legacy/pages/Graph')) },
 
   { path: '/maintenance', component: lazy(() => import('@legacy/pages/Maintenance')) },
   { path: '/skill-development', component: lazy(() => import('@legacy/pages/SkillDevelopment')) },
@@ -159,6 +159,7 @@ export function AppRoutes({ principal }: { principal: NavigationPrincipal }) {
         <Route path="/ontology/group" element={group} />
         <Route path="/impact" element={<ImpactPage key={scope} />} />
         <Route path="/govern/federation" element={<GovernFederation />} />
+        <Route path="/graph" element={<GraphBookmark />} />
         <Route path="/ontology/graph" element={scope === 'local' ? <GraphPage /> : group} />
         <Route path="/ontology/objects" element={<ObjectWorkspace />} />
         <Route path="/ontology/objects/:id" element={<ObjectWorkspace />} />

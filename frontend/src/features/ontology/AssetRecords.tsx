@@ -6,7 +6,7 @@ import shared from '../build/Build.module.css';
 import styles from './AssetRecords.module.css';
 
 const c = terms.assetRecords;
-type FieldRow = {
+export type FieldRow = {
   row_no: number;
   source_row: number;
   raw_value: unknown;
@@ -15,7 +15,7 @@ type FieldRow = {
   values: Record<string, unknown>;
   href: string;
 };
-type FieldSource = {
+export type FieldSource = {
   source_id: string;
   org_title: string;
   dataset_title: string;
@@ -30,9 +30,9 @@ type FieldSource = {
   grain: string;
   grain_confirmed: boolean;
 };
-type Page = { total: number; page: number; page_size: number };
+export type InstancePageMeta = { total: number; page: number; page_size: number };
 type Option = { id: string; title: string };
-type Directory = Page & {
+export type InstanceDirectory = InstancePageMeta & {
   standard: { title: string; version: number };
   available: boolean;
   summary: {
@@ -49,9 +49,9 @@ type Directory = Page & {
   filters: { organizations: Option[]; datasets: Option[] };
   scope_note: string;
 };
-const count = (n: number) => n.toLocaleString('zh-CN');
-const positive = (s: string | null) => (s && /^[1-9]\d{0,8}$/.test(s) ? Number(s) : 1);
-const cell = (value: unknown) =>
+export const count = (n: number) => n.toLocaleString('zh-CN');
+export const positive = (s: string | null) => (s && /^[1-9]\d{0,8}$/.test(s) ? Number(s) : 1);
+export const cell = (value: unknown) =>
   value === null || value === undefined || (typeof value === 'string' && !value.trim())
     ? c.emptyValue
     : typeof value === 'object'
@@ -59,7 +59,7 @@ const cell = (value: unknown) =>
       : String(value);
 const transformations: Record<string, string> = c.transforms;
 
-function Pager({ data, change }: { data: Page; change: (page: number) => void }) {
+function Pager({ data, change }: { data: InstancePageMeta; change: (page: number) => void }) {
   const pages = Math.ceil(data.total / data.page_size);
   if (pages <= 1) return null;
   return (
@@ -91,7 +91,9 @@ function Rows({
   close: () => void;
 }) {
   const query = new URLSearchParams({ source_id: source, page: String(page), page_size: '10' });
-  const reply = useResource<Page & { source: FieldSource; items: FieldRow[] }>(base + '/rows?' + query);
+  const reply = useResource<InstancePageMeta & { source: FieldSource; items: FieldRow[] }>(
+    base + '/rows?' + query,
+  );
   const data = reply.data;
   return (
     <Modal open title={c.dialog} width="min(var(--zy-drawer-wide), 95vw)" onCancel={close} footer={null}>
@@ -148,7 +150,7 @@ function Rows({
   );
 }
 
-function Filter({
+export function RecordFilter({
   label,
   accessible,
   value,
@@ -205,7 +207,7 @@ export default function AssetRecords({
     page: String(positive(params.get('instance_page'))),
     page_size: '6',
   });
-  const reply = useResource<Directory>(base + '?' + query);
+  const reply = useResource<InstanceDirectory>(base + '?' + query);
   const data = reply.data;
   function apply(changes: Record<string, string>) {
     const next = new URLSearchParams(location.search);
@@ -224,7 +226,19 @@ export default function AssetRecords({
     <section id="data-instances" aria-label={c.title} className={shared.card}>
       <div className={shared.toolbar}>
         <h2>{c.title}</h2>
-        <Link to={'/graph?' + new URLSearchParams({ view: 'instances', node: standardId })}>{c.graph}</Link>
+        <Link
+          to={
+            '/graph?' +
+            new URLSearchParams({
+              view: 'instances',
+              node: standardId,
+              ...(ledger ? { dataset_id: ledger } : {}),
+              ...(org ? { org_id: org } : {}),
+            })
+          }
+        >
+          {c.graph}
+        </Link>
         <Button onClick={reply.reload} disabled={reply.refreshing}>
           {c.refresh}
         </Button>
@@ -259,7 +273,7 @@ export default function AssetRecords({
             {c.empty} {count(data.summary.empty)}
           </p>
           <div className={shared.toolbar}>
-            <Filter
+            <RecordFilter
               label={c.org}
               accessible={c.organizations}
               value={org}
@@ -267,7 +281,7 @@ export default function AssetRecords({
               all={c.allOrgs}
               change={(value) => filter({ instance_org: value, instance_dataset: '' })}
             />
-            <Filter
+            <RecordFilter
               label={c.ledger}
               accessible={c.datasets}
               value={ledger}
@@ -275,7 +289,7 @@ export default function AssetRecords({
               all={c.allLedgers}
               change={(value) => filter({ instance_dataset: value })}
             />
-            <Filter
+            <RecordFilter
               label={c.kind}
               accessible={c.origin}
               value={kind}

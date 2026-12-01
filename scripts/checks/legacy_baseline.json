@@ -120,6 +120,8 @@
     "components/SourceLineage.tsx",
     "components/HarnessActivity.tsx",
     "components/DataInstances.tsx",
-    "components/data-instances.css"
+    "components/data-instances.css",
+    "pages/InstanceGraph.tsx",
+    "pages/instance-graph.css"
   ]
 }

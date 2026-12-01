@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { BrowserRouter, Link, Route, Routes, UNSAFE_LocationContext, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Graph from '@legacy/pages/Graph';
-import InstanceGraph from '@legacy/pages/InstanceGraph';
+import InstanceGraph from '../features/ontology/graph/InstanceGraphPage';
 import { setWorkspaceTransition } from '../state/workspace-guard';
 
 type Viewport = { x: number; y: number; zoom: number };
@@ -24,6 +24,46 @@ vi.mock('@xyflow/react', () => ({
   useStore: () => 1,
   Position: {},
   MarkerType: {},
+}));
+vi.mock('../features/ontology/graph/GraphCanvas', () => ({
+  GraphCanvas: ({ instanceView }: { instanceView: { save: (v: Viewport) => void } }) => {
+    flow.onMoveEnd = (_, viewport) => instanceView.save(viewport);
+    return <div data-testid="flow" />;
+  },
+}));
+vi.mock('../features/admin/shared', () => ({
+  useResource: (path: string) => {
+    request(path);
+    if (path.includes('/graph?'))
+      return {
+        data: {
+          standard_id: 'data',
+          title: 'Graph',
+          nodes: [],
+          edges: [],
+          total: 1,
+          page: 1,
+          page_size: 10,
+          summary: { units: 1 },
+          total_rows: 1,
+          total_mappings: 1,
+          source_counts: { user: 1, demo: 0 },
+          sources: [
+            {
+              source_id: 'field',
+              records: 1,
+              org_title: '机构',
+              dataset_title: '台账',
+              source_column: '字段',
+              sheet: '原表',
+              samples: [],
+            },
+          ],
+        },
+      };
+    return { data: { filters: { organizations: [], datasets: [] } } };
+  },
+  ResourceState: () => null,
 }));
 vi.mock('@legacy/api', () => ({ api: request, statusLabel: (value: string) => value }));
 vi.mock('@legacy/auth', () => ({
@@ -56,7 +96,8 @@ async function openGraph(instances: boolean, suspend = false) {
   function GraphRoute() {
     const location = useLocation();
     const nextInstances = new URLSearchParams(location.search).get('view') === 'instances';
-    return suspend && nextInstances !== instances ? <Pending /> : <Graph />;
+    if (suspend && nextInstances !== instances) return <Pending />;
+    return nextInstances ? <InstanceGraph /> : <Graph />;
   }
   window.history.replaceState(null, '', instances ? '/graph?view=instances&node=data' : '/graph');
   render(

@@ -10,7 +10,6 @@ import { PageHeader, Modal, useToast } from '../components/ui';
 import { exportGraphImage } from '../components/graphExport';
 import '@xyflow/react/dist/style.css';
 import './graph.css';
-import InstanceGraph from './InstanceGraph';
 
 type GNode = { id:string;label:string;kind:string;domain?:string;org_id?:string;summary?:string;status?:string;source_kind?:string;version?:number;count?:number;aggregate?:boolean;internal_edges?:number;incoming?:number;outgoing?:number;root?:boolean;topic_label?:string;lane?:string;role?:string;is_context?:boolean;is_demo?:boolean;active?:boolean;merged_into?:string;depth?:number;open_params?:Record<string,string>;list_query?:Record<string,string>;expand_key?:string;expanded?:boolean;directory_count?:number;directory_organization?:boolean;group_dimension?:string;total_count?:number };
 type GEdge = { id:string;source:string;target:string;label:string;type?:string;count:number;status:string;aggregate?:boolean;is_demo?:boolean;demo_count?:number;display_reversed?:boolean;original_source?:string;original_target?:string;original_type?:string;original_label?:string;family?:string;family_label?:string;breakdown?:any[];status_counts?:Record<string,number>;samples?:string[];directory?:boolean };
@@ -74,9 +73,7 @@ function positions(data:GData){
  sources.forEach((n,i)=>result[n.id]={x:0,y:70+i*185});work.forEach((n,i)=>result[n.id]={x:400+columns*282+110,y:70+i*185});outer.forEach((n,i)=>result[n.id]={x:400+(i%columns)*282,y:topRows*158+140+Math.floor(i/columns)*170});return result;
 }
 
-export default function Graph(){const [params]=useSearchParams();return params.get('view')==='instances'?<InstanceGraph/>:<GraphWorkbench/>}
-
-function GraphWorkbench(){
+export default function Graph(){
  const [sp,setSp]=useSearchParams();const mountPath=useRef(useLocation().pathname).current;const toast=useToast();
  const allLines=sp.get('lines')==='all';
  const node=sp.get('node')||'';const view=sp.get('view')||(node?'focus':sp.get('group')==='org_id'?'organization':sp.get('group')==='domain'||sp.get('mode')==='group'?'classification':'panorama');

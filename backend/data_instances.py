@@ -442,6 +442,7 @@ def instance_graph(
                     },
                 )
                 edge(b["source_id"], rid, "原值：" + value[:35], "instance_value")
+        redact_batch_predecessors(c, sources)
         return {
             "standard_id": standard_id,
             "title": standard["title"],
