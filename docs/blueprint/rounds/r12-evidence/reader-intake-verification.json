@@ -1,0 +1,98 @@
+{
+  "date_utc": "2026-12-01",
+  "suite": "R12 应用人员工作台入口复验",
+  "blueprint": [
+    "§5.5",
+    "§5.12",
+    "§13.5 U04/U09"
+  ],
+  "source_commit": "1fe0057be256ae81f726f3fd7f8bc862530483e6",
+  "verification": "产品修复后的自动化浏览器回归使用公开任务和合成业务资料。原首轮独立走查另有记录。",
+  "browser": {
+    "runner": "e2e/run_r4.py",
+    "spec": "e2e/r12-reader-intake.spec.mjs",
+    "selection": "R12 reader intake",
+    "channel": "browser_ui",
+    "status": "passed",
+    "chromium": "系统 Chromium",
+    "services": [
+      "已构建的前端",
+      "API",
+      "现有后台作业进程",
+      "一次性 MySQL"
+    ],
+    "model_fixture": "synthetic_messages_real_sdk",
+    "model_requests": 0,
+    "fixture_roles": [
+      "analyst",
+      "viewer",
+      "modeler",
+      "admin",
+      "superadmin"
+    ],
+    "tests": [
+      {
+        "case": "U04",
+        "seconds": 29.7,
+        "workspace": "办公厅，本机构",
+        "checked": [
+          "普通应用人员在首页以原题唤起交材料操作，显式确认后成功提交合成原件《签收材料归档规定》。",
+          "工单整理出一条后，刷新页面仍可见本人回执，建设人员可从自己的工作台打开对应的核对方案。",
+          "从已发布目录拖入第二份原件会回到首页确认。取消后工作台只留第一份回执。",
+          "查阅人员的首页只显示可查内容，普通应用人员直接访问素材建设区也无法进入。"
+        ]
+      },
+      {
+        "case": "U09",
+        "seconds": 45.4,
+        "workspace": "中信装备演示区 demo-eqp",
+        "checked": [
+          "使用已签入的普通应用人员身份进入演示区，全局建设权限为假。查询‘保证金退还’仍返回已发布目录。",
+          "从首页输入‘我想让 AI 帮我们盯住保证金退还。’，确认后发起本人场景并进入场景建设向导，可见第 1 步及当前问题。",
+          "第一题答复带署名保存，刷新后同时可见原话和下一道问题，首页可重新打开本人场景。",
+          "同一演示区未加入场景的查阅人员无法看到该答复或答题控件。"
+        ]
+      }
+    ],
+    "services_stopped": true,
+    "databases_removed": true
+  },
+  "backend_regression": {
+    "database": "MySQL",
+    "modules": [
+      "tests.r6.test_reader_submission",
+      "tests.r6.test_ledger_flow",
+      "tests.r6.test_scenario_flow",
+      "tests.r2.test_build"
+    ],
+    "passed": 18,
+    "seconds": 131.784,
+    "checks": [
+      "本人才能看见回执，跨机构或集团查询不返回本人待办，敏感原件按当前授权复核。",
+      "有公共部分负责人时向负责人移交，另一建设人员不能越过该经办人作决定。无负责人时由首位实际办理的建设人员认领。",
+      "入队失败回滚，重复请求沿用原件。材料本身保留原有依据分类。",
+      "真实的建设人员采纳并提交，经另一个审核人员发布后，提交者回执的已发布数量从 0 变为 1。",
+      "查阅人员、跨机构及陈旧工作区标识无法发起场景。重试同一场景请求只创建一份。"
+    ]
+  },
+  "frontend_regression": {
+    "tests": 68,
+    "files": 7,
+    "production_build": "passed",
+    "selection": [
+      "src/features/home",
+      "src/app/WorkspaceShell.regressions.test.tsx",
+      "src/app/navigation.test.ts"
+    ]
+  },
+  "limitations": [
+    "U09 此次复验覆盖发起、引导第一步、署名填答和接到下一题。第 1–3 步的 30 分钟与 20 回合门槛、只使用备选输入及用户当场回答仍以独立新手走查为准。",
+    "U04 的浏览器样本为带正文的 TXT。独立审核发布后的回执计数另由 MySQL 集成测试验证。"
+  ],
+  "screenshots_sha256": {
+    "reader-home.png": "b6989ed3b0758d5cd0003b75017c2fa762225d57060a32f14fad7501157ea73e",
+    "reader-material-receipt.png": "324f04f1bfff939573dffd92af6d409f9cd09e02a0dd13340eb27768fb11d888",
+    "reader-construction-review.png": "3ab07744f26474bd70c71704dbaae677d12a9a2995dd611c807ece77cee6f987",
+    "reader-scenario-guide.png": "5fb0ff55419d67751419fbb95743eb7cc3cb2e8be002daf989f58b35b5aa5732"
+  }
+}
