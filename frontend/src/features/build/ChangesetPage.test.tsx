@@ -325,6 +325,62 @@ it('saves the missing scope and conditions through the generated candidate patch
   );
 });
 
+it('keeps the saved candidate selected after its tier changes and opens only the next outstanding item on request', async () => {
+  const first = proposal.items[0];
+  first.tier = 'check';
+  first.gates = gates(['QG3']);
+  function candidate(id: string, decision = 'pending') {
+    const item = { ...structuredClone(first), id, decision, after_data: { ...first.after_data, title: id } };
+    proposal.items.push(item);
+    return item;
+  }
+  candidate('Already rejected', 'rejected');
+  candidate('Handled elsewhere', 'processed_elsewhere');
+  Object.assign(candidate('Already submitted', 'accepted'), {
+    applied_entity_id: 'R-1',
+    applied_status: 'review',
+    can_submit: false,
+  });
+  Object.assign(candidate('Blocked draft', 'edited'), {
+    applied_entity_id: 'R-2',
+    applied_status: 'draft',
+    can_submit: false,
+  });
+  candidate('Untouched').tier = 'doubt';
+  vi.mocked(invokeCapability).mockImplementation(async () => {
+    Object.assign(first, {
+      tier: 'sure',
+      decision: 'edited',
+      applied_entity_id: 'R-3',
+      can_submit: true,
+      gates: gates(),
+    });
+    proposal.can_submit = true;
+    return {} as never;
+  });
+  open();
+  fireEvent.click(await screen.findByText(terms.labels.r6_proposal_control));
+  const filter = screen.getByRole('combobox', { name: terms.labels.r6_tier_filter });
+  fireEvent.change(filter, { target: { value: 'check' } });
+  fireEvent.click(screen.getByRole('button', { name: terms.actions.catalog_1_1 }));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: terms.actions.r2_save }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: first.after_data.title })).toHaveAttribute(
+      'aria-current',
+      'true',
+    ),
+  );
+  expect(filter).toHaveValue('all');
+  const nextLabel = terms.labels.r12_review_next_item;
+  fireEvent.click(screen.getByRole('button', { name: nextLabel }));
+  expect(screen.getByRole('heading', { name: 'Blocked draft' })).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: nextLabel }));
+  expect(screen.getByRole('heading', { name: 'Untouched' })).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: nextLabel }));
+  expect(screen.getByRole('heading', { name: 'Blocked draft' })).toHaveFocus();
+});
+
 it('sends the version shown when editing began, even if a refocus refresh finds a newer draft', async () => {
   proposal.items[0].decision = 'accepted';
   proposal.items[0].applied_entity_id = 'rule-1';
@@ -444,6 +500,8 @@ it.each([true, false])(
     fireEvent.click(submit);
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveTextContent(sentence(terms.labels.r3_main_submit_count, { count: 1 }));
+    expect(dialog).toHaveTextContent(sentence(terms.labels.r12_review_remaining_counts, { p: 2, r: 1 }));
+    expect(dialog).not.toHaveTextContent(terms.labels.r3_main_submit_checks);
     fireEvent.click(within(dialog).getByRole('button', { name: terms.actions.catalog_1_6 }));
     expect(await screen.findByRole('status')).toHaveTextContent(
       sentence(terms.labels.r4a1_submit_totals, { s: 1, r: 1, p: 2 }),
