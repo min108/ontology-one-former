@@ -477,6 +477,10 @@ def detail(person: Principal, cid: str) -> dict:
                             live = baseline.freeze(conn, item, args)
                             action["impact"] = live["impact"]
                             action["impact_changed"] = live != frozen
+                        elif item.id == "changeset.decide_items" and args.get("decision") == "edited":
+                            from backend.assistant import interview_edits
+
+                            interview_edits.target(conn, args)
                     except ApiError:
                         continue
                     action["arguments"] = args

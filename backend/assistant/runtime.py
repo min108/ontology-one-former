@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from backend import agent_tasks, db, skill_harness
 from backend.agent.catalog import planning_catalog
-from backend.assistant import build_summaries, discovery, planning, retrieval
+from backend.assistant import build_summaries, discovery, interview_edits, planning, retrieval
 from backend.assistant.models import Plan, ToolRequest
 from backend.assistant.store import dump
 from backend.capabilities.registry import Capability
@@ -216,6 +216,16 @@ class HarnessRuntime:
                 )
                 attempts.append(response["usage"])
                 plan = Plan.model_validate_json(response["text"])
+                if (
+                    assistant == "builder"
+                    and not capsule.get("scenario_id")
+                    and any(
+                        s.capability == "changeset.decide_items" and s.arguments.get("decision") == "edited"
+                        for s in plan.steps
+                    )
+                ):
+                    plan, checks = await interview_edits.grounded(person, plan, content["text"], profile)
+                    attempts.extend(checks)
                 if summary_words is not None:
                     evidence_id = capsule.get("entity_id") if any(t.id == "evidence.trace" for t in tools) else None
                     plan, verification = await build_summaries.grounded(
