@@ -134,6 +134,7 @@ class OfficeLayout(unittest.TestCase):
         source = current() | {"_office_layout": 5}
         source["citations"]["c2"] = source["citations"]["c1"] | {"quote": "另一次核对。"}
         word = Document(io.BytesIO(editions.produce(source, "docx")))
+        self.assertTrue(word.settings._element.xpath("w:compat/w:doNotExpandShiftReturn"))
         heading = next(p for p in word.paragraphs if p.text == "口径与局限")
         body = next(p for p in word.paragraphs if p.text == "按已签收台账核对。")
         self.assertTrue(heading.paragraph_format.keep_with_next)
