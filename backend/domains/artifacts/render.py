@@ -391,7 +391,7 @@ def word_bytes(document: WordDocument, *, chinese_runs: bool = False) -> bytes:
         # A missing official typeface needs Chinese fallback on each run. A
         # document-level language alone leaves Writer free to choose Mongolian.
         for part in (document.element, footer._p):
-            for rpr in part.xpath(".//w:rPr[w:rFonts/@w:eastAsia]"):
+            for rpr in part.xpath("descendant::w:rPr[w:rFonts/@w:eastAsia]"):
                 language = rpr.find(qn("w:lang"))
                 if language is None:
                     language = OxmlElement("w:lang")
