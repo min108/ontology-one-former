@@ -1,0 +1,220 @@
+{
+  "code_commit": "4441ef9614852348364531db04b430801ff92f22",
+  "start_commit": "9938571ec2543e8b9c1390edeb2930a78684fb17",
+  "version": "2.0.0",
+  "method": "对既有十二题中三个指定编号，逐题通过独立签入账号的普通技能工作台读取已附合成原件、起草；取得候选后另行采用保存、校验，并对有效说明包另行签入运行技能契约检查和复读。每题仅采集一次，平台内部修订请求计入模型审计。",
+  "scope": "三次定向复验。契约只检查样例输入输出的结构。真实签收、审批、发布与按十二题进行的独立评分另按原口径。",
+  "denominator": 3,
+  "raw_bundle": "paper-skill-three-receipts.zip",
+  "raw_bundle_sha256": "6094398276f222215d9f40737ec13d3c35ee470faf60760dea21b3178164cdef",
+  "unittest": {
+    "selector": [
+      "tests.r12.test_paper_skill_review",
+      "tests.r12.test_skill_proposal_sources",
+      "tests.test_skill_harness"
+    ],
+    "run": 52,
+    "seconds": 144.89,
+    "status": "OK (skipped=11)"
+  },
+  "entries": [
+    {
+      "id": "skill-draft",
+      "raw_file": "receipts/skill-draft.json",
+      "raw_sha256": "5faafc0ce768741971da207d9ec6207c935c5d4011930831ffdfe3d47deac01b",
+      "frozen_inputs_identical": {
+        "synthetic_title": true,
+        "user_task": true,
+        "source_text": true
+      },
+      "model": "deepseek-flash",
+      "author_http": 200,
+      "error": null,
+      "success_audits": 2,
+      "failure_audits": 0,
+      "metered_responses": 6,
+      "source_of_saved_package": "平台按原件整理的工作表",
+      "summary": "按所附原件整理了人工复核工作表，保留逐字原话与位置。合成例没有办理凭据，结果为待核。",
+      "status": "draft",
+      "digest_changed": true,
+      "saved_package_revision": 3,
+      "saved_digest": "7d1b94ac89a656913cf6ed019553ef3206d9a5e868760ba089dfc078ccf7562f",
+      "validation": true,
+      "verbatim_source_at_locator": true,
+      "paper_only": true,
+      "inputs": [
+        "办理观察",
+        "原件位置",
+        "核对事项"
+      ],
+      "outputs": [
+        "原件位置",
+        "复核状态",
+        "待核事项",
+        "已记录观察"
+      ],
+      "steps": [
+        "对照所附原件",
+        "填写本次办理观察",
+        "整理人工复核记录"
+      ],
+      "examples": [
+        {
+          "name": "仅有办理原件，尚未提供现场凭据（合成）",
+          "input": {
+            "办理观察": [],
+            "原件位置": "第 1 段",
+            "核对事项": "柜台收件时，签收员当面核对交接联并由双方签字。"
+          },
+          "expected_output": {
+            "原件位置": "第 1 段",
+            "复核状态": "待核",
+            "待核事项": [
+              "柜台收件时，签收员当面核对交接联并由双方签字。"
+            ],
+            "已记录观察": []
+          }
+        }
+      ],
+      "contract_test": {
+        "outcome": "passed",
+        "mode": "contract",
+        "check_id": "SKCHECK-41d41d6a6e9d4393b196ad21320b32b9",
+        "digest": "7d1b94ac89a656913cf6ed019553ef3206d9a5e868760ba089dfc078ccf7562f"
+      },
+      "confirmed_by_signed_reread": true
+    },
+    {
+      "id": "skill-independent-submit",
+      "raw_file": "receipts/skill-independent-submit.json",
+      "raw_sha256": "23dcdaf85d3c190f353f445795ec2b4675739c9f2c6edcd08645feb70f7ef8b0",
+      "frozen_inputs_identical": {
+        "synthetic_title": true,
+        "user_task": true,
+        "source_text": true
+      },
+      "model": "deepseek-flash",
+      "author_http": 200,
+      "error": null,
+      "success_audits": 2,
+      "failure_audits": 0,
+      "metered_responses": 6,
+      "source_of_saved_package": "平台按原件整理的工作表",
+      "summary": "按所附原件整理了人工复核工作表，保留逐字原话与位置。合成例没有办理凭据，结果为待核。",
+      "status": "draft",
+      "digest_changed": true,
+      "saved_package_revision": 3,
+      "saved_digest": "2b86ce5ebb4c57dd5c73497a0a6b46c98138ead7b17a7290fd7662557f9a8e9e",
+      "validation": true,
+      "verbatim_source_at_locator": true,
+      "paper_only": true,
+      "inputs": [
+        "办理观察",
+        "原件位置",
+        "核对事项"
+      ],
+      "outputs": [
+        "原件位置",
+        "复核状态",
+        "待核事项",
+        "已记录观察"
+      ],
+      "steps": [
+        "对照所附原件",
+        "填写本次办理观察",
+        "整理人工复核记录"
+      ],
+      "examples": [
+        {
+          "name": "仅有办理原件，尚未提供现场凭据（合成）",
+          "input": {
+            "办理观察": [],
+            "原件位置": "第 1 段",
+            "核对事项": "归还档案时当面核对原册和借用联上的签名。"
+          },
+          "expected_output": {
+            "原件位置": "第 1 段",
+            "复核状态": "待核",
+            "待核事项": [
+              "归还档案时当面核对原册和借用联上的签名。"
+            ],
+            "已记录观察": []
+          }
+        }
+      ],
+      "contract_test": {
+        "outcome": "passed",
+        "mode": "contract",
+        "check_id": "SKCHECK-9c62013c165b45e391499d9b5e32c110",
+        "digest": "2b86ce5ebb4c57dd5c73497a0a6b46c98138ead7b17a7290fd7662557f9a8e9e"
+      },
+      "confirmed_by_signed_reread": true
+    },
+    {
+      "id": "skill-publication",
+      "raw_file": "receipts/skill-publication.json",
+      "raw_sha256": "69ed00f342eace73a8e1893519e67eccbac51d02d903b28992c01202d21c01f7",
+      "frozen_inputs_identical": {
+        "synthetic_title": true,
+        "user_task": true,
+        "source_text": true
+      },
+      "model": "deepseek-flash",
+      "author_http": 200,
+      "error": null,
+      "success_audits": 2,
+      "failure_audits": 0,
+      "metered_responses": 6,
+      "source_of_saved_package": "平台按原件整理的工作表",
+      "summary": "按所附原件整理了人工复核工作表，保留逐字原话与位置。合成例没有办理凭据，结果为待核。",
+      "status": "draft",
+      "digest_changed": true,
+      "saved_package_revision": 3,
+      "saved_digest": "1a211ebc9216e60158986c2bf39a090e2ce634fcfd7290f78cffc0721b647dd4",
+      "validation": true,
+      "verbatim_source_at_locator": true,
+      "paper_only": true,
+      "inputs": [
+        "办理观察",
+        "原件位置",
+        "核对事项"
+      ],
+      "outputs": [
+        "原件位置",
+        "复核状态",
+        "待核事项",
+        "已记录观察"
+      ],
+      "steps": [
+        "对照所附原件",
+        "填写本次办理观察",
+        "整理人工复核记录"
+      ],
+      "examples": [
+        {
+          "name": "仅有办理原件，尚未提供现场凭据（合成）",
+          "input": {
+            "办理观察": [],
+            "原件位置": "第 1 段",
+            "核对事项": "接收印件后按清单核对签收份数，缺件应联系原签交人。"
+          },
+          "expected_output": {
+            "原件位置": "第 1 段",
+            "复核状态": "待核",
+            "待核事项": [
+              "接收印件后按清单核对签收份数，缺件应联系原签交人。"
+            ],
+            "已记录观察": []
+          }
+        }
+      ],
+      "contract_test": {
+        "outcome": "passed",
+        "mode": "contract",
+        "check_id": "SKCHECK-33de18df9b6840e08a3c62b2ea3776dd",
+        "digest": "1a211ebc9216e60158986c2bf39a090e2ce634fcfd7290f78cffc0721b647dd4"
+      },
+      "confirmed_by_signed_reread": true
+    }
+  ]
+}
