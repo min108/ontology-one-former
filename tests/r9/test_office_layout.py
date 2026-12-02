@@ -146,6 +146,15 @@ class OfficeLayout(unittest.TestCase):
             self.assertEqual(p.paragraph_format.line_spacing.pt, 30)
             self.assertTrue(p._p.xpath(f'w:bookmarkStart[@w:name="{ref}"]'))
 
+    def test_page_sized_sources_stay_together_and_oversized_sources_can_break(self) -> None:
+        source = current() | {"_office_layout": 5}
+        for quote, kept in (("核对" * 150, True), ("核对" * 800, False), ("核对\n" * 24, False)):
+            with self.subTest(length=len(quote)):
+                source["citations"]["c1"]["quote"] = quote
+                word = Document(io.BytesIO(editions.produce(source, "docx")))
+                entry = next(p for p in word.paragraphs if p.text.startswith("[c1]结算回执"))
+                self.assertIs(entry.paragraph_format.keep_together, kept)
+
     def test_office_rows_have_same_version_appendix_and_figure_labels(self) -> None:
         source = current()
         raw = editions.produce(source, "docx")

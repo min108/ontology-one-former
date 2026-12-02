@@ -162,7 +162,7 @@ class ReportWorkflow(unittest.TestCase):
         self.assertEqual(current["spec"]["meta"]["classification"], "个人")
         doc = Document(io.BytesIO(download("docx")))
         self.assertTrue(doc.tables)
-        reference = next(p for p in doc.paragraphs if p.text.startswith("[c1]"))
+        reference = next(p for p in doc.paragraphs if p.text.startswith("[c1]") and "\n" in p.text)
         self.assertTrue(reference.paragraph_format.keep_together)
         for fmt, raw in old_files.items():
             self.assertEqual(analyst.get(f"{path}/versions/1/files/{fmt}").content, raw)
