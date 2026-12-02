@@ -1,0 +1,77 @@
+{
+  "revision": "4441ef9614852348364531db04b430801ff92f22",
+  "checks": [
+    {
+      "input": {
+        "现场记录": "签收员已核对发票金额。"
+      },
+      "expected_output": {
+        "已当面核对交接联": true
+      },
+      "unsupported_parent": true,
+      "unsupported_head": false,
+      "extracted_input": [
+        [
+          "check",
+          [
+            "接件方"
+          ],
+          true
+        ]
+      ],
+      "extracted_output": [
+        [
+          "check",
+          [],
+          true
+        ]
+      ]
+    },
+    {
+      "input": {
+        "现场记录": "签收员已核对发票金额。"
+      },
+      "expected_output": {
+        "交接联复核状态": "待核"
+      },
+      "unsupported_parent": false,
+      "unsupported_head": false,
+      "extracted_input": [
+        [
+          "check",
+          [
+            "接件方"
+          ],
+          true
+        ]
+      ],
+      "extracted_output": []
+    },
+    {
+      "input": {
+        "应收份数": 7,
+        "实收份数": 5
+      },
+      "expected_output": {
+        "缺少份数": 2
+      },
+      "unsupported_parent": true,
+      "unsupported_head": true,
+      "extracted_input": [],
+      "extracted_output": []
+    },
+    {
+      "input": {
+        "应收份数": 7,
+        "实收份数": 5
+      },
+      "expected_output": {
+        "差额说明": "实收比应收少3份。"
+      },
+      "unsupported_parent": true,
+      "unsupported_head": false,
+      "extracted_input": [],
+      "extracted_output": []
+    }
+  ]
+}

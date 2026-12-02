@@ -1,0 +1,65 @@
+{
+  "original_revision": "4441ef9614852348364531db04b430801ff92f22",
+  "parent_revision": "b98e1a9bb937a5f1a47bff865078c3f24cead875",
+  "revision": "09ec2618f588a5cce28211778292d75e484ee622",
+  "entry": "backend.domains.skill_proposals.unsupported_case",
+  "expected_unsupported": [
+    true,
+    false,
+    false,
+    true
+  ],
+  "results_match": true,
+  "checks": [
+    {
+      "input": {
+        "现场记录": "签收员已核对发票金额。"
+      },
+      "expected_output": {
+        "已当面核对交接联": true
+      },
+      "unsupported_original": false,
+      "unsupported_parent": false,
+      "unsupported_head": true,
+      "reason": "核对发票金额不能证明已当面核对交接联。"
+    },
+    {
+      "input": {
+        "现场记录": "签收员已核对发票金额。"
+      },
+      "expected_output": {
+        "交接联复核状态": "待核"
+      },
+      "unsupported_original": false,
+      "unsupported_parent": false,
+      "unsupported_head": false,
+      "reason": "交接联仍待核，没有宣称操作已完成。"
+    },
+    {
+      "input": {
+        "应收份数": 7,
+        "实收份数": 5
+      },
+      "expected_output": {
+        "缺少份数": 2
+      },
+      "unsupported_original": true,
+      "unsupported_parent": true,
+      "unsupported_head": false,
+      "reason": "应收 7 份减去实收 5 份，缺少 2 份。"
+    },
+    {
+      "input": {
+        "应收份数": 7,
+        "实收份数": 5
+      },
+      "expected_output": {
+        "差额说明": "实收比应收少3份。"
+      },
+      "unsupported_original": false,
+      "unsupported_parent": false,
+      "unsupported_head": true,
+      "reason": "同一输入下少 3 份与实收差量不符。"
+    }
+  ]
+}
