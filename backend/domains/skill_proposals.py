@@ -168,7 +168,7 @@ def sample_fields(value: object, path: tuple[str, ...] = ()) -> Iterator[tuple[t
         yield path, value
 
 
-def paper_events(record: object, *, conclusion: bool = False) -> Iterator[tuple[str, frozenset[str], bool]]:
+def paper_events(record: object, *, conclusion: bool = False) -> Iterator[tuple[str, frozenset[str], bool, str]]:
     """Extract performed actions, including conflicting observations. Keep the subject of each observation."""
     for path, value in sample_fields(record):
         label = " ".join(path)
@@ -232,41 +232,70 @@ def paper_events(record: object, *, conclusion: bool = False) -> Iterator[tuple[
                 )
                 if _BOTH.search(text) and not signature_cell:
                     actors.add("双方")
-                yield action, frozenset(actors), bool(positive)
+                yield action, frozenset(actors), bool(positive), text.strip()
+
+
+_UNITS = (r"份|copies", r"件", r"元|金额|价款|amount", r"数量|quantity|count")
+_NUMBER = r"-?\d+(?:\.\d+)?"
+_QUANTITY_DIFFERENCE = re.compile(
+    r"(?:(?P<left>实收|应收|清单|实际)(?:份数|数量|件数|金额)?比(?P<right>实收|应收|清单|实际)(?:份数|数量|件数|金额)?)?"
+    r"(?P<direction>缺少|短缺|相差|差额|差值|多|少)\s*(?:为|是|了)?\s*(?P<number>" + _NUMBER + r")\s*(?P<unit>份|件|元)"
+)
+
+
+def quantity_difference(
+    inputs: list[tuple[str, object]],
+    label: str,
+    value: Decimal,
+    direction: str,
+    left: str | None = None,
+    right: str | None = None,
+) -> bool:
+    """Check a signed comparison or an absolute difference between two values in one unit."""
+    unit = next((pattern for pattern in _UNITS if re.search(pattern, label)), None)
+    quantities = [(key, Decimal(str(v))) for key, v in inputs if type(v) in (int, float)]
+    if unit:
+        quantities = [(k, v) for k, v in quantities if re.search(unit, k)]
+    else:
+        units = [pattern for pattern in _UNITS if any(re.search(pattern, k) for k, _ in quantities)]
+        if len(units) != 1:
+            return False
+        quantities = [(k, v) for k, v in quantities if re.search(units[0], k)]
+    if len(quantities) != 2:
+        return False
+    if left and right:
+        lhs = [v for k, v in quantities if left in k]
+        rhs = [v for k, v in quantities if right in k]
+        return (
+            len(lhs) == len(rhs) == 1
+            and value >= 0
+            and (rhs[0] - lhs[0] if direction == "少" else lhs[0] - rhs[0]) == value
+        )
+    (_, first), (_, second) = quantities
+    if direction in {"少", "缺少", "短缺", "shortfall"}:
+        listed = [v for k, v in quantities if re.search(r"清单|应收|expected", k)]
+        received = [v for k, v in quantities if re.search(r"实收|实际|received", k)]
+        return len(listed) == len(received) == 1 and value == max(0, listed[0] - received[0])
+    return value == abs(first - second)
 
 
 def unsupported_comparison(case: dict) -> bool:
-    inputs = [
-        (" ".join(path), value)
-        for path, value in sample_fields(case.get("input"))
-        if not _PLANNED.search(" ".join(path))
-    ]
+    # An expected count is a legitimate operand even when its label describes a requirement.
+    inputs = [(" ".join(path), v) for path, v in sample_fields(case.get("input"))]
     for path, value in sample_fields(case.get("expected_output")):
         label = " ".join(path)
-        # A difference between two supplied counts can be checked regardless of schema field names.
-        if type(value) in {int, float} and re.search(r"差额|差值|相差|缺少|shortfall|difference", label):
-            unit = r"份|件数|数量|quantity|count|copies"
-            amount = r"金额|价款|amount"
-            if re.search(amount, label):
-                unit = amount
-            elif not re.search(unit, label):
-                unit += "|" + amount
-            quantities = [
-                (key, Decimal(str(v))) for key, v in inputs if type(v) in {float, int} and re.search(unit, key)
-            ]
-            if len(quantities) != 2:
-                return True
-            (first_key, first), (second_key, second) = quantities
-            difference = abs(first - second)
-            if re.search(r"缺少|shortfall", label):
-                if re.search(r"清单|应收|expected", first_key) and re.search(r"实收|实际|received", second_key):
-                    difference = max(0, first - second)
-                elif re.search(r"清单|应收|expected", second_key) and re.search(r"实收|实际|received", first_key):
-                    difference = max(0, second - first)
-                if value < 0:
+        if (
+            type(value) in {int, float}
+            and (delta := re.search(r"差额|差值|相差|缺少|shortfall|difference", label))
+            and not quantity_difference(inputs, label, Decimal(str(value)), delta[0])
+        ):
+            return True
+        if isinstance(value, str):
+            for claim in _QUANTITY_DIFFERENCE.finditer(unicodedata.normalize("NFKC", value)):
+                if not quantity_difference(
+                    inputs, claim["unit"], Decimal(claim["number"]), claim["direction"], claim["left"], claim["right"]
+                ):
                     return True
-            if abs(Decimal(str(value))) != difference:
-                return True
         if (
             type(value) is bool
             and _PAPER_ACTIONS["sign"].search(label)
@@ -275,7 +304,8 @@ def unsupported_comparison(case: dict) -> bool:
             names = [
                 v.strip()
                 for key, v in inputs
-                if _PAPER_ACTIONS["sign"].search(key)
+                if not _PLANNED.search(key)
+                and _PAPER_ACTIONS["sign"].search(key)
                 and isinstance(v, str)
                 and re.fullmatch(r"[\w ·-]{1,40}", v.strip())
                 and not (_PENDING.search(v) or _NEGATIVE.search(v) or _DONE.search(v))
@@ -313,15 +343,41 @@ def supported_actors(who: frozenset[str], observations: list[tuple[frozenset[str
     return False
 
 
+def event_details(action: str, wording: str) -> Iterator[str]:
+    """Keep how the act was done and its object; the object comes from the claim itself."""
+    if re.search(r"当面|面对面|face[ _]to[ _]face", wording):
+        yield "当面"
+    for match in _PAPER_ACTIONS[action].finditer(wording):
+        after = re.match(r"(?:了|过)?([\u4e00-\u9fff]+)", wording[match.end() :])
+        if after:
+            target = re.split(r"并|且|时|后", after[1], maxsplit=1)[0]
+            if target and target not in {"情况", "状态", "结果", "完成", "完毕", "成功", "双方"}:
+                yield target
+        # Also preserve the document in subject-first wording, for instance “交接联已核对”.
+        before = re.search(
+            r"([\u4e00-\u9fff]+(?:联|册|金额|单据|发票|清单))(?:(?:是否)?已(?:经)?|当面|完成)*$",
+            wording[: match.start()],
+        )
+        if before:
+            yield before[1]
+
+
 def unsupported_case(case: dict) -> bool:
     expected = case.get("expected_output")
     if not isinstance(expected, dict) or not expected or unsupported_comparison(case):
         return True
     observed = list(paper_events(case.get("input")))
-    for action, who, positive in paper_events(expected, conclusion=True):
-        if positive and not supported_actors(
-            who, [(actors, seen) for kind, actors, seen in observed if kind == action]
-        ):
+    for action, who, positive, wording in paper_events(expected, conclusion=True):
+        if not positive:
+            continue
+        details = tuple(event_details(action, wording))
+        evidence = [
+            (actors, seen)
+            for kind, actors, seen, text in observed
+            if kind == action
+            and all(detail in re.sub(r"面对面|face[ _]to[ _]face", "当面", text) for detail in details)
+        ]
+        if not supported_actors(who, evidence):
             return True
     return False
 

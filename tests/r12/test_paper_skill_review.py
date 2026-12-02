@@ -30,6 +30,38 @@ class PaperObservations(unittest.TestCase):
             with self.subTest(action=action):
                 self.assertFalse(unsupported_case({"input": {"观察": separate}, "expected_output": conclusion}))
 
+    def test_an_observation_identifies_the_paper_and_the_way_it_was_checked(self) -> None:
+        claim = {"已当面核对交接联": True}
+        for text, supported in (
+            ("签收员已核对发票金额。", False),
+            ("签收员已当面核对发票金额。", False),
+            ("签收员已核对交接联。", False),
+            ("签收员已当面核实交接联。", True),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(
+                    unsupported_case({"input": {"现场记录": text}, "expected_output": claim}), not supported
+                )
+        self.assertFalse(
+            unsupported_case(
+                {"input": {"现场记录": "签收员已核对发票金额。"}, "expected_output": {"交接联复核状态": "待核"}}
+            )
+        )
+
+    def test_shortfalls_and_prose_differences_use_the_same_quantities(self) -> None:
+        numbers = {"应收份数": 7, "实收份数": 5, "发票金额": 20}
+        for claim, supported in (
+            ({"缺少份数": 2}, True),
+            ({"缺少份数": 3}, False),
+            ({"差额说明": "实收比应收少2份。"}, True),
+            ({"差额说明": "实收比应收少3份。"}, False),
+            ({"差额说明": "应收比实收多2份。"}, True),
+            ({"差额说明": "实收比应收多2份。"}, False),
+            ({"差额说明": "实收比应收少2元。"}, False),
+        ):
+            with self.subTest(claim=claim):
+                self.assertEqual(unsupported_case({"input": numbers, "expected_output": claim}), not supported)
+
     def test_two_names_alone_do_not_establish_both_roles(self) -> None:
         for observed in (
             {"手写签名": ["王某", "赵某"]},
