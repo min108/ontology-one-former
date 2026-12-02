@@ -26,6 +26,7 @@ from openpyxl.worksheet.worksheet import Worksheet
 from backend.core.errors import ApiError
 from backend.domains.artifacts import render
 
+CURRENT_OFFICE_LAYOUT = 5
 FORMATS = {
     "html": "text/html; charset=utf-8",
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -46,14 +47,14 @@ DATA_TABLES = {"table", "ledger", "appendix_table", "checklist"}
 
 
 def display_columns(spec: dict, block: dict) -> list[str]:
-    use_labels = spec.get("_office_layout") in (2, 3, 4) and block["type"] in DATA_TABLES
+    use_labels = spec.get("_office_layout") in (2, 3, 4, 5) and block["type"] in DATA_TABLES
     labels = spec.get("_column_labels", {}) if use_labels else {}
     return [labels.get(column, column) for column in block["columns"]]
 
 
 def measure_columns(spec: dict) -> dict[str, str]:
     recipe = spec.get("_recipe", {})
-    if spec.get("_office_layout") not in (2, 3, 4) or recipe.get("type") != "query":
+    if spec.get("_office_layout") not in (2, 3, 4, 5) or recipe.get("type") != "query":
         return {}
     if recipe.get("capability") == "metric.evaluate":
         return {"value": "metric"}
@@ -395,7 +396,7 @@ def excel(spec: dict) -> bytes:
     info = book.active
     info.title = "说明"
     summary = book.create_sheet("汇总")
-    modern = spec.get("_office_layout") in (2, 3, 4)
+    modern = spec.get("_office_layout") in (2, 3, 4, 5)
     measures = measure_columns(spec)
 
     def add(sheet: Worksheet, row: list) -> None:

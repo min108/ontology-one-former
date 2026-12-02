@@ -99,6 +99,10 @@ def _files(spec: dict) -> list[dict]:
 
 
 def _save_version(conn: db.Connection, ident: str, version: int, spec: dict, run_id: str, note: str) -> None:
+    if version > 1 and spec.get("_office_layout") == 4:
+        # An explicit draft revision may use the new pagination. Downloads
+        # always render the stored spec belonging to their requested version.
+        spec = spec | {"_office_layout": editions.CURRENT_OFFICE_LAYOUT}
     files = _files(spec)  # Record one reproducible manifest for every requested format.
     manifest = [
         {

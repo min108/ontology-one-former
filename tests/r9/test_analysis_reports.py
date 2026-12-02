@@ -113,9 +113,16 @@ class ReportWorkflow(unittest.TestCase):
             },
         )
         self.assertEqual(summary["preview"], [{"供应商": "甲", "到账金额": 235}, {"供应商": "乙", "到账金额": 215}])
-        asset = call("artifact.compose", handle | {"title": "到账核对清单", "template": "ledger_export"})
+        # Version 1 represents a saved pre-upgrade draft.
+        with patch("backend.domains.artifacts.editions.CURRENT_OFFICE_LAYOUT", 4):
+            asset = call("artifact.compose", handle | {"title": "到账核对清单", "template": "ledger_export"})
         aid = asset["id"]
         path = "/api/v2/artifacts/" + aid
+        old_files = {}
+        for fmt in ("html", "docx", "xlsx", "md"):
+            response = analyst.get(f"{path}/versions/1/files/{fmt}")
+            self.assertEqual(response.status_code, 200)
+            old_files[fmt] = response.content
         v = {"artifact_id": aid, "expected_version": 1}
         bad = analyst.post(
             "/api/v2/capabilities/artifact.add_blocks:invoke",
@@ -155,6 +162,10 @@ class ReportWorkflow(unittest.TestCase):
         self.assertEqual(current["spec"]["meta"]["classification"], "个人")
         doc = Document(io.BytesIO(download("docx")))
         self.assertTrue(doc.tables)
+        reference = next(p for p in doc.paragraphs if p.text.startswith("[c1]"))
+        self.assertTrue(reference.paragraph_format.keep_together)
+        for fmt, raw in old_files.items():
+            self.assertEqual(analyst.get(f"{path}/versions/1/files/{fmt}").content, raw)
         self.assertAlmostEqual(doc.sections[0].top_margin.cm, 3.7, places=1)
         xlsx = load_workbook(io.BytesIO(download("xlsx")))
         self.assertEqual(xlsx.sheetnames[:2], ["说明", "汇总"])

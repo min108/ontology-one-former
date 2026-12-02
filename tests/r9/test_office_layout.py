@@ -93,8 +93,8 @@ class OfficeLayout(unittest.TestCase):
                     {f: hashlib.sha256(editions.produce(source, f)).hexdigest() for f in expected}, expected
                 )
 
-    def test_layout_two_and_three_reproduce_all_four_file_hashes(self) -> None:
-        # These four editions were frozen from the historical a4ffabc build.
+    def test_layout_two_through_four_reproduce_all_four_file_hashes(self) -> None:
+        # Frozen by a4ffabc (layouts 2 and 3) and af20279 (layout 4).
         expected = {
             "html": "0b62e7c0a7df7dd3c47ae59ce10208c3311b7369218970826a454e0deea28a8e",
             "docx": "15b55539452a196a16d44c67da0ef2c73907cc5c0e2121c55602e62e4e448bb5",
@@ -104,6 +104,7 @@ class OfficeLayout(unittest.TestCase):
         for layout, hashes in (
             (2, expected),
             (3, expected | {"docx": "b72ff7b44f27ce42457e32b8721396cba056d1366de5cf8e48223a56be40c4f1"}),
+            (4, expected | {"docx": "b13fa309394164a3a3a4aae6368c84cbfc14ea8e89d010e63a940b4412a722e4"}),
         ):
             with self.subTest(layout=layout):
                 source = current() | {"_office_layout": layout}
@@ -128,6 +129,22 @@ class OfficeLayout(unittest.TestCase):
         for run in paragraph.runs[1::2]:
             self.assertTrue(run._element.xpath('./w:rPr/w:lang[@w:val="zh-CN" and @w:eastAsia="zh-CN"]'))
             self.assertTrue(run._element.xpath('./w:rPr/w:rFonts[@w:eastAsia="仿宋_GB2312"]'))
+
+    def test_layout_five_keeps_each_source_and_the_scope_body_with_its_heading(self) -> None:
+        source = current() | {"_office_layout": 5}
+        source["citations"]["c2"] = source["citations"]["c1"] | {"quote": "另一次核对。"}
+        word = Document(io.BytesIO(editions.produce(source, "docx")))
+        heading = next(p for p in word.paragraphs if p.text == "口径与局限")
+        body = next(p for p in word.paragraphs if p.text == "按已签收台账核对。")
+        self.assertTrue(heading.paragraph_format.keep_with_next)
+        self.assertTrue(body.paragraph_format.keep_together)
+        for ref, item in source["citations"].items():
+            p = next(p for p in word.paragraphs if p.text.startswith(f"[{ref}]结算回执"))
+            self.assertIn(item["quote"] + "\n" + item["locator"] + " · " + item["path"], p.text)
+            self.assertTrue(p.paragraph_format.keep_together)
+            self.assertFalse(p.paragraph_format.keep_with_next)
+            self.assertEqual(p.paragraph_format.line_spacing.pt, 30)
+            self.assertTrue(p._p.xpath(f'w:bookmarkStart[@w:name="{ref}"]'))
 
     def test_office_rows_have_same_version_appendix_and_figure_labels(self) -> None:
         source = current()
