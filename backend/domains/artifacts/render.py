@@ -418,13 +418,14 @@ def docx(spec: dict) -> bytes:
     else:
         verify(spec)
     document = official_document()
-    modern = current and spec.get("_office_layout") in (2, 3, 4)
+    layout = spec.get("_office_layout") if current else None
+    modern = layout in (2, 3, 4, 5)
     evidence = []
     appendices = []
     figure_number = table_number = 0
 
     def paragraph(text: str, title: bool = False) -> Paragraph:
-        return word_paragraph(document, text, title, mark_punctuation=current and spec.get("_office_layout") == 4)
+        return word_paragraph(document, text, title, mark_punctuation=layout in (4, 5))
 
     def caption(text: str, *, keep_next: bool = False) -> None:
         p = paragraph(text)
@@ -458,9 +459,13 @@ def docx(spec: dict) -> bytes:
         if modern and block["type"] == "evidence_list":
             evidence.append(block)
             continue
+        content = block.get("text", "")
+        keep_limit = layout == 5 and block["type"] == "limitations"
         if current and block.get("title") and not (modern and block["type"] in editions.TABLES):
             heading = paragraph(block["title"])
             heading.style = document.styles["Heading 1"]
+            if keep_limit:
+                heading.paragraph_format.keep_with_next = True
             for run in heading.runs:
                 _font(run, {"font": "黑体", "size_pt": 16})
         if modern and block["type"] == "chart":
@@ -479,8 +484,10 @@ def docx(spec: dict) -> bytes:
         elif current and block["type"] == "chart":
             document.add_picture(io.BytesIO(editions.png_chart(block["rows"])), width=Cm(14))
         if block["type"] == "paragraph" or (current and block["type"] not in editions.TABLES):
-            if block.get("text"):
-                paragraph(block["text"])
+            if content:
+                body = paragraph(content)
+                if keep_limit:
+                    body.paragraph_format.keep_together = True
         else:
             columns = editions.display_columns(spec, block)
             rows = block["rows"]
@@ -516,17 +523,31 @@ def docx(spec: dict) -> bytes:
             if block.get("text"):
                 paragraph(block["text"])
     for index, (key, source) in enumerate(spec["citations"].items(), 1):
-        p = paragraph(f"[{key}]{source['title']} · 第 {source['version']} 版")
+        label = f"[{key}]{source['title']} · 第 {source['version']} 版"
+        quote = source["quote"]
+        location = source["locator"] + " · " + source["path"]
+        if layout == 5:
+            # Writer keeps a fitting paragraph on one page and can split an
+            # oversized paragraph. Separate entries paginate independently.
+            entry = label + ("　" + quote if quote else "") + "\n" + location
+            p = paragraph(entry)
+            p.paragraph_format.keep_together = True
+        else:
+            p = paragraph(label)
         start, end = OxmlElement("w:bookmarkStart"), OxmlElement("w:bookmarkEnd")
         start.set(qn("w:id"), str(index))
         start.set(qn("w:name"), key)
         end.set(qn("w:id"), str(index))
-        p._p.insert(0, start)
+        if layout == 5:
+            p._p.insert_element_before(start, "w:r")
+        else:
+            p._p.insert(0, start)
         p._p.append(end)
-        paragraph(source["quote"])
-        paragraph(source["locator"] + " · " + source["path"])
+        if layout != 5:
+            paragraph(quote)
+            paragraph(location)
     for number, (title, columns, rows) in enumerate(appendices, 1):
         document.add_page_break()
         caption(f"附表 {number} {title}（续）", keep_next=True)
         write_table(columns, rows)
-    return word_bytes(document, chinese_runs=current and spec.get("_office_layout") in (3, 4))
+    return word_bytes(document, chinese_runs=layout in (3, 4, 5))
