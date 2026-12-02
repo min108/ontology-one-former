@@ -2,7 +2,9 @@
 
 import io
 import json
+import math
 import re
+import unicodedata
 import zipfile
 from decimal import Decimal
 from pathlib import Path
@@ -379,6 +381,20 @@ def word_paragraph(
     return p
 
 
+def fits_body_page(text: str) -> bool:
+    # Bound the number of lines using the official text area. Count narrow
+    # characters conservatively: Writer decides the actual wrapping. Asking it
+    # to keep an oversized paragraph can leave a heading by itself on a page.
+    page = LAYOUT["page"]
+    ems = Cm(page["width_cm"] - page["left_cm"] - page["right_cm"]).pt / LAYOUT["body"]["size_pt"]
+    lines = Cm(page["height_cm"] - page["top_cm"] - page["bottom_cm"]).pt / LAYOUT["line_pt"]
+    needed = 0
+    for line in text.split("\n"):
+        width = sum(1 if unicodedata.east_asian_width(c) in ("W", "F") else 0.25 for c in line if c.isprintable())
+        needed += max(1, math.ceil(width / ems))
+    return needed <= lines
+
+
 def word_bytes(document: WordDocument, *, chinese_runs: bool = False) -> bytes:
     footer = document.sections[0].footer.paragraphs[0]
     footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -487,7 +503,7 @@ def docx(spec: dict) -> bytes:
             if content:
                 body = paragraph(content)
                 if keep_limit:
-                    body.paragraph_format.keep_together = True
+                    body.paragraph_format.keep_together = fits_body_page(content)
         else:
             columns = editions.display_columns(spec, block)
             rows = block["rows"]
@@ -527,11 +543,10 @@ def docx(spec: dict) -> bytes:
         quote = source["quote"]
         location = source["locator"] + " · " + source["path"]
         if layout == 5:
-            # Writer keeps a fitting paragraph on one page and can split an
-            # oversized paragraph. Separate entries paginate independently.
+            # A soft line break preserves the locator and address in the same entry.
             entry = label + ("　" + quote if quote else "") + "\n" + location
             p = paragraph(entry)
-            p.paragraph_format.keep_together = True
+            p.paragraph_format.keep_together = fits_body_page(entry)
         else:
             p = paragraph(label)
         start, end = OxmlElement("w:bookmarkStart"), OxmlElement("w:bookmarkEnd")
