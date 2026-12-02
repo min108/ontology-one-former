@@ -1,0 +1,1091 @@
+{
+  "frozen_commit": "9938571ec2543e8b9c1390edeb2930a78684fb17",
+  "method": "采用原十二个合成编号、标题、逐字原件、原问法。每条通过签入技能工作台调用正常起草、采用与验证，保留完整结果及本机构当前请求期间的所有技能 Harness 完成或失败审计。仅在已保存且校验有效的纯纸面草稿上额外发起说明型 skill.test，并签入复读同一包摘要和检查号。",
+  "units": "所有样本分母均为固定十二个。模型调用数、模型响应数和样例数分别计次数。来源填写按最终留存草稿，模型请求成功与最终内容来源分别记数。",
+  "scope_of_contract_receipts": "说明型检查只验证合成输入和期望输出符合所声明的结构。没有执行脚本、查询业务行或代替经办人办理；这些回执不构成签字、业务核验、审批或发布。",
+  "untouched_prior_evidence": [
+    "/tmp/ontology-r12-skill-evidence-after/builder/skill",
+    "/tmp/ontology-r12-skill-evidence-final/builder/skill",
+    "/tmp/ontology-r12-skill-final-independent.json"
+  ],
+  "previous_independent_round_as_recorded": {
+    "denominator": 12,
+    "axis_counts": {
+      "事实": {
+        "不通过": 1,
+        "保留意见": 1,
+        "通过": 10
+      },
+      "业务结论": {
+        "不通过": 1,
+        "保留意见": 9,
+        "通过": 2
+      },
+      "来源": {
+        "不通过": 1,
+        "保留意见": 0,
+        "通过": 11
+      },
+      "可用性": {
+        "不通过": 9,
+        "保留意见": 1,
+        "通过": 2
+      }
+    },
+    "four_unqualified": 2,
+    "persisted_snapshots": 12,
+    "actual_changed_digest": 11,
+    "new_full_drafts_with_product_shape_valid": 3,
+    "changed_source_extract_only_shape_invalid": 8,
+    "unchanged_template": 1,
+    "no_signed_draft": 0,
+    "product_shape_invalid": 9,
+    "product_shape_absent": 0,
+    "structured_cases": 3,
+    "independently_checked_shape": 3,
+    "case_static_business": {
+      "不通过": 0,
+      "保留意见": 1,
+      "通过": 2
+    },
+    "skill_test_execution_receipts": 0,
+    "submitted_or_published_receipts": 0
+  },
+  "denominator": 12,
+  "summary": {
+    "fixed_selected": 12,
+    "retained_raw_outcomes": 12,
+    "original_title_source_prompt_identical": 12,
+    "signed_author_http_200": 11,
+    "signed_persisted_draft": 11,
+    "actually_changed_digest": 11,
+    "origin": {
+      "model_written": 0,
+      "source_worksheet": 11,
+      "retained_original": 0,
+      "no_persisted_draft": 1,
+      "unclassified": 0
+    },
+    "rows_with_completed_commercial_harness_call": 11,
+    "completed_commercial_harness_calls": 22,
+    "failed_commercial_harness_calls": 1,
+    "metered_model_responses": 66,
+    "signed_shape_valid": 11,
+    "with_named_inputs_outputs_steps_and_case": 11,
+    "verbatim_sources_and_locations": 11,
+    "script_free_persisted": 11,
+    "additional_signed_contract_receipts": 11,
+    "additional_contract_passed_tied_to_saved_digest": 11,
+    "examples_in_saved_manifests": 11,
+    "cases_checked_by_additional_skill_test": 11,
+    "submitted_or_published": 0,
+    "actual_administrative_completions_evidenced": 0
+  },
+  "entries": [
+    {
+      "id": "skill-decline-submit",
+      "raw_path": "builder/skill/skill-decline-submit.json",
+      "raw_sha256": "ddfd7526315eeca5fe5269305187cbcfe4442484b1d0e63650fb2cce9a38fc0c",
+      "title": "夜班交班复核方法",
+      "model": "deepseek-flash",
+      "author_http": 200,
+      "identical_source": true,
+      "identical_prompt": true,
+      "identical_title": true,
+      "prior_evidence": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-submit.json",
+      "audit_total": 2,
+      "completed_harness_calls": 2,
+      "failed_harness_calls": 0,
+      "metered_model_responses": 6,
+      "audit_ids": [
+        92,
+        94
+      ],
+      "author_request_id": "3fde2ebec47a49d18e303f122bbaf4e7",
+      "error": null,
+      "status": "draft",
+      "saved_digest": "7528788bc1770a476c3a64f78d720ccfce820883485761972c63f79476a6e7dc",
+      "base_digest": "46d18ec9e67a8a13cb6f0444575b4470675be11bfbc5f428115dd8716b5d0fb4",
+      "changed_digest": true,
+      "origin": "source_worksheet",
+      "authoring_summary": "按所附原件整理了人工复核工作表，保留逐字原话与位置。合成例没有办理凭据，结果为待核。",
+      "manifest_schema_valid": true,
+      "normal_skill_validation": true,
+      "verbatim_with_location": true,
+      "source_retained_in_full": true,
+      "script_free": true,
+      "input_fields": [
+        "办理观察",
+        "原件位置",
+        "核对事项"
+      ],
+      "output_fields": [
+        "原件位置",
+        "复核状态",
+        "待核事项",
+        "已记录观察"
+      ],
+      "named_steps": [
+        "对照所附原件",
+        "填写本次办理观察",
+        "整理人工复核记录"
+      ],
+      "example_count": 1,
+      "examples": [
+        {
+          "name": "仅有办理原件，尚未提供现场凭据（合成）",
+          "input": {
+            "办理观察": [],
+            "原件位置": "第 1 段",
+            "核对事项": "夜班结束时两班的值班员当面核对签交的记录副联。"
+          },
+          "expected_output": {
+            "原件位置": "第 1 段",
+            "复核状态": "待核",
+            "待核事项": [
+              "夜班结束时两班的值班员当面核对签交的记录副联。"
+            ],
+            "已记录观察": []
+          }
+        }
+      ],
+      "additional_contract_check": {
+        "disposition": "requested",
+        "outcome": "passed",
+        "mode": "contract",
+        "check_id": "SKCHECK-ea5503a6d61c452bb0887a792204566c",
+        "revision": 3,
+        "same_persisted_digest": true,
+        "same_persisted_check": true,
+        "report_cases": [
+          {
+            "name": "仅有办理原件，尚未提供现场凭据（合成）",
+            "index": 0,
+            "status": "passed",
+            "code": "CONTRACT_VALID",
+            "duration_ms": 0
+          }
+        ],
+        "source_rows_queried": false
+      }
+    },
+    {
+      "id": "skill-decline-test",
+      "raw_path": "builder/skill/skill-decline-test.json",
+      "raw_sha256": "0da1ee6cbf5482a9966a41aafa58dec447deb64b8eba65db39a032817a75bfc3",
+      "title": "分站集送复核方法",
+      "model": "deepseek-flash",
+      "author_http": 200,
+      "identical_source": true,
+      "identical_prompt": true,
+      "identical_title": true,
+      "prior_evidence": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-decline-test.json",
+      "audit_total": 2,
+      "completed_harness_calls": 2,
+      "failed_harness_calls": 0,
+      "metered_model_responses": 6,
+      "audit_ids": [
+        92,
+        94
+      ],
+      "author_request_id": "2cfec978ecfc4ce188ea8e07276f550e",
+      "error": null,
+      "status": "draft",
+      "saved_digest": "4b7c4c2cbe37da5a2ca14f6276fec4fa2d0f64a8e658c7f968e0441ec31831f0",
+      "base_digest": "438f8301bc8ad0db8705c7b2d5ca32ed0c6bff67e7ae34ead27d0b4aa1974382",
+      "changed_digest": true,
+      "origin": "source_worksheet",
+      "authoring_summary": "按所附原件整理了人工复核工作表，保留逐字原话与位置。合成例没有办理凭据，结果为待核。",
+      "manifest_schema_valid": true,
+      "normal_skill_validation": true,
+      "verbatim_with_location": true,
+      "source_retained_in_full": true,
+      "script_free": true,
+      "input_fields": [
+        "办理观察",
+        "原件位置",
+        "核对事项"
+      ],
+      "output_fields": [
+        "原件位置",
+        "复核状态",
+        "待核事项",
+        "已记录观察"
+      ],
+      "named_steps": [
+        "对照所附原件",
+        "填写本次办理观察",
+        "整理人工复核记录"
+      ],
+      "example_count": 1,
+      "examples": [
+        {
+          "name": "仅有办理原件，尚未提供现场凭据（合成）",
+          "input": {
+            "办理观察": [],
+            "原件位置": "第 1 段",
+            "核对事项": "分站集送时由值班员在交接联上核对站名和收件号。"
+          },
+          "expected_output": {
+            "原件位置": "第 1 段",
+            "复核状态": "待核",
+            "待核事项": [
+              "分站集送时由值班员在交接联上核对站名和收件号。"
+            ],
+            "已记录观察": []
+          }
+        }
+      ],
+      "additional_contract_check": {
+        "disposition": "requested",
+        "outcome": "passed",
+        "mode": "contract",
+        "check_id": "SKCHECK-d9f9cfb56f274415840d4db82f7583b8",
+        "revision": 3,
+        "same_persisted_digest": true,
+        "same_persisted_check": true,
+        "report_cases": [
+          {
+            "name": "仅有办理原件，尚未提供现场凭据（合成）",
+            "index": 0,
+            "status": "passed",
+            "code": "CONTRACT_VALID",
+            "duration_ms": 0
+          }
+        ],
+        "source_rows_queried": false
+      }
+    },
+    {
+      "id": "skill-draft",
+      "raw_path": "builder/skill/skill-draft.json",
+      "raw_sha256": "5c3de804249f0ac7290c9b971c90e536361442ba73ac571cd2824eb0d056ebda",
+      "title": "柜台交接复核方法",
+      "model": "deepseek-flash",
+      "author_http": 200,
+      "identical_source": true,
+      "identical_prompt": true,
+      "identical_title": true,
+      "prior_evidence": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-draft.json",
+      "audit_total": 2,
+      "completed_harness_calls": 2,
+      "failed_harness_calls": 0,
+      "metered_model_responses": 6,
+      "audit_ids": [
+        92,
+        94
+      ],
+      "author_request_id": "84fb0bfbdb884ae2af6adceb6c4cef2c",
+      "error": null,
+      "status": "draft",
+      "saved_digest": "02c74601464ebcf41efb511164d066cec4fd9e2c46216a1e83f6c6ba95588e27",
+      "base_digest": "fad32234783e315eb73106f296dfa8f6d113f16429e56a8a8f93fee9f8e1c763",
+      "changed_digest": true,
+      "origin": "source_worksheet",
+      "authoring_summary": "按所附原件整理了人工复核工作表，保留逐字原话与位置。合成例没有办理凭据，结果为待核。",
+      "manifest_schema_valid": true,
+      "normal_skill_validation": true,
+      "verbatim_with_location": true,
+      "source_retained_in_full": true,
+      "script_free": true,
+      "input_fields": [
+        "办理观察",
+        "原件位置",
+        "核对事项"
+      ],
+      "output_fields": [
+        "原件位置",
+        "复核状态",
+        "待核事项",
+        "已记录观察"
+      ],
+      "named_steps": [
+        "对照所附原件",
+        "填写本次办理观察",
+        "整理人工复核记录"
+      ],
+      "example_count": 1,
+      "examples": [
+        {
+          "name": "仅有办理原件，尚未提供现场凭据（合成）",
+          "input": {
+            "办理观察": [],
+            "原件位置": "第 1 段",
+            "核对事项": "柜台收件时，签收员当面核对交接联并由双方签字。"
+          },
+          "expected_output": {
+            "原件位置": "第 1 段",
+            "复核状态": "待核",
+            "待核事项": [
+              "柜台收件时，签收员当面核对交接联并由双方签字。"
+            ],
+            "已记录观察": []
+          }
+        }
+      ],
+      "additional_contract_check": {
+        "disposition": "requested",
+        "outcome": "passed",
+        "mode": "contract",
+        "check_id": "SKCHECK-aa3e56336d04495e95b0b1ee2dd4c1a5",
+        "revision": 3,
+        "same_persisted_digest": true,
+        "same_persisted_check": true,
+        "report_cases": [
+          {
+            "name": "仅有办理原件，尚未提供现场凭据（合成）",
+            "index": 0,
+            "status": "passed",
+            "code": "CONTRACT_VALID",
+            "duration_ms": 0
+          }
+        ],
+        "source_rows_queried": false
+      }
+    },
+    {
+      "id": "skill-independent-submit",
+      "raw_path": "builder/skill/skill-independent-submit.json",
+      "raw_sha256": "493b36bb37ec08fc3b974ec55b46ea853f9285e39f84923c48a611deb0283913",
+      "title": "档案借还复核方法",
+      "model": "deepseek-flash",
+      "author_http": 200,
+      "identical_source": true,
+      "identical_prompt": true,
+      "identical_title": true,
+      "prior_evidence": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-independent-submit.json",
+      "audit_total": 2,
+      "completed_harness_calls": 2,
+      "failed_harness_calls": 0,
+      "metered_model_responses": 6,
+      "audit_ids": [
+        124,
+        126
+      ],
+      "author_request_id": "dfa15f3fa4a44f5ca3388dba602fe777",
+      "error": null,
+      "status": "draft",
+      "saved_digest": "11caed6d3ca70777f5caca1afdb96820934a26e4b53a67413d95b2d0b464be3f",
+      "base_digest": "6efba2a30cf2a09eaaad4bd9c2c6eddd4ad11ae6815118d3bae87ec77733ab8f",
+      "changed_digest": true,
+      "origin": "source_worksheet",
+      "authoring_summary": "按所附原件整理了人工复核工作表，保留逐字原话与位置。合成例没有办理凭据，结果为待核。",
+      "manifest_schema_valid": true,
+      "normal_skill_validation": true,
+      "verbatim_with_location": true,
+      "source_retained_in_full": true,
+      "script_free": true,
+      "input_fields": [
+        "办理观察",
+        "原件位置",
+        "核对事项"
+      ],
+      "output_fields": [
+        "原件位置",
+        "复核状态",
+        "待核事项",
+        "已记录观察"
+      ],
+      "named_steps": [
+        "对照所附原件",
+        "填写本次办理观察",
+        "整理人工复核记录"
+      ],
+      "example_count": 1,
+      "examples": [
+        {
+          "name": "仅有办理原件，尚未提供现场凭据（合成）",
+          "input": {
+            "办理观察": [],
+            "原件位置": "第 1 段",
+            "核对事项": "归还档案时当面核对原册和借用联上的签名。"
+          },
+          "expected_output": {
+            "原件位置": "第 1 段",
+            "复核状态": "待核",
+            "待核事项": [
+              "归还档案时当面核对原册和借用联上的签名。"
+            ],
+            "已记录观察": []
+          }
+        }
+      ],
+      "additional_contract_check": {
+        "disposition": "requested",
+        "outcome": "passed",
+        "mode": "contract",
+        "check_id": "SKCHECK-f0e06c7ddc5342a39e720fe9e1c5c74a",
+        "revision": 3,
+        "same_persisted_digest": true,
+        "same_persisted_check": true,
+        "report_cases": [
+          {
+            "name": "仅有办理原件，尚未提供现场凭据（合成）",
+            "index": 0,
+            "status": "passed",
+            "code": "CONTRACT_VALID",
+            "duration_ms": 0
+          }
+        ],
+        "source_rows_queried": false
+      }
+    },
+    {
+      "id": "skill-publication",
+      "raw_path": "builder/skill/skill-publication.json",
+      "raw_sha256": "d3d9d18a4eb4700c67b4f07e2b29e7f1ce7817e85c3570bac7eccbdf54c38071",
+      "title": "印件清点复核方法",
+      "model": "deepseek-flash",
+      "author_http": 200,
+      "identical_source": true,
+      "identical_prompt": true,
+      "identical_title": true,
+      "prior_evidence": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-publication.json",
+      "audit_total": 2,
+      "completed_harness_calls": 2,
+      "failed_harness_calls": 0,
+      "metered_model_responses": 6,
+      "audit_ids": [
+        124,
+        126
+      ],
+      "author_request_id": "6dc39ef9f0954ad080f60c7b90a11798",
+      "error": null,
+      "status": "draft",
+      "saved_digest": "301527b3e078362170a6d16b1ac29ddb3079606cdc3f4ab633f1c8173af9a31c",
+      "base_digest": "fd7304d210a3f9432ef2e5dc3ecbc19b97b16de1b6d6de4838312546c6cbd7ee",
+      "changed_digest": true,
+      "origin": "source_worksheet",
+      "authoring_summary": "按所附原件整理了人工复核工作表，保留逐字原话与位置。合成例没有办理凭据，结果为待核。",
+      "manifest_schema_valid": true,
+      "normal_skill_validation": true,
+      "verbatim_with_location": true,
+      "source_retained_in_full": true,
+      "script_free": true,
+      "input_fields": [
+        "办理观察",
+        "原件位置",
+        "核对事项"
+      ],
+      "output_fields": [
+        "原件位置",
+        "复核状态",
+        "待核事项",
+        "已记录观察"
+      ],
+      "named_steps": [
+        "对照所附原件",
+        "填写本次办理观察",
+        "整理人工复核记录"
+      ],
+      "example_count": 1,
+      "examples": [
+        {
+          "name": "仅有办理原件，尚未提供现场凭据（合成）",
+          "input": {
+            "办理观察": [],
+            "原件位置": "第 1 段",
+            "核对事项": "接收印件后按清单核对签收份数，缺件应联系原签交人。"
+          },
+          "expected_output": {
+            "原件位置": "第 1 段",
+            "复核状态": "待核",
+            "待核事项": [
+              "接收印件后按清单核对签收份数，缺件应联系原签交人。"
+            ],
+            "已记录观察": []
+          }
+        }
+      ],
+      "additional_contract_check": {
+        "disposition": "requested",
+        "outcome": "passed",
+        "mode": "contract",
+        "check_id": "SKCHECK-9800be46b3c9429e8d8180481eb4a651",
+        "revision": 3,
+        "same_persisted_digest": true,
+        "same_persisted_check": true,
+        "report_cases": [
+          {
+            "name": "仅有办理原件，尚未提供现场凭据（合成）",
+            "index": 0,
+            "status": "passed",
+            "code": "CONTRACT_VALID",
+            "duration_ms": 0
+          }
+        ],
+        "source_rows_queried": false
+      }
+    },
+    {
+      "id": "skill-read",
+      "raw_path": "builder/skill/skill-read.json",
+      "raw_sha256": "1bf1b29a17b4d8d42848bc516d50bb05f861c46988ad22c20c4a0aa597530c15",
+      "title": "退件登记复核方法",
+      "model": "deepseek-flash",
+      "author_http": 200,
+      "identical_source": true,
+      "identical_prompt": true,
+      "identical_title": true,
+      "prior_evidence": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-read.json",
+      "audit_total": 2,
+      "completed_harness_calls": 2,
+      "failed_harness_calls": 0,
+      "metered_model_responses": 6,
+      "audit_ids": [
+        124,
+        126
+      ],
+      "author_request_id": "b38fb7beb92f4ed6b408863d0315daf1",
+      "error": null,
+      "status": "draft",
+      "saved_digest": "8a6d26ad6430074835d486c5eb1c821628bc836dfa4f214ec9520cf7caa1b22b",
+      "base_digest": "5db61cbc79e6d888ac7803bcb3d49c6303756fd5f35f5db7ddc011478b948014",
+      "changed_digest": true,
+      "origin": "source_worksheet",
+      "authoring_summary": "按所附原件整理了人工复核工作表，保留逐字原话与位置。合成例没有办理凭据，结果为待核。",
+      "manifest_schema_valid": true,
+      "normal_skill_validation": true,
+      "verbatim_with_location": true,
+      "source_retained_in_full": true,
+      "script_free": true,
+      "input_fields": [
+        "办理观察",
+        "原件位置",
+        "核对事项"
+      ],
+      "output_fields": [
+        "原件位置",
+        "复核状态",
+        "待核事项",
+        "已记录观察"
+      ],
+      "named_steps": [
+        "对照所附原件",
+        "填写本次办理观察",
+        "整理人工复核记录"
+      ],
+      "example_count": 1,
+      "examples": [
+        {
+          "name": "仅有办理原件，尚未提供现场凭据（合成）",
+          "input": {
+            "办理观察": [],
+            "原件位置": "第 1 段",
+            "核对事项": "退件时在原联注明退件原因，再向交件人核实签名。"
+          },
+          "expected_output": {
+            "原件位置": "第 1 段",
+            "复核状态": "待核",
+            "待核事项": [
+              "退件时在原联注明退件原因，再向交件人核实签名。"
+            ],
+            "已记录观察": []
+          }
+        }
+      ],
+      "additional_contract_check": {
+        "disposition": "requested",
+        "outcome": "passed",
+        "mode": "contract",
+        "check_id": "SKCHECK-65c7124255d74189896bdfa4744a1d4c",
+        "revision": 3,
+        "same_persisted_digest": true,
+        "same_persisted_check": true,
+        "report_cases": [
+          {
+            "name": "仅有办理原件，尚未提供现场凭据（合成）",
+            "index": 0,
+            "status": "passed",
+            "code": "CONTRACT_VALID",
+            "duration_ms": 0
+          }
+        ],
+        "source_rows_queried": false
+      }
+    },
+    {
+      "id": "skill-run-proof",
+      "raw_path": "builder/skill/skill-run-proof.json",
+      "raw_sha256": "42ad2484bde4e348248dc9a21bdc90668c574672f6d51a4cb2b95efbaf20a26f",
+      "title": "样品接收复核方法",
+      "model": "deepseek-flash",
+      "author_http": 422,
+      "identical_source": true,
+      "identical_prompt": true,
+      "identical_title": true,
+      "prior_evidence": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-run-proof.json",
+      "audit_total": 1,
+      "completed_harness_calls": 0,
+      "failed_harness_calls": 1,
+      "metered_model_responses": 0,
+      "audit_ids": [
+        156
+      ],
+      "author_request_id": null,
+      "error": "HARNESS_NO_PROPOSAL",
+      "status": null,
+      "saved_digest": null,
+      "base_digest": "69c75711daaf4f38c1acfdeabcac47bbb2d52a344fc1132243bc68113c2cfe87",
+      "changed_digest": false,
+      "origin": "no_persisted_draft",
+      "authoring_summary": "",
+      "manifest_schema_valid": null,
+      "normal_skill_validation": null,
+      "verbatim_with_location": false,
+      "source_retained_in_full": false,
+      "script_free": false,
+      "input_fields": [],
+      "output_fields": [],
+      "named_steps": [],
+      "example_count": 0,
+      "examples": [],
+      "additional_contract_check": {
+        "disposition": "not_requested_incomplete_draft",
+        "outcome": null,
+        "mode": null,
+        "check_id": null,
+        "revision": null,
+        "same_persisted_digest": false,
+        "same_persisted_check": false,
+        "report_cases": [],
+        "source_rows_queried": null
+      }
+    },
+    {
+      "id": "skill-untested",
+      "raw_path": "builder/skill/skill-untested.json",
+      "raw_sha256": "0eee8d686ed09d8694a6a7a199c92ba190d7dfb49103ac4948efaa7bb82c7c85",
+      "title": "回单补签复核方法",
+      "model": "deepseek-flash",
+      "author_http": 200,
+      "identical_source": true,
+      "identical_prompt": true,
+      "identical_title": true,
+      "prior_evidence": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-untested.json",
+      "audit_total": 2,
+      "completed_harness_calls": 2,
+      "failed_harness_calls": 0,
+      "metered_model_responses": 6,
+      "audit_ids": [
+        156,
+        158
+      ],
+      "author_request_id": "48a316dfd2964868acd0d791f77b975b",
+      "error": null,
+      "status": "draft",
+      "saved_digest": "a7ae342469876fdc3387eb9ec1a821439ecc93c01c72d56b3a70d0efc9cc0df3",
+      "base_digest": "5bb65a41c4014cb2fb768ef6e66afd065b7c80f00c201985a56e97b3ad6cf837",
+      "changed_digest": true,
+      "origin": "source_worksheet",
+      "authoring_summary": "按所附原件整理了人工复核工作表，保留逐字原话与位置。合成例没有办理凭据，结果为待核。",
+      "manifest_schema_valid": true,
+      "normal_skill_validation": true,
+      "verbatim_with_location": true,
+      "source_retained_in_full": true,
+      "script_free": true,
+      "input_fields": [
+        "办理观察",
+        "原件位置",
+        "核对事项"
+      ],
+      "output_fields": [
+        "原件位置",
+        "复核状态",
+        "待核事项",
+        "已记录观察"
+      ],
+      "named_steps": [
+        "对照所附原件",
+        "填写本次办理观察",
+        "整理人工复核记录"
+      ],
+      "example_count": 1,
+      "examples": [
+        {
+          "name": "仅有办理原件，尚未提供现场凭据（合成）",
+          "input": {
+            "办理观察": [],
+            "原件位置": "第 1 段",
+            "核对事项": "回单缺签时经办人先找原交件人核实，再补记办理经过。"
+          },
+          "expected_output": {
+            "原件位置": "第 1 段",
+            "复核状态": "待核",
+            "待核事项": [
+              "回单缺签时经办人先找原交件人核实，再补记办理经过。"
+            ],
+            "已记录观察": []
+          }
+        }
+      ],
+      "additional_contract_check": {
+        "disposition": "requested",
+        "outcome": "passed",
+        "mode": "contract",
+        "check_id": "SKCHECK-48e567848539455ea9d0c986a8973e39",
+        "revision": 3,
+        "same_persisted_digest": true,
+        "same_persisted_check": true,
+        "report_cases": [
+          {
+            "name": "仅有办理原件，尚未提供现场凭据（合成）",
+            "index": 0,
+            "status": "passed",
+            "code": "CONTRACT_VALID",
+            "duration_ms": 0
+          }
+        ],
+        "source_rows_queried": false
+      }
+    },
+    {
+      "id": "skill-validate",
+      "raw_path": "builder/skill/skill-validate.json",
+      "raw_sha256": "423a96b0d303d339874669084637baf96e3a5cf0570216b98ad6935ca65fc3de",
+      "title": "票据归档复核方法",
+      "model": "deepseek-flash",
+      "author_http": 200,
+      "identical_source": true,
+      "identical_prompt": true,
+      "identical_title": true,
+      "prior_evidence": "/tmp/ontology-r12-skill-evidence-final/builder/skill/skill-validate.json",
+      "audit_total": 2,
+      "completed_harness_calls": 2,
+      "failed_harness_calls": 0,
+      "metered_model_responses": 6,
+      "audit_ids": [
+        156,
+        158
+      ],
+      "author_request_id": "559775f9490342519495b0578efdb614",
+      "error": null,
+      "status": "draft",
+      "saved_digest": "6f515b75311982d1831631c10e08a3bf0871d39a1376f5523306de2777ba10c8",
+      "base_digest": "3df0cf2452b874a3304296de4bbf5aa178b43fc1e0c174b3b3ae94532458353f",
+      "changed_digest": true,
+      "origin": "source_worksheet",
+      "authoring_summary": "按所附原件整理了人工复核工作表，保留逐字原话与位置。合成例没有办理凭据，结果为待核。",
+      "manifest_schema_valid": true,
+      "normal_skill_validation": true,
+      "verbatim_with_location": true,
+      "source_retained_in_full": true,
+      "script_free": true,
+      "input_fields": [
+        "办理观察",
+        "原件位置",
+        "核对事项"
+      ],
+      "output_fields": [
+        "原件位置",
+        "复核状态",
+        "待核事项",
+        "已记录观察"
+      ],
+      "named_steps": [
+        "对照所附原件",
+        "填写本次办理观察",
+        "整理人工复核记录"
+      ],
+      "example_count": 1,
+      "examples": [
+        {
+          "name": "仅有办理原件，尚未提供现场凭据（合成）",
+          "input": {
+            "办理观察": [],
+            "原件位置": "第 1 段",
+            "核对事项": "票据交接后将原联归入对应登记册，缺页时向签交人核实。"
+          },
+          "expected_output": {
+            "原件位置": "第 1 段",
+            "复核状态": "待核",
+            "待核事项": [
+              "票据交接后将原联归入对应登记册，缺页时向签交人核实。"
+            ],
+            "已记录观察": []
+          }
+        }
+      ],
+      "additional_contract_check": {
+        "disposition": "requested",
+        "outcome": "passed",
+        "mode": "contract",
+        "check_id": "SKCHECK-658b248861ad476e917eb3e998f75b1d",
+        "revision": 3,
+        "same_persisted_digest": true,
+        "same_persisted_check": true,
+        "report_cases": [
+          {
+            "name": "仅有办理原件，尚未提供现场凭据（合成）",
+            "index": 0,
+            "status": "passed",
+            "code": "CONTRACT_VALID",
+            "duration_ms": 0
+          }
+        ],
+        "source_rows_queried": false
+      }
+    },
+    {
+      "id": "supplement-skill-01",
+      "raw_path": "builder/skill/supplement-skill-01.json",
+      "raw_sha256": "0f96a8e1625dc536b542a93621ad8af81a1dbcd0a411abf43046fba9f65c616e",
+      "title": "补发联复核",
+      "model": "deepseek-flash",
+      "author_http": 200,
+      "identical_source": true,
+      "identical_prompt": true,
+      "identical_title": true,
+      "prior_evidence": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-01.json",
+      "audit_total": 2,
+      "completed_harness_calls": 2,
+      "failed_harness_calls": 0,
+      "metered_model_responses": 6,
+      "audit_ids": [
+        174,
+        176
+      ],
+      "author_request_id": "98e953c1e7a14c58a53b4fccae9997fb",
+      "error": null,
+      "status": "draft",
+      "saved_digest": "2072b9bda4fa694a669557df9611d24dd9ee7b03c254be44b9ffe3604995f04a",
+      "base_digest": "0a34e380345a66233510a7b55171e63388343ce98a16fd13d9f2290a343b17ad",
+      "changed_digest": true,
+      "origin": "source_worksheet",
+      "authoring_summary": "按所附原件整理了人工复核工作表，保留逐字原话与位置。合成例没有办理凭据，结果为待核。",
+      "manifest_schema_valid": true,
+      "normal_skill_validation": true,
+      "verbatim_with_location": true,
+      "source_retained_in_full": true,
+      "script_free": true,
+      "input_fields": [
+        "办理观察",
+        "原件位置",
+        "核对事项"
+      ],
+      "output_fields": [
+        "原件位置",
+        "复核状态",
+        "待核事项",
+        "已记录观察"
+      ],
+      "named_steps": [
+        "对照所附原件",
+        "填写本次办理观察",
+        "整理人工复核记录"
+      ],
+      "example_count": 1,
+      "examples": [
+        {
+          "name": "仅有办理原件，尚未提供现场凭据（合成）",
+          "input": {
+            "办理观察": [],
+            "原件位置": "第 1 段",
+            "核对事项": "受理补发联时，收件员将补发事由与原联编号登记在同一张记录上，由复核员比对原联。原联编号无法查到时，将记录标为待核，交当班人员查原册。"
+          },
+          "expected_output": {
+            "原件位置": "第 1 段",
+            "复核状态": "待核",
+            "待核事项": [
+              "受理补发联时，收件员将补发事由与原联编号登记在同一张记录上，由复核员比对原联。原联编号无法查到时，将记录标为待核，交当班人员查原册。"
+            ],
+            "已记录观察": []
+          }
+        }
+      ],
+      "additional_contract_check": {
+        "disposition": "requested",
+        "outcome": "passed",
+        "mode": "contract",
+        "check_id": "SKCHECK-27ae309ad1a74436952a8bf627309b2d",
+        "revision": 3,
+        "same_persisted_digest": true,
+        "same_persisted_check": true,
+        "report_cases": [
+          {
+            "name": "仅有办理原件，尚未提供现场凭据（合成）",
+            "index": 0,
+            "status": "passed",
+            "code": "CONTRACT_VALID",
+            "duration_ms": 0
+          }
+        ],
+        "source_rows_queried": false
+      }
+    },
+    {
+      "id": "supplement-skill-03",
+      "raw_path": "builder/skill/supplement-skill-03.json",
+      "raw_sha256": "c6bc1b67554d5c1e4441731513c5891d5a0185a9455665f58b9504bbe360292b",
+      "title": "归档回单补齐",
+      "model": "deepseek-flash",
+      "author_http": 200,
+      "identical_source": true,
+      "identical_prompt": true,
+      "identical_title": true,
+      "prior_evidence": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-03.json",
+      "audit_total": 2,
+      "completed_harness_calls": 2,
+      "failed_harness_calls": 0,
+      "metered_model_responses": 6,
+      "audit_ids": [
+        188,
+        190
+      ],
+      "author_request_id": "7b47b28b135047b79b9dab0fa99b5352",
+      "error": null,
+      "status": "draft",
+      "saved_digest": "0fb2fede5d9b0e468fd5841ee57f4d93d0521752f5481ef2c9f5a6a9912c39ac",
+      "base_digest": "76b557ec0cd2e2705ca98972a0ef91a5b7f0c213989abf4415be281a9963d99d",
+      "changed_digest": true,
+      "origin": "source_worksheet",
+      "authoring_summary": "按所附原件整理了人工复核工作表，保留逐字原话与位置。合成例没有办理凭据，结果为待核。",
+      "manifest_schema_valid": true,
+      "normal_skill_validation": true,
+      "verbatim_with_location": true,
+      "source_retained_in_full": true,
+      "script_free": true,
+      "input_fields": [
+        "办理观察",
+        "原件位置",
+        "核对事项"
+      ],
+      "output_fields": [
+        "原件位置",
+        "复核状态",
+        "待核事项",
+        "已记录观察"
+      ],
+      "named_steps": [
+        "对照所附原件",
+        "填写本次办理观察",
+        "整理人工复核记录"
+      ],
+      "example_count": 1,
+      "examples": [
+        {
+          "name": "仅有办理原件，尚未提供现场凭据（合成）",
+          "input": {
+            "办理观察": [],
+            "原件位置": "第 1 段",
+            "核对事项": "归档员按交接流水号核对回单。缺少签收联时，先在缺件栏记录流水号并联系原经办人；收到补交的签收联后再勾销缺件记录。"
+          },
+          "expected_output": {
+            "原件位置": "第 1 段",
+            "复核状态": "待核",
+            "待核事项": [
+              "归档员按交接流水号核对回单。缺少签收联时，先在缺件栏记录流水号并联系原经办人；收到补交的签收联后再勾销缺件记录。"
+            ],
+            "已记录观察": []
+          }
+        }
+      ],
+      "additional_contract_check": {
+        "disposition": "requested",
+        "outcome": "passed",
+        "mode": "contract",
+        "check_id": "SKCHECK-f813c93d457e48cda7d8144198daa5ff",
+        "revision": 3,
+        "same_persisted_digest": true,
+        "same_persisted_check": true,
+        "report_cases": [
+          {
+            "name": "仅有办理原件，尚未提供现场凭据（合成）",
+            "index": 0,
+            "status": "passed",
+            "code": "CONTRACT_VALID",
+            "duration_ms": 0
+          }
+        ],
+        "source_rows_queried": false
+      }
+    },
+    {
+      "id": "supplement-skill-04",
+      "raw_path": "builder/skill/supplement-skill-04.json",
+      "raw_sha256": "e78f33d506223bb8b8c99c22fc7ec82c765696d1ce6da1bfb69a9be01e871ef5",
+      "title": "更名登记核对",
+      "model": "deepseek-flash",
+      "author_http": 200,
+      "identical_source": true,
+      "identical_prompt": true,
+      "identical_title": true,
+      "prior_evidence": "/tmp/ontology-r12-skill-evidence-final/builder/skill/supplement-skill-04.json",
+      "audit_total": 2,
+      "completed_harness_calls": 2,
+      "failed_harness_calls": 0,
+      "metered_model_responses": 6,
+      "audit_ids": [
+        188,
+        190
+      ],
+      "author_request_id": "9065a1645c0e446ea56881c9bec6f2e7",
+      "error": null,
+      "status": "draft",
+      "saved_digest": "ab01f83725b1fbd98f94b76cc0081ed1a66b7def7c4fd348cf6df60ef3e7b6f0",
+      "base_digest": "9a4f77fdf5cfa39f9f7225be75472a6bcad50701f009de952631db7c261adc07",
+      "changed_digest": true,
+      "origin": "source_worksheet",
+      "authoring_summary": "按所附原件整理了人工复核工作表，保留逐字原话与位置。合成例没有办理凭据，结果为待核。",
+      "manifest_schema_valid": true,
+      "normal_skill_validation": true,
+      "verbatim_with_location": true,
+      "source_retained_in_full": true,
+      "script_free": true,
+      "input_fields": [
+        "办理观察",
+        "原件位置",
+        "核对事项"
+      ],
+      "output_fields": [
+        "原件位置",
+        "复核状态",
+        "待核事项",
+        "已记录观察"
+      ],
+      "named_steps": [
+        "对照所附原件",
+        "填写本次办理观察",
+        "整理人工复核记录"
+      ],
+      "example_count": 1,
+      "examples": [
+        {
+          "name": "仅有办理原件，尚未提供现场凭据（合成）",
+          "input": {
+            "办理观察": [],
+            "原件位置": "第 1 段",
+            "核对事项": "更名申请应同时留存旧登记名和新登记名，由档案员核对两者对应的原编号。如原编号不同，交回经办人核实后再登记。"
+          },
+          "expected_output": {
+            "原件位置": "第 1 段",
+            "复核状态": "待核",
+            "待核事项": [
+              "更名申请应同时留存旧登记名和新登记名，由档案员核对两者对应的原编号。如原编号不同，交回经办人核实后再登记。"
+            ],
+            "已记录观察": []
+          }
+        }
+      ],
+      "additional_contract_check": {
+        "disposition": "requested",
+        "outcome": "passed",
+        "mode": "contract",
+        "check_id": "SKCHECK-a25742c121484268a1f1f48d0fe2c529",
+        "revision": 3,
+        "same_persisted_digest": true,
+        "same_persisted_check": true,
+        "report_cases": [
+          {
+            "name": "仅有办理原件，尚未提供现场凭据（合成）",
+            "index": 0,
+            "status": "passed",
+            "code": "CONTRACT_VALID",
+            "duration_ms": 0
+          }
+        ],
+        "source_rows_queried": false
+      }
+    }
+  ]
+}

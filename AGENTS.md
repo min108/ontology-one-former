@@ -6,6 +6,8 @@
 
 知元（英文名 Ontology One）是集团本体管理平台。R3（1.2.0）经 R3.1 修复后由 Claude 复验通过（`R3-ACCEPTANCE.md` 第 6 节）。R2（1.1.0）已验收，交接见 `docs/blueprint/rounds/R2-REPORT.md`；CI结论按报告列出的各实际受验提交分别核对；R3原交付两次完整层均失败，修复后按执行守则D1定向补验，不称原交付完整层全绿。R1（1.0.0）已通过独立验收；交付情况见 [STATUS](docs/blueprint/STATUS.md)、[R1 报告](docs/blueprint/rounds/R1-REPORT.md) 与 `docs/blueprint/rounds/R1-PLAN.md` 第 11 节；报告中的规范验证代码提交与最终文档交付提交分别记录。进入任何 worktree 先读 VERSION 并核对起点；默认 main 是旧 demo，不能作为开发基线。
 
+2.0.0 的各岗位入口、同源商业评测、历次逐项复核与四核容量口径汇总在[R12 总验收](docs/blueprint/rounds/R12-REPORT.md#200-内网交付候选)。签入账号明确选出的报告、模型自行定稿和说明型技能测试各按原回执计数。
+
 ## 2 硬规则摘要
 
 R12 的表格计算和实名建设助手核验见 [R12 报告](docs/blueprint/rounds/R12-REPORT.md#从原始台账计算两期差额和疑似重复付款)。`backend/domains/analysis_tables.py` 与 `analysis_comparisons.py` 处理 13 种声明式计算；`backend/agent/catalog.py` 为当前问题安排优先工具，完整目录、确认与权限由原业务层执行。
