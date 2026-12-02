@@ -4,6 +4,7 @@ import re
 import unicodedata
 from collections import Counter
 from collections.abc import Iterator
+from decimal import Decimal
 
 from backend.domains.source_claims import unsupported_obligations
 
@@ -36,7 +37,9 @@ def business_text(files: dict, manifest: dict) -> dict[str, str]:
     return result
 
 
-def unsupported_changes(files: dict, manifest: dict, proposed: dict, sources: list[str]) -> list[str]:
+def unsupported_changes(
+    files: dict, manifest: dict, proposed: dict, sources: list[str], *, paper: bool = False
+) -> list[str]:
     before = business_text(files, manifest)
     after = business_text(proposed["files"], proposed["manifest"])
     issues = []
@@ -44,6 +47,9 @@ def unsupported_changes(files: dict, manifest: dict, proposed: dict, sources: li
         if body == before.get(name):
             continue
         old = Counter(unsupported_obligations(before.get(name, ""), sources))
+        # Markdown's blockquote marker is formatting, including on a line that contains a source exception.
+        if paper and name.lower().endswith(".md"):
+            body = re.sub(r"(?m)^ {0,3}> ?", "", body)
         new = Counter(unsupported_obligations(body, sources))
         issues.extend((new - old).keys())
     return list(dict.fromkeys(issues))
@@ -95,41 +101,227 @@ def paper_refs(manifest: dict) -> list[dict]:
     return refs
 
 
-def field_name(value: str) -> str:
-    value = unicodedata.normalize("NFKC", value).lower()
-    value = re.sub(r"^(?:现场观察到的|已观察到的|观察到的|observed_|recorded_)", "", value)
-    return re.sub(r"[\W_]|是否", "", value)
+# Only claims that someone actually performed an action need evidence of that event.
+# Differences and comparisons are findings a reviewer can derive from the supplied values.
+_PAPER_ACTIONS = {
+    "sign": re.compile(r"签(?:了|过)?[字名章]|签认|签署|落款|署名|亲签|signature|signed|signoff"),
+    "check": re.compile(r"核对|核验|核实|复核(?![人员])|查验|比对|checked|verified|inspected"),
+    "receive": re.compile(r"(?:签收|接收|收件)(?![人员方])|收到|received|accepted"),
+    "approve": re.compile(r"批准|审批|核准|approved|authori[sz]ed"),
+    "file": re.compile(r"归档|存档|filed|archived"),
+    "contact": re.compile(r"联系|致电|联络|contacted|called"),
+    "complete": re.compile(r"办结|办理完毕|处理完毕|复核完成|流程完成|closed|completed"),
+}
+_PLANNED = re.compile(
+    r"如果|假如|假定|若|预期|规定|要求|计划|原文|应当|应由|须|拟|建议|需(?=.{0,7}(?:签|核|收|批准))|将要|准备|原定|应该|需要|应(?=.{0,6}(?:签|核|收|批准))|核对事项|注意事项|办理步骤|场景名称|标题|expected|planned|instruction|procedure|required|should|source_text|title"
+)
+_PENDING = re.compile(
+    r"待核|待补|待办|待填|待签|待审|待收|能否|可以|可(?:以)?(?:办理|核对|签收)|"
+    r"需(?:要)?(?:核实|核对|签字)|pending|ready[ _]to|can[ _]"
+)
+_NEGATIVE = re.compile(
+    r"没有|未|拒绝|缺(?:少)?(?:签|落款)|无签|缺失|空白|"
+    r"missing|unsigned|not[ _]|absent"
+)
+_COMPARISON = re.compile(
+    r"是否一致|是否相同|相符|一致|相同|不符|不同|差额|差异|总数|份数|match|compar(?:ison|able)|difference|equal"
+)
+_DONE = re.compile(
+    r"已|签了|签过|成功|通过|做过|完成|确曾|确实|留有|有.{0,3}签名|signed|checked|verified|approved|filed|archived|contacted|received|completed"
+)
+_BOTH = re.compile(r"双方|两方|both(?:[ _](?:parties|sides))?")
+_ROLES = {
+    "交件方": re.compile(
+        r"交件[人员方]|送件[人员方]|移交[方人]|交接中的交方|交方|交出人|交付[人方]|递交[人方]|sender|transferor"
+    ),
+    "接件方": re.compile(r"收件[人员方]|接件[人员方]|接收[方人]|受领[人方]|签收[人员]|receiver|recipient"),
+    "甲方": re.compile(r"甲方"),
+    "乙方": re.compile(r"乙方"),
+    "第三人": re.compile(r"第三[方人]|见证|旁观|代签|witness|third[ _]party"),
+    "经办人": re.compile(r"经办[人员]|handler"),
+    "复核人": re.compile(r"复核[人员]|reviewer"),
+}
+_NAMED = re.compile(r"[\u4e00-\u9fff]某(?:某)?|[\u4e00-\u9fff](?:先生|女士)")
+_SIGNER = re.compile(
+    r"(?:^|[ ：:])([\u4e00-\u9fff]{2,4}?|[a-z]+)\s*(?:本人|亲自)?"
+    r"(?:已(?:经)?(?:签|核|批|接收|收到|联系)| (?:signed|approved|received)\b)"
+)
+_PRESENT = re.compile(
+    r"到场|在场|出席|就位|备齐|备好|可用|可供|齐全|栏位|有无签字栏|present|available|in[ _]attendance"
+)
+_CLAUSE = re.compile(r"[，,。；;\n]|并且|同时也|且(?=已)|并(?=已)")
 
 
 def sample_fields(value: object, path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], object]]:
-    if isinstance(value, dict) and value:
+    if isinstance(value, dict):
+        party = tuple(
+            v.lower()
+            for k, v in value.items()
+            if k.lower() in {"角色", "当事方", "办理方", "role", "party"} and isinstance(v, str)
+        )
         for key, child in value.items():
-            yield from sample_fields(child, (*path, field_name(key)))
-    elif isinstance(value, list) and value:
-        for i, child in enumerate(value):
-            yield from sample_fields(child, (*path, str(i)))
+            yield from sample_fields(child, (*path, *party, unicodedata.normalize("NFKC", key).lower()))
+    elif isinstance(value, list):
+        for child in value:
+            yield from sample_fields(child, path)
     else:
         yield path, value
 
 
-def unsupported_case(case: dict) -> bool:
-    # Positive business results must be separately provided as observations in this example.
-    # The source prescribes actions, while a fixture's schema, title and prerequisites cannot attest to them.
-    wrappers = {"办理观察", "现场观察", "observations", "已记录观察", "人工观察"}
-    observed: dict[tuple[str, ...], list] = {}
-    for path, value in sample_fields(case.get("input")):
-        if path and not any(re.search(r"预期|规定|要求|计划|原文|应当|expected|planned|instruction", k) for k in path):
-            key = tuple(k for k in path if k not in wrappers)
-            observed.setdefault(key, []).append(value)
-    pending = {"待核", "待核实", "待核对", "待补证", "尚无办理证据"}
-    expected = case.get("expected_output")
-    if not isinstance(expected, dict) or not expected:
-        return True
-    for path, value in sample_fields(expected):
-        if isinstance(value, str) and value.strip() in pending:
+def paper_events(record: object, *, conclusion: bool = False) -> Iterator[tuple[str, frozenset[str], bool]]:
+    """Extract performed actions, including conflicting observations. Keep the subject of each observation."""
+    for path, value in sample_fields(record):
+        label = " ".join(path)
+        if _PLANNED.search(label) or value is None or type(value) not in {str, bool}:
             continue
-        key = tuple(k for k in path if k not in wrappers)
-        if key not in observed or any(type(value) is not type(found) or value != found for found in observed[key]):
+        for clause in _CLAUSE.split(value.lower()) if isinstance(value, str) else [""]:
+            text = label + " " + clause
+            if _PENDING.search(text) or _PLANNED.search(clause) or (_PRESENT.search(text) and not conclusion):
+                continue
+            positive = value is not False and clause not in {"否", "无", "false", "no"} and not _NEGATIVE.search(text)
+            for action, pattern in _PAPER_ACTIONS.items():
+                if not pattern.search(text):
+                    continue
+                # A result such as "两处签名一致" or "核对结果=缺件" describes data, not a performed act.
+                verbal = pattern.search(clause) and (
+                    _DONE.search(clause)
+                    or re.search(r"实际观察|现场所见|已完成|已执行|steps_done|actions_taken", label)
+                    or (conclusion and re.search(r"状态|结果|结论|status|result|outcome", label))
+                )
+                if _COMPARISON.search(text) and not (verbal and _DONE.search(clause)):
+                    continue
+                if (
+                    action == "check"
+                    and re.search(r"结果|result|结论", label)
+                    and not verbal
+                    and isinstance(value, str)
+                ):
+                    continue
+                status = clause in {"是", "有", "true", "yes", "已完成", "完成", "通过", "已通过"}
+                if (
+                    isinstance(value, str)
+                    and positive
+                    and not (verbal or status or (conclusion and _DONE.search(text)))
+                    and (action != "sign" or not pattern.search(label) or not clause.strip())
+                ):
+                    continue
+                # Reading a signature field can attest to that signature, but the word "签名" within
+                # an observation about checking it does not attest to the observer signing anything.
+                if (
+                    action == "sign"
+                    and re.search(r"(?:核实|核对|比对|查验|检查).{0,10}(?:签名|签字)", clause)
+                    and not re.search(r"已签|签[了过]", clause)
+                ):
+                    continue
+                actors = {"姓名/" + n for n in _NAMED.findall(text)}
+                actors.update(role for role, wording in _ROLES.items() if wording.search(text))
+                names = _SIGNER.findall(label) + _SIGNER.findall(clause)
+                signature_cell = (
+                    action == "sign"
+                    and not status
+                    and re.fullmatch(r"[\u4e00-\u9fff]{1,4}|[a-z]+(?: [a-z]+)?", clause)
+                    and not (_DONE.search(clause) or _NEGATIVE.search(clause) or pattern.search(clause))
+                )
+                if signature_cell:
+                    names.append(clause)
+                actors.update(
+                    "姓名/" + name
+                    for name in names
+                    if name not in {"是否", "现场", "记录"}
+                    and not (_BOTH.search(name) or any(r.search(name) for r in _ROLES.values()))
+                )
+                if _BOTH.search(text) and not signature_cell:
+                    actors.add("双方")
+                yield action, frozenset(actors), bool(positive)
+
+
+def unsupported_comparison(case: dict) -> bool:
+    inputs = [
+        (" ".join(path), value)
+        for path, value in sample_fields(case.get("input"))
+        if not _PLANNED.search(" ".join(path))
+    ]
+    for path, value in sample_fields(case.get("expected_output")):
+        label = " ".join(path)
+        # A difference between two supplied counts can be checked regardless of schema field names.
+        if type(value) in {int, float} and re.search(r"差额|差值|相差|缺少|shortfall|difference", label):
+            unit = r"份|件数|数量|quantity|count|copies"
+            amount = r"金额|价款|amount"
+            if re.search(amount, label):
+                unit = amount
+            elif not re.search(unit, label):
+                unit += "|" + amount
+            quantities = [
+                (key, Decimal(str(v))) for key, v in inputs if type(v) in {float, int} and re.search(unit, key)
+            ]
+            if len(quantities) != 2:
+                return True
+            (first_key, first), (second_key, second) = quantities
+            difference = abs(first - second)
+            if re.search(r"缺少|shortfall", label):
+                if re.search(r"清单|应收|expected", first_key) and re.search(r"实收|实际|received", second_key):
+                    difference = max(0, first - second)
+                elif re.search(r"清单|应收|expected", second_key) and re.search(r"实收|实际|received", first_key):
+                    difference = max(0, second - first)
+                if value < 0:
+                    return True
+            if abs(Decimal(str(value))) != difference:
+                return True
+        if (
+            type(value) is bool
+            and _PAPER_ACTIONS["sign"].search(label)
+            and re.search(r"一致|相同|相符|match|equal", label)
+        ):
+            names = [
+                v.strip()
+                for key, v in inputs
+                if _PAPER_ACTIONS["sign"].search(key)
+                and isinstance(v, str)
+                and re.fullmatch(r"[\w ·-]{1,40}", v.strip())
+                and not (_PENDING.search(v) or _NEGATIVE.search(v) or _DONE.search(v))
+            ]
+            if len(names) != 2 or (names[0] == names[1]) != value:
+                return True
+    return False
+
+
+def supported_actors(who: frozenset[str], observations: list[tuple[frozenset[str], bool]]) -> bool:
+    positive = [actors for actors, seen in observations if seen]
+    negative = [actors for actors, seen in observations if not seen]
+    if not positive:
+        return False
+    if "双方" not in who:
+        return any(who <= actors for actors in positive) and not any(
+            not who or not actors or who & actors or "双方" in actors for actors in negative
+        )
+    if any("双方" in actors and "第三人" not in actors for actors in positive) and not negative:
+        return True
+    for left, right in (("交件方", "接件方"), ("甲方", "乙方")):
+        if any(not actors or actors.intersection({left, right, "双方"}) for actors in negative):
+            continue
+        for first in positive:
+            if left not in first or "第三人" in first:
+                continue
+            for second in positive:
+                if (
+                    first is not second
+                    and right in second
+                    and "第三人" not in second
+                    and not any(n.startswith("姓名/") for n in first & second)
+                ):
+                    return True
+    return False
+
+
+def unsupported_case(case: dict) -> bool:
+    expected = case.get("expected_output")
+    if not isinstance(expected, dict) or not expected or unsupported_comparison(case):
+        return True
+    observed = list(paper_events(case.get("input")))
+    for action, who, positive in paper_events(expected, conclusion=True):
+        if positive and not supported_actors(
+            who, [(actors, seen) for kind, actors, seen in observed if kind == action]
+        ):
             return True
     return False
 
@@ -143,14 +335,8 @@ def paper_issue(candidate: dict, original: dict) -> str:
         n != "assets/ontology-one.json" and not n.lower().endswith(".md") for n in files
     ):
         return "本次请求只编写纸面工作表。"
-    refs = paper_refs(original)
-    markdown = files.get("SKILL.md", "")
-    if manifest.get("source_refs") != original.get("source_refs") or any(
-        (r["quote"] not in markdown and r["quote"] not in markdown.replace("\n> ", "\n"))
-        or r["locator"] not in markdown
-        for r in refs
-    ):
-        return "请在说明中逐字保留每段原件及其位置，包括相连的例外。"
+    if manifest.get("source_refs") != original.get("source_refs"):
+        return "请保留本包已附的原件引用。"
     if not skills._validation(files, manifest)["valid"] or any(
         not isinstance(manifest.get(key), dict) or not manifest[key].get("properties") for key in ("inputs", "outputs")
     ):
@@ -158,6 +344,27 @@ def paper_issue(candidate: dict, original: dict) -> str:
     if any(unsupported_case(case) for case in manifest["test_cases"]):
         return "样例结果缺少同一事项的实际观察。到场或备好单据不能证明已核对、签字或办结。"
     return ""
+
+
+def cited_paper_result(candidate: dict, original: dict) -> dict:
+    """Keep eligible model wording. The server can supply authoritative locators without another model turn."""
+    files = candidate["files"]
+    markdown = files["SKILL.md"]
+    missing = [
+        ref
+        for ref in paper_refs(original)
+        if ref["locator"] not in markdown
+        or (ref["quote"] not in markdown and ref["quote"] not in markdown.replace("\n> ", "\n"))
+    ]
+    summary = "模型起草的纸面复核候选。"
+    if missing:
+        passages = ["### " + ref["locator"] + "\n\n> " + ref["quote"].replace("\n", "\n> ") for ref in missing]
+        files = {
+            **files,
+            "SKILL.md": markdown.rstrip() + "\n\n## 随稿附列的签入原件\n\n" + "\n\n".join(passages) + "\n",
+        }
+        summary += "平台逐字附列了所用原件及位置。"
+    return {**candidate, "files": files, "summary": summary + candidate.get("summary", "")}
 
 
 def record_schema(properties: dict) -> dict:

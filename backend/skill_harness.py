@@ -896,6 +896,7 @@ def _safe_usage(value):
 
 async def propose_skill(principal, instruction, files, manifest, metadata, request_id, *, before_repair=None):
     from .domains.skill_proposals import (
+        cited_paper_result,
         current_sources,
         new_paper_skill,
         paper_issue,
@@ -912,7 +913,8 @@ async def propose_skill(principal, instruction, files, manifest, metadata, reque
         directions = (
             "\n这是新建纸面复核候选。请在正文列出每份原件的完整逐字原话和 locator，保留全部例外。"
             "写明人工适用场合、步骤、输入和输出契约，附合成例。原件是办法，不是本次办理证明。"
-            "请用能复查的输入观察，输出中已核对、已签字等事实分别使用与输入观察同名同值的字段。"
+            "可以从两处署名、金额或数量等输入推导一致性与差额。要断言某人已经签字、收件或核对，"
+            "请在合成输入给出该人的落款、核对记录或其他实际观察；仅到场或备好文件不足以证实动作发生。"
             "当次未见依据的结论写“待核”。不增设脚本、不自行规定单位的处置或审批办法。"
         )
         if len(prompt + directions) <= 8000:
@@ -923,7 +925,7 @@ async def propose_skill(principal, instruction, files, manifest, metadata, reque
         return result
 
     def problems(candidate):
-        issues = unsupported_changes(files, manifest, candidate, sources)
+        issues = unsupported_changes(files, manifest, candidate, sources, paper=paper)
         if paper and (issue := paper_issue(candidate, manifest)):
             issues.append(issue)
         return issues
@@ -948,7 +950,7 @@ async def propose_skill(principal, instruction, files, manifest, metadata, reque
     if issues:
         return retain_source_outline(instruction, files, manifest, issues[0])
     if paper:
-        return {**result, "summary": "模型起草的纸面复核候选。" + result.get("summary", "")}
+        return cited_paper_result(result, manifest)
     return result
 
 

@@ -12,6 +12,33 @@ SOURCE = "柜台收件时，签收员当面核对交接联并由双方签字。�
 TASK = "依据这份原件起草纸面复核技能，附上纸面输入、输出与一个合成例子。"
 
 
+class PaperObservations(unittest.TestCase):
+    def test_each_party_needs_an_observation_of_the_claimed_action(self) -> None:
+        for action in ("签字", "签收", "审批"):
+            conclusion = {"办理结果": "双方已" + action}
+            for incomplete in (
+                {"记录": "交件人已" + action},
+                {"记录": "交件人已" + action + "，见证人也已" + action},
+                {"原件要求": "双方已" + action},
+                {"办理计划": "双方已" + action},
+                {"记录": "如果双方已" + action},
+                {"记录": "交件人已" + action + "，接件人未" + action},
+            ):
+                with self.subTest(action=action, incomplete=incomplete):
+                    self.assertTrue(unsupported_case({"input": incomplete, "expected_output": conclusion}))
+            separate = [{"当事方": role, "实际观察": "已" + action} for role in ("交件人", "接件人")]
+            with self.subTest(action=action):
+                self.assertFalse(unsupported_case({"input": {"观察": separate}, "expected_output": conclusion}))
+
+    def test_two_names_alone_do_not_establish_both_roles(self) -> None:
+        for observed in (
+            {"手写签名": ["王某", "赵某"]},
+            {"见证人签字": "王某", "旁观者签字": "赵某"},
+            {"交件方签名": "王某", "接件方签名": "王某"},
+        ):
+            self.assertTrue(unsupported_case({"input": observed, "expected_output": {"双方已签字": True}}))
+
+
 @unittest.skipUnless(os.getenv("RUN_JOBS_MYSQL_TESTS") == "1", "signed authoring and contract test on isolated MySQL")
 class PaperSkillReview(unittest.TestCase):
     @classmethod
@@ -52,14 +79,17 @@ class PaperSkillReview(unittest.TestCase):
             )
         return result, provider.await_count
 
-    def candidate(self, observed: dict) -> dict:
-        expected = {"双方已签字": True, "已当面核对交接联": True}
+    def candidate(self, observed: dict, expected: dict | None = None) -> dict:
+        if expected is None:
+            expected = {"双方已签字": True, "已当面核对交接联": True}
 
         def schema(example: dict) -> dict:
             return {
                 "type": "object",
                 "required": list(example),
-                "properties": {k: {"type": "boolean"} for k in example},
+                "properties": {
+                    k: {"type": {bool: "boolean", str: "string", int: "integer"}[type(v)]} for k, v in example.items()
+                },
             }
 
         sheet = {
@@ -128,6 +158,35 @@ class PaperSkillReview(unittest.TestCase):
                 }
             )
         )
+
+    def test_different_field_names_can_describe_the_same_signer_and_an_actual_handling_action(self) -> None:
+        observed = {"交件人手写落款": "王某", "接件人在交接联的签名": "赵某", "现场记录": "签收员已经当面核实交接联。"}
+        result, count = self.propose(
+            self.candidate(observed, {"王某已签字": True, "双方均已签字": True, "已当面核对交接联": True})
+        )
+        self.assertEqual(count, 1)
+        self.assertIn("模型起草", result["summary"])
+        for conclusion in ({"孙某已签字": True}, {"双方均已签字": True}):
+            incomplete, count = self.propose(self.candidate({"交件人手写落款": "王某", "接件人在场": True}, conclusion))
+            self.assertEqual(count, 2)
+            self.assertIn("按所附原件整理", incomplete["summary"])
+
+    def test_matching_signatures_and_quantity_differences_are_reviewable_without_asserting_an_action(self) -> None:
+        source_values = {"原册签名": "王某", "借用联签名": "王某", "清单份数": 7, "实收份数": 5}
+        conclusion = {"两处签名是否一致": True, "缺少份数": 2, "建议": "差额需核实"}
+        candidate = self.candidate(source_values, conclusion)
+        candidate["files"]["SKILL.md"] = candidate["files"]["SKILL.md"].replace(self.ref["locator"] + "\n\n", "")
+        result, count = self.propose(candidate)
+        self.assertEqual(count, 1)
+        self.assertIn("模型起草", result["summary"])
+        self.assertIn("平台逐字附列", result["summary"])
+        self.assertIn(self.ref["locator"], result["files"]["SKILL.md"])
+        self.assertIn(SOURCE, result["files"]["SKILL.md"])
+        called_done, count = self.propose(self.candidate(source_values, {"已当面核对": True, "已联系交件人": True}))
+        self.assertEqual(count, 2)
+        self.assertIn("按所附原件整理", called_done["summary"])
+        for inconsistent in ({"两处签名是否一致": False}, {"缺少份数": 3}):
+            self.assertTrue(unsupported_case({"input": source_values, "expected_output": inconsistent}))
 
     def test_unchanged_model_template_uses_original_but_missing_source_does_not_invent_a_procedure(self) -> None:
         unchanged = {"files": self.blank["files"], "manifest": self.blank["manifest"], "summary": "请补充办法。"}
