@@ -1,0 +1,403 @@
+{
+  "签入源码": "ea85a4135b06f1b8c95fa989e93e641eecef5708",
+  "Office": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "签入流程": "POST /api/auth/login，POST /api/v2/demo/enter 进入演示分析员，GET /api/auth/session，点选规则或查询，后台完成、复算一致、生成版本一、定稿后下载。使用演示台账，五问均为明确的能力选择。",
+  "五份实页": {
+    "payment": {
+      "pages": 1,
+      "scope_page": 1,
+      "source_pages": {
+        "c1": 1
+      },
+      "pdf_sha256": "1a63df7146778db039681976c6dfc297da358927aced8816852dcac1066fd485",
+      "page_details": [
+        {
+          "page": 1,
+          "first_line": "装备付款原表有几笔付款？",
+          "last_line": "EQP-object_type-payments",
+          "nonspace_characters": 265
+        }
+      ],
+      "receipt": "Q-dee839fdcd8b4f5e900c125c55fbf492",
+      "artifact": "ART-0566479f92354170",
+      "files": {
+        "report.docx": "ce66f093080ac53de94fac8194d58c4c36bf1c672aae9e82da873ad2c815cf4f",
+        "report.xlsx": "bec3115dd00b9b2891e7e5567a5c7d83618859553f03a916efa5a29b7aa47fa5",
+        "report.md": "0c2fdac823db04555c8021c93f5c31b2b204f0c436356ad3b370db92d4094eec",
+        "report.html": "1fe5fe2976cf6191a9daf230b1765f262a8d8383a67e5104e6f742de815f73eb"
+      }
+    },
+    "effect-check-005": {
+      "pages": 8,
+      "scope_page": 5,
+      "source_pages": {
+        "c1": 5,
+        "c2": 6,
+        "c3": 6,
+        "c4": 6,
+        "c5": 7,
+        "c6": 7,
+        "c7": 7,
+        "c8": 8,
+        "c9": 8
+      },
+      "pdf_sha256": "a0053d85db622cc03ce881ceda8ba8cd95888ebefedc65538d4bc0127a83eb89",
+      "page_details": [
+        {
+          "page": 1,
+          "first_line": "按2026年11月1日装备现行审批门槛核对合",
+          "last_line": "[c1][c2][c3][c4][c5][c6][c7][c8][c9]",
+          "nonspace_characters": 379
+        },
+        {
+          "page": 2,
+          "first_line": "表2需办理记录的核对字段",
+          "last_line": "[c1]",
+          "nonspace_characters": 316
+        },
+        {
+          "page": 3,
+          "first_line": "表4核对结果清单",
+          "last_line": "符合符合规则要求。EQP-C025",
+          "nonspace_characters": 575
+        },
+        {
+          "page": 4,
+          "first_line": "核对结论核对说明合同编号",
+          "last_line": "[c1]",
+          "nonspace_characters": 471
+        },
+        {
+          "page": 5,
+          "first_line": "口径与局限",
+          "last_line": "01",
+          "nonspace_characters": 448
+        },
+        {
+          "page": 6,
+          "first_line": "[c2]核对原行·第3版合同·原表第5行的核对结论为待",
+          "last_line": "&binding_version=4&source_version=3",
+          "nonspace_characters": 548
+        },
+        {
+          "page": 7,
+          "first_line": "[c5]核对原行·第3版合同·原表第11行的核对结论为",
+          "last_line": "5&binding_version=4&source_version=3",
+          "nonspace_characters": 555
+        },
+        {
+          "page": 8,
+          "first_line": "[c8]核对原行·第3版合同·原表第20行的核对结论为",
+          "last_line": "0&binding_version=4&source_version=3",
+          "nonspace_characters": 368
+        }
+      ],
+      "receipt": "Q-b6b64344c10e486a875a4a0d67f12caa",
+      "artifact": "ART-db0690e0a23c4f85",
+      "files": {
+        "report.docx": "1894483cb5a97d6f64c4ba25a21cbb11168aa14c2874fa413757455e70d2d445",
+        "report.xlsx": "be81f4769008ed2c68c1501f77c4e6b5668ed4ff9e72996106b1b384a2b9dc3b",
+        "report.md": "f9dbbcc949cd4db8f85dbce44954ad4c7b60a9eaa6d0ac63b346ec6997ec8b84",
+        "report.html": "dd6357303417578bc737854b2767146e54c226acab9b3e8b4dbdc44a4727be11"
+      }
+    },
+    "effect-compute-006": {
+      "pages": 8,
+      "scope_page": 5,
+      "source_pages": {
+        "c1": 5,
+        "c2": 6,
+        "c3": 6,
+        "c4": 6,
+        "c5": 7,
+        "c6": 7,
+        "c7": 7,
+        "c8": 8,
+        "c9": 8
+      },
+      "pdf_sha256": "964646fa6ecccf3eed20a06b045d9518cc1782f31ad804ae29cfed6aec30532d",
+      "page_details": [
+        {
+          "page": 1,
+          "first_line": "以2026年3月1日有效的审批门槛回看同一",
+          "last_line": "EQP-C005合同·原表第6行核对值为空290018.29",
+          "nonspace_characters": 482
+        },
+        {
+          "page": 2,
+          "first_line": "核对对象原表位置已具备审批材料合同金额（元）",
+          "last_line": "[c1]",
+          "nonspace_characters": 245
+        },
+        {
+          "page": 3,
+          "first_line": "表4核对结果清单",
+          "last_line": "符合符合规则要求。EQP-C025",
+          "nonspace_characters": 555
+        },
+        {
+          "page": 4,
+          "first_line": "核对结论核对说明合同编号",
+          "last_line": "[c1]",
+          "nonspace_characters": 451
+        },
+        {
+          "page": 5,
+          "first_line": "口径与局限",
+          "last_line": "01",
+          "nonspace_characters": 464
+        },
+        {
+          "page": 6,
+          "first_line": "[c2]核对原行·第3版合同·原表第5行的核对结论为待",
+          "last_line": "&binding_version=4&source_version=3",
+          "nonspace_characters": 548
+        },
+        {
+          "page": 7,
+          "first_line": "[c5]核对原行·第3版合同·原表第11行的核对结论为",
+          "last_line": "5&binding_version=4&source_version=3",
+          "nonspace_characters": 555
+        },
+        {
+          "page": 8,
+          "first_line": "[c8]核对原行·第3版合同·原表第20行的核对结论为",
+          "last_line": "0&binding_version=4&source_version=3",
+          "nonspace_characters": 368
+        }
+      ],
+      "receipt": "Q-77587874205d41ba905d519e6d2c5d20",
+      "artifact": "ART-8a16da45f10f4ff8",
+      "files": {
+        "report.docx": "6a72f85c965d27868e6a67ab489acf05b1369de6672eb0d38206fc3963a13099",
+        "report.xlsx": "f7f9d91a3140d92ee2f752c20b8cab7e21509c6567a2f04ef808de221b3e21f0",
+        "report.md": "92154879c9e51d288ab172782390e7593fbdc4463ce649f21186b0b7f027674f",
+        "report.html": "eb90195f3eb18dd4dd1d6f154656022c8c1950bfb7740db5322ddb94d8a0f3d4"
+      }
+    },
+    "effect-compute-007": {
+      "pages": 8,
+      "scope_page": 5,
+      "source_pages": {
+        "c1": 5,
+        "c2": 6,
+        "c3": 6,
+        "c4": 6,
+        "c5": 7,
+        "c6": 7,
+        "c7": 7,
+        "c8": 8,
+        "c9": 8
+      },
+      "pdf_sha256": "ad92be004048705b3bf414cddb2f2be59df8a9b86538cc8b928ff963628cb3c2",
+      "page_details": [
+        {
+          "page": 1,
+          "first_line": "以2026年11月1日有效的审批门槛回看装备",
+          "last_line": "EQP-C005合同·原表第6行核对值为空290018.29",
+          "nonspace_characters": 481
+        },
+        {
+          "page": 2,
+          "first_line": "核对对象原表位置已具备审批材料合同金额（元）",
+          "last_line": "[c1]",
+          "nonspace_characters": 245
+        },
+        {
+          "page": 3,
+          "first_line": "表4核对结果清单",
+          "last_line": "符合符合规则要求。EQP-C025",
+          "nonspace_characters": 575
+        },
+        {
+          "page": 4,
+          "first_line": "核对结论核对说明合同编号",
+          "last_line": "[c1]",
+          "nonspace_characters": 471
+        },
+        {
+          "page": 5,
+          "first_line": "口径与局限",
+          "last_line": "01",
+          "nonspace_characters": 464
+        },
+        {
+          "page": 6,
+          "first_line": "[c2]核对原行·第3版合同·原表第5行的核对结论为待",
+          "last_line": "&binding_version=4&source_version=3",
+          "nonspace_characters": 548
+        },
+        {
+          "page": 7,
+          "first_line": "[c5]核对原行·第3版合同·原表第11行的核对结论为",
+          "last_line": "5&binding_version=4&source_version=3",
+          "nonspace_characters": 555
+        },
+        {
+          "page": 8,
+          "first_line": "[c8]核对原行·第3版合同·原表第20行的核对结论为",
+          "last_line": "0&binding_version=4&source_version=3",
+          "nonspace_characters": 368
+        }
+      ],
+      "receipt": "Q-a9445eacb9c7406fb3c0de78c07a951c",
+      "artifact": "ART-fc8eb18078ba4e95",
+      "files": {
+        "report.docx": "e173237f286156d6fb9afbef3f1850415f202faa7f236cdc9aa0039830721930",
+        "report.xlsx": "459b527aeec4548e44bc0816613193adb6f18d8f781fe885382b896c087ea2f0",
+        "report.md": "3bdd804a328d028c1146575e311c84daaa47ffc36bd3e8dec4887ed4e547fdb0",
+        "report.html": "dd8d907ed5ee4cad6e1880ec648dd1fc6eb6c8c65f6fb4686a86b933d6afc34b"
+      }
+    },
+    "effect-check-002": {
+      "pages": 5,
+      "scope_page": 4,
+      "source_pages": {
+        "c1": 4,
+        "c2": 5,
+        "c3": 5,
+        "c4": 5
+      },
+      "pdf_sha256": "a30f7d0d2ed6c070e1cf72f27f1ddaa890dbe848428a89ba07b134249aba7d2e",
+      "page_details": [
+        {
+          "page": 1,
+          "first_line": "按施工合同和付款原表，累计支付超过签约金",
+          "last_line": "CON-C001CON-P003付款·原表第4行26838.11",
+          "nonspace_characters": 497
+        },
+        {
+          "page": 2,
+          "first_line": "核对对象关联对象原表位置支付金额（元）",
+          "last_line": "符合符合规则要求。CON-C009",
+          "nonspace_characters": 466
+        },
+        {
+          "page": 3,
+          "first_line": "核对结论核对说明合同编号",
+          "last_line": "符合符合规则要求。CON-C045",
+          "nonspace_characters": 624
+        },
+        {
+          "page": 4,
+          "first_line": "核对结论核对说明合同编号",
+          "last_line": "01",
+          "nonspace_characters": 477
+        },
+        {
+          "page": 5,
+          "first_line": "[c2]核对原行·第3版合同·原表第2行的核对结论为不",
+          "last_line": "3&binding_version=4&source_version=3",
+          "nonspace_characters": 543
+        }
+      ],
+      "receipt": "Q-33a248dfacc04e6096b0c9a155e8601b",
+      "artifact": "ART-b9f1e9b3193d4b52",
+      "files": {
+        "report.docx": "7f3906afe0dcfd9ee93ba434da0898a689156fdc6ca4cc55ab8a65fe242e6209",
+        "report.xlsx": "0402375c9e4b7bf836ef5840b61d7d4c4ced5671e98dc411083b997ebc71b11c",
+        "report.md": "44091af6138e83f7518dbc98518959086770bcfd0b893a1e8f72ea2c42be0a1a",
+        "report.html": "c82fc64a4610d7ed51041ecfe9eb02e17cf33fb71e920098076834fd2ca904c0"
+      }
+    }
+  },
+  "局限及依据同页核对": "以每页 PDF 字形的位置重排同行阅读顺序，仅去掉版面空白，逐一匹配完整的条目编号、标题、版本、引文、定位及路径。局限段连同标题全文匹配，每页核对页脚的实际页码，另逐页打开光栅图。",
+  "同一规格四版与五版": "五份本次规格分别切换版号。每份 HTML、Excel、Markdown 的输出字节相同，Word 的输出字节发生变化。",
+  "历史实物复现": {
+    "layout1/effect-compute-009": {
+      "receipt": "Q-805660cb97ec41caad49bdc00f6a1c1b",
+      "artifact": "ART-70151d14e8f448be",
+      "source_commit": "9c7ee9d2a0c6c8fecd4d23776ca87add74278a9e",
+      "files": {
+        "report.docx": "eb5fb02ba5efd56e335a03fc3cdfcee063b24a914e7c0ce043008ccbd8ef95d8",
+        "report.xlsx": "50d3e506ada7c35771632861aabb6e24ae64b6bc7f2f2488c936a43e454bb529",
+        "report.md": "f60a17f651ba3a6c6708093dfed7371a02c5bca2790ed4b1318518742cf360b7",
+        "report.html": "18bf39aea2caa38200d09f74ba286817a33e82582ea2b6c286f8c011558b505f"
+      }
+    },
+    "layout2/payment": {
+      "receipt": "Q-c9639e63eb2b496f89bed69ab983160d",
+      "artifact": "ART-f24a3a7a74e9474f",
+      "source_commit": "4d427674bef530a086b60cf112e74f602ef0316f",
+      "files": {
+        "report.docx": "ad2543d1bf3b5fcb42b3058f41666d37eaeb32673f9d6cd644ea54fae85698f5",
+        "report.xlsx": "f205e6b814f2b99dd40d71b8cbab9f5898ccee716d089b96ccf85bf8fd554dbe",
+        "report.md": "cd0c6a4d60d2e16f6d14e8ea1b70897f30c362c37ee443a1dcd6f4f05555aac0",
+        "report.html": "24644253808bce0b478d34ca0f8437cc5d79d209398329a2ef2af9b264829ae0"
+      }
+    },
+    "layout3/payment": {
+      "receipt": "Q-c15749a3642d48bc951e18cffeac7a29",
+      "artifact": "ART-944280fc7b82471f",
+      "source_commit": "1f0d857a749ebcb6ffd478786ecb712daa783659",
+      "files": {
+        "report.docx": "751f349377e604d90a706895c17c87f1cd60853ab34d554536827ec8b68c334c",
+        "report.xlsx": "36f2f45ed4999b9f466d725fad5f3bedd2d65e42f50bc4d63f8bc1017839b4ac",
+        "report.md": "26a321bf20a8f1fc7a0e9928945c22f5649807052224ae58a17dcf9b7fc110a4",
+        "report.html": "c7fad8a89625e7df593674d9d2d3bf62388747cc323de27b320e51d96c8dafc9"
+      }
+    },
+    "layout4/effect-check-002": {
+      "receipt": "Q-5c60ada737f34256a9bdc361b1945c3f",
+      "artifact": "ART-0be7f4be420b4ff9",
+      "source_commit": "656390f3727cdea9e95d479df61bb57c50ce9040",
+      "files": {
+        "report.docx": "695605cb4039cfbad9667fe2bba8586479defb88f35928a630f04e130d9d9e26",
+        "report.xlsx": "ab051636f6e321f6a935c6350e46c8c6a9500a7b26aaec4b0820e98637620c3b",
+        "report.md": "4e5f6745b85e1337c3b1a45cdcb136c1738c45258586328f5fb2665b17f5ef7c",
+        "report.html": "ea4600b7c39e8f32e62141a84bf7bddd65adfd0ca8ef3ac40ad919b7dd8941fe"
+      }
+    },
+    "layout4/effect-check-005": {
+      "receipt": "Q-f64f6c012b8c44a783c1790b4f4db188",
+      "artifact": "ART-27c673a37a02482c",
+      "source_commit": "656390f3727cdea9e95d479df61bb57c50ce9040",
+      "files": {
+        "report.docx": "0f9803901cd4e446d9e9a48856d552487f2fb7a71f8c2acd0e3e4699297877e9",
+        "report.xlsx": "c5f63d5098047cc3f250accb97e3a9e17a68ace6f63b6fdba5580c35f502edcc",
+        "report.md": "8324c0a6ea0a1f261e97794c8793894825ab853963e55408878dc863619b366f",
+        "report.html": "9e11da04c3472c6e84456aed7082a5976135547e49f94a47142f1a678632dcbd"
+      }
+    },
+    "layout4/effect-compute-006": {
+      "receipt": "Q-dea157c9d23945038cf9d9e6791711f1",
+      "artifact": "ART-f418dfa176e2447d",
+      "source_commit": "656390f3727cdea9e95d479df61bb57c50ce9040",
+      "files": {
+        "report.docx": "51f6daa6b77934a01dc5fca18ae6c96e32445fd2a9281373cacfb774d566afa6",
+        "report.xlsx": "8cde51adcc58eee9d078a0d8a215d6abf3694f618a9a6647a5e194c817c18a77",
+        "report.md": "b10cbca163c0283a55fbf479e8f7d17d1e3ee327983cee8404a9db7ffe950bf0",
+        "report.html": "020a47c54492feb49fc8b521b8b2de517928373e8cb478f233fd88b94e5f6db1"
+      }
+    },
+    "layout4/effect-compute-007": {
+      "receipt": "Q-cd338e45bbbc4e66a1b3e9e9f62845ff",
+      "artifact": "ART-149b8798394a42c9",
+      "source_commit": "656390f3727cdea9e95d479df61bb57c50ce9040",
+      "files": {
+        "report.docx": "c48fa6215f524fbb0d6072cea9b9a148146a96da3e178a9088d4c3f646b69bab",
+        "report.xlsx": "b1e48ff49edb17782618e7d97ab2088b6e269fc11b522d4c9c6c18a1e374a027",
+        "report.md": "ddeb54fba14acb9bb132780fd89b056354e6a6a5778b421efd15fd09f4f763d5",
+        "report.html": "ad7e50fc7834a1ac68bb0d77bd7e2fa3fd3bf3672ab48f509e0435f4fa263bf0"
+      }
+    },
+    "layout4/payment": {
+      "receipt": "Q-851973e3ef114fa3ad327bd2b9a85bc6",
+      "artifact": "ART-6aac41fc100b4909",
+      "source_commit": "656390f3727cdea9e95d479df61bb57c50ce9040",
+      "files": {
+        "report.docx": "f8473bf779c87f949b0acb28defa7117a084e833e10ccd8f60cd760b603824ec",
+        "report.xlsx": "3c8c2833c2812579d930c82b57b396bdfcb106e81f435325f414a181d7087bea",
+        "report.md": "bd5599af61a93651717aeed61fc1740f97d824793c9dcd0441a35725b81fd918",
+        "report.html": "f4a7a3782fb60f9f7a914b73ff2cf173963c9db860488d0a5c96edcf1527741b"
+      }
+    }
+  },
+  "长引文试件": "包含超过两千字引文及第二条短依据。LibreOffice 实际转换为五页，第一页有引文首句，第五页有末句、定位及完整下一条短依据。",
+  "测试": {
+    "单元": 24,
+    "签入服务": 6
+  },
+  "前版PDF及下载件所在档案SHA256": "f0e16925b3e70c7de1702d1c1def9e22f2b5c2f33e1110c13ae1824ab685359f",
+  "本次文件包SHA256": "d0e7c047b3a5ff5de0cd126e1c9dc50ff4623589422db29502ff74991493468e"
+}
