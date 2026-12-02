@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import multiprocessing
 import os
 import secrets
 import shutil
@@ -11,6 +12,7 @@ import unittest
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from multiprocessing.connection import Connection as PipeConnection
 from pathlib import Path
 from unittest.mock import patch
 
@@ -19,6 +21,28 @@ from backend.infra import backup, migrations
 from backend.maintenance import runtime_guard
 from backend.security import store
 from tests.fixtures.v070.load import load_fixture
+
+
+def _provision_during_startup(pipe: PipeConnection, interrupt: bool) -> None:
+    # Pause a real provisioner after its first DDL is visible on another connection.
+    execute = db.Connection.execute
+
+    def pause_after_history(conn: db.Connection, sql: str, params: tuple = ()) -> db.Cursor:
+        result = execute(conn, sql, params)
+        if sql == migrations.HISTORY:
+            pipe.send("history created")
+            if not pipe.poll(30) or pipe.recv() != "inspected":
+                raise TimeoutError("The startup gate did not inspect the new schema")
+            if interrupt:
+                raise InterruptedError("Stopped after the first DDL")
+        return result
+
+    with pipe, patch.object(db.Connection, "execute", pause_after_history):
+        try:
+            migrations.provision_tenant("hq")
+        except InterruptedError:
+            if not interrupt:
+                raise
 
 
 @unittest.skipUnless(os.environ.get("RUN_JOBS_MYSQL_TESTS") == "1", "opt-in MySQL integration test")
@@ -156,9 +180,15 @@ class MigrationMySQL(unittest.TestCase):
         self.assertIn("demo_installations", migrations.table_names(tenant["db_name"]))
 
     def test_existing_legacy_tenant_cannot_upgrade_online(self) -> None:
-        self.fixture()
+        names = self.fixture()
         with self.assertRaises(migrations.MigrationError):
             migrations.provision_tenant("dept-01")
+        migrations.migrate_database("control", names["control"])
+        self.assertEqual(store.get_tenant("dept-01")["status"], "active")
+        before = self.hashes(names.values())
+        with self.assertRaisesRegex(migrations.MigrationError, "机构工作区需要升级"):
+            migrations.validate_runtime()
+        self.assertEqual(before, self.hashes(names.values()))
 
     def test_current_runtime_gate_performs_no_ddl(self) -> None:
         names = self.fixture()
@@ -194,6 +224,52 @@ class MigrationMySQL(unittest.TestCase):
         migrations.run_migrations()
         migrations.validate_runtime()
         self.assertTrue(names)
+
+    def check_startup_during_provision(self, *, interrupt: bool) -> None:
+        migrations.run_migrations()
+        database = store.get_tenant("hq")["db_name"]
+        process_context = multiprocessing.get_context("spawn")
+        parent, child = process_context.Pipe()
+        writer = process_context.Process(target=_provision_during_startup, args=(child, interrupt))
+        writer.start()
+        child.close()
+        status = migrations.migration_status
+        observed = False
+
+        def inspect(kind: str, name: str) -> dict:
+            nonlocal observed
+            result = status(kind, name)
+            if name == database and not observed:
+                self.assertIn("schema_migrations", result["tables"])
+                self.assertTrue(result["pending"])
+                observed = True
+                parent.send("inspected")
+            return result
+
+        try:
+            self.assertTrue(parent.poll(30))
+            self.assertEqual(parent.recv(), "history created")
+            with patch.object(migrations, "migration_status", inspect):
+                if interrupt:
+                    with self.assertRaisesRegex(migrations.MigrationError, "机构工作区需要升级"):
+                        migrations.validate_runtime()
+                else:
+                    migrations.validate_runtime()
+            self.assertTrue(observed)
+        finally:
+            parent.close()
+            writer.join(30)
+            if writer.is_alive():
+                writer.terminate()
+                writer.join()
+        self.assertEqual(writer.exitcode, 0)
+        self.assertEqual(bool(status("tenant", database)["pending"]), interrupt)
+
+    def test_startup_waits_for_lazy_provision(self) -> None:
+        self.check_startup_during_provision(interrupt=False)
+
+    def test_startup_rejects_interrupted_lazy_provision(self) -> None:
+        self.check_startup_during_provision(interrupt=True)
 
     def test_fresh_install_control_and_lazy_tenant(self) -> None:
         with patch.object(
