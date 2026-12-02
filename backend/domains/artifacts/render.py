@@ -436,6 +436,11 @@ def docx(spec: dict) -> bytes:
     document = official_document()
     layout = spec.get("_office_layout") if current else None
     modern = layout in (2, 3, 4, 5)
+    if layout == 5:
+        # Keep the final words of a quote together visually before its soft
+        # line break, while preserving justified body text and the official font.
+        compatibility = document.settings._element.xpath("w:compat")[0]
+        compatibility.insert(0, OxmlElement("w:doNotExpandShiftReturn"))
     evidence = []
     appendices = []
     figure_number = table_number = 0
