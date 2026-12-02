@@ -8,9 +8,9 @@ import importlib.util
 import json
 import os
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -145,6 +145,17 @@ def migration_status(kind: str, database: str, root: Path | None = None) -> dict
     return {"current": len(applied), "pending": [m.name for m in remaining], "tables": tables}
 
 
+@contextmanager
+def _migration_lock(conn: db.Connection, database: str) -> Iterator[None]:
+    lock = "ontology-migration-" + hashlib.sha256(database.encode()).hexdigest()[:40]
+    if conn.execute("SELECT GET_LOCK(?,30)", (lock,)).fetchone()[0] != 1:
+        raise MigrationError("该工作区正在迁移，请稍后重试。")
+    try:
+        yield
+    finally:
+        conn.execute("SELECT RELEASE_LOCK(?)", (lock,))
+
+
 def migrate_database(
     kind: str, database: str, *, tenant_id: str | None = None, root: Path | None = None, fresh_only: bool = False
 ) -> list[str]:
@@ -152,10 +163,7 @@ def migrate_database(
     with closing(db._raw_connection(database_name(database), create=True)) as raw:
         conn = db.Connection(raw)
         conn.tenant_id = tenant_id
-        lock = "ontology-migration-" + hashlib.sha256(database.encode()).hexdigest()[:40]
-        if conn.execute("SELECT GET_LOCK(?,30)", (lock,)).fetchone()[0] != 1:
-            raise MigrationError("该工作区正在迁移，请稍后重试。")
-        try:
+        with _migration_lock(conn, database):
             tables = table_names(database)
             applied = (
                 [
@@ -183,8 +191,6 @@ def migrate_database(
                 conn.commit()
                 completed.append(migration.name)
             return completed
-        finally:
-            conn.execute("SELECT RELEASE_LOCK(?)", (lock,))
 
 
 def provision_tenant(tenant_id: str, *, pending: bool = False) -> None:
@@ -209,9 +215,16 @@ def validate_runtime() -> None:
     for tenant in store.list_tenants():
         if tenant["status"] in {"provisioning", "provision_failed"} and tenant["id"].startswith("org-"):
             continue
-        status = migration_status("tenant", tenant["db_name"])
+        database = tenant["db_name"]
+        status = migration_status("tenant", database)
         if status["tables"] and status["pending"]:
-            raise MigrationError("机构工作区需要升级，请先运行迁移工具。")
+            # First login in a ready worker can be creating this active tenant's schema.
+            with (
+                closing(db._raw_connection("information_schema")) as raw,
+                _migration_lock(db.Connection(raw), database),
+            ):
+                if migration_status("tenant", database)["pending"]:
+                    raise MigrationError("机构工作区需要升级，请先运行迁移工具。")
     # Queue schema is already verified; the worker's legacy lazy guard must not
     # issue CREATE TABLE on its first claim in a newly started process.
     from backend import jobs
