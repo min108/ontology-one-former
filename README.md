@@ -4,6 +4,8 @@
 
 初次使用可按角色完成一次办理。安装、升级和恢复由管理员按站点手册操作。 [业务快速上手](docs/QUICKSTART.md) · [内网运维](docs/INTRANET.md) · [2.0.0 实测与适用范围](docs/blueprint/rounds/R12-REPORT.md) · [建设历史](docs/blueprint/STATUS.md)
 
+本次内网交付候选取自 `43c6dbd`。Windows 下载物内含便携 ZIP，解压至可写目录后双击 `启动平台.bat`。Linux 下载物内含离线介质和摘要，按运维手册校验后运行包内的 `deploy.py`。[Windows x64](https://github.com/min108/ontology-one-former/actions/runs/46992402327/artifacts/15666174603) · [Linux x86-64](https://github.com/min108/ontology-one-former/actions/runs/46992402158/artifacts/15665726927) · [交付摘要](docs/blueprint/rounds/r12-evidence/delivery-43c6dbd.json)
+
 ## 从哪里开始
 
 | 我想做什么 | 入口和结果 |

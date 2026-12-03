@@ -1,0 +1,85 @@
+{
+  "source_commit": "43c6dbdcbea5f5d21b58484d38691bafa3429303",
+  "document_sha256": "eae145926782196c505e1e7a0ab671cf9a73a4fdfc98bdb2ac8adcfa40739e0f",
+  "model": "deepseek-flash",
+  "model_used": true,
+  "source": "同一份签入合成采购制度，原岗位和新站点。独立 AI 首次使用，Chromium 连续录像。",
+  "observed_candidates": 30,
+  "submitted": 6,
+  "by_kind": {
+    "规则": 1,
+    "数据项": 2,
+    "知识经验": 3
+  },
+  "pending": 24,
+  "returned_for_missing_fields": 0,
+  "discarded": 0,
+  "seconds_to_partial_receipt": 293.046,
+  "recording_seconds": 302.84,
+  "whole_document_completed": false,
+  "remaining_work": "独立走查员收到六条送审回执后结束。现场按该终点收回，另 24 条保留为未办理。",
+  "archive": "u01-final-commercial.zip",
+  "archive_sha256": "3627106c0f56ec4aa66bb88e190b2292ea96c58e82311bf27b48da9f2ce7545e",
+  "files": [
+    {
+      "file": "01-岗位工作台.png",
+      "bytes": 76943,
+      "sha256": "1981758c47b5876e203e1bb648f8980d2085c70d3f9521615e1d3ca93699216c"
+    },
+    {
+      "file": "02-整理进度.png",
+      "bytes": 78954,
+      "sha256": "b02aa767f3a1c72a3270e128284cebdfe5f0627e29d3713844e5c71050a98e5f"
+    },
+    {
+      "file": "03-制度原文.png",
+      "bytes": 397917,
+      "sha256": "9858fdbe589de38b7593689f0e1f707022d8fad215e55a2a1071952332c2e79e"
+    },
+    {
+      "file": "04-方案筛选与六条可提交.png",
+      "bytes": 207768,
+      "sha256": "bd7bd310fdb5cf4d73e36a8ee5d9ecd268666bad131c3e90fae9e97529cb0928"
+    },
+    {
+      "file": "05-提交范围确认.png",
+      "bytes": 222556,
+      "sha256": "b0e0d402da5bc1a593d3b0070dc0517207c73a25db367fffd97b8f0c78f30fc0"
+    },
+    {
+      "file": "06-已提交回执.png",
+      "bytes": 210583,
+      "sha256": "fa4a3e37824ed36cbcfc5376448309cd7b21f15333bb6ece394c679511a01c31"
+    },
+    {
+      "file": "动作记录.jsonl",
+      "bytes": 11781,
+      "sha256": "f17ae289fedec1ad7dadc59a5efddace7c9bc4a33df818defd96d537296bd250"
+    },
+    {
+      "file": "走查判定.md",
+      "bytes": 5414,
+      "sha256": "713fbc0a0fa958eaa53c5838280129e6f6c2bb2cac63b0abbceb9ff51c78094a"
+    },
+    {
+      "file": "连续原片.webm",
+      "bytes": 21696821,
+      "sha256": "6951cae3d6826b64fae547dfc9b7974dff54a0fcf1d3e663250f5454d3370052"
+    },
+    {
+      "file": "站点回执/commercial-start-receipt.json",
+      "bytes": 810,
+      "sha256": "433c7d7b6d2ab7aee9705548e2c94d4922e06bf2827a825184e1c9850eddb187"
+    },
+    {
+      "file": "站点回执/commercial-recipe-receipt.json",
+      "bytes": 1085,
+      "sha256": "ce47c89fe11e54b4c6b3e09e9f7c4cba9ae30e0a91c560a5d2262d5a8f4e531f"
+    },
+    {
+      "file": "站点回执/cleanup-receipt.json",
+      "bytes": 1158,
+      "sha256": "a13dd979018ac64975c64ebdd51cbde1690264ac8b1a555ccbd771dff8751fbc"
+    }
+  ]
+}

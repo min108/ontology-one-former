@@ -1,0 +1,89 @@
+{
+  "source": "43c6dbdcbea5f5d21b58484d38691bafa3429303",
+  "fixture": "七家合成机构，新建站点。训练资料“【演示】采购实施细则”，机构 sub-01，签入建模师。",
+  "document_sha256": "eae145926782196c505e1e7a0ab671cf9a73a4fdfc98bdb2ac8adcfa40739e0f",
+  "channel": "本次站点启动时遗漏商用配置；recipe_runs.used_model=0。回退到本地条款拆分。",
+  "candidate_count": 11,
+  "submitted": 9,
+  "declined": 2,
+  "total_seconds": 332.736,
+  "interrupted_seconds": 99.024,
+  "video_segments": 2,
+  "pages": 3,
+  "cross_record_decisions": 2,
+  "row_decisions": 11,
+  "entered_values": 53,
+  "mandatory_fields_total": null,
+  "archive": "u01-final-local-fallback.zip",
+  "archive_sha256": "a5a2dca1fc9c0667142cfbf50c458987a02c368aae0fcf2fbc9d2c3019c7996a",
+  "files": [
+    {
+      "file": "01-首页.png",
+      "bytes": 76664,
+      "sha256": "92acf18fb4ac20883cc334a3f398c67f64257a8fda175bf0fadac64275d568de"
+    },
+    {
+      "file": "02-方案与候选.png",
+      "bytes": 185157,
+      "sha256": "25afde76e0a44b162d82d64f0aaf64f863f235c3591acf8515aef04f0bbc1ac1"
+    },
+    {
+      "file": "03-提交前九条.png",
+      "bytes": 176567,
+      "sha256": "56e5a974b4c25facefff9517c28ddbaec6b9f14cf349a3e7d8fcf0608414d9b9"
+    },
+    {
+      "file": "page@461bf3074b74b5b3ba1f6b802322df2d.webm",
+      "bytes": 19042699,
+      "sha256": "ce938a12237ffe9f4d0ad9e82a2c05eb4204dabb2da77ae0aa0ade4cb6155dca"
+    },
+    {
+      "file": "visible-operations.jsonl",
+      "bytes": 143240,
+      "sha256": "2a26e400cc4d996e5ad8acb372208173790415596680798be39b6eb462787613"
+    },
+    {
+      "file": "判定.md",
+      "bytes": 6740,
+      "sha256": "817a10ef50d8187da7bdf452cdb2b3480bd263b0ff6205c30abb779faa0feb59"
+    },
+    {
+      "file": "续录/04-送审回执.png",
+      "bytes": 183438,
+      "sha256": "5610561bbecdb838ba0cf3a704430f3840780c6c09039174e2b1f6bd2fa688b6"
+    },
+    {
+      "file": "续录/continuous-original.webm",
+      "bytes": 1622994,
+      "sha256": "320d929383aead74e7c29aa6f876cc967d97d34578d06a2da01bc810395524df"
+    },
+    {
+      "file": "续录/visible-operations.jsonl",
+      "bytes": 19605,
+      "sha256": "c28b5930f78ac31a770504b2f2dd952c81d8303b2372dd8136cce93c852f460f"
+    },
+    {
+      "file": "逐次操作.tsv",
+      "bytes": 20810,
+      "sha256": "edef267e73568b77711ad9ee4c4d72200d7e375bf47eda5826e70a5c58d8f4ed"
+    }
+  ],
+  "read_only_site_receipt": {
+    "source_commit": "43c6dbdcbea5f5d21b58484d38691bafa3429303",
+    "source_sha256": "eae145926782196c505e1e7a0ab671cf9a73a4fdfc98bdb2ac8adcfa40739e0f",
+    "api_log_sha256": "12eeb614e833914a9214f0299685465a3aeeca524237ee94b608f0cde74c0f39",
+    "role": "modeler",
+    "workspace": "sub-01",
+    "recipe_runs_read_only": {
+      "recipe": "A",
+      "status": "partial",
+      "used_model": false,
+      "degraded": [
+        "智能整理不可用或部分内容未通过校验，已按条款保留"
+      ],
+      "error_present": false
+    },
+    "observed_candidates_in_browser": 11,
+    "temp_databases_after_close": 0
+  }
+}

@@ -1,0 +1,324 @@
+{
+  "reviewer": "独立新上下文，未参加实现",
+  "tested_commit": "ea85a4135b06f1b8c95fa989e93e641eecef5708",
+  "version": "2.0.0",
+  "office_layout": 5,
+  "scope": "指定五套签入成品，全量核对；未调用模型。实读LibreOffice排印PDF的页面及跨页位置；LibreOffice Calc重新打开并计算五本，核对原始XLSX单元格与整张结果清单。用Chromium对签入HTML的每个不同引注执行点选并确认脚注；原行按签入URL参数及随包原表逐条回查。",
+  "limitations": [
+    "点选由独立代理操作Chromium；未由自然人操作平台登录界面，未在Microsoft Word或Microsoft Excel复验。",
+    "指定五份为既定样本，本记录不证明随机取样或新增真实模型调用。"
+  ],
+  "cases": [
+    {
+      "case": "payment",
+      "receipt": "Q-dee839fdcd8b4f5e900c125c55fbf492",
+      "artifact": "ART-0566479f92354170",
+      "pages": 1,
+      "last_page": "单页上主要发现、表、口径和c1查询依据与定位完整。",
+      "scope_page": [
+        1
+      ],
+      "checks": {
+        "事实": "装备付款原表310条；首页、回执、Excel查询明细A2均为310，Calc小计也为310。",
+        "业务结论": "回答的是付款笔数，汇总结果为一行；口径限定当前身份与该次查询时点。",
+        "来源": "c1连接付款汇总回执，列明付款表、来源第3版及绑定第4版；聚合结果没有逐笔异常原行。",
+        "可用性": "单页上主要发现、表、口径和c1查询依据与定位完整。"
+      },
+      "row_links": [],
+      "html_citations_clicked": 1,
+      "sha256": {
+        "report.docx": "ce66f093080ac53de94fac8194d58c4c36bf1c672aae9e82da873ad2c815cf4f",
+        "report.html": "1fe5fe2976cf6191a9daf230b1765f262a8d8383a67e5104e6f742de815f73eb",
+        "report.md": "0c2fdac823db04555c8021c93f5c31b2b204f0c436356ad3b370db92d4094eec",
+        "report.xlsx": "bec3115dd00b9b2891e7e5567a5c7d83618859553f03a916efa5a29b7aa47fa5",
+        "issued-spec.json": "8dd7d56f5ead0a34a86a7137ac20a2da6f84fe93fe245cfb817b7893e1ec0c21",
+        "signed-action.json": "64081fab8298cde7245c93339c6c9a2e006e2e48da125e5392284c10494748ab",
+        "render-input.json": "c8f47ce5e3d0d5650795e1284b2d9bd3edc16f9b1f53baf4285f6cf0b209c10a",
+        "report.pdf": "1a63df7146778db039681976c6dfc297da358927aced8816852dcac1066fd485"
+      },
+      "unmet": []
+    },
+    {
+      "case": "effect-check-005",
+      "receipt": "Q-b6b64344c10e486a875a4a0d67f12caa",
+      "artifact": "ART-db0690e0a23c4f85",
+      "pages": 8,
+      "last_page": "第8页完整保留c8、c9两条不符原行及其定位；两段均可在同页辨识。",
+      "scope_page": [
+        5
+      ],
+      "checks": {
+        "事实": "装备合同120份，以20万元为门槛，达到48份；符合40、不符2、不适用72、待核实6。首页数字与回执、原表及Excel吻合。",
+        "业务结论": "按11月1日有效口径回看装备台账。材料空缺6份列待核实、明确未具备2份列不符，符合《采购实施细则》第二条。",
+        "来源": "c2至c9分别对应装备合同原表第5、6、10、11、15、16、20、21行。相应合同号、结论及两种版本信息可回查。",
+        "可用性": "第8页完整保留c8、c9两条不符原行及其定位；两段均可在同页辨识。 跨页表有表头，首页主要结论及口径段落完整。 正文为结果前50条，Excel可编辑完整结果。"
+      },
+      "row_links": [
+        {
+          "citation": "c2",
+          "row": 5,
+          "id": "EQP-C004",
+          "page": 6
+        },
+        {
+          "citation": "c3",
+          "row": 6,
+          "id": "EQP-C005",
+          "page": 6
+        },
+        {
+          "citation": "c4",
+          "row": 10,
+          "id": "EQP-C009",
+          "page": 6
+        },
+        {
+          "citation": "c5",
+          "row": 11,
+          "id": "EQP-C010",
+          "page": 7
+        },
+        {
+          "citation": "c6",
+          "row": 15,
+          "id": "EQP-C014",
+          "page": 7
+        },
+        {
+          "citation": "c7",
+          "row": 16,
+          "id": "EQP-C015",
+          "page": 7
+        },
+        {
+          "citation": "c8",
+          "row": 20,
+          "id": "EQP-C019",
+          "page": 8
+        },
+        {
+          "citation": "c9",
+          "row": 21,
+          "id": "EQP-C020",
+          "page": 8
+        }
+      ],
+      "html_citations_clicked": 9,
+      "sha256": {
+        "report.docx": "1894483cb5a97d6f64c4ba25a21cbb11168aa14c2874fa413757455e70d2d445",
+        "report.html": "dd6357303417578bc737854b2767146e54c226acab9b3e8b4dbdc44a4727be11",
+        "report.md": "f9dbbcc949cd4db8f85dbce44954ad4c7b60a9eaa6d0ac63b346ec6997ec8b84",
+        "report.xlsx": "be81f4769008ed2c68c1501f77c4e6b5668ed4ff9e72996106b1b384a2b9dc3b",
+        "issued-spec.json": "d867c1f6915f3920d77b25408a151aab585aaa59d47c53eebbaeb3229c10a524",
+        "signed-action.json": "852360c86f442d6d7a6a6edd6f4363b88aad6caa172e4bfd5f26b57ae2577df2",
+        "render-input.json": "506a418c1afc31685190e9346b2b411855aa5ac12dacb1fe775810f42a8d8617",
+        "report.pdf": "a0053d85db622cc03ce881ceda8ba8cd95888ebefedc65538d4bc0127a83eb89"
+      },
+      "unmet": []
+    },
+    {
+      "case": "effect-compute-006",
+      "receipt": "Q-77587874205d41ba905d519e6d2c5d20",
+      "artifact": "ART-8a16da45f10f4ff8",
+      "pages": 8,
+      "last_page": "第8页完整保留c8、c9两条不符原行及其定位；两段均可在同页辨识。",
+      "scope_page": [
+        5
+      ],
+      "checks": {
+        "事实": "装备合同120份，以10万元为门槛，达到96份；符合88、不符2、不适用24、待核实6。首页数字与回执、原表及Excel吻合。",
+        "业务结论": "按3月1日有效口径回看同一台账。材料空缺6份列待核实、明确未具备2份列不符，符合《采购实施细则》第二条。",
+        "来源": "c2至c9分别对应装备合同原表第5、6、10、11、15、16、20、21行。相应合同号、结论及两种版本信息可回查。",
+        "可用性": "第8页完整保留c8、c9两条不符原行及其定位；两段均可在同页辨识。 跨页表有表头，首页主要结论及口径段落完整。 正文为结果前50条，Excel可编辑完整结果。"
+      },
+      "row_links": [
+        {
+          "citation": "c2",
+          "row": 5,
+          "id": "EQP-C004",
+          "page": 6
+        },
+        {
+          "citation": "c3",
+          "row": 6,
+          "id": "EQP-C005",
+          "page": 6
+        },
+        {
+          "citation": "c4",
+          "row": 10,
+          "id": "EQP-C009",
+          "page": 6
+        },
+        {
+          "citation": "c5",
+          "row": 11,
+          "id": "EQP-C010",
+          "page": 7
+        },
+        {
+          "citation": "c6",
+          "row": 15,
+          "id": "EQP-C014",
+          "page": 7
+        },
+        {
+          "citation": "c7",
+          "row": 16,
+          "id": "EQP-C015",
+          "page": 7
+        },
+        {
+          "citation": "c8",
+          "row": 20,
+          "id": "EQP-C019",
+          "page": 8
+        },
+        {
+          "citation": "c9",
+          "row": 21,
+          "id": "EQP-C020",
+          "page": 8
+        }
+      ],
+      "html_citations_clicked": 9,
+      "sha256": {
+        "report.docx": "6a72f85c965d27868e6a67ab489acf05b1369de6672eb0d38206fc3963a13099",
+        "report.html": "eb90195f3eb18dd4dd1d6f154656022c8c1950bfb7740db5322ddb94d8a0f3d4",
+        "report.md": "92154879c9e51d288ab172782390e7593fbdc4463ce649f21186b0b7f027674f",
+        "report.xlsx": "f7f9d91a3140d92ee2f752c20b8cab7e21509c6567a2f04ef808de221b3e21f0",
+        "issued-spec.json": "363142f4d7983c2f74a4cb0c26365beddabe2cab71794350f913c635fd66b4f6",
+        "signed-action.json": "0e2deaea002611f85401fbacfb35391ce1563217598df224231a67072b32bcb2",
+        "render-input.json": "36d4f63d3bfdb47e2d4d96ca908aa633c53168710cd9db58efb0ec7fe3427508",
+        "report.pdf": "964646fa6ecccf3eed20a06b045d9518cc1782f31ad804ae29cfed6aec30532d"
+      },
+      "unmet": []
+    },
+    {
+      "case": "effect-compute-007",
+      "receipt": "Q-a9445eacb9c7406fb3c0de78c07a951c",
+      "artifact": "ART-fc8eb18078ba4e95",
+      "pages": 8,
+      "last_page": "第8页完整保留c8、c9两条不符原行及其定位；两段均可在同页辨识。",
+      "scope_page": [
+        5
+      ],
+      "checks": {
+        "事实": "装备合同120份，以20万元为门槛，达到48份；符合40、不符2、不适用72、待核实6。首页数字与回执、原表及Excel吻合。",
+        "业务结论": "按11月1日有效口径回看装备台账。材料空缺6份列待核实、明确未具备2份列不符，符合《采购实施细则》第二条。",
+        "来源": "c2至c9分别对应装备合同原表第5、6、10、11、15、16、20、21行。相应合同号、结论及两种版本信息可回查。",
+        "可用性": "第8页完整保留c8、c9两条不符原行及其定位；两段均可在同页辨识。 跨页表有表头，首页主要结论及口径段落完整。 正文为结果前50条，Excel可编辑完整结果。"
+      },
+      "row_links": [
+        {
+          "citation": "c2",
+          "row": 5,
+          "id": "EQP-C004",
+          "page": 6
+        },
+        {
+          "citation": "c3",
+          "row": 6,
+          "id": "EQP-C005",
+          "page": 6
+        },
+        {
+          "citation": "c4",
+          "row": 10,
+          "id": "EQP-C009",
+          "page": 6
+        },
+        {
+          "citation": "c5",
+          "row": 11,
+          "id": "EQP-C010",
+          "page": 7
+        },
+        {
+          "citation": "c6",
+          "row": 15,
+          "id": "EQP-C014",
+          "page": 7
+        },
+        {
+          "citation": "c7",
+          "row": 16,
+          "id": "EQP-C015",
+          "page": 7
+        },
+        {
+          "citation": "c8",
+          "row": 20,
+          "id": "EQP-C019",
+          "page": 8
+        },
+        {
+          "citation": "c9",
+          "row": 21,
+          "id": "EQP-C020",
+          "page": 8
+        }
+      ],
+      "html_citations_clicked": 9,
+      "sha256": {
+        "report.docx": "e173237f286156d6fb9afbef3f1850415f202faa7f236cdc9aa0039830721930",
+        "report.html": "dd8d907ed5ee4cad6e1880ec648dd1fc6eb6c8c65f6fb4686a86b933d6afc34b",
+        "report.md": "3bdd804a328d028c1146575e311c84daaa47ffc36bd3e8dec4887ed4e547fdb0",
+        "report.xlsx": "459b527aeec4548e44bc0816613193adb6f18d8f781fe885382b896c087ea2f0",
+        "issued-spec.json": "8e41203fa2a40a757752c770059277a35c38a5340a315a32e3f2572cb7c08c33",
+        "signed-action.json": "0b4249b20c375510cee74c8663ace2e718ffc1916e5549a74ad99ab003a07962",
+        "render-input.json": "3c063d0169549412be36f6dd0a821ac24aaf359ec6d7e75dcd35cc15c21abb7f",
+        "report.pdf": "ad92be004048705b3bf414cddb2f2be59df8a9b86538cc8b928ff963628cb3c2"
+      },
+      "unmet": []
+    },
+    {
+      "case": "effect-check-002",
+      "receipt": "Q-33a248dfacc04e6096b0c9a155e8601b",
+      "artifact": "ART-b9f1e9b3193d4b52",
+      "pages": 5,
+      "last_page": "第5页完整容纳c2至c4的三个原行及各自定位。",
+      "scope_page": [
+        4
+      ],
+      "checks": {
+        "事实": "80份施工合同中77份未超、3份超限。三份各超500.13元，合计1500.39元；原表万元换算为元后与Excel一致。",
+        "业务结论": "按每份合同归集付款，单列3份超限；口径说明总额涵盖全部匹配项，展示原行可能为节选。",
+        "来源": "c2至c4对应施工合同原表第2至4行；按编号和金额逐条回查付款原表第2至10行，共9笔。",
+        "可用性": "第5页完整容纳c2至c4的三个原行及各自定位。 跨页表有表头，首页主要结论及口径段落完整。 正文为结果前50条，Excel可编辑完整结果。"
+      },
+      "row_links": [
+        {
+          "citation": "c2",
+          "row": 2,
+          "id": "CON-C001",
+          "page": 5
+        },
+        {
+          "citation": "c3",
+          "row": 3,
+          "id": "CON-C002",
+          "page": 5
+        },
+        {
+          "citation": "c4",
+          "row": 4,
+          "id": "CON-C003",
+          "page": 5
+        }
+      ],
+      "html_citations_clicked": 4,
+      "sha256": {
+        "report.docx": "7f3906afe0dcfd9ee93ba434da0898a689156fdc6ca4cc55ab8a65fe242e6209",
+        "report.html": "c82fc64a4610d7ed51041ecfe9eb02e17cf33fb71e920098076834fd2ca904c0",
+        "report.md": "44091af6138e83f7518dbc98518959086770bcfd0b893a1e8f72ea2c42be0a1a",
+        "report.xlsx": "0402375c9e4b7bf836ef5840b61d7d4c4ced5671e98dc411083b997ebc71b11c",
+        "issued-spec.json": "b3c51c0fc1155c6e4e9adffdc225c9d4752f319fe174fe460a82d437ec0f9960",
+        "signed-action.json": "67f308c78c1b357dc1318e89793d9a336b74922b0355f223f87e01e833f59c64",
+        "render-input.json": "56d3fb984ba5ab9f877c827e268e005b3589d218a779a8a28c0d507259855e42",
+        "report.pdf": "a30f7d0d2ed6c070e1cf72f27f1ddaa890dbe848428a89ba07b134249aba7d2e"
+      },
+      "unmet": []
+    }
+  ]
+}

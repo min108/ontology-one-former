@@ -1,0 +1,233 @@
+{
+  "version": "2.0.0",
+  "classification": "内网交付候选",
+  "frozen_source_commit": "43c6dbdcbea5f5d21b58484d38691bafa3429303",
+  "source_tree": "c50ccc58c1560a7db0cc58a2e4cdce423de5e951",
+  "source_url": "https://github.com/min108/ontology-one-former/tree/43c6dbdcbea5f5d21b58484d38691bafa3429303",
+  "native_and_offline": {
+    "linux": {
+      "artifacts": [
+        {
+          "name": "linux-deployment-43c6dbdcbea5f5d21b58484d38691bafa3429303",
+          "id": 15665726927,
+          "bytes": 777314486,
+          "sha256": "sha256:16e11bf1df4cc6a1411a44eea1d5c388893eb8b27d58921e9a0d20b2683e3750",
+          "expires": "2027-01-01T23:16:52Z",
+          "commit": "43c6dbdcbea5f5d21b58484d38691bafa3429303",
+          "url": "https://github.com/min108/ontology-one-former/actions/runs/46992402158/artifacts/15665726927"
+        }
+      ],
+      "run": {
+        "id": 46992402158,
+        "branch": "dev/r12-intranet-ready",
+        "commit": "43c6dbdcbea5f5d21b58484d38691bafa3429303",
+        "attempt": 1,
+        "status": "success",
+        "url": "https://github.com/min108/ontology-one-former/actions/runs/46992402158",
+        "completed": "2026-12-02T23:17:03Z"
+      },
+      "checks": [
+        "内部隔离网络的空站点安装",
+        "API 以 10001 运行",
+        "实名办理与四格式定稿下载",
+        "持久助手扩缩及重启前后业务回执字节相同",
+        "交付 tar.gz 的 SHA-256 复核"
+      ],
+      "package": "ontology-one-2.0.0-linux-x86_64-43c6dbd.tar.gz"
+    },
+    "windows": {
+      "artifacts": [
+        {
+          "name": "windows-distribution-43c6dbdcbea5f5d21b58484d38691bafa3429303",
+          "id": 15666174603,
+          "bytes": 691524117,
+          "sha256": "sha256:3fa796e33388b512d476050ae0c2c3883272502501616af1cd6237657e1b078f",
+          "expires": "2027-01-01T23:48:01Z",
+          "commit": "43c6dbdcbea5f5d21b58484d38691bafa3429303",
+          "url": "https://github.com/min108/ontology-one-former/actions/runs/46992402327/artifacts/15666174603"
+        },
+        {
+          "name": "windows-native-reports-43c6dbdcbea5f5d21b58484d38691bafa3429303",
+          "id": 15665889844,
+          "bytes": 25062,
+          "sha256": "sha256:b79d6dc34cc6b03bdd3995820e2a1d088cebc3e8ae6a3b7a08a19f33c973010f",
+          "expires": "2026-12-09T23:48:00Z",
+          "commit": "43c6dbdcbea5f5d21b58484d38691bafa3429303",
+          "url": "https://github.com/min108/ontology-one-former/actions/runs/46992402327/artifacts/15665889844"
+        }
+      ],
+      "run": {
+        "id": 46992402327,
+        "branch": "dev/r12-intranet-ready",
+        "commit": "43c6dbdcbea5f5d21b58484d38691bafa3429303",
+        "attempt": 1,
+        "status": "success",
+        "url": "https://github.com/min108/ontology-one-former/actions/runs/46992402327",
+        "completed": "2026-12-02T23:48:14Z"
+      },
+      "package": {
+        "filename": "ontology-one-2.0.0-windows-x64.zip",
+        "sha256": "621b3e60a603929883a3a4340485a62949c03fa97f920a88d0c66faf54ba067a",
+        "bytes": 212666141
+      },
+      "native_receipts": {
+        "file": "windows-43c6dbd-native.zip",
+        "sha256": "b79d6dc34cc6b03bdd3995820e2a1d088cebc3e8ae6a3b7a08a19f33c973010f",
+        "standard_user": true,
+        "new_install": {
+          "passed": 13,
+          "total": 13
+        },
+        "original_upgrade": {
+          "passed": 11,
+          "total": 11,
+          "from": "0.7.0",
+          "baseline_commit": "3831f9096110096912dec8f5c35fa766b0de8d39",
+          "to": "2.0.0"
+        },
+        "unittest": {
+          "run": 295,
+          "passed": 284,
+          "platform_conditional_skips": 11,
+          "failed": 0
+        }
+      }
+    }
+  },
+  "full_linux_run": {
+    "id": 46992402443,
+    "url": "https://github.com/min108/ontology-one-former/actions/runs/46992402443",
+    "source_commit": "43c6dbdcbea5f5d21b58484d38691bafa3429303",
+    "status": "success",
+    "completed_utc": "2026-12-03T00:00:17Z",
+    "job_id": 143862641621,
+    "archive": {
+      "id": 15668372951,
+      "bytes": 29872588,
+      "sha256": "sha256:2c8bff820fe84bb2db146740f45da9d9d851333d9b5a2eb6a932ed079ee28972",
+      "expires": "2027-01-02T00:00:13Z"
+    },
+    "artifact_url": "https://github.com/min108/ontology-one-former/actions/runs/46992402443/artifacts/15668372951",
+    "backend_unittest": {
+      "total": 1749,
+      "passed": 1710,
+      "skipped": 39,
+      "baseline": 489,
+      "added": 1260
+    },
+    "pipeline_unittest": 23,
+    "frontend": {
+      "files": 61,
+      "passed": 590
+    },
+    "node": {
+      "passed": 92,
+      "failed": 0
+    },
+    "browser": {
+      "legacy": {
+        "checks": 75,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "foundation": {
+        "checks": 109,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "administration": {
+        "checks": 15,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "canonical_visual": {
+        "checks": 9,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "cross_round_actions": {
+        "passed": 104
+      }
+    },
+    "controlled_assistant_suites": {
+      "security": {
+        "passed": 66,
+        "total": 66,
+        "runtime": "mock"
+      },
+      "analyst_core": {
+        "passed": 80,
+        "total": 80,
+        "runtime": "mock"
+      },
+      "builder_core": {
+        "passed": 60,
+        "total": 60,
+        "runtime": "mock"
+      },
+      "scenario_guide": {
+        "passed": 41,
+        "total": 41,
+        "runtime": "mock"
+      }
+    },
+    "original_v070_upgrade_and_recovery": true,
+    "identity_comparison_v070": true,
+    "offline_url_violations": 0,
+    "successful_steps": [
+      "Set up job",
+      "Initialize containers",
+      "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+      "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+      "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+      "Install pinned dependencies",
+      "Prepare isolated test infrastructure",
+      "Code checks",
+      "Verify frozen formatting history independently",
+      "Backend and pipeline tests",
+      "Existing regressions and synthetic model evaluation",
+      "Frontend build",
+      "Offline source and artifact checks",
+      "Original 0.7.0 upgrade and recovery drill",
+      "Original identity and grant behavior comparison across migration",
+      "Install fixed browser for acceptance",
+      "Original UI browser baseline",
+      "Foundation core pages home identity and SDK acceptance",
+      "Administration operations in a separate fresh fixture scope",
+      "R2 five-step mainline through the official SDK",
+      "Reviewed 63-state canonical visual matrix",
+      "R3 and R4 complete UI actions and structural acceptance",
+      "Prepare locked offline dependencies",
+      "Install build migrate and start without external networking",
+      "Upload aggregate results",
+      "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+      "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+      "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+      "Stop containers",
+      "Complete job"
+    ]
+  },
+  "source_bundle": {
+    "filename": "ontology-one-2.0.0-43c6dbd.bundle",
+    "sha256": "e36093d8b825cd8f680353aa0d535e866dfb24f0d103abcdc57c6b5e63981afc",
+    "bytes": 107533050,
+    "commits": 760,
+    "verified_with_fresh_offline_clone": true
+  },
+  "local_checks": {
+    "frontend": {
+      "files": 61,
+      "passing": 590,
+      "previous_attempt": "590 项中 589 项通过，1 项超过既有五秒时限。随后在单测试进程下保持同一时限完整通过。"
+    },
+    "node_e2e_contracts": {
+      "passing": 92
+    },
+    "office_and_skill_regressions": {
+      "run": 66,
+      "passed": 55,
+      "skipped": 11
+    },
+    "offline_urls": 0
+  }
+}
